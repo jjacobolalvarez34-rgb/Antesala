@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 
 import { t, type Lang } from '@/lib/i18n';
-import { GuidedView } from '@/components/guided/GuidedView';
+import { GuidedViewLazy } from '@/components/guided/GuidedViewLazy';
 import { getHotelBundle } from '@/lib/content';
 import { fileVersion, loadGuided } from '@/lib/guided';
 import type { GuidedData, GuidedSpace } from '@/lib/guided-types';
@@ -129,7 +129,7 @@ export async function GuiadaPage({ params }: DemoProps<{ hotel: string }>, lang:
     <main>
       {/* el estado (piso y unidad) vive en la URL: el atrás del celular funciona solo */}
       <Suspense fallback={<div className="fixed inset-0" style={{ background: data.sky }} />}>
-        <GuidedView data={data} offer={hotel.offer} />
+        <GuidedViewLazy data={data} offer={hotel.offer} />
       </Suspense>
     </main>
   );

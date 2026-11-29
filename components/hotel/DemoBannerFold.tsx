@@ -1,6 +1,5 @@
 'use client';
 
-import { AnimatePresence, motion } from 'motion/react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useSyncExternalStore, type ReactNode } from 'react';
 
@@ -40,29 +39,20 @@ export function DemoBannerFold({ label, hideLabel = 'Ocultar', children }: { lab
 
   return (
     <div data-demo-banner className="pointer-events-none relative z-[60]">
-      <AnimatePresence initial={false}>
-        {open ? (
-          <motion.div
-            key="franja"
-            role="note"
-            initial={{ height: 0 }}
-            animate={{ height: 'auto' }}
-            exit={{ height: 0 }}
-            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="pointer-events-auto overflow-hidden bg-ink text-bone"
+      {/* abre con CSS (sin Motion: esta franja va en todas las páginas y pesaba en el JS inicial) */}
+      {open ? (
+        <div role="note" className="pointer-events-auto animate-in overflow-hidden bg-ink text-bone duration-300 fade-in slide-in-from-top-2">
+          {children}
+          <button
+            type="button"
+            onClick={() => toggle(false)}
+            className="mx-auto flex min-h-7 items-center gap-1 px-3 pb-1 text-[0.6875rem] tracking-wide text-bone/60 hover:text-bone"
           >
-            {children}
-            <button
-              type="button"
-              onClick={() => toggle(false)}
-              className="mx-auto flex min-h-7 items-center gap-1 px-3 pb-1 text-[0.6875rem] tracking-wide text-bone/60 hover:text-bone"
-            >
-              <ChevronUp aria-hidden className="size-3.5" />
-              {hideLabel}
-            </button>
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
+            <ChevronUp aria-hidden className="size-3.5" />
+            {hideLabel}
+          </button>
+        </div>
+      ) : null}
       {!open ? (
         // plegada: una tira delgada propia (colgando encima tapaba el menú y el nombre del hotel)
         <div className="pointer-events-auto flex h-6 items-center justify-center gap-2 bg-ink px-2 text-bone">
