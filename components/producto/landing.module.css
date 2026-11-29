@@ -306,10 +306,18 @@
   opacity: 0;
   transform: translateY(14px);
   visibility: hidden;
+  /* la capa que se va desaparece rápido: al llegar a la reserva se veía un instante un rectángulo
+     gris (las celdas del mosaico, todavía saliendo) antes de la tarjeta (2026-11-28) */
+  transition:
+    opacity 0.22s,
+    transform 0.3s var(--ease),
+    visibility 0.22s;
+}
+.layerOn {
   transition:
     opacity 0.5s,
     transform 0.6s var(--ease),
-    visibility 0.5s;
+    visibility 0s;
 }
 .layerOn {
   opacity: 1;
@@ -1524,7 +1532,9 @@
   .reveal {
     animation: reveal-up linear both;
     animation-timeline: view();
-    animation-range: entry 0% cover 20%;
+    /* termina apenas el bloque empieza a entrar: con 'cover 20 %' un bloque alto (las demos) quedaba
+       medio transparente y se veía un hueco al bajar (2026-11-28) */
+    animation-range: entry 0% entry 35%;
   }
 }
 @keyframes reveal-up {

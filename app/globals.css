@@ -582,7 +582,7 @@ body:has([data-guided-view]) [data-hotel-header] {
   .tema-noche .noche-revela {
     animation: noche-revela linear both;
     animation-timeline: view();
-    animation-range: entry 0% cover 28%;
+    animation-range: entry 0% entry 35%;
   }
 }
 @keyframes noche-revela {

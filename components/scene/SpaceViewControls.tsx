@@ -35,7 +35,7 @@ export function SpaceSheetFrame({
   const panoSpot = useTour((s) => s.panoSpot);
   const panoSpots = useTour((s) => s.panoSpots);
   const setPanoSpot = useTour((s) => s.setPanoSpot);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(true);
   const tr = useT();
   const on360 = hasPano && view360;
 
