@@ -100,17 +100,18 @@ Cada hotel es una carpeta de contenido. Un hotel nuevo no requiere código nuevo
 
 ## 5. Decisiones comerciales
 
-**Paquetes** (valores de referencia en COP; cada propuesta los confirma, con o sin IVA):
+**Paquetes** (publicados el 2026-11-28; los acordó Jacobo el 22 de noviembre en la conversación de estrategia; valores en COP):
 
-| Paquete | Incluye | Ejemplo en la página | Implementación | Mensualidad |
-|---|---|---|---|---|
-| **Esencial** | Fotos y 360° de cada espacio, botón de reserva o WhatsApp. Sin 3D. | Lista de Niebla Alta | $5 – 9 M | $250 – 400 mil |
-| **Inmersivo** (recomendado para empezar) | Edificio 3D con su barrio, pisos y habitaciones que se tocan, planos y maqueta amoblada. Todo Esencial. | Niebla Alta en 3D | $12 – 22 M | $450 – 850 mil |
-| **Premium** | 3D hiperrealista (edificio, pisos y habitaciones), fotos profesionales de cada espacio, portada con puntos tocables. Todo Inmersivo. | Niebla Alta en Premium: 3D realista horneado (edificio, pisos abiertos, habitaciones y 360°) | $25 – 45 M | $0,9 – 1,5 M |
-| **A la medida** | Varias sedes o cadenas | — | Se cotiza | Se cotiza |
+| Paquete | Incluye | Implementación | Mensualidad |
+|---|---|---|---|
+| **Esencial** | Fotos y 360° de cada espacio, botón de reserva o WhatsApp. Sin 3D. | $1 M + $100 mil por espacio (cada habitación y cada área común) | $150 mil |
+| **Inmersivo** (recomendado para empezar) | Edificio 3D con su barrio, pisos y habitaciones que se tocan, planos y maqueta amoblada, modo guiado y libre. Todo Esencial. | Desde $6,5 M | $300 mil |
+| **Premium** | Producción hiperrealista. Todo Inmersivo. | A la medida | Según el proyecto |
+| **Piloto fundador** (2 o 3 cupos) | Inmersivo a cambio de mostrarlo como caso y compartir sus números de reservas. | $1 M fijo | 3 meses sin mensualidad |
 
-- **Piloto sugerido:** $12 – 15 M con alcance limitado.
-- **Forma de pago:** 40 % al aprobar, 40 % con la versión de prueba y 20 % al publicar.
+- **Pendiente:** el tope de alcance del "desde $6,5 M" (cuántas unidades tipo y pisos).
+- **Próximamente** (en la página): análisis estadístico de reservas, ocupación y visitas, como servicio aparte de Jacobo, cuando arme su portafolio.
+- **Forma de pago:** 50 % al aprobar y 50 % al publicar.
 - **La mensualidad incluye:** alojamiento, CDN y transferencia dentro del tope del plan, mantenimiento, copias de seguridad, soporte, panel y analítica básica.
 - **Se cotiza aparte:**
   - la página web sola;
