@@ -629,7 +629,9 @@ export default function Scene({ data, stage, active, quality, qualityLocked, red
     if (realContext) backdrop.current?.invalidate(2);
   }, [realContext]);
   const backdrop = useRef<BackdropApi | null>(null);
-  const showPois = stage.kind === 'explorar' && active && !useTour.getState().viewpoint;
+  // los puntos de lugares comunes ya no van sobre el edificio (Jacobo, 2026-11-24: "molestan a la
+  // vista"): esa información aparece al abrir el piso donde está, con sus letreros (D-090)
+  const showPois = false;
   const facade = facades[facadeIndex % facades.length]!;
   const pullDir = facadeDir(facade);
   const light = useMemo(() => {

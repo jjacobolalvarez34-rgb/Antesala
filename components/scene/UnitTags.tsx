@@ -122,14 +122,14 @@ export function UnitTagLayer({
               >
                 <span
                   className={cn(
-                    'flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[0.75rem] font-medium whitespace-nowrap shadow-lg transition-[background-color,border-color,color] duration-300',
-                    open ? 'border-bone bg-bone text-ink' : 'border-bone/30 bg-ink/60 text-bone backdrop-blur-[2px]',
+                    'flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-medium whitespace-nowrap shadow-lg transition-[background-color,border-color,color] duration-300',
+                    // lugares comunes: en versalitas espaciadas, sin punto de color, más sobrios que las
+                    // habitaciones (Jacobo, 2026-11-24: "Lobby y Cowork con esos colores se ven feos")
+                    poi ? 'text-[0.6875rem] tracking-[0.14em] uppercase' : 'text-[0.75rem]',
+                    open ? 'border-bone bg-bone text-ink' : poi ? 'border-bone/25 bg-ink/45 text-bone/90 backdrop-blur-[2px]' : 'border-bone/30 bg-ink/60 text-bone backdrop-blur-[2px]',
                   )}
                 >
-                  <span
-                    aria-hidden
-                    className={cn('size-2 rounded-full', poi ? 'bg-accent-on-dark' : t.occupied ? 'bg-[#c0705a]' : 'bg-[#6fae7b]')}
-                  />
+                  {poi ? null : <span aria-hidden className={cn('size-2 rounded-full', t.occupied ? 'bg-[#c0705a]' : 'bg-[#6fae7b]')} />}
                   <span className="tabular-nums">{open && !poi ? t.name : t.short}</span>
                 </span>
                 {open ? (
