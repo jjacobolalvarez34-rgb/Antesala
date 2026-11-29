@@ -9,7 +9,7 @@ export const ANTESALA = {
   demoSlug: 'niebla-alta',
   city: 'Bogotá',
   /** empresa dueña del producto (razón social) */
-  company: 'MamutHerd S.A.S.',
+  company: 'Mamut Herd',
   /** firma de marca: "Un producto de Mamut Herd" (D-062) */
   brandOwner: 'Mamut Herd',
   email: 'mamutherdoficial@gmail.com',

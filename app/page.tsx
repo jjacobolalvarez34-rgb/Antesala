@@ -31,7 +31,7 @@ const frameOf = (pts?: [number, number][]) => {
 };
 
 /** la misma nota bajo las demos y en el pie (antes decían cosas distintas) */
-const DEMOS_NOTE = 'Niebla Alta, Frailejón y Cénit son ficticios; Akuare es una demostración no oficial con datos públicos. Imágenes ilustrativas.';
+const DEMOS_NOTE = 'Niebla Alta, Frailejón y Cénit son ficticios. Imágenes ilustrativas.';
 
 const photo = (key: string, w: 960 | 1600 = 960) => `/demo/${key}-${w}.webp`;
 
@@ -65,16 +65,17 @@ const PRICES: {
     name: 'Esencial',
     for: 'Que el huésped vea cada espacio antes de reservar.',
     items: ['Fotos de cada espacio', 'Recorrido 360° por espacio', 'Botón de reserva o WhatsApp', 'Sin 3D: liviano en cualquier celular'],
-    impl: '$5 – 9 M',
-    month: '$250 – 400 mil',
+    // precios del 22 de noviembre (Jacobo, publicados el 28): un espacio es cada habitación y cada área común
+    impl: '$1 M + $100 mil por espacio',
+    month: '$150 mil',
     example: { label: 'Ver ejemplo', href: `/h/${ANTESALA.demoSlug}/lista?nivel=esencial&calidad=lista` },
   },
   {
     name: 'Inmersivo',
     for: 'El hotel en 3D, como la demo de Niebla Alta.',
     items: ['Edificio 3D con su barrio', 'Pisos y habitaciones que se tocan', 'Planos y maqueta amoblada', 'Todo lo de Esencial'],
-    impl: '$12 – 22 M',
-    month: '$450 – 850 mil',
+    impl: 'Desde $6,5 M',
+    month: '$300 mil',
     star: true,
     example: { label: 'Ver ejemplo', href: `/h/${ANTESALA.demoSlug}/explorar?nivel=inmersivo` },
   },
@@ -82,8 +83,8 @@ const PRICES: {
     name: 'Premium',
     for: 'Inmersivo con producción hiperrealista.',
     items: ['3D hiperrealista: edificio, pisos y habitaciones', 'Fotos profesionales de cada espacio', 'Portada con puntos tocables', 'Todo lo de Inmersivo'],
-    impl: '$25 – 45 M',
-    month: '$0,9 – 1,5 M',
+    impl: 'A la medida',
+    month: 'Según el proyecto',
     example: { label: 'Ver ejemplo', href: `/h/${ANTESALA.demoSlug}?nivel=premium` },
   },
 ];
@@ -121,7 +122,8 @@ const DEMO_ORDER = ['niebla', 'cenit', 'frailejon', 'akuare'];
 
 export default async function Home() {
   const niebla = await getHotelBundle(ANTESALA.demoSlug);
-  const akuare = await getHotelBundle('akuare');
+  // Akuare (edificio real) no se muestra: no hay permiso del edificio (2026-11-28). La ruta sigue, sin enlazar
+  const akuare = null as Awaited<ReturnType<typeof getHotelBundle>>;
   const frailejon = await getHotelBundle('frailejon');
   const cenit = await getHotelBundle('cenit');
 
@@ -490,7 +492,8 @@ export default async function Home() {
               ))}
             </div>
             <p className={`${s.medida} ${s.reveal}`}>
-              ¿Varias sedes o una cadena? Lo armamos a la medida.{' '}
+              <b>Piloto fundador:</b> 2 o 3 hoteles a $1 M fijo y 3 meses sin mensualidad, a cambio de mostrarlo como caso y compartir sus
+              números de reservas. ¿Varias sedes o una cadena? Lo armamos a la medida.{' '}
               <a href="#cotizar">
                 Hablemos <span className={s.arr}>→</span>
               </a>
@@ -506,10 +509,14 @@ export default async function Home() {
                   La página web sola, fotografía o 360° extra, dron, modelado de áreas nuevas, nuevas unidades o sedes, traducción, integración
                   con motor de reservas o PMS, desplazamientos fuera de Bogotá.
                 </p>
+                {/* servicio de Jacobo, se mostrará con su portafolio (2026-11-28) */}
+                <p>
+                  <b>Próximamente:</b> análisis estadístico de sus reservas, ocupación y visitas al recorrido.
+                </p>
               </div>
               <div>
                 <h4>Forma de pago</h4>
-                <p>40 % al aprobar la propuesta, 40 % con la versión de prueba y 20 % al publicar.</p>
+                <p>50 % al aprobar la propuesta y 50 % al publicar.</p>
               </div>
             </div>
           </div>
