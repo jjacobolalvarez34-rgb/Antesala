@@ -1,0 +1,713 @@
+{
+  "slug": "<slug>",
+  "name": "<Nombre del lugar>",
+  "city": "Bogotá",
+  "neighborhood": "Chapinero Alto",
+  "intro": "Apartahotel de seis pisos en Chapinero Alto, a pocas cuadras de la Circunvalar. Cada unidad tiene cocina propia, luz de tarde y, en los pisos altos, vista a los cerros orientales.",
+  "locale": "es",
+  "contact": {
+    "whatsapp": "573204871882"
+  },
+  "isDemo": true,
+  "site": {
+    "kind": "edificio",
+    "building": {
+      "footprint": [
+        [
+          0,
+          0
+        ],
+        [
+          18,
+          0
+        ],
+        [
+          18,
+          14
+        ],
+        [
+          0,
+          14
+        ]
+      ],
+      "floors": 6,
+      "floorHeightM": 3.1,
+      "style": {
+        "cladding": "ladrillo"
+      },
+      "realista": "media/realista/fachada.glb"
+    },
+    "exterior": [
+      {
+        "id": "premium-fachada-dia",
+        "kind": "photo",
+        "src": "media/premium/fachada-dia.webp",
+        "alt": "Fachada de Niebla Alta en una tarde de niebla (imagen ilustrativa)",
+        "fidelity": "ilustrativa",
+        "width": 1600,
+        "height": 893,
+        "tier": "premium"
+      },
+      {
+        "id": "premium-fachada-noche",
+        "kind": "photo",
+        "src": "media/premium/fachada-noche.webp",
+        "alt": "Fachada de Niebla Alta al anochecer (imagen ilustrativa)",
+        "fidelity": "ilustrativa",
+        "width": 1600,
+        "height": 893,
+        "tier": "premium"
+      },
+      {
+        "id": "render-exterior-1",
+        "kind": "photo",
+        "src": "media/renders/fachada-dia.jpg",
+        "alt": "Fachada de Niebla Alta en la tarde (imagen ilustrativa)",
+        "fidelity": "ilustrativa",
+        "width": 1600,
+        "height": 1000
+      },
+      {
+        "id": "render-exterior-2",
+        "kind": "photo",
+        "src": "media/renders/fachada-noche.jpg",
+        "alt": "Fachada de Niebla Alta de noche (imagen ilustrativa)",
+        "fidelity": "ilustrativa",
+        "width": 1600,
+        "height": 1000
+      },
+      {
+        "id": "render-exterior-3",
+        "kind": "photo",
+        "src": "media/renders/piso-6.jpg",
+        "alt": "Piso 6 abierto, con la planta amoblada (imagen ilustrativa)",
+        "fidelity": "ilustrativa",
+        "width": 1600,
+        "height": 1000
+      }
+    ],
+    "pois": [
+      {
+        "id": "lobby",
+        "name": "Lobby",
+        "levelId": "1",
+        "description": "Recepción de 7 a. m. a 11 p. m. y entrega de llaves a cualquier hora con código.",
+        "position": [
+          9,
+          1.5,
+          14.5
+        ],
+        "media": [
+          {
+            "id": "premium-lobby",
+            "kind": "photo",
+            "src": "media/premium/lobby.webp",
+            "alt": "Lobby de Niebla Alta (imagen ilustrativa)",
+            "fidelity": "ilustrativa",
+            "width": 1600,
+            "height": 893,
+            "tier": "premium"
+          },
+          {
+            "id": "pois-lobby-1",
+            "kind": "photo",
+            "src": "media/pois/lobby-amplia.svg",
+            "alt": "Lobby: vista general (imagen ilustrativa)",
+            "fidelity": "ilustrativa",
+            "width": 1600,
+            "height": 1067
+          },
+          {
+            "id": "pois-lobby-2",
+            "kind": "photo",
+            "src": "media/pois/lobby-detalle.svg",
+            "alt": "Lobby: detalle (imagen ilustrativa)",
+            "fidelity": "ilustrativa",
+            "width": 1600,
+            "height": 1067
+          }
+        ]
+      },
+      {
+        "id": "cowork",
+        "name": "Cowork",
+        "levelId": "1",
+        "description": "Mesas compartidas, dos cabinas para llamadas y café de filtrado durante el día.",
+        "position": [
+          15,
+          1.5,
+          7
+        ],
+        "media": [
+          {
+            "id": "premium-cowork",
+            "kind": "photo",
+            "src": "media/premium/cowork.webp",
+            "alt": "Cowork de Niebla Alta (imagen ilustrativa)",
+            "fidelity": "ilustrativa",
+            "width": 1600,
+            "height": 893,
+            "tier": "premium"
+          },
+          {
+            "id": "pois-cowork-1",
+            "kind": "photo",
+            "src": "media/pois/cowork-amplia.svg",
+            "alt": "Cowork: vista general (imagen ilustrativa)",
+            "fidelity": "ilustrativa",
+            "width": 1600,
+            "height": 1067
+          },
+          {
+            "id": "pois-cowork-2",
+            "kind": "photo",
+            "src": "media/pois/cowork-detalle.svg",
+            "alt": "Cowork: detalle (imagen ilustrativa)",
+            "fidelity": "ilustrativa",
+            "width": 1600,
+            "height": 1067
+          }
+        ]
+      },
+      {
+        "id": "terraza",
+        "name": "Terraza",
+        "levelId": "6",
+        "description": "Terraza común en la cubierta, sobre el piso 6. Abierta de 7 a. m. a 10 p. m.",
+        "position": [
+          5,
+          19,
+          4
+        ],
+        "media": [
+          {
+            "id": "premium-terraza",
+            "kind": "photo",
+            "src": "media/premium/terraza-piso-6.webp",
+            "alt": "Terraza de Niebla Alta (imagen ilustrativa)",
+            "fidelity": "ilustrativa",
+            "width": 1600,
+            "height": 893,
+            "tier": "premium"
+          },
+          {
+            "id": "pois-terraza-1",
+            "kind": "photo",
+            "src": "media/pois/terraza-amplia.svg",
+            "alt": "Terraza común: vista general (imagen ilustrativa)",
+            "fidelity": "ilustrativa",
+            "width": 1600,
+            "height": 1067
+          },
+          {
+            "id": "pois-terraza-2",
+            "kind": "photo",
+            "src": "media/pois/terraza-detalle.svg",
+            "alt": "Terraza común: detalle (imagen ilustrativa)",
+            "fidelity": "ilustrativa",
+            "width": 1600,
+            "height": 1067
+          }
+        ],
+        "viewpoints": [
+          {
+            "id": "cerros",
+            "name": "Mirador a los cerros",
+            "position": [
+              9,
+              20.6,
+              1.4
+            ],
+            "yaw": -1.5708
+          },
+          {
+            "id": "ciudad",
+            "name": "Vista a la ciudad",
+            "position": [
+              9,
+              20.6,
+              12.6
+            ],
+            "yaw": 1.5708
+          },
+          {
+            "id": "occidente",
+            "name": "Atardecer al occidente",
+            "position": [
+              16.4,
+              20.6,
+              7
+            ],
+            "yaw": 0
+          }
+        ]
+      }
+    ],
+    "cover": []
+  },
+  "info": {
+    "address": "A dos cuadras de la Circunvalar, entre la Zona G y Quinta Camacho.",
+    "nearby": [
+      {
+        "name": "Zona G y sus restaurantes",
+        "time": "8 min a pie"
+      },
+      {
+        "name": "Quinta Camacho",
+        "time": "12 min a pie"
+      },
+      {
+        "name": "Parque de la 93",
+        "time": "15 min en carro"
+      },
+      {
+        "name": "Aeropuerto El Dorado",
+        "time": "40 min en carro"
+      }
+    ],
+    "checkIn": "3:00 p. m.",
+    "checkOut": "12:00 m.",
+    "amenities": [
+      "Wifi de fibra en todo el edificio",
+      "Cocina equipada en cada unidad",
+      "Recepción de 7 a. m. a 11 p. m.",
+      "Entrada con código las 24 horas",
+      "Cowork con cabinas para llamadas",
+      "Terraza común en la cubierta",
+      "Lavandería por encargo",
+      "Aseo diario o a pedido"
+    ],
+    "policies": [
+      "Estadías desde una noche, con tarifa especial por semana y por mes.",
+      "Cancelación sin costo hasta 48 horas antes de la llegada.",
+      "Mascotas pequeñas con aviso previo.",
+      "No se fuma dentro del edificio ni en las terrazas."
+    ],
+    "faq": [
+      {
+        "q": "¿Puedo elegir la habitación exacta?",
+        "a": "Sí. En el recorrido ves cada piso y cada habitación, con su vista y su precio. Al reservar, el mensaje ya dice cuál elegiste."
+      },
+      {
+        "q": "¿Cómo reservo?",
+        "a": "Por WhatsApp, directo con el hotel. Respondemos con la disponibilidad y el valor total de la estadía."
+      },
+      {
+        "q": "¿Tienen parqueadero?",
+        "a": "No dentro del edificio. Hay un parqueadero en convenio a una cuadra, con tarifa por noche."
+      },
+      {
+        "q": "¿Sirve para quedarse a trabajar?",
+        "a": "Sí. Todas las unidades tienen escritorio o mesa junto a la ventana, y el cowork del primer piso tiene cabinas para llamadas."
+      }
+    ],
+    "direct": [
+      "Eliges tu habitación exacta",
+      "Sin comisión de intermediarios",
+      "Respuesta por WhatsApp en minutos"
+    ]
+  },
+  "levels": [
+    {
+      "id": "1",
+      "name": "Piso 1",
+      "kind": "piso",
+      "order": 1,
+      "plan": "plans/piso-1.svg",
+      "realista": "media/realista/planta-1.glb"
+    },
+    {
+      "id": "2",
+      "name": "Piso 2",
+      "kind": "piso",
+      "order": 2,
+      "plan": "plans/piso-2.svg",
+      "realista": "media/realista/planta-2.glb"
+    }
+  ],
+  "categories": [
+    {
+      "id": "estudio",
+      "name": "Estudio",
+      "tagline": "Todo a mano, en un solo ambiente.",
+      "highlights": [
+        "Cama queen",
+        "Cocineta equipada",
+        "Escritorio frente a la ventana"
+      ]
+    }
+  ],
+  "units": [
+    {
+      "id": "201",
+      "name": "Estudio 201",
+      "categoryId": "estudio",
+      "levelId": "2",
+      "capacity": 2,
+      "beds": "1 cama queen",
+      "areaM2": 32,
+      "basePriceCOP": 280000,
+      "view": "Hacia la calle, con árboles al frente.",
+      "plan": "plans/estudio-201.svg",
+      "exterior": [
+        {
+          "facade": 0,
+          "windows": [
+            0,
+            1
+          ]
+        },
+        {
+          "facade": 3,
+          "windows": [
+            3,
+            4
+          ]
+        }
+      ],
+      "spaces": [
+        {
+          "id": "descanso",
+          "name": "Zona de descanso",
+          "type": "dormitorio",
+          "areaM2": 8,
+          "description": "La cama queda contra el muro interior, lejos de la calle. Cortinas blackout en toda la ventana.",
+          "features": [
+            "Cama queen",
+            "Cortinas blackout",
+            "Clóset con espejo",
+            "Lámparas de lectura"
+          ],
+          "media": [
+            {
+              "id": "pano-201-descanso",
+              "kind": "pano360",
+              "src": "media/fotos/estudio-201/descanso-360.jpg",
+              "alt": "Zona de descanso en 360° (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 2048,
+              "height": 1024,
+              "yaw": 2.3289,
+              "hotspots": [
+                {
+                  "id": "a-sala",
+                  "yaw": 0,
+                  "pitch": -0.12,
+                  "label": "Sala",
+                  "target": "sala"
+                },
+                {
+                  "id": "a-cocina",
+                  "yaw": 0.838,
+                  "pitch": -0.12,
+                  "label": "Cocineta y comedor",
+                  "target": "cocina"
+                },
+                {
+                  "id": "a-bano",
+                  "yaw": 1.7532,
+                  "pitch": -0.12,
+                  "label": "Baño",
+                  "target": "bano"
+                }
+              ]
+            },
+            {
+              "id": "premium-201-descanso",
+              "kind": "photo",
+              "src": "media/premium/201-descanso.webp",
+              "alt": "Zona de descanso de Estudio 201 (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 893,
+              "tier": "premium"
+            },
+            {
+              "id": "render-201-descanso",
+              "kind": "photo",
+              "src": "media/renders/201-descanso.jpg",
+              "alt": "Zona de descanso de Estudio 201, vista desde adentro (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            },
+            {
+              "id": "foto-201-descanso-amplia",
+              "kind": "photo",
+              "src": "media/fotos/estudio-201/descanso-amplia.jpg",
+              "alt": "Zona de descanso: vista general (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            },
+            {
+              "id": "foto-201-descanso-detalle",
+              "kind": "photo",
+              "src": "media/fotos/estudio-201/descanso-detalle.jpg",
+              "alt": "Zona de descanso: detalle (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            }
+          ]
+        },
+        {
+          "id": "sala",
+          "name": "Sala",
+          "type": "sala",
+          "areaM2": 8,
+          "description": "Sofá, mesa baja y un escritorio frente a la ventana para trabajar con luz natural.",
+          "features": [
+            "Sofá de tres puestos",
+            "Escritorio con silla de oficina",
+            "Smart TV de 43\"",
+            "Wifi de 300 Mbps"
+          ],
+          "media": [
+            {
+              "id": "pano-201-sala",
+              "kind": "pano360",
+              "src": "media/fotos/estudio-201/sala-360.jpg",
+              "alt": "Sala en 360° (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 2048,
+              "height": 1024,
+              "yaw": -2.3836,
+              "hotspots": [
+                {
+                  "id": "a-descanso",
+                  "yaw": 3.1416,
+                  "pitch": -0.12,
+                  "label": "Zona de descanso",
+                  "target": "descanso"
+                },
+                {
+                  "id": "a-cocina",
+                  "yaw": 1.7295,
+                  "pitch": -0.12,
+                  "label": "Cocineta y comedor",
+                  "target": "cocina"
+                },
+                {
+                  "id": "a-bano",
+                  "yaw": 2.4524,
+                  "pitch": -0.12,
+                  "label": "Baño",
+                  "target": "bano"
+                }
+              ]
+            },
+            {
+              "id": "premium-201-sala",
+              "kind": "photo",
+              "src": "media/premium/201-sala.webp",
+              "alt": "Sala de Estudio 201 (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 893,
+              "tier": "premium"
+            },
+            {
+              "id": "render-201-sala",
+              "kind": "photo",
+              "src": "media/renders/201-sala.jpg",
+              "alt": "Sala de Estudio 201, vista desde adentro (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            },
+            {
+              "id": "foto-201-sala-amplia",
+              "kind": "photo",
+              "src": "media/fotos/estudio-201/sala-amplia.jpg",
+              "alt": "Sala: vista general (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            },
+            {
+              "id": "foto-201-sala-detalle",
+              "kind": "photo",
+              "src": "media/fotos/estudio-201/sala-detalle.jpg",
+              "alt": "Sala: detalle (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            }
+          ]
+        },
+        {
+          "id": "cocina",
+          "name": "Cocineta y comedor",
+          "type": "cocina",
+          "areaM2": 7,
+          "description": "Cocineta lineal con lo necesario para quedarse varios días, y mesa para dos.",
+          "features": [
+            "Estufa de inducción de dos puestos",
+            "Nevera",
+            "Microondas",
+            "Cafetera de goteo",
+            "Mesa para dos"
+          ],
+          "media": [
+            {
+              "id": "pano-201-cocina",
+              "kind": "pano360",
+              "src": "media/fotos/estudio-201/cocina-360.jpg",
+              "alt": "Cocineta y comedor en 360° (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 2048,
+              "height": 1024,
+              "yaw": -3.0712,
+              "hotspots": [
+                {
+                  "id": "a-descanso",
+                  "yaw": -2.3036,
+                  "pitch": -0.12,
+                  "label": "Zona de descanso",
+                  "target": "descanso"
+                },
+                {
+                  "id": "a-sala",
+                  "yaw": -1.4121,
+                  "pitch": -0.12,
+                  "label": "Sala",
+                  "target": "sala"
+                },
+                {
+                  "id": "a-bano",
+                  "yaw": 3.1141,
+                  "pitch": -0.12,
+                  "label": "Baño",
+                  "target": "bano"
+                }
+              ]
+            },
+            {
+              "id": "premium-201-cocina",
+              "kind": "photo",
+              "src": "media/premium/201-cocina.webp",
+              "alt": "Cocina de Estudio 201 (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 893,
+              "tier": "premium"
+            },
+            {
+              "id": "render-201-cocina",
+              "kind": "photo",
+              "src": "media/renders/201-cocina.jpg",
+              "alt": "Cocineta y comedor de Estudio 201, vista desde adentro (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            },
+            {
+              "id": "foto-201-cocina-amplia",
+              "kind": "photo",
+              "src": "media/fotos/estudio-201/cocina-amplia.jpg",
+              "alt": "Cocineta y comedor: vista general (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            },
+            {
+              "id": "foto-201-cocina-detalle",
+              "kind": "photo",
+              "src": "media/fotos/estudio-201/cocina-detalle.jpg",
+              "alt": "Cocineta y comedor: detalle (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            }
+          ]
+        },
+        {
+          "id": "bano",
+          "name": "Baño",
+          "type": "bano",
+          "areaM2": 3,
+          "description": "Ducha con división en vidrio y agua caliente a gas.",
+          "features": [
+            "Ducha con división en vidrio",
+            "Toallas y amenities",
+            "Secador de pelo"
+          ],
+          "media": [
+            {
+              "id": "pano-201-bano",
+              "kind": "pano360",
+              "src": "media/fotos/estudio-201/bano-360.jpg",
+              "alt": "Baño en 360° (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 2048,
+              "height": 1024,
+              "yaw": -2.8402,
+              "hotspots": [
+                {
+                  "id": "a-descanso",
+                  "yaw": -1.3884,
+                  "pitch": -0.12,
+                  "label": "Zona de descanso",
+                  "target": "descanso"
+                },
+                {
+                  "id": "a-sala",
+                  "yaw": -0.6892,
+                  "pitch": -0.12,
+                  "label": "Sala",
+                  "target": "sala"
+                },
+                {
+                  "id": "a-cocina",
+                  "yaw": -0.0275,
+                  "pitch": -0.12,
+                  "label": "Cocineta y comedor",
+                  "target": "cocina"
+                }
+              ]
+            },
+            {
+              "id": "premium-201-bano",
+              "kind": "photo",
+              "src": "media/premium/201-bano.webp",
+              "alt": "Baño de Estudio 201 (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 893,
+              "tier": "premium"
+            },
+            {
+              "id": "render-201-bano",
+              "kind": "photo",
+              "src": "media/renders/201-bano.jpg",
+              "alt": "Baño de Estudio 201, vista desde adentro (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            },
+            {
+              "id": "foto-201-bano-amplia",
+              "kind": "photo",
+              "src": "media/fotos/estudio-201/bano-amplia.jpg",
+              "alt": "Baño: vista general (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            },
+            {
+              "id": "foto-201-bano-detalle",
+              "kind": "photo",
+              "src": "media/fotos/estudio-201/bano-detalle.jpg",
+              "alt": "Baño: detalle (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            }
+          ]
+        }
+      ],
+      "realista": "media/realista/estudio-201.glb"
+    }
+  ]
+}
