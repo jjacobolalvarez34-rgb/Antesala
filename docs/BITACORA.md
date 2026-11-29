@@ -65,6 +65,22 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
   - ventanas del piso encendidas al pasar;
   - menos texto en la portada Noche;
   - gimnasios como decisión abierta 17.
+- **Noche del 28:**
+  - precios nuevos publicados (Esencial $1 M + $100 mil por espacio, Inmersivo desde $6,5 M, Premium a la medida, piloto fundador) y pago 50/50;
+  - "Mamut Herd" sin S.A.S.;
+  - Akuare oculto de la página principal;
+  - análisis estadístico "próximamente";
+  - fotos primero al entrar a un espacio;
+  - "Las suites" fuera del título;
+  - revelado sin huecos;
+  - paso de la reserva sin el rectángulo gris;
+  - sin puntos de lugares comunes sobre el edificio y letreros más sobrios;
+  - JS inicial otra vez bajo el presupuesto (175 KB; había subido a 236 por Motion);
+  - fps en celular simulado: 39–40 en Niebla y Cénit Premium;
+  - sin desbordes a 390 y 360 px;
+  - `replicar/` con la guía para gimnasios.
+
+  **Problema:** el paso de subir la foto a Higgsfield quedó esperando (permiso o URL vencida) y frenó la noche; la portada de Cénit con IA no se hizo.
 - **Agente productor:** `docs/PRODUCCION.md` y `.claude/agents/productor.md`, el proceso para producir un lugar nuevo (hotel, gimnasio, coworking…) con o sin información.
 
 **Decisiones**
