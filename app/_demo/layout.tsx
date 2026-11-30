@@ -249,6 +249,7 @@ export async function HotelLayout({ children, params }: DemoLayoutProps, lang: L
           upper={tokens.look?.title === 'mayusculas'}
           offer={hotel.offer}
           guided={!!(await loadGuided(hotel.slug))}
+          summary={summary}
         />
         <div className="relative z-10 flex-1">{children}</div>
         <BookingBar data={summary} />

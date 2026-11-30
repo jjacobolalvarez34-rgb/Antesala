@@ -8,6 +8,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useLang } from '@/components/i18n/Lang';
 import { formatCOP, offerTexts } from '@/lib/hotel';
 import { routesFor, t as tr, type Lang } from '@/lib/i18n';
+import { useTour } from '@/lib/store';
 import type { routes } from '@/lib/routes';
 import type { Offer } from '@/lib/types';
 import { cn } from '@/lib/utils';
@@ -145,6 +146,35 @@ export function BookingBar({ data }: { data: BookingSummary }) {
   return <Bar data={data} stage={resolveStage(data, segments, lang)} inScene={inScene} noReserve={noReserve} />;
 }
 
+/**
+ * La flecha de volver, arriba a la izquierda junto al nombre del hotel (antes iba en la barra de
+ * abajo; un comentario que le hicieron a Jacobo, 2026-11-30: "quedaría mejor arriba"). Así la
+ * barra de abajo es solo para reservar. La vista guiada tiene sus propios controles.
+ */
+export function BackLink({ data, className }: { data: BookingSummary; className?: string }) {
+  const segments = useSelectedLayoutSegments();
+  const lang = useLang();
+  const ficha = useTour((s) => s.ficha);
+  if (segments[0] === 'panel' || segments[0] === 'guiada') return null;
+  let { back, backLabel } = resolveStage(data, segments, lang);
+  // desde la portada (modo ficha), la habitación vuelve a los tipos de habitación, no al piso en 3D
+  if (ficha && segments[0] === 'unidad' && !segments[2]) {
+    back = `${routesFor(lang).hotel(data.slug)}#habitaciones` as typeof back;
+    backLabel = tr(lang, 'Volver a las habitaciones');
+  }
+  if (!back) return null;
+  return (
+    <Link
+      href={back}
+      aria-label={backLabel}
+      title={backLabel}
+      className={cn('grid size-11 shrink-0 place-items-center rounded-full transition-colors', className)}
+    >
+      <ArrowLeft aria-hidden className="size-5" strokeWidth={1.5} />
+    </Link>
+  );
+}
+
 function GuidedBar({ data }: { data: BookingSummary }) {
   const q = useSearchParams();
   const lang = useLang();
@@ -152,7 +182,7 @@ function GuidedBar({ data }: { data: BookingSummary }) {
   const unit = u ? data.units.find((x) => x.id === u) : undefined;
   const piso = q.get('piso') ?? unit?.levelId ?? null;
   if (!unit || unit.levelId !== piso) return null;
-  return <Bar key="guiada" data={data} stage={guidedStage(data, piso, unit.id, lang)} inScene enter />;
+  return <Bar key="guiada" data={data} stage={guidedStage(data, piso, unit.id, lang)} inScene enter showBack />;
 }
 
 /** En la vista guiada, la barra sigue a lo que se ve; volver sube un paso dentro de la misma vista. */
@@ -188,6 +218,7 @@ function Bar({
   inScene,
   enter = false,
   noReserve = false,
+  showBack = false,
 }: {
   data: BookingSummary;
   stage: Stage;
@@ -195,6 +226,8 @@ function Bar({
   enter?: boolean;
   /** sin el botón de reservar (edificio y piso del recorrido libre) */
   noReserve?: boolean;
+  /** la flecha de volver en la barra (solo la vista guiada; en el resto va arriba: BackLink) */
+  showBack?: boolean;
 }) {
   const lang = useLang();
   const o = offerTexts(data.offer, lang);
@@ -212,7 +245,7 @@ function Bar({
       )}
     >
       <nav aria-label={tr(lang, 'Reserva')} className="mx-auto flex h-[var(--booking-bar-h)] max-w-3xl items-center gap-3 px-3 md:px-3">
-        {stage.back ? (
+        {showBack && stage.back ? (
           <Link
             href={stage.back}
             aria-label={stage.backLabel}

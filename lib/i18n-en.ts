@@ -61,6 +61,7 @@ export const EN: Record<string, string> = {
   'Explorar el terreno': 'Explore the grounds',
   'Explorar el edificio': 'Explore the building',
   'Volver a la entrada': 'Back to the entrance',
+  'Volver a las habitaciones': 'Back to the rooms',
   'Comparar categorías': 'Compare room types',
   'Volver a pisos y unidades': 'Back to floors and rooms',
   'Ver la {x}, {libre}': 'See {x}, {libre}',

@@ -5,6 +5,7 @@ import { useSelectedLayoutSegments } from 'next/navigation';
 import { Move3d } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
+import { BackLink, type BookingSummary } from '@/components/booking/BookingBar';
 import { ReserveButton } from '@/components/booking/ReserveSheet';
 import { ModeSwitch, TourButton } from '@/components/hotel/TourChooser';
 import { useRoutes, useT } from '@/components/i18n/Lang';
@@ -36,7 +37,10 @@ export function HotelHeader({
   listLabel = 'Pisos y unidades',
   upper = false,
   guided = false,
+  summary,
 }: {
+  /** para la flecha de volver (la misma lógica de etapas que la barra de reserva) */
+  summary: BookingSummary;
   /** el hotel tiene vista guiada (D-095): "Recorrido 3D" pregunta el modo y el 3D lleva el selector */
   guided?: boolean;
   /** el nombre en mayúsculas espaciadas (identidad del hotel, D-086) */
@@ -67,13 +71,16 @@ export function HotelHeader({
     // con el 3D encendido (data-scene) va en pastillas oscuras sobre la escena; sin 3D, normal
     return (
       <header data-hotel-header className="relative z-20 mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-5 pt-4 scene:pointer-events-auto scene:text-bone md:px-10 md:pt-6">
-        <Link
-          href={routes.hotel(slug)}
-          className="group flex min-h-11 flex-col justify-center scene:glass-dark scene:rounded-2xl scene:px-4 scene:py-1.5"
-        >
-          <span className="font-display text-[1.375rem] leading-none tracking-tight">{name}</span>
-          <span className="mt-1 hidden text-xs tracking-[0.14em] text-muted-foreground uppercase scene:text-bone/70 sm:block">{place}</span>
-        </Link>
+        <div className="flex min-w-0 items-center gap-2">
+          <BackLink data={summary} className="-ml-2 hover:bg-card scene:ml-0 scene:glass-dark scene:hover:bg-ink" />
+          <Link
+            href={routes.hotel(slug)}
+            className="group flex min-h-11 min-w-0 flex-col justify-center scene:glass-dark scene:rounded-2xl scene:px-4 scene:py-1.5"
+          >
+            <span className="truncate font-display text-[1.375rem] leading-none tracking-tight">{name}</span>
+            <span className="mt-1 hidden text-xs tracking-[0.14em] text-muted-foreground uppercase scene:text-bone/70 sm:block">{place}</span>
+          </Link>
+        </div>
         <div className="flex items-center gap-2">
           {/* modo libre ⇄ guiado, en el mismo lugar (D-097) */}
           {guided ? (
@@ -106,6 +113,7 @@ export function HotelHeader({
       )}
     >
       <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center gap-6 px-5 md:px-10">
+        <BackLink data={summary} className="-mr-4 -ml-2 text-bone hover:bg-bone/10" />
         <Link href={routes.hotel(slug)} className="flex min-h-11 flex-col justify-center">
           <span className={upper ? 'font-display text-[1.125rem] leading-none tracking-[0.2em] uppercase' : 'font-display text-[1.5rem] leading-none tracking-tight'}>{name}</span>
           <span className={cn('mt-1 text-[0.625rem] tracking-[0.22em] uppercase', over ? 'text-bone/75' : 'text-bone/55')}>{place}</span>
