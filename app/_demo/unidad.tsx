@@ -10,7 +10,7 @@ import { ArrowRight, Check, Eye } from 'lucide-react';
 import { Breadcrumbs } from '@/components/hotel/Breadcrumbs';
 import { ExactUnitPicker } from '@/components/hotel/ExactUnitPicker';
 import { UnitSheet } from '@/components/hotel/UnitSheet';
-import { View3dButton } from '@/components/hotel/View3dButton';
+import { PlanOr3d } from '@/components/hotel/PlanOr3d';
 import { Facts } from '@/components/hotel/Facts';
 import { OccupiedNotice } from '@/components/hotel/OccupiedNotice';
 import { WhatsAppButton } from '@/components/booking/WhatsAppButton';
@@ -78,21 +78,29 @@ export async function UnidadPage({ params }: DemoProps<{ hotel: string; unidad: 
                   </h2>
                   <p className="text-sm text-muted-foreground">{tr('Toca un espacio para verlo')}</p>
                 </div>
-                <View3dButton className="mt-3" />
-                <div className="mt-3 rounded-3xl border border-border bg-secondary p-4 sm:p-8">
-                  <PlanSvg
-                    geometry={geometry}
-                    spaces={unit.spaces.map((s) => ({
-                      id: s.id,
-                      name: s.name,
-                      areaM2: s.areaM2,
-                      href: routes.espacio(hotel.slug, unit.id, s.id),
-                      outdoor: s.type === 'balcon' || s.type === 'terraza',
-                    }))}
-                    title={tr('Plano de {x}, {a}', { x: unit.name, a: formatArea(unit.areaM2) })}
-                    className="mx-auto max-w-xl"
-                  />
-                </div>
+                <PlanOr3d
+                  room={{
+                    plan: geometry,
+                    spaces: unit.spaces.map((s) => ({ id: s.id, name: s.name, type: s.type })),
+                    realista: unit.realista ? mediaUrl(hotel.slug, unit.realista) : undefined,
+                    hrefs: Object.fromEntries(unit.spaces.map((s) => [s.id, routes.espacio(hotel.slug, unit.id, s.id)])),
+                  }}
+                >
+                  <div className="mt-3 rounded-3xl border border-border bg-secondary p-4 sm:p-8">
+                    <PlanSvg
+                      geometry={geometry}
+                      spaces={unit.spaces.map((s) => ({
+                        id: s.id,
+                        name: s.name,
+                        areaM2: s.areaM2,
+                        href: routes.espacio(hotel.slug, unit.id, s.id),
+                        outdoor: s.type === 'balcon' || s.type === 'terraza',
+                      }))}
+                      title={tr('Plano de {x}, {a}', { x: unit.name, a: formatArea(unit.areaM2) })}
+                      className="mx-auto max-w-xl"
+                    />
+                  </div>
+                </PlanOr3d>
               </section>
             ) : null}
           </div>

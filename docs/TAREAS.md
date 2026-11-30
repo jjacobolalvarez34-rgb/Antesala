@@ -379,7 +379,7 @@ Medido en celular simulado (CPU 4× más lenta, 4G): Cénit Premium tarda 11 s e
 - [ ] Bajar el tiempo de ejecución del JS en celulares lentos (~4 s con CPU 4×): revisar qué componentes del cliente pueden ser de servidor
 
 ### En curso: maqueta de la habitación sola (2026-11-30, sin subir)
-- [ ] **"Ver en 3D" con solo la habitación** (paquete "solo habitaciones"): escrito pero **sin compilar ni subir** (se pausó a mitad del build). `components/scene/RoomViewer.tsx` es un lienzo propio con solo `UnitModel`, luz de estudio y giro. `components/hotel/PlanOr3d.tsx`, en la ficha, cambia el plano 2D por la maqueta; en el modo ficha suma "Ver en el edificio". Se borró `View3dButton.tsx`. Falta: build, budget, capturas a 390 y 1440, commit
+- [x] **"Ver en 3D" con solo la habitación** — hecho el 2026-11-30: `RoomViewer` (lienzo propio con solo `UnitModel`, en Premium la horneada) y `PlanOr3d` en la ficha; en el modo ficha suma "Ver en el edificio"
 - [ ] **Higgsfield sigue en la cuenta gratis** (5,25 créditos, revisado el 2026-11-30). Jacobo: en VS Code, `/mcp` → higgsfield → cerrar sesión y entrar con la cuenta de Prodigia. Sin eso no se generan la portada de Cénit ni las fotos de abajo
 
 ### Revisión antes de vender (2026-11-30, mandada por la conversación de estrategia)
