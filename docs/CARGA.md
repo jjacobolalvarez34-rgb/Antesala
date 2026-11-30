@@ -127,3 +127,21 @@ pnpm perf "/h/cenit/explorar?nivel=premium" "cenit premium"
 Da los segundos hasta que la escena se ve, los MB bajados, los fps y las tareas largas, más los 8 archivos más pesados. Para ver la memoria de video, abrir la demo en Chrome con `?debug` (pendiente) o mirar `renderer.info.memory` en la consola.
 
 Toda medición nueva se anota en la tabla de §1 con la fecha, para ver si mejoramos.
+
+## Revisión del 2026-11-29 (Jacobo: "en el gimnasio se demoró un chingo en cargar")
+
+Se mide con `pnpm carga [ruta…]` (celular de gama media, CPU 4 veces más lenta, 4G de ~13 Mb/s, sin caché; con `next start -p 3100`). En Git Bash, anteponer `MSYS_NO_PATHCONV=1` si se pasan rutas.
+
+| Página | Antes | Después |
+|---|---|---|
+| Principal de Antesala | FCP 3,3 s · LCP 6,1 s · quieta 6,8 s | FCP 2,2 s · LCP 4,4 s · quieta 4,7 s |
+| Vista guiada | planta pedida al tocar el piso, sin aviso | plantas precargadas también en el celular; con red lenta, la planta aparece en ~1,9 s |
+
+Qué se cambió:
+- **Intro de la página principal:** la cortina mostraba un azul vacío mientras bajaba el JS. Ahora muestra el nombre desde el primer cuadro, se retira sola a los 4 s (antes 9 s), va en versión corta si la página tardó en cargar y no sale con conexión lenta o ahorro de datos.
+- **Fuentes:** solo se precargan Cinzel e Inter. Antes eran seis familias en cada página, que competían con lo que se ve primero.
+- **Vista guiada:** las plantas se bajan en segundo plano al terminar la llegada, también en el celular (primero los pisos del medio; con ahorro de datos, no). Mientras una planta no ha llegado, se ve un cristal esmerilado con "Cargando el piso…".
+- **JS inicial:** sin Motion en las piezas que van en todas las páginas, y la vista guiada se baja aparte (175 KB de 180).
+
+Pendiente: el JS se tarda ~4 s en ejecutarse en un celular lento (CPU 4×). Bajarlo más es un trabajo aparte: revisar qué componentes del cliente se pueden volver de servidor.
+
