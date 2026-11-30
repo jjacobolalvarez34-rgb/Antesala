@@ -68,7 +68,13 @@ export function SpinPlan({
     return { w, h, left: (area.l + area.r) / 2 - ((x0 + x1) / 2) * w, top: (area.t + area.b) / 2 - ((y0 + y1) / 2) * h };
   }, [spin, area.l, area.t, area.r, area.b]);
 
-  const frame = spin.frames[((k % n) + n) % n]!;
+  const at = (i: number) => spin.frames[((i % n) + n) % n]!;
+  const base = Math.floor(k);
+  const mix = k - base;
+  const frame = at(Math.round(k));
+  // dos fotos vecinas, la de encima con la fracción del giro: el paso entre ángulos se ve continuo
+  const under = at(base);
+  const over = at(base + 1);
   const toPath = (poly: P2[]) => `M${poly.map(([x, y]) => `${(x * spin.w).toFixed(1)} ${(y * spin.h).toFixed(1)}`).join('L')}Z`;
 
   return (
@@ -80,22 +86,37 @@ export function SpinPlan({
       transition={{ duration: 0.45, ease: 'easeOut' }}
       onPointerDown={(e) => {
         drag.current = { x: e.clientX, k, moved: false };
-        (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
       }}
       onPointerMove={(e) => {
         const d = drag.current;
         if (!d) return;
         const dx = e.clientX - d.x;
-        if (Math.abs(dx) > 6) d.moved = true;
-        // ~28 px por ángulo: una vuelta completa en un arrastre largo
-        setK(d.k - Math.round(dx / 28));
+        // se captura el puntero solo al empezar a arrastrar: si se capturaba al tocar, el toque no
+        // llegaba a las habitaciones (Jacobo, 2026-11-29: "le doy y no pasa nada")
+        if (!d.moved && Math.abs(dx) > 6) {
+          d.moved = true;
+          (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+        }
+        if (!d.moved) return;
+        // ~32 px por ángulo, con fracción: entre dos fotos se mezclan (antes saltaba de una a otra)
+        setK(d.k - dx / 32);
       }}
       onPointerUp={() => {
+        const d = drag.current;
         drag.current = null;
+        // al soltar, se asienta en el ángulo más cercano (con los contornos de esa foto)
+        if (d?.moved) setK((v) => Math.round(v));
+      }}
+      onPointerCancel={() => {
+        drag.current = null;
+        setK((v) => Math.round(v));
       }}
     >
       <div className="absolute" style={{ left: box.left, top: box.top, width: box.w, height: box.h }}>
-        <img src={frame.img} alt="" draggable={false} className="absolute inset-0 size-full select-none" />
+        <img src={under.img} alt="" draggable={false} className="absolute inset-0 size-full select-none" />
+        {mix > 0.001 ? (
+          <img src={over.img} alt="" draggable={false} className="absolute inset-0 size-full select-none" style={{ opacity: mix }} />
+        ) : null}
         <svg viewBox={`0 0 ${spin.w} ${spin.h}`} preserveAspectRatio="none" className="absolute inset-0 size-full">
           {frame.spaces.map((s) => {
             const u = s.kind === 'unit' ? units[s.id] : undefined;
