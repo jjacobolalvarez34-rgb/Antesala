@@ -357,6 +357,7 @@ export const EN: Record<string, string> = {
   'Aún no hay fotos de este espacio.': 'No photos of this space yet.',
   'Recorrido guiado': 'Guided tour',
   // modos del recorrido (D-097)
+  'Cargando el piso…': 'Loading the floor…',
   'Alzado · {n} pisos': 'Elevation · {n} floors',
   'Elige tu habitación en la torre': 'Choose your room in the tower',
   'Cada piso y cada habitación, con su disponibilidad. Toca una para verla por dentro.': 'Every floor and every room, with its availability. Tap one to see inside.',

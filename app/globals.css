@@ -614,3 +614,14 @@ body:has([data-guided-view]) [data-hotel-header] {
   filter: brightness(1.04);
 }
 
+/* brillo que pasa sobre un cristal de carga (vista guiada) */
+.cristal-brillo {
+  background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / 0.45) 50%, transparent 70%);
+  background-size: 220% 100%;
+  animation: cristal-brillo 1.4s ease-in-out infinite;
+}
+@keyframes cristal-brillo {
+  from { background-position: 120% 0; }
+  to { background-position: -120% 0; }
+}
+

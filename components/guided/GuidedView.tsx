@@ -156,12 +156,15 @@ function DayNight({
   isNight,
   className,
   style,
+  onReady,
 }: {
   day?: string;
   night?: string;
   isNight: boolean;
   className?: string;
   style?: React.CSSProperties;
+  /** la imagen que se ve ya cargó */
+  onReady?: () => void;
 }) {
   return (
     <>
@@ -173,6 +176,10 @@ function DayNight({
         draggable={false}
         className={cn('absolute inset-0 size-full transition-opacity duration-700 ease-out select-none', night && isNight ? 'opacity-0' : 'opacity-100', className)}
         style={style}
+        ref={(el) => {
+          if (el?.complete && el.naturalWidth && !(night && isNight)) onReady?.();
+        }}
+        onLoad={() => !(night && isNight) && onReady?.()}
       />
       {night ? (
         <img
@@ -185,6 +192,10 @@ function DayNight({
             className,
           )}
           style={style}
+          ref={(el) => {
+            if (el?.complete && el.naturalWidth && isNight) onReady?.();
+          }}
+          onLoad={() => isNight && onReady?.()}
         />
       ) : null}
     </>
@@ -276,10 +287,18 @@ export function GuidedView({ data, offer }: { data: GuidedData; offer?: Offer })
   const [focus, setFocus] = useState<string | null>(levelId);
   if (levelId && levelId !== focus) setFocus(levelId);
 
-  // en escritorio, ya terminada la llegada, las plantas se bajan en tiempo ocioso
+  // ya terminada la llegada, las plantas se bajan en segundo plano, también en el celular (en el
+  // gimnasio, con red lenta, tocar un piso tardaba: la planta se pedía recién ahí, Jacobo 2026-11-29).
+  // Primero los pisos del medio, que son los que más se tocan. Con ahorro de datos, no.
   useEffect(() => {
-    if (intro !== 'done' || !chrome?.desktop) return;
-    const ids = data.levels.map((l) => l.id);
+    if (intro !== 'done' || !chrome) return;
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (conn?.saveData) return;
+    const mid = (data.levels.length - 1) / 2;
+    const ids = data.levels
+      .map((l, i) => ({ id: l.id, d: Math.abs(i - mid) }))
+      .sort((a, b) => a.d - b.d)
+      .map((x) => x.id);
     let i = 0;
     let handle = 0;
     const next = () => {
@@ -289,9 +308,9 @@ export function GuidedView({ data, offer }: { data: GuidedData; offer?: Offer })
         handle = window.setTimeout(next, 120);
       });
     };
-    handle = window.setTimeout(next, 1200);
+    handle = window.setTimeout(next, chrome.desktop ? 1200 : 400);
     return () => window.clearTimeout(handle);
-  }, [intro, chrome?.desktop, data.levels, floorImg]);
+  }, [intro, chrome, data.levels, floorImg]);
 
   if (!chrome || !orient) return <div data-guided-view className="fixed inset-0" style={{ background: data.sky }} />;
 
@@ -824,6 +843,8 @@ function Floor({
   const [hover, setHover] = useState<string | null>(null);
   const [poi, setPoi] = useState<string | null>(null);
   const [drawn, setDrawn] = useState(false);
+  // la planta ya llegó (por imagen): mientras no, un cristal con "Cargando el piso…"
+  const [planReadyFor, setPlanReady] = useState<string | null>(null);
   // la planta en 3D es opcional: por defecto la 2D, que es más liviana (Jacobo, 2026-11-27)
   const [spin3d, setSpin3d] = useState(false);
   const spinData = data.spin?.[level.id];
@@ -950,6 +971,21 @@ function Floor({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, scale: 0.9, rotate: 5, transition: { duration: 0.5, ease: EASE } }}
     >
+      {/* mientras la planta baja: un cristal esmerilado con un brillo que pasa (antes, el espacio vacío
+          parecía que no cargaba nada; Jacobo 2026-11-29, en el gimnasio) */}
+      {shot && planReadyFor !== shot.img && !spin3d ? (
+        <div
+          role="status"
+          className="pointer-events-none absolute z-[1] grid place-items-center overflow-hidden rounded-3xl border border-white/30 bg-white/25 shadow-[0_24px_60px_-30px_rgb(0_0_0/0.35)] backdrop-blur-xl"
+          style={{ left: area.l + (area.r - area.l) * 0.08, top: area.t + (area.b - area.t) * 0.12, width: (area.r - area.l) * 0.84, height: (area.b - area.t) * 0.7 }}
+        >
+          <span aria-hidden className="cristal-brillo absolute inset-0" />
+          <span className={cn('relative text-xs font-medium tracking-[0.2em] uppercase', night ? 'text-bone/80' : 'text-ink/60')}>
+            {tr('Cargando el piso…')}
+          </span>
+        </div>
+      ) : null}
+
       {/* la planta: entra girando y se asienta */}
       {spin3d && spinData ? (
         <SpinPlan
@@ -1003,7 +1039,7 @@ function Floor({
                   animate={{ x: target.x, y: target.y, scale: target.k }}
                   transition={spring}
                 >
-                  <DayNight day={shot.img} night={shot.night} isNight={night} />
+                  <DayNight day={shot.img} night={shot.night} isNight={night} onReady={() => setPlanReady(shot.img)} />
                   <svg viewBox={`0 0 ${shot.w} ${shot.h}`} preserveAspectRatio="none" className="absolute inset-0 size-full">
                     <defs>
                       {/* la luz cálida del 3D (Jacobo: "en el original es como un brillo"): fuerte al centro, se pierde en los bordes */}
