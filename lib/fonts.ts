@@ -12,6 +12,8 @@ export const instrumentSerif = Instrument_Serif({
   style: ['normal', 'italic'],
   variable: '--font-instrument-serif',
   display: 'swap',
+  // sin precarga: se precargaban seis familias en cada página y competían con lo que se ve primero
+  preload: false,
 });
 
 export const inter = Inter({
@@ -38,6 +40,8 @@ export const cormorant = Cormorant_Garamond({
   style: ['italic'],
   variable: '--font-cormorant',
   display: 'swap',
+  // sin precarga: se precargaban seis familias en cada página y competían con lo que se ve primero
+  preload: false,
 });
 
 export const jost = Jost({
@@ -45,6 +49,8 @@ export const jost = Jost({
   weight: ['400', '500'],
   variable: '--font-jost',
   display: 'swap',
+  // sin precarga: se precargaban seis familias en cada página y competían con lo que se ve primero
+  preload: false,
 });
 
 /**

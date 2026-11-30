@@ -19,7 +19,10 @@ const KEY = 'antesala:intro-web';
  * cortina azul noche tapa la página desde el primer cuadro (antes se veía la
  * página un instante y luego empezaba la intro).
  */
-export const INTRO_PREPAINT = `try{var f=new URLSearchParams(location.search).get('intro')==='1';if(f||!sessionStorage.getItem('${KEY}')){var d=document.createElement('div');d.id='intro-cortina';d.style.cssText='position:fixed;inset:0;z-index:99;background:#111b33;transition:opacity .5s;animation:intro-cortina .4s ease 9s forwards';document.documentElement.appendChild(d)}}catch(e){}`;
+// la cortina lleva el nombre desde el primer cuadro (antes era un azul vacío mientras bajaba el JS:
+// en 4G, varios segundos "sin cargar", Jacobo 2026-11-29). Con conexión lenta o ahorro de datos no
+// hay intro: se marca vista y la página entra directo. Si el JS no llega, se retira sola a los 4 s
+export const INTRO_PREPAINT = `try{var f=new URLSearchParams(location.search).get('intro')==='1';var c=navigator.connection;var slow=c&&(c.saveData||/2g|3g/.test(c.effectiveType||''));if(slow&&!f){sessionStorage.setItem('${KEY}','1')}else if(f||!sessionStorage.getItem('${KEY}')){var d=document.createElement('div');d.id='intro-cortina';d.style.cssText='position:fixed;inset:0;z-index:99;background:#111b33;display:grid;place-items:center;color:#e9dcc4;font:500 13px/1 serif;letter-spacing:.5em;transition:opacity .5s;animation:intro-cortina .4s ease 4s forwards';d.textContent='ANTESALA';document.documentElement.appendChild(d)}}catch(e){}`;
 
 /** quita la cortina de antes de pintar (fuera de React: así la hidratación no la borra antes de tiempo) */
 const dropCurtain = () => {
@@ -65,8 +68,9 @@ export function Intro() {
     if (!el || !svg) return;
     // D-067: la intro se ve completa aunque el sistema pida movimiento reducido
     const RM = false;
-    // 1,7 veces más lenta que la primera versión: la gente decía que no alcanzaba a verla
-    const S = 1.7;
+    // 1,7 veces más lenta que la primera versión: la gente decía que no alcanzaba a verla. Pero si
+    // la página tardó en cargar (celular lento, 4G), la versión corta: ya se esperó bastante
+    const S = performance.now() > 1800 ? 0.8 : 1.7;
     const parts = Array.from(svg.querySelectorAll('path'));
     const slit = svg.querySelector('rect');
     const left = parts.filter((_, i) => i % 2 === 0);
