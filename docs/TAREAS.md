@@ -377,6 +377,30 @@ Medido en celular simulado (CPU 4× más lenta, 4G): Cénit Premium tarda 11 s e
 - [ ] **La portada de Antesala se ve "corrida" en el navegador de Instagram** (Jacobo, 2026-11-30): no se reproduce simulando Instagram en iPhone ni en Android. Falta un pantallazo y el modelo del celular. Sospecha: letra grande del sistema en Android
 - [ ] **"Ver en 3D" desde la ficha**: revisar en un celular real el encuadre de llegada a la habitación (en la captura sin GPU quedó lejos, con los nombres montados)
 - [ ] Bajar el tiempo de ejecución del JS en celulares lentos (~4 s con CPU 4×): revisar qué componentes del cliente pueden ser de servidor
+
+### En curso: maqueta de la habitación sola (2026-11-30, sin subir)
+- [ ] **"Ver en 3D" con solo la habitación** (paquete "solo habitaciones"): escrito pero **sin compilar ni subir** (se pausó a mitad del build). `components/scene/RoomViewer.tsx` es un lienzo propio con solo `UnitModel`, luz de estudio y giro. `components/hotel/PlanOr3d.tsx`, en la ficha, cambia el plano 2D por la maqueta; en el modo ficha suma "Ver en el edificio". Se borró `View3dButton.tsx`. Falta: build, budget, capturas a 390 y 1440, commit
+- [ ] **Higgsfield sigue en la cuenta gratis** (5,25 créditos, revisado el 2026-11-30). Jacobo: en VS Code, `/mcp` → higgsfield → cerrar sesión y entrar con la cuenta de Prodigia. Sin eso no se generan la portada de Cénit ni las fotos de abajo
+
+### Revisión antes de vender (2026-11-30, mandada por la conversación de estrategia)
+Bloque A, lo que se ve en una reunión:
+- [ ] **Calidad pareja entre demos:** Cénit (ciudad de bloques blancos; la habitación de $980.000 es una silla con una matera) y Frailejón (cabañas y árboles de videojuego) se ven de juguete al lado de Niebla Alta. Fotos con Higgsfield (bloqueado por la cuenta, ver arriba): Cénit (portada de la torre en bruma, una por categoría, spa y terraza); Frailejón (valle con los refugios, interior de cada refugio, fogata). Mismo estilo que Niebla, `fidelity: "ilustrativa"`, y **cada foto revisada contra el plano y el 3D** (regla 9: una foto que no cuadra con el plano resta más de lo que suma)
+- [ ] **Página principal:** Niebla Alta como demo principal (tarjeta grande o primera y destacada); Cénit y Frailejón como "Más ejemplos". Se puede hacer ya, sin Higgsfield
+- [ ] **La vista guiada se congela:** en `/h/niebla-alta/guiada?piso=5&u=502`, al tocar un espacio en el plano, la página se bloqueó ~25 s y después el navegador dejó de responder. Revisar qué carga (fotos, 360°, modelos); cargar solo lo del espacio abierto, con imágenes del tamaño justo, y el 360° solo al tocar "Mirar en 360°". Medir con CPU 4× y 4G a 390 px: ninguna acción debe bloquear más de 1 s. Lo mismo en Cénit y Frailejón
+- [ ] **Frailejón:** en el menú, "El edificio" → "El terreno". Revisar que ningún texto de glamping diga edificio, piso o torre
+- [ ] **Principal, paso 6 (La reserva):** al llegar se ve un instante un rectángulo gris vacío antes de la tarjeta de la Suite 502
+- [ ] **Principal, Demos:** la tarjeta "Su hotel aquí" queda sola en una fila con dos tercios vacíos (ya se había arreglado una vez: revisar si volvió con el cambio de Akuare oculto). Franja a todo el ancho o la misma cuadrícula sin huecos
+- [ ] **Guiada de Niebla Alta:** el título "NIEBLA ALTA" se monta sobre el edificio (moverlo o achicarlo); "Ver la llegada otra vez" tapa la entrada del edificio (llevarlo a una esquina)
+- [ ] **Guiada, lista de habitaciones del piso:** en pantallas bajas (1366×590 útiles) se corta y la última no se ve. Scroll propio visible o más compacta
+- [ ] **Celular:** la principal y las tres demos (guiada, libre y lista) a 390×844 y 360×780: nada se sale, botones tocables, nada se congela
+
+Bloque B, medir:
+- [ ] **Analítica por hotel** (la mensualidad promete "analítica básica"; hoy dice "Próximamente"). Eventos sin datos personales: visita, entra al recorrido (guiado o libre), piso, habitación, espacio, 360°, Reservar, WhatsApp o motor; con hotel, habitación, fecha y celular/computador. Panel privado por hotel (enlace secreto): visitas por día, habitaciones más vistas, clics en Reservar a 7 y 30 días. **Decidir antes (Jacobo):** no hay Supabase todavía (es Fase 1), y los eventos propios de Vercel Analytics no vienen en el plan gratis. Opción simple: guardar los eventos en una tabla gratuita (Supabase free o similar). Al funcionar, quitar el "Próximamente" y documentar en `docs/` cómo se da acceso a un hotel
+
+Bloque C, después del martes (no empezar antes de A y B):
+- [ ] **"Escoja su habitación" después de reservar:** enlace que el hotel le manda a quien reservó por Booking u otra plataforma; abre el piso, escoge su habitación exacta (con su extra, p. ej. +$60.000 por la vista) y lo confirma por WhatsApp. Primero diseño y plan corto en `docs/`
+
+Nota de esa revisión: no cambiar precios, textos de venta ni identidad visual (aprobados).
 - [x] Modo cine (3D y video) y modo ligero (plano y fotos), con botón para cambiar
 - [ ] Revisar la web en celular real (sobre todo el video con el scroll en iPhone)
 - [ ] Videos en R2 cuando haya cliente (hoy en `public/`, unos 15 MB en total)
