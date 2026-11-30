@@ -372,6 +372,10 @@ Medido en celular simulado (CPU 4× más lenta, 4G): Cénit Premium tarda 11 s e
 - [x] Paquetes definidos con Jacobo (D-069): Esencial, Inmersivo y Premium con "Ver ejemplo"; varias sedes a la medida
 - [ ] Medir en el celular de Jacobo el scroll de la web y la carga del 3D después de estos cambios
 - [x] **Carga lenta en el gimnasio (la planta del piso en la guiada)** — hecho el 2026-11-29: plantas precargadas también en el celular, cristal mientras llegan (2D y 3D), intro más liviana, menos fuentes; `pnpm carga` para medir (ver `docs/CARGA.md`)
+- [x] **Habitaciones sin 3D desde la portada** — hecho el 2026-11-30 (D-100): modo ficha y botón "Ver en 3D"
+- [x] **Flecha de volver arriba** — hecho el 2026-11-30 (D-100): en el encabezado, junto al nombre; la barra de abajo queda para reservar
+- [ ] **La portada de Antesala se ve "corrida" en el navegador de Instagram** (Jacobo, 2026-11-30): no se reproduce simulando Instagram en iPhone ni en Android. Falta un pantallazo y el modelo del celular. Sospecha: letra grande del sistema en Android
+- [ ] **"Ver en 3D" desde la ficha**: revisar en un celular real el encuadre de llegada a la habitación (en la captura sin GPU quedó lejos, con los nombres montados)
 - [ ] Bajar el tiempo de ejecución del JS en celulares lentos (~4 s con CPU 4×): revisar qué componentes del cliente pueden ser de servidor
 - [x] Modo cine (3D y video) y modo ligero (plano y fotos), con botón para cambiar
 - [ ] Revisar la web en celular real (sobre todo el video con el scroll en iPhone)

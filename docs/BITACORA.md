@@ -25,6 +25,12 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 
 ---
 
+## 2026-11-30 · Habitaciones sin 3D desde la portada, volver arriba, revisión en Instagram
+
+**Qué se hizo:** (D-100) los tipos de habitación de la portada abren la ficha sin el 3D del edificio: plano, fotos y 360°, sin telón. Un botón "Ver en 3D" en la ficha lo enciende. La flecha de volver pasó de la barra de abajo al encabezado, junto al nombre. Revisé la portada de Antesala simulando el navegador de Instagram (iPhone con WebKit, Android a 412 y 360 px): no hay desborde lateral y las capturas se ven bien. No pude reproducir el "todo corrido".
+**Verificado:** lint, typecheck, build, budget (175,9 KB). Capturas a 390 y 1440 del flujo portada → ficha → Ver en 3D, y de la lista.
+**Pendiente:** pantallazo y modelo del celular para el problema de Instagram. En la captura (sin GPU), "Ver en 3D" mostraba la habitación desde lejos con los nombres montados: es el mismo camino de siempre al entrar directo a una habitación, revisar en un celular real. Falta la maqueta de la habitación sola, sin cargar el edificio (paquete "solo habitaciones").
+
 ## 2026-11-29 · Revisión de la carga (lo del gimnasio)
 
 **Qué se hizo:** Jacobo mostró Antesala en un gimnasio y tardó mucho en cargar, sobre todo la planta del piso en la vista guiada. Medí como un celular de gama media con 4G (`pnpm carga`, nuevo). La página principal pasó de FCP 3,3 s / LCP 6,1 s a 2,2 s / 4,4 s: la intro muestra el nombre desde el primer cuadro, va corta si la carga fue lenta y no sale con conexión lenta, y se precargan menos fuentes. En la vista guiada, las plantas ahora se precargan también en el celular (antes solo en computador: por eso en el gimnasio cada piso se pedía al tocarlo); con red lenta la planta aparece en ~1,9 s. Mientras no llega, en la 2D y en la 3D se ve un cristal esmerilado con brillo ("Cargando el piso…").

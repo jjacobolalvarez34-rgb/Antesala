@@ -651,3 +651,10 @@ Formato: **D-NNN · fecha · título** — decisión · por qué · alternativas
 
   Niebla Alta lo usa. Los otros hoteles quedan con el tema claro, igual que antes.
 - Por qué: de las tres propuestas de diseño, Jacobo eligió "Noche" para Niebla Alta (2026-11-26). Es un tema y no código del hotel (regla 1): cualquier hotel con foto de noche lo puede elegir. Las otras dos propuestas quedan en el catálogo.
+
+
+**D-100 · 2026-11-30 · Habitaciones sin 3D desde la portada, y volver arriba**
+- Decisión:
+  - Los tipos de habitación de la portada abren la ficha en "modo ficha" (`?ficha=1`, estado `ficha` en `lib/store.ts`, guardado en la sesión): plano, fotos y 360°, sin el 3D del edificio ni su telón. En la ficha, "Ver en 3D" lo enciende. Entrar a `/explorar` o a un piso sale del modo ficha. Desde la ficha, volver lleva a `#habitaciones`.
+  - La flecha de volver pasa de la barra de reserva al encabezado, a la izquierda del nombre (`BackLink`, misma lógica de etapas). La barra de abajo queda para reservar. La vista guiada no cambia (tiene sus propios controles arriba).
+- Por qué: quien mira los tipos de habitación quiere ver la habitación, no cargar el edificio (Jacobo, 2026-11-30). La flecha arriba a la izquierda es donde la buscan en el celular (comentario que le hicieron a Jacobo).

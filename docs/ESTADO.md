@@ -80,6 +80,8 @@ Cada hotel es una carpeta de contenido. Un hotel nuevo no requiere código nuevo
 | Comparar | `/h/<hotel>/comparar` | Las categorías lado a lado. |
 | Panel | `/h/<hotel>/panel` | Métricas **simuladas** para el gerente: visitas, unidades más vistas, clics a reservar y comisión ahorrada. |
 
+**Desde la portada, sin 3D (D-100, 2026-11-30):** al tocar un tipo de habitación se abre su ficha sin el 3D del edificio: plano, fotos y 360°. Un botón "Ver en 3D" lo enciende. **La flecha de volver va arriba**, junto al nombre del hotel. La barra de abajo queda para reservar.
+
 **La barra de reserva** siempre está visible. En celular va abajo y centrada; en computador, en la esquina inferior derecha. Dice "Reservar" o "Agendar visita" según el tipo de oferta (noche, mes o venta). En una unidad ocupada ofrece la alternativa libre más parecida.
 
 **Las dos demos:**
