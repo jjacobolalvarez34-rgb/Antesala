@@ -175,7 +175,7 @@ Fondo azul hondo. "Un producto de Mamut Herd": casa de productos digitales que t
 ¿Tengo que cambiar mi web? · ¿Funciona en celular? · ¿Quién toma las fotos? · ¿Qué pasa si cancelo? · ¿Puedo actualizar fotos? · ¿Sirve para glampings? · ¿Mide las reservas?
 
 ### 10 · Cotización
-Campos: nombre, hotel, ciudad, tipo (hotel, apartahotel, glamping, otro), número de unidades, paquete de interés, mensaje. Al enviar arma un mensaje y abre WhatsApp (+57 320 487 1882), con botón para copiar y el correo visible como texto (mamutherdoficial@gmail.com). Sin backend en la primera versión.
+Campos: nombre, hotel, ciudad, tipo (hotel, apartahotel, glamping, otro), número de unidades, paquete de interés, mensaje. Al enviar arma un mensaje y abre WhatsApp (+57 322 273 6749), con botón para copiar y el correo visible como texto (mamutherdoficial@gmail.com). Sin backend en la primera versión.
 
 ---
 

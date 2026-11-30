@@ -84,6 +84,7 @@ Formato: **D-NNN · fecha · título** — decisión · por qué · alternativas
 **D-018 · 2026-11-04 · WhatsApp de la demo: el número de Jacobo**
 - Decisión: `contact.whatsapp` = `573204871882`.
 - Por qué: un número inventado podría ser de una persona real. Los mensajes de prueba de la demo le llegan a Jacobo.
+- Actualización 2026-11-30: pasa al número de Antesala, `573222736749` (+57 322 273 6749), en la web de Antesala, las demos y la plantilla.
 
 **D-019 · 2026-11-04 · Unidades 301 y 502 que reúsan planos y medios**
 - Decisión: el Estudio 301 (piso 3) y la Suite 502 (piso 5, con `viewPremiumCOP` de $60.000) reúsan el plano y las imágenes de la 201 y la 402. Solo es JSON.

@@ -62,7 +62,7 @@ const AMENITY_ICONS: [RegExp, LucideIcon][] = [
 ];
 const amenityIcon = (a: string) => AMENITY_ICONS.find(([re]) => re.test(a))?.[1] ?? Check;
 
-/** "573204871882" → "+57 320 487 1882" */
+/** "573222736749" → "+57 322 273 6749" */
 const formatPhone = (p: string) => (/^57\d{10}$/.test(p) ? `+57 ${p.slice(2, 5)} ${p.slice(5, 8)} ${p.slice(8)}` : `+${p}`);
 
 /**

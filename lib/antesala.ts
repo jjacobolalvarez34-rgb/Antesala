@@ -4,7 +4,7 @@
  */
 export const ANTESALA = {
   /** WhatsApp de contacto comercial (Jacobo López) */
-  whatsapp: '573204871882',
+  whatsapp: '573222736749',
   /** hotel de demostración que se enlaza desde la página del producto */
   demoSlug: 'niebla-alta',
   city: 'Bogotá',

@@ -582,7 +582,7 @@ export default async function Home() {
                     WhatsApp
                   </span>
                   <a href={`https://wa.me/${ANTESALA.whatsapp}`} target="_blank" rel="noopener noreferrer">
-                    +57 320 487 1882
+                    +57 322 273 6749
                   </a>
                 </span>
                 <span>
