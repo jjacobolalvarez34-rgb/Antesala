@@ -37,10 +37,13 @@ export function SpinPlan({
   const [hover, setHover] = useState<string | null>(null);
   const drag = useRef<{ x: number; k: number; moved: boolean } | null>(null);
 
-  // todas las fotos se bajan al abrir el 3D (solo entonces: el 2D sigue siendo el liviano)
+  // todas las fotos se bajan al abrir el 3D (solo entonces: el 2D sigue siendo el liviano); se
+  // anota cuáles llegaron, para tapar con el cristal la que falte (Jacobo 2026-11-29, en el gimnasio)
+  const [loaded, setLoaded] = useState<ReadonlySet<string>>(() => new Set());
   useEffect(() => {
     for (const f of spin.frames) {
       const img = new Image();
+      img.onload = () => setLoaded((s) => (s.has(f.img) ? s : new Set(s).add(f.img)));
       img.src = f.img;
     }
   }, [spin]);
@@ -140,6 +143,15 @@ export function SpinPlan({
             );
           })}
         </svg>
+        {!loaded.has(under.img) ? (
+          <div
+            role="status"
+            aria-label="Cargando"
+            className="pointer-events-none absolute inset-[8%_6%] overflow-hidden rounded-3xl border border-white/30 bg-white/25 shadow-[0_24px_60px_-30px_rgb(0_0_0/0.35)] backdrop-blur-xl"
+          >
+            <span aria-hidden className="cristal-brillo absolute inset-0" />
+          </div>
+        ) : null}
         {frame.spaces.map((s) => {
           const u = s.kind === 'unit' ? units[s.id] : undefined;
           const name = u ? u.id : poiNames[s.id];
