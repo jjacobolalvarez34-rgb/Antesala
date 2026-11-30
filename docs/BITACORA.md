@@ -25,6 +25,12 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 
 ---
 
+## 2026-11-29 · Revisión de la carga (lo del gimnasio)
+
+**Qué se hizo:** Jacobo mostró Antesala en un gimnasio y tardó mucho en cargar, sobre todo la planta del piso en la vista guiada. Medí como un celular de gama media con 4G (`pnpm carga`, nuevo). La página principal pasó de FCP 3,3 s / LCP 6,1 s a 2,2 s / 4,4 s: la intro muestra el nombre desde el primer cuadro, va corta si la carga fue lenta y no sale con conexión lenta, y se precargan menos fuentes. En la vista guiada, las plantas ahora se precargan también en el celular (antes solo en computador: por eso en el gimnasio cada piso se pedía al tocarlo); con red lenta la planta aparece en ~1,9 s. Mientras no llega, en la 2D y en la 3D se ve un cristal esmerilado con brillo ("Cargando el piso…").
+**Verificado:** lint, typecheck, build, budget (175,5 KB). Medición antes/después en `docs/CARGA.md`.
+**Pendiente:** el JS tarda ~4 s en ejecutarse en un celular lento; bajarlo es un trabajo aparte. Probarlo en el celular de Jacobo con datos.
+
 ## 2026-11-26 · Dos modos de recorrido, ciudad en segundo plano, idioma al instante y el agente productor
 
 **Hecho**

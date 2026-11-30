@@ -371,6 +371,8 @@ Medido en celular simulado (CPU 4× más lenta, 4G): Cénit Premium tarda 11 s e
 - [x] Precios: "Recomendado para empezar" en vez de "Más elegido" (nadie ha comprado todavía)
 - [x] Paquetes definidos con Jacobo (D-069): Esencial, Inmersivo y Premium con "Ver ejemplo"; varias sedes a la medida
 - [ ] Medir en el celular de Jacobo el scroll de la web y la carga del 3D después de estos cambios
+- [x] **Carga lenta en el gimnasio (la planta del piso en la guiada)** — hecho el 2026-11-29: plantas precargadas también en el celular, cristal mientras llegan (2D y 3D), intro más liviana, menos fuentes; `pnpm carga` para medir (ver `docs/CARGA.md`)
+- [ ] Bajar el tiempo de ejecución del JS en celulares lentos (~4 s con CPU 4×): revisar qué componentes del cliente pueden ser de servidor
 - [x] Modo cine (3D y video) y modo ligero (plano y fotos), con botón para cambiar
 - [ ] Revisar la web en celular real (sobre todo el video con el scroll en iPhone)
 - [ ] Videos en R2 cuando haya cliente (hoy en `public/`, unos 15 MB en total)
