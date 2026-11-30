@@ -30,6 +30,7 @@ import {
 import { BookingWidget } from '@/components/booking/BookingWidget';
 import { ReserveButton } from '@/components/booking/ReserveSheet';
 import { type CoverHeroPoint, HeroNivel } from '@/components/hotel/CoverHero';
+import { FichaLink } from '@/components/hotel/FichaLink';
 import { FidelityBadge } from '@/components/hotel/FidelityBadge';
 import { NivelImg, type NivelImgSrc } from '@/components/hotel/NivelImg';
 import { getHotelBundle } from '@/lib/content';
@@ -362,13 +363,13 @@ export async function EntradaPage({ params }: DemoProps<{ hotel: string }>, lang
                 <article className="grid items-center gap-8 md:grid-cols-12 md:gap-14">
                   <div className={`relative overflow-hidden rounded-[var(--hotel-r-card,3px)] md:col-span-7 ${i % 2 ? 'md:order-2' : ''}`}>
                     {c.show ? (
-                      <Link href={routes.unidad(hotel.slug, c.show.id)} aria-label={`Ver ${c.name}`} className="noche-foto group block">
+                      <FichaLink href={routes.unidad(hotel.slug, c.show.id)} aria-label={`Ver ${c.name}`} className="noche-foto group block">
                         <NivelImg
                           premium={c.photo?.premium}
                           base={c.photo?.base}
                           className="aspect-[4/3] w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.03]"
                         />
-                      </Link>
+                      </FichaLink>
                     ) : null}
                     {c.photo?.any ? <FidelityBadge fidelity={c.photo.any.fidelity} className="absolute top-3 left-3" /> : null}
                   </div>
@@ -415,12 +416,12 @@ export async function EntradaPage({ params }: DemoProps<{ hotel: string }>, lang
                       ) : null}
                       <div className="flex items-center gap-5">
                         {c.show ? (
-                          <Link
+                          <FichaLink
                             href={routes.unidad(hotel.slug, c.show.id)}
                             className="inline-flex min-h-11 items-center border-b border-foreground text-sm font-medium transition-colors hover:border-accent hover:text-accent"
                           >
                             {tr('Ver por dentro')}
-                          </Link>
+                          </FichaLink>
                         ) : null}
                         <ReserveButton
                           context={{ ...booking, unitName: c.show?.name }}

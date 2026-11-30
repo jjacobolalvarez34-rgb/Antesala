@@ -10,6 +10,7 @@ import { ArrowRight, Check, Eye } from 'lucide-react';
 import { Breadcrumbs } from '@/components/hotel/Breadcrumbs';
 import { ExactUnitPicker } from '@/components/hotel/ExactUnitPicker';
 import { UnitSheet } from '@/components/hotel/UnitSheet';
+import { View3dButton } from '@/components/hotel/View3dButton';
 import { Facts } from '@/components/hotel/Facts';
 import { OccupiedNotice } from '@/components/hotel/OccupiedNotice';
 import { WhatsAppButton } from '@/components/booking/WhatsAppButton';
@@ -77,6 +78,7 @@ export async function UnidadPage({ params }: DemoProps<{ hotel: string; unidad: 
                   </h2>
                   <p className="text-sm text-muted-foreground">{tr('Toca un espacio para verlo')}</p>
                 </div>
+                <View3dButton className="mt-3" />
                 <div className="mt-3 rounded-3xl border border-border bg-secondary p-4 sm:p-8">
                   <PlanSvg
                     geometry={geometry}

@@ -46,14 +46,14 @@ export function SceneLayer({ data: wire }: { data: SceneDataWire | TerrainDataWi
   const path = usePathname();
   const [stageName, param, spaceParam] = path.replace(/^\/en(?=\/)/, '').split('/').filter(Boolean).slice(2);
   const reduced = useReducedMotion();
-  const { quality, qualityLocked, askConsent, consent, sceneReady, sceneMounted, intro, init, mountScene } = useTour();
+  const { quality, qualityLocked, askConsent, consent, sceneReady, sceneMounted, intro, init, mountScene, ficha, setFicha } = useTour();
 
   const stage: SceneStage | null =
     stageName === 'explorar'
       ? { kind: 'explorar' }
       : stageName === 'piso' && param
         ? { kind: 'piso', levelId: param }
-        : stageName === 'unidad' && param && data.unitPlans[param]
+        : stageName === 'unidad' && param && data.unitPlans[param] && !ficha
           ? { kind: 'unidad', unitId: param, spaceId: spaceParam ?? null }
           : null;
 
@@ -65,6 +65,11 @@ export function SceneLayer({ data: wire }: { data: SceneDataWire | TerrainDataWi
   }, [quality, init]);
 
   const allowed = can3d({ quality, askConsent, consent });
+
+  // entrar al edificio o a un piso es pedir el 3D: se sale del modo ficha
+  useEffect(() => {
+    if (ficha && (stageName === 'explorar' || stageName === 'piso')) setFicha(false);
+  }, [ficha, stageName, setFicha]);
   const wants3d = stage !== null && allowed;
 
   // precarga (D-029): desde cualquier etapa, el JS del 3D y lo del día.
@@ -72,7 +77,8 @@ export function SceneLayer({ data: wire }: { data: SceneDataWire | TerrainDataWi
   // desplazamiento; evaluar three.js en ocio bloqueaba el hilo de un celular lento ~1 s
   useEffect(() => {
     // en la vista guiada (D-095) no hay 3D: que no le quite red ni procesador al video
-    if (!allowed || sceneMounted || stageName === 'guiada') return;
+    // en la ficha sin 3D, tampoco: es la versión liviana (el 3D baja solo si lo pide)
+    if (!allowed || sceneMounted || stageName === 'guiada' || (ficha && stageName === 'unidad')) return;
     let done = false;
     const run = () => {
       if (done) return;
@@ -93,7 +99,7 @@ export function SceneLayer({ data: wire }: { data: SceneDataWire | TerrainDataWi
     const idle = 'requestIdleCallback' in window;
     const id = idle ? window.requestIdleCallback(run, { timeout: 4000 }) : window.setTimeout(run, 2500);
     return () => (idle ? window.cancelIdleCallback(id) : window.clearTimeout(id));
-  }, [allowed, sceneMounted, stageName, terrain]);
+  }, [allowed, sceneMounted, stageName, terrain, ficha]);
 
   useEffect(() => {
     // la primera carga siempre entra volando (también si se llega directo a un piso o una

@@ -43,8 +43,9 @@ export function BrandIntro({
 }) {
   const pathname = usePathname();
   const rest = pathname.startsWith(base) ? pathname.slice(base.length) : '';
-  const stage3d = /^\/(explorar|piso\/[^/]+|unidad\/[^/]+)(\/[^/]+)?\/?$/.test(rest);
   const tour = useTour();
+  // en el modo ficha (se llegó desde los tipos de habitación) la habitación va sin 3D: sin telón
+  const stage3d = /^\/(explorar|piso\/[^/]+|unidad\/[^/]+)(\/[^/]+)?\/?$/.test(rest) && !(tour.ficha && rest.startsWith('/unidad/'));
   const tr = useT();
   const blocked = tour.quality !== null && !can3d(tour);
   const [phase, setPhase] = useState<'cover' | 'leaving' | 'done'>('cover');

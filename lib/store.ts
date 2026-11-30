@@ -9,6 +9,7 @@ import type { Quality } from './capabilities';
 export type Consent = 'granted' | 'declined' | null;
 
 const CONSENT_KEY = 'antesala:3d';
+const FICHA_KEY = 'antesala:ficha';
 
 interface TourState {
   /** null mientras no se ha detectado */
@@ -48,6 +49,12 @@ interface TourState {
   sceneMounted: boolean;
   /** la escena se montó entrando por /explorar → vuelo de entrada */
   intro: boolean;
+  /**
+   * se llegó a una habitación desde la portada (tipos de habitación): la ficha se ve sin el 3D
+   * del edificio, con plano, fotos y 360°; "Ver en 3D" lo enciende (Jacobo, 2026-11-30)
+   */
+  ficha: boolean;
+  setFicha: (on: boolean) => void;
   init: (quality: Quality, opts: { locked: boolean; ask: boolean }) => void;
   setQuality: (q: Quality) => void;
   setConsent: (c: Exclude<Consent, null>) => void;
@@ -86,6 +93,14 @@ export const useTour = create<TourState>((set) => ({
   viewpoint: null,
   sceneMounted: false,
   intro: false,
+  ficha: false,
+  setFicha: (ficha) => {
+    try {
+      if (ficha) sessionStorage.setItem(FICHA_KEY, '1');
+      else sessionStorage.removeItem(FICHA_KEY);
+    } catch {}
+    set({ ficha });
+  },
   init: (quality, { locked, ask }) => {
     const stored = typeof window !== 'undefined' ? sessionStorage.getItem(CONSENT_KEY) : null;
     // la escena arranca como se ve a la hora del dispositivo (Bogotá anochece ~6 p. m. todo el año)
@@ -100,6 +115,8 @@ export const useTour = create<TourState>((set) => ({
       qualityLocked: locked,
       askConsent: ask && !locked,
       consent: stored === 'granted' || stored === 'declined' ? stored : null,
+      // ?ficha=1 (enlace de la portada abierto directo) o la sesión ya venía en modo ficha
+      ficha: /[?&]ficha=1/.test(window.location.search) || sessionStorage.getItem(FICHA_KEY) === '1',
     });
   },
   setQuality: (quality) => set({ quality }),
