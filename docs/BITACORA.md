@@ -25,6 +25,12 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 
 ---
 
+## 2026-11-30 (noche, 3) · Página de Antesala lista para vender
+
+**Qué se hizo:** Niebla Alta y Frailejón como demos principales (tarjetas grandes), Cénit en "Más ejemplos" con "Su hotel aquí" a su lado, sin huecos; Frailejón con su foto aérea. Akuare fuera del sitio (a `archivo/hoteles/akuare`). Precios: "paquete mixto, sujeto a determinar el valor de cada cosa" y el piloto fundador sin los meses sin mensualidad. Paso 6 del recorrido sin el rectángulo vacío. Revisión automática del sitio a 360 y 390 px: solo `/comparar` se salía de lado (un texto para lectores de pantalla fuera de su tarjeta); arreglado.
+**Verificado:** lint, typecheck, build, budget (176,7 KB); capturas de la sección de demos.
+**Pendiente:** rama dia-cielo-azul (renders largos), panel de analítica con Supabase, botones pequeños en el celular, pines y celular girado en Frailejón, 3D de los domos.
+
 ## 2026-11-30 (noche) · Niebla Alta lista para la semana de venta
 
 **Qué se hizo:** portada de Niebla sin los puntos sobre la foto y con el botón "Recorrer el edificio en 3D" sólido champán. Los hoteles con tema noche arrancan el recorrido de noche (el fondo de día del guiado se veía muy blanco). Guiado: el piso se resalta como un foco (el resto se oscurece) en vez de la caja blanca, sin el barrido de brillo; "Ver la llegada otra vez" pequeño en la esquina; título más chico en escritorio y, en el celular, debajo de los controles. 360°: en el celular abre con más campo de visión y la fila de espacios ya no corta el primero.

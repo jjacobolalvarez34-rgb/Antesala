@@ -385,14 +385,14 @@ Medido en celular simulado (CPU 4× más lenta, 4G): Cénit Premium tarda 11 s e
 ### Revisión antes de vender (2026-11-30, mandada por la conversación de estrategia)
 Bloque A, lo que se ve en una reunión:
 - [ ] **Calidad pareja entre demos:** Cénit (ciudad de bloques blancos; la habitación de $980.000 es una silla con una matera) y Frailejón (cabañas y árboles de videojuego) se ven de juguete al lado de Niebla Alta. Fotos con Higgsfield (bloqueado por la cuenta, ver arriba): Cénit (portada de la torre en bruma, una por categoría, spa y terraza); Frailejón (valle con los refugios, interior de cada refugio, fogata). Mismo estilo que Niebla, `fidelity: "ilustrativa"`, y **cada foto revisada contra el plano y el 3D** (regla 9: una foto que no cuadra con el plano resta más de lo que suma)
-- [ ] **Página principal:** Niebla Alta como demo principal (tarjeta grande o primera y destacada); Cénit y Frailejón como "Más ejemplos". Se puede hacer ya, sin Higgsfield
+- [x] (2026-11-30) **Página principal:** Niebla Alta como demo principal (tarjeta grande o primera y destacada); Cénit y Frailejón como "Más ejemplos". Se puede hacer ya, sin Higgsfield
 - [ ] **La vista guiada se congela:** en `/h/niebla-alta/guiada?piso=5&u=502`, al tocar un espacio en el plano, la página se bloqueó ~25 s y después el navegador dejó de responder. Revisar qué carga (fotos, 360°, modelos); cargar solo lo del espacio abierto, con imágenes del tamaño justo, y el 360° solo al tocar "Mirar en 360°". Medir con CPU 4× y 4G a 390 px: ninguna acción debe bloquear más de 1 s. Lo mismo en Cénit y Frailejón
 - [ ] **Frailejón:** en el menú, "El edificio" → "El terreno". Revisar que ningún texto de glamping diga edificio, piso o torre
-- [ ] **Principal, paso 6 (La reserva):** al llegar se ve un instante un rectángulo gris vacío antes de la tarjeta de la Suite 502
-- [ ] **Principal, Demos:** la tarjeta "Su hotel aquí" queda sola en una fila con dos tercios vacíos (ya se había arreglado una vez: revisar si volvió con el cambio de Akuare oculto). Franja a todo el ancho o la misma cuadrícula sin huecos
+- [x] (2026-11-30: la tarjeta entra con su contenido, sin pausa) **Principal, paso 6 (La reserva):** al llegar se ve un instante un rectángulo gris vacío antes de la tarjeta de la Suite 502
+- [x] (2026-11-30: Niebla y Frailejón principales; Cénit con "Su hotel aquí" en una fila) **Principal, Demos:** la tarjeta "Su hotel aquí" queda sola en una fila con dos tercios vacíos (ya se había arreglado una vez: revisar si volvió con el cambio de Akuare oculto). Franja a todo el ancho o la misma cuadrícula sin huecos
 - [x] (2026-11-30) **Guiada de Niebla Alta:** el título "NIEBLA ALTA" se monta sobre el edificio (moverlo o achicarlo); "Ver la llegada otra vez" tapa la entrada del edificio (llevarlo a una esquina)
 - [ ] **Guiada, lista de habitaciones del piso:** en pantallas bajas (1366×590 útiles) se corta y la última no se ve. Scroll propio visible o más compacta
-- [ ] **Celular:** la principal y las tres demos (guiada, libre y lista) a 390×844 y 360×780: nada se sale, botones tocables, nada se congela
+- [x] (2026-11-30, revisión automática a 360 y 390: solo /comparar se salía de lado, arreglado) **Celular:** la principal y las tres demos (guiada, libre y lista) a 390×844 y 360×780: nada se sale, botones tocables, nada se congela
 
 - [ ] **Día del guiado con cielo azul y suelo de color** (Jacobo, 2026-11-30: "se ve muy blanco"): re-renderizar las tomas de día (pipeline/guiada.spec.ts). Mientras, Niebla arranca de noche
 - [x] **Frailejón premium (glamping de domos, mapa del terreno)** — hecho el 2026-11-30 (D-101), en la rama `frailejon-glamping`: falta que Jacobo vea las capturas para pasarlo a main
@@ -403,6 +403,8 @@ Bloque A, lo que se ve en una reunión:
 
 - [ ] **Frailejón en el celular girado, dentro del navegador (sin pantalla completa)** (Jacobo, 2026-11-30): queda muy poco alto y el mapa se ve chiquito y recortado. Ideas: al girar, pedir pantalla completa (Android lo permite; iPhone no), y en pantallas de menos de ~430 px de alto esconder la columna y dejar solo el mapa con la tira abajo
 - [ ] **Pines del mapa de Frailejón tapan los domos** (Jacobo, 2026-11-30: los recuadros blancos de "Domo Sietecueros", "Domo Encenillo" dañan la perspectiva de la foto): poner la etiqueta corrida (arriba o al lado del domo, con una línea fina) o solo un punto que muestre el nombre al pasar o al tocar
+
+- [ ] **Botones pequeños en el celular** (revisión del 2026-11-30): la franja "Demo · hotel ficticio" (24 px de alto), ES/EN (28×20), los números de piso del guiado (28 px), los pines de Frailejón (24 px) y "Ver todas" en la ficha. Pasan el mínimo de 24 px pero no los 44 px recomendados: agrandar el área de toque sin cambiar cómo se ven
 
 Bloque B, medir:
 - [ ] **Analítica por hotel** (la mensualidad promete "analítica básica"; hoy dice "Próximamente"). Eventos sin datos personales: visita, entra al recorrido (guiado o libre), piso, habitación, espacio, 360°, Reservar, WhatsApp o motor; con hotel, habitación, fecha y celular/computador. Panel privado por hotel (enlace secreto): visitas por día, habitaciones más vistas, clics en Reservar a 7 y 30 días. **Decidir antes (Jacobo):** no hay Supabase todavía (es Fase 1), y los eventos propios de Vercel Analytics no vienen en el plan gratis. Opción simple: guardar los eventos en una tabla gratuita (Supabase free o similar). Al funcionar, quitar el "Próximamente" y documentar en `docs/` cómo se da acceso a un hotel
