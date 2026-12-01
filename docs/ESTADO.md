@@ -109,7 +109,7 @@ Cada hotel es una carpeta de contenido. Un hotel nuevo no requiere código nuevo
 | **Esencial** | Fotos y 360° de cada espacio, botón de reserva o WhatsApp. Sin 3D. | $1 M + $100 mil por espacio (cada habitación y cada área común) | $150 mil |
 | **Inmersivo** (recomendado para empezar) | Edificio 3D con su barrio, pisos y habitaciones que se tocan, planos y maqueta amoblada, modo guiado y libre. Todo Esencial. | Desde $6,5 M | $300 mil |
 | **Premium** | Producción hiperrealista. Todo Inmersivo. | A la medida | Según el proyecto |
-| **Piloto fundador** (2 o 3 cupos) | Inmersivo a cambio de mostrarlo como caso y compartir sus números de reservas. | $1 M fijo | 3 meses sin mensualidad |
+| **Piloto fundador** (2 o 3 cupos) | Inmersivo a cambio de mostrarlo como caso y compartir sus números de reservas. | $1 M fijo | Precio de fundador, muy por debajo de la tarifa. La web ya no anuncia los 3 meses sin mensualidad (Jacobo, 2026-11-30: no le parece buena idea); se conversa con cada piloto |
 
 - **Pendiente:** el tope de alcance del "desde $6,5 M" (cuántas unidades tipo y pisos).
 - **Próximamente** (en la página): análisis estadístico de reservas, ocupación y visitas, como servicio aparte de Jacobo, cuando arme su portafolio.

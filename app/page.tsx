@@ -492,7 +492,7 @@ export default async function Home() {
               ))}
             </div>
             <p className={`${s.medida} ${s.reveal}`}>
-              <b>Piloto fundador:</b> 2 o 3 hoteles a $1 M fijo y 3 meses sin mensualidad, a cambio de mostrarlo como caso y compartir sus
+              <b>Piloto fundador:</b> 2 o 3 hoteles con precio de fundador, muy por debajo de la tarifa: $1 M fijo, a cambio de mostrarlo como caso y compartir sus
               números de reservas. ¿Varias sedes o una cadena? Lo armamos a la medida.{' '}
               <a href="#cotizar">
                 Hablemos <span className={s.arr}>→</span>
