@@ -2,10 +2,11 @@
 
 import dynamic from 'next/dynamic';
 import { Building2, Map as MapIcon, Move3d } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 
 import { useT } from '@/components/i18n/Lang';
 import type { RoomViewerProps } from '@/components/scene/RoomViewer';
+import { detectCapability, qualityOverride } from '@/lib/capabilities';
 import { useTour } from '@/lib/store';
 import { cn } from '@/lib/utils';
 
@@ -43,9 +44,18 @@ export function PlanOr3d({
   const ficha = useTour((s) => s.ficha);
   const setFicha = useTour((s) => s.setFicha);
   // si el equipo es justo, la pregunta de siempre sale al entrar al edificio (D-025)
+  // sin escena 3D en el hotel (p. ej. un glamping sin modo libre), nadie detectó la calidad del equipo
+  const quality = useTour((s) => s.quality);
+  const init = useTour((s) => s.init);
+  useEffect(() => {
+    if (quality !== null) return;
+    const forced = qualityOverride();
+    const cap = forced ? { quality: forced, ask: false } : detectCapability();
+    init(cap.quality, { locked: forced !== null, ask: cap.ask });
+  }, [quality, init]);
   const can = useTour((s) => s.quality !== null && s.quality !== 'lista' && s.consent !== 'declined');
-  // sin muros (domos: planta redonda) no hay maqueta que mostrar todavía: solo el plano
-  const ok = can && room.plan.walls.length > 0;
+  // sin muros rectos solo hay maqueta si es un domo (cúpula geodésica, D-101); si no, solo el plano
+  const ok = can && (room.plan.walls.length > 0 || !!room.dome);
   return (
     <>
       {ok ? (

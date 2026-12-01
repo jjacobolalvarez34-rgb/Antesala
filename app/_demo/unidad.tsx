@@ -91,6 +91,7 @@ export async function UnidadPage({ params }: DemoProps<{ hotel: string; unidad: 
                     spaces: unit.spaces.map((s) => ({ id: s.id, name: s.name, type: s.type })),
                     realista: unit.realista ? mediaUrl(hotel.slug, unit.realista) : undefined,
                     hrefs: Object.fromEntries(unit.spaces.map((s) => [s.id, routes.espacio(hotel.slug, unit.id, s.id)])),
+                    dome: unit.noun === 'domo',
                   }}
                 >
                   <div className="mt-3 rounded-3xl border border-border bg-secondary p-4 sm:p-8">

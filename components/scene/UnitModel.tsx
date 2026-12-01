@@ -150,6 +150,49 @@ ${SURFACE[surface]}`);
   return mat;
 }
 
+/** Cúpula geodésica (domo de glamping, D-101): icosaedro subdividido, solo la mitad de arriba, facetada. */
+function domeGeometry(r: number) {
+  const ico = new THREE.IcosahedronGeometry(r, 2).toNonIndexed();
+  const p = ico.getAttribute('position');
+  const keep: number[] = [];
+  for (let i = 0; i < p.count; i += 3) {
+    const cy = (p.getY(i) + p.getY(i + 1) + p.getY(i + 2)) / 3;
+    if (cy < -0.02 * r) continue;
+    for (let k = 0; k < 3; k++) keep.push(p.getX(i + k), Math.max(0, p.getY(i + k)), p.getZ(i + k));
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(keep, 3));
+  g.computeVertexNormals();
+  ico.dispose();
+  return g;
+}
+
+/** La cúpula se abre del lado de la cámara (su casa de muñecas): se ve adentro desde cualquier ángulo. */
+function domeCut<T extends THREE.Material>(mat: T, u: CutUniforms, center: THREE.Vector2): T {
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uDoll = u.doll;
+    shader.uniforms.uCam = u.cam;
+    shader.uniforms.uDomeC = { value: center };
+    shader.vertexShader = `varying vec3 vDomePos;
+${shader.vertexShader}`.replace(
+      '#include <begin_vertex>',
+      `#include <begin_vertex>
+  vDomePos = transformed;`,
+    );
+    shader.fragmentShader = `uniform float uDoll;
+uniform vec3 uCam;
+uniform vec2 uDomeC;
+varying vec3 vDomePos;
+${shader.fragmentShader}`.replace(
+      '#include <clipping_planes_fragment>',
+      `#include <clipping_planes_fragment>
+  if (uDoll > 0.5 && vDomePos.y > 0.06 && dot(vDomePos.xz - uDomeC, normalize(uCam.xz - uDomeC)) > -0.15) discard;`,
+    );
+  };
+  mat.customProgramCacheKey = () => 'unit-dome-cut';
+  return mat;
+}
+
 /** Rectángulo de un espacio en metros de la maqueta, con margen para que queden sus muros. */
 // margen corto: queda la cara del muro que mira al espacio; la del vecino se hunde con lo demás.
 // Con 20 cm quedaba la cara del lado del baño o la habitación, que en la maqueta horneada
@@ -181,7 +224,10 @@ export function UnitModel({
   onSelect,
   onReady,
   warm = false,
+  dome = false,
 }: {
+  /** domo de glamping (D-101): sin muros rectos; una cúpula geodésica sobre la planta redonda */
+  dome?: boolean;
   /** recorrido por dentro (360° en vivo): el cielo raso hace sombra y la luz entra por las ventanas */
   interior?: boolean;
   plan: PlanGeometry;
@@ -312,6 +358,55 @@ export function UnitModel({
     };
   }, [spaces, meshes, uni]);
 
+  // la cúpula: el círculo de los espacios de adentro (sin la terraza), en metros de la maqueta
+  const domeData = useMemo(() => {
+    if (!dome) return null;
+    const inner = new Set(spaces.filter((s) => s.type !== 'terraza' && s.type !== 'balcon').map((s) => s.id));
+    const pts = plan.spaces.filter((s) => inner.has(s.id)).flatMap((s) => s.points);
+    if (!pts.length) return null;
+    const xs = pts.map((p) => p[0] * 0.01 - (plan.width * 0.01) / 2);
+    const zs = pts.map((p) => p[1] * 0.01 - (plan.height * 0.01) / 2);
+    const cx = (Math.min(...xs) + Math.max(...xs)) / 2;
+    const cz = (Math.min(...zs) + Math.max(...zs)) / 2;
+    const r = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs)) / 2;
+    const center = new THREE.Vector2(cx, cz);
+    const shell = domeCut(
+      new THREE.MeshStandardMaterial({
+        color: '#f4f0e8',
+        roughness: 0.92,
+        side: THREE.DoubleSide,
+        flatShading: true,
+        transparent: true,
+        opacity: 0,
+        // lona translúcida: algo de luz propia, para que por dentro no se vea gris y turbia
+        emissive: '#d9d1c2',
+        emissiveIntensity: 0.28,
+      }),
+      uni,
+      center,
+    );
+    shell.name = 'domo-lona';
+    const frame = domeCut(new THREE.MeshStandardMaterial({ color: FURNITURE_COLORS.wood, roughness: 0.6, transparent: true, opacity: 0 }), uni, center);
+    const glass = domeCut(
+      new THREE.MeshStandardMaterial({ color: '#bcd3d6', roughness: 0.05, metalness: 0.2, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }),
+      uni,
+      center,
+    );
+    // el ventanal redondo mira al deck (al sur del plano, +z), a media altura de la cúpula
+    // todo ya ubicado en el espacio de la maqueta (el recorte compara con la cámara en ese espacio)
+    const a = Math.PI / 5;
+    const place = (g: THREE.BufferGeometry) => g.rotateX(-a).translate(cx, r * Math.sin(a), cz + r * Math.cos(a));
+    const radius = r * 0.42;
+    return {
+      geometry: domeGeometry(r).translate(cx, 0, cz),
+      ring: place(new THREE.TorusGeometry(radius, 0.045, 8, 40)),
+      pane: place(new THREE.CircleGeometry(radius, 40)),
+      shell,
+      frame,
+      glass,
+    };
+  }, [dome, spaces, plan, uni]);
+
   // maqueta realista (D-074): se carga aparte y, cuando llega, la maqueta por código se desvanece.
   // Muros y muebles horneados se ven sin iluminar (la luz ya viene en la textura); los pisos por
   // código quedan invisibles pero reciben el mouse y se encienden en cálido sobre la habitación.
@@ -432,6 +527,7 @@ export function UnitModel({
       [mats.rail, on],
       [mats.ceiling, 1],
       [mats.glass, 0.35 * on],
+      ...(domeData ? ([[domeData.shell, on], [domeData.frame, on], [domeData.glass, 0.35 * on]] as [THREE.Material, number][]) : []),
       ...Object.values(mats.floors).map((m) => [m, on] as [THREE.Material, number]),
       ...Object.entries(mats.furniture).map(([k, m]) => [m, (k === 'glass' ? 0.3 : 1) * on] as [THREE.Material, number]),
       ...(real?.mats ?? []).map((m) => [m, m.userData.base as number] as [THREE.Material, number]),
@@ -447,7 +543,7 @@ export function UnitModel({
         onComplete: i === 0 && !visible ? () => g && (g.visible = false) : undefined,
       }),
     );
-  }, [visible, mats, reduced, real, waiting, gated]);
+  }, [visible, mats, domeData, reduced, real, waiting, gated]);
 
   // resaltado del espacio (hover o seleccionado)
   useEffect(() => {
@@ -481,6 +577,13 @@ export function UnitModel({
           <planeGeometry args={[meshes.size[0] + 4, meshes.size[1] + 4]} />
           <shadowMaterial transparent opacity={visible ? 0.22 : 0} />
         </mesh>
+      ) : null}
+      {domeData ? (
+        <group>
+          <mesh geometry={domeData.geometry} material={domeData.shell} castShadow={shadows} receiveShadow={shadows} raycast={() => null} />
+          <mesh geometry={domeData.ring} material={domeData.frame} raycast={() => null} />
+          <mesh geometry={domeData.pane} material={domeData.glass} raycast={() => null} />
+        </group>
       ) : null}
       {meshes.walls ? (
         <mesh geometry={meshes.walls} material={mats.walls} customDepthMaterial={depthMat} castShadow={shadows} receiveShadow={shadows} />
