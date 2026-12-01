@@ -1,13 +1,20 @@
-"""Demo de glamping (D-083): Frailejón, cuatro refugios sueltos en un valle de páramo (ficticio).
+"""Demo de glamping (D-083, D-101): Frailejón, domos frente al embalse de Tominé (ficticio).
 
-Genera, desde una sola fuente, los planos de los 4 refugios (cm, CONTENIDO.md §4), el mapa del
-terreno (plans/terreno.svg: cada refugio es un rectángulo del mismo tamaño que su plano, en su
-lugar) y las unidades de hotel.json. Así el mapa, el exterior 3D (que se levanta desde el plano)
-y la maqueta por dentro no se pueden contradecir (regla 9).
+Genera, desde una sola fuente, los planos de las 6 unidades (cm, CONTENIDO.md §4), el mapa del
+terreno (plans/terreno.svg), las unidades y sus fotos en hotel.json, y la vista guiada del terreno
+(media/guiada/manifest.json: la foto aérea con el contorno de cada unidad). Así el mapa, los pines,
+las fichas y el 3D no se pueden contradecir (regla 9).
+
+Los domos tienen planta redonda: se dibujan con sus espacios y sin muros (el plano y el 3D solo
+hacen muros rectos); por eso su ficha no ofrece la maqueta 3D.
+
+Fotos: media/fotos/<nombre>.jpg. Mientras no exista una foto se usa un marcador sobrio
+(media/fotos/<nombre>.svg, con el nombre de lo que va ahí), nunca el render de juguete.
 
 Uso: python pipeline/gen_frailejon.py content/hotels/frailejon
 """
 import json
+import math
 import os
 import sys
 
@@ -71,147 +78,140 @@ class Plan:
         return '\n'.join(out)
 
 
-# ------------------------------------------------------------------ refugios
-# Todos con la entrada al sur (abajo del plano, y grande), hacia la recepción y el valle.
+# ------------------------------------------------------------------ unidades
 
-def encenillo():
-    W, D = 600, 760
-    p = Plan('Cabaña Encenillo · plano en centímetros', W, D)
-    p.perimeter(W, D)
-    p.wall(15, 320, 585, 330)          # dormitorio | estar
-    p.wall(15, 510, 240, 520)          # baño
-    p.wall(230, 520, 240, 745)
-    p.space('dormitorio', rect(15, 15, 585, 320))
-    p.space('bano', rect(15, 520, 230, 745), 'baldosa')
-    p.space('estar', [(15, 330), (585, 330), (585, 745), (240, 745), (240, 510), (15, 510)])
-    p.window(170, 0, 430, 15)          # ventanal al norte (el valle alto)
-    p.window(585, 90, 600, 250)
-    p.door(440, 320, 520, 330)
-    p.window(0, 360, 15, 480)
-    p.door(230, 560, 240, 640)
-    p.window(0, 600, 15, 690)
-    p.door(450, 745, 530, 760)         # entrada
-    p.window(260, 745, 420, 760)
-    p.item('bed', 210, 30, 370, 230, 'n')
-    p.item('nightstand', 160, 30, 205, 75)
-    p.item('nightstand', 375, 30, 420, 75)
-    p.item('wardrobe', 15, 60, 75, 300, 'w')
-    p.item('rug', 190, 230, 390, 300)
-    p.item('armchair', 470, 230, 560, 310)
-    p.item('sofa', 500, 380, 585, 600, 'e')
-    p.item('coffee', 400, 440, 470, 560)
-    p.item('armchair', 270, 350, 350, 430)
-    p.item('rug', 300, 420, 480, 600)
-    p.item('counter', 260, 685, 420, 745, 's')
-    p.item('table', 300, 580, 400, 650)
-    p.item('chair', 255, 590, 295, 630, 'w')
-    p.item('chair', 405, 590, 445, 630, 'e')
-    p.item('shower', 15, 650, 110, 745)
-    p.item('toilet', 150, 690, 190, 745, 's')
-    p.item('sink', 15, 530, 70, 620, 'w')
-    p.item('plant', 535, 690, 580, 735)
+def circle(cx, cy, r, n=48):
+    return [(cx + r * math.cos(2 * math.pi * i / n), cy + r * math.sin(2 * math.pi * i / n)) for i in range(n)]
+
+
+def clip(poly, x0, y0, x1, y1):
+    """polígono ∩ rectángulo (Sutherland–Hodgman)"""
+    def cut(pts, inside, inter):
+        out = []
+        for i in range(len(pts)):
+            a, b = pts[i - 1], pts[i]
+            if inside(b):
+                if not inside(a):
+                    out.append(inter(a, b))
+                out.append(b)
+            elif inside(a):
+                out.append(inter(a, b))
+        return out
+
+    def ix(x):
+        return lambda a, b: (x, a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]))
+
+    def iy(y):
+        return lambda a, b: (a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]), y)
+
+    pts = cut(poly, lambda p: p[0] >= x0, ix(x0))
+    pts = cut(pts, lambda p: p[0] <= x1, ix(x1))
+    pts = cut(pts, lambda p: p[1] >= y0, iy(y0))
+    pts = cut(pts, lambda p: p[1] <= y1, iy(y1))
+    out = []
+    for x, y in pts:
+        q = (round(x), round(y))
+        if not out or out[-1] != q:  # sin puntos repetidos: confunden el lugar de la etiqueta
+            out.append(q)
+    if len(out) > 1 and out[0] == out[-1]:
+        out.pop()
+    return out
+
+
+def domo_duplex(name):
+    D = 760
+    R = D / 2
+    c = circle(R, R, R)
+    p = Plan(f'{name} · plano en centímetros (domo de 7,6 m)', D, D + 300)
+    p.space('altillo', clip(c, 250, 0, D, R))
+    p.space('bano', clip(c, 0, 0, 250, R), 'baldosa')
+    p.space('sala', clip(c, 0, R, D, D))
+    p.space('terraza', rect(130, D, 630, D + 300), 'deck')
+    p.item('bed', 420, 90, 580, 290, 'n')
+    p.item('nightstand', 370, 90, 410, 130)
+    p.item('nightstand', 590, 90, 630, 130)
+    p.item('shower', 80, 120, 170, 210)
+    p.item('toilet', 190, 260, 230, 310, 's')
+    p.item('sink', 60, 260, 120, 330)
+    p.item('stairs', 600, 400, 680, 560)
+    p.item('sofa', 160, 470, 250, 650, 'w')
+    p.item('coffee', 290, 520, 360, 610)
+    p.item('rug', 270, 450, 470, 680)
+    p.item('armchair', 480, 600, 560, 680)
+    p.item('bathtub', 240, D + 60, 420, D + 220)
+    p.item('armchair', 470, D + 90, 550, D + 170)
     spaces = [
-        ('dormitorio', 'Dormitorio', 'dormitorio', 'Cama queen bajo el ventanal del norte: se amanece mirando el valle.', ['Cama queen', 'Cobijas de lana', 'Clóset']),
-        ('estar', 'Estar y cocineta', 'sala', 'Sofá, mesa para dos y cocineta bajo la ventana del sur.', ['Sofá', 'Cocineta con greca', 'Mesa para dos']),
-        ('bano', 'Baño', 'bano', 'Ducha con agua caliente y ventana pequeña.', ['Ducha', 'Toallas']),
+        ('altillo', 'Dormitorio en el altillo', 'dormitorio', 'Cama king en el altillo, bajo la cúpula: se ve el cielo desde la almohada.', ['Cama king', 'Cobijas de lana', 'Cúpula transparente']),
+        ('sala', 'Sala con chimenea', 'sala', 'Sofá frente al ventanal y chimenea de leña para las noches frías.', ['Chimenea', 'Sofá', 'Ventanal al embalse']),
+        ('bano', 'Baño', 'bano', 'Ducha caliente con ventana al bosque.', ['Ducha', 'Toallas']),
+        ('terraza', 'Terraza con jacuzzi', 'terraza', 'Jacuzzi caliente en la terraza, frente al embalse.', ['Jacuzzi caliente', 'Sillas de exterior']),
     ]
     return p, spaces
 
 
-def laguna():
-    W, D = 720, 540
-    p = Plan('Refugio Laguna · plano en centímetros', W, D + 200)
-    p.perimeter(W, D)
-    p.wall(420, 15, 430, 525)          # dormitorio | baño y estar
-    p.wall(430, 230, 705, 240)         # baño
-    p.space('dormitorio', rect(15, 15, 420, 525))
-    p.space('bano', rect(430, 15, 705, 230), 'baldosa')
-    p.space('estar', rect(430, 240, 705, 525))
-    p.space('deck', rect(0, D, W, D + 200), 'deck')
-    p.window(60, 525, 380, 540)        # vidrio al sur (la laguna)
-    p.window(0, 150, 15, 380)
-    p.door(420, 300, 430, 380)
-    p.door(600, 230, 680, 240)
-    p.window(500, 0, 640, 15)
-    p.door(470, 525, 570, 540)         # salida al deck
-    p.window(590, 525, 690, 540)
-    p.window(705, 300, 720, 460)
-    p.door(705, 120, 720, 200)         # entrada, por el costado
-    p.item('bed', 15, 170, 215, 330, 'w')
-    p.item('nightstand', 15, 115, 60, 160)
-    p.item('nightstand', 15, 335, 60, 380)
-    p.item('desk', 250, 15, 400, 70, 'n')
-    p.item('chair', 300, 75, 345, 120, 'n')
-    p.item('armchair', 300, 400, 400, 500)
-    p.item('rug', 230, 170, 400, 380)
-    p.item('shower', 430, 15, 530, 115)
-    p.item('sink', 540, 20, 600, 110, 'n')
-    p.item('toilet', 450, 170, 490, 225, 's')
-    p.item('sofa', 450, 250, 670, 335, 'n')
-    p.item('coffee', 520, 370, 610, 430)
-    p.item('kitchen', 430, 360, 490, 520, 'w')
-    p.item('bathtub', 60, 580, 240, 680)
-    p.item('lounger', 290, 590, 360, 720)
-    p.item('lounger', 380, 590, 450, 720)
-    p.item('plant', 650, 690, 700, 735)
+def domo_doble(name):
+    D = 640
+    R = D / 2
+    c = circle(R, R, R)
+    p = Plan(f'{name} · plano en centímetros (domo de 6,4 m)', D, D + 220)
+    p.space('dormitorio', clip(c, 0, 0, D, 400))
+    p.space('bano', clip(c, 0, 400, R, D), 'baldosa')
+    p.space('estar', clip(c, R, 400, D, D))
+    p.space('terraza', rect(120, D, 520, D + 220), 'deck')
+    p.item('bed', 240, 80, 400, 280, 'n')
+    p.item('nightstand', 190, 80, 230, 120)
+    p.item('nightstand', 410, 80, 450, 120)
+    p.item('rug', 220, 280, 420, 380)
+    p.item('shower', 90, 420, 180, 510)
+    p.item('toilet', 200, 560, 240, 610, 's')
+    p.item('armchair', 380, 440, 460, 520)
+    p.item('coffee', 470, 460, 530, 520)
+    p.item('armchair', 190, D + 60, 270, D + 140)
+    p.item('armchair', 370, D + 60, 450, D + 140)
     spaces = [
-        ('dormitorio', 'Dormitorio', 'dormitorio', 'Cama king frente al muro de vidrio que da a la laguna.', ['Cama king', 'Muro de vidrio', 'Escritorio']),
-        ('estar', 'Estar', 'sala', 'Sofá, cocineta y la puerta al deck.', ['Sofá', 'Cocineta', 'Salida al deck']),
-        ('bano', 'Baño', 'bano', 'Ducha amplia con agua caliente.', ['Ducha', 'Lavamanos doble']),
-        ('deck', 'Deck con tina', 'terraza', 'Tina caliente al aire libre y dos asoleadoras, frente a la laguna.', ['Tina caliente', 'Dos asoleadoras', 'Vista a la laguna']),
+        ('dormitorio', 'Dormitorio', 'dormitorio', 'Cama queen frente al ventanal: se amanece mirando el embalse.', ['Cama queen', 'Ventanal al embalse', 'Calefactor']),
+        ('estar', 'Rincón de estar', 'sala', 'Dos sillas y una mesa junto a la puerta, para el café.', ['Sillas de lectura', 'Cafetera']),
+        ('bano', 'Baño', 'bano', 'Ducha caliente.', ['Ducha', 'Toallas']),
+        ('terraza', 'Terraza al embalse', 'terraza', 'Deck de madera con la mejor vista al Tominé.', ['Deck de madera', 'Sillas de exterior']),
     ]
     return p, spaces
 
 
-def piedra():
-    W, D = 640, 620
-    p = Plan('Refugio de Piedra · plano en centímetros', W, D)
-    p.perimeter(W, D)
-    p.wall(230, 15, 240, 250)          # baño
-    p.wall(15, 250, 330, 260)          # dormitorio
-    p.wall(320, 260, 330, 605)
-    p.space('bano', rect(15, 15, 230, 250), 'baldosa')
-    p.space('cocina', rect(240, 15, 625, 260), 'piedra')
-    p.space('dormitorio', rect(15, 260, 320, 605))
-    p.space('sala', rect(330, 260, 625, 605))
-    p.door(120, 250, 200, 260)
-    p.door(320, 400, 330, 480)
-    p.door(420, 605, 510, 620)         # entrada
-    p.window(540, 605, 610, 620)
-    p.window(80, 605, 260, 620)
-    p.window(0, 330, 15, 500)
-    p.window(380, 0, 560, 15)
-    p.window(625, 330, 640, 480)
-    p.window(60, 0, 160, 15)
-    p.item('bed', 90, 270, 250, 470, 'n')
-    p.item('nightstand', 40, 270, 85, 315)
-    p.item('nightstand', 255, 270, 300, 315)
-    p.item('wardrobe', 15, 500, 180, 560, 's')
-    p.item('kitchen', 300, 15, 600, 75, 'n')
-    p.item('table', 380, 140, 520, 220)
-    p.item('chair', 395, 100, 440, 140, 's')
-    p.item('chair', 460, 100, 505, 140, 's')
-    p.item('chair', 395, 220, 440, 260, 'n')
-    p.item('chair', 460, 220, 505, 260, 'n')
-    p.item('sofa', 360, 300, 580, 385, 'n')
-    p.item('coffee', 420, 420, 520, 480)
-    p.item('armchair', 350, 510, 430, 590)
-    p.item('rug', 380, 400, 560, 560)
-    p.item('shower', 15, 15, 115, 115)
-    p.item('toilet', 160, 15, 200, 70, 'n')
-    p.item('sink', 15, 160, 70, 240, 'w')
+def carpa(name):
+    W, Dp = 520, 700
+    p = Plan(f'{name} · plano en centímetros', W, Dp + 200)
+    p.perimeter(W, Dp)
+    p.wall(15, 470, 240, 480)
+    p.wall(230, 480, 240, 685)
+    p.space('dormitorio', [(15, 15), (505, 15), (505, 685), (240, 685), (240, 470), (15, 470)])
+    p.space('bano', rect(15, 480, 230, 685), 'baldosa')
+    p.space('terraza', rect(80, Dp, 440, Dp + 200), 'deck')
+    p.window(60, 0, 460, 15)
+    p.window(505, 120, 520, 400)
+    p.window(0, 120, 15, 400)
+    p.door(230, 520, 240, 600)
+    p.door(330, 685, 430, 700)
+    p.item('bed', 180, 60, 340, 260, 'n')
+    p.item('nightstand', 130, 60, 170, 100)
+    p.item('nightstand', 350, 60, 390, 100)
+    p.item('rug', 160, 260, 360, 360)
+    p.item('armchair', 380, 500, 460, 580)
+    p.item('shower', 15, 590, 110, 685)
+    p.item('toilet', 150, 630, 190, 685, 's')
+    p.item('sink', 15, 490, 70, 570, 'w')
+    p.item('armchair', 150, Dp + 50, 230, Dp + 130)
+    p.item('armchair', 290, Dp + 50, 370, Dp + 130)
     spaces = [
-        ('dormitorio', 'Dormitorio', 'dormitorio', 'Muros de piedra que guardan el calor y una cama queen con plumón.', ['Cama queen', 'Plumón de pluma', 'Clóset']),
-        ('sala', 'Sala', 'sala', 'Sala con sofá y ventanas al oriente y al sur.', ['Sofá', 'Biblioteca de páramo']),
-        ('cocina', 'Cocina y comedor', 'cocina', 'Cocina completa y comedor para cuatro.', ['Cocina completa', 'Comedor para cuatro', 'Greca y prensa francesa']),
-        ('bano', 'Baño', 'bano', 'Baño junto al dormitorio, con ducha caliente.', ['Ducha', 'Toallas']),
+        ('dormitorio', 'Dormitorio panorámico', 'dormitorio', 'Lona con ventanales a tres lados: el páramo y el embalse alrededor de la cama.', ['Cama queen', 'Ventanales a tres lados', 'Calefactor']),
+        ('bano', 'Baño', 'bano', 'Ducha caliente.', ['Ducha', 'Toallas']),
+        ('terraza', 'Deck', 'terraza', 'Deck de madera frente al embalse.', ['Deck de madera', 'Sillas de exterior']),
     ]
     return p, spaces
 
 
-def casa():
+def cabana(name):
     W, D = 920, 800
-    p = Plan('Casa Frailejón · plano en centímetros', W, D + 200)
+    p = Plan(f'{name} · plano en centímetros', W, D + 200)
     p.perimeter(W, D)
     p.wall(380, 15, 390, 370)          # alcoba principal | baño
     p.wall(600, 15, 610, 370)          # baño | alcoba 2
@@ -263,53 +263,187 @@ def casa():
     p.item('chair', 590, 900, 650, 960, 's')
     p.item('plant', 210, 820, 260, 870)
     spaces = [
-        ('alcoba', 'Alcoba principal', 'dormitorio', 'Cama king y ventana al norte, hacia los frailejones.', ['Cama king', 'Clóset', 'Cobijas de lana']),
-        ('alcoba-2', 'Alcoba de los niños', 'dormitorio', 'Dos camas sencillas y ventana al oriente.', ['Dos camas sencillas', 'Mesa de noche']),
-        ('sala', 'Sala y comedor', 'sala', 'Sala con ventanal al sur y comedor para seis.', ['Sofá', 'Comedor para seis', 'Juegos de mesa']),
+        ('alcoba', 'Alcoba principal', 'dormitorio', 'Cama king y ventana al bosque.', ['Cama king', 'Clóset', 'Cobijas de lana']),
+        ('alcoba-2', 'Alcoba de los niños', 'dormitorio', 'Dos camas sencillas.', ['Dos camas sencillas', 'Mesa de noche']),
+        ('sala', 'Sala y comedor', 'sala', 'Sala con chimenea de leña y comedor para seis.', ['Chimenea', 'Sofá', 'Comedor para seis']),
         ('cocina', 'Cocina', 'cocina', 'Cocina completa con isla, abierta a la sala.', ['Cocina completa', 'Isla', 'Nevera']),
         ('bano', 'Baño', 'bano', 'Baño entre las dos alcobas.', ['Ducha', 'Toallas']),
-        ('porche', 'Porche', 'terraza', 'Porche con banca y dos sillas, mirando al valle.', ['Banca', 'Dos sillas']),
+        ('porche', 'Porche', 'terraza', 'Porche de madera hacia la fogata.', ['Banca', 'Dos sillas']),
     ]
     return p, spaces
+
+
+# ------------------------------------------------------------------ fotos
+# Una foto por cosa; las unidades del mismo tipo comparten fotos (el mismo diseño).
+PHOTO_ALT = {
+    'aereo-terreno': 'El terreno de Frailejón visto desde arriba, a la hora dorada',
+    'domo-exterior-dia': 'Un domo de Frailejón por fuera, de día',
+    'domo-exterior-noche': 'Un domo de Frailejón encendido, de noche',
+    'domo-interior': 'Interior de un domo',
+    'domo-bano': 'Baño de un domo',
+    'domo-jacuzzi-terraza': 'Terraza con jacuzzi frente al embalse',
+    'vista-embalse': 'La vista al embalse de Tominé desde un domo',
+    'carpa-interior': 'Interior de la carpa panorámica',
+    'cabana-interior': 'Interior de la cabaña familiar',
+    'fogata': 'La fogata de la noche',
+    'restaurante': 'El restaurante',
+    'mirador': 'El mirador sobre el embalse',
+}
+LABEL = {
+    'aereo-terreno': 'El terreno', 'domo-exterior-dia': 'Domo de día', 'domo-exterior-noche': 'Domo de noche',
+    'domo-interior': 'Interior del domo', 'domo-bano': 'Baño del domo', 'domo-jacuzzi-terraza': 'Terraza con jacuzzi',
+    'vista-embalse': 'Vista al embalse', 'carpa-interior': 'La carpa', 'cabana-interior': 'La cabaña',
+    'fogata': 'Fogata', 'restaurante': 'Restaurante', 'mirador': 'Mirador',
+}
+
+
+def placeholder(name, w=1600, h=1000):
+    """marcador sobrio con los colores de Frailejón (tinta y acento), sin brillos ni degradados"""
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}">\n'
+        f'  <rect width="{w}" height="{h}" fill="#1B1D1A"/>\n'
+        f'  <rect x="40" y="40" width="{w - 80}" height="{h - 80}" fill="none" stroke="#B8BC92" stroke-opacity=".35"/>\n'
+        f'  <line x1="{w / 2 - 60}" y1="{h / 2 + 46}" x2="{w / 2 + 60}" y2="{h / 2 + 46}" stroke="#B8BC92" stroke-opacity=".7"/>\n'
+        f'  <text x="{w / 2}" y="{h / 2}" text-anchor="middle" font-family="Instrument Serif, Georgia, serif" font-size="72" letter-spacing="4" fill="#F1EFE8">{LABEL[name]}</text>\n'
+        f'  <text x="{w / 2}" y="{h / 2 + 100}" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="22" letter-spacing="8" fill="#B8BC92">FRAILEJÓN · IMAGEN EN PREPARACIÓN</text>\n'
+        '</svg>\n'
+    )
+
+
+def aerial_map(units, pois):
+    """Mientras no llega la foto aérea: un plano ilustrado del terreno con la misma proyección que
+    la foto (los pines caen igual). Colores planos de Frailejón, sin texto: los nombres van en los pines."""
+    W, H = AER_W, AER_H
+    ink, line, ground, water = '#1B1D1A', '#B8BC92', '#22261F', '#26302E'
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">',
+           f'  <rect width="{W}" height="{H}" fill="{ground}"/>']
+    # curvas de nivel: el terreno sube hacia el occidente
+    for i, (cx, cy, rx, ry) in enumerate([(300, 520, 620, 420), (320, 520, 500, 330), (340, 515, 380, 250),
+                                         (360, 510, 270, 175), (380, 505, 170, 110), (1150, 760, 520, 260), (1160, 770, 360, 170)]):
+        out.append(f'  <ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}" fill="none" stroke="{line}" stroke-opacity="{0.07 + 0.015 * (i % 5):.3f}" stroke-width="1.5"/>')
+    # el embalse de Tominé, al norte (de ahí la vista de los domos)
+    out.append(f'  <path d="M0 0 H{W} V70 C{W - 260} 110 {W - 520} 60 {W - 820} 92 C{W - 1100} 120 {W - 1350} 72 0 104 Z" fill="{water}"/>')
+    out.append(f'  <path d="M0 104 C250 72 500 120 780 92 C1080 60 1340 110 {W} 70" fill="none" stroke="{line}" stroke-opacity=".35"/>')
+    # la laguna y el bosque de encenillos (donde están en el 3D)
+    out.append(f'  <ellipse cx="1385" cy="237" rx="105" ry="64" fill="{water}" stroke="{line}" stroke-opacity=".3"/>')
+    import random
+    rnd = random.Random(7)
+    for _ in range(140):
+        x, y = rnd.gauss(360, 95), rnd.gauss(570, 105)
+        out.append(f'  <circle cx="{x:.0f}" cy="{y:.0f}" r="{rnd.uniform(5, 11):.1f}" fill="#2C3327" stroke="{line}" stroke-opacity=".12"/>')
+    # senderos: de la entrada (sur) al restaurante, la fogata y cada alojamiento
+    def c(pts):
+        xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+        return to_img((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2)
+    hub = c([p for pid, _, pts, _, _ in pois if pid == 'fogata' for p in pts])
+    rest = c([p for pid, _, pts, _, _ in pois if pid == 'restaurante' for p in pts])
+    trails = [((rest[0], H), rest), (rest, hub)] + [(hub, c(pts)) for _, pts in units] + [(hub, c([p for pid, _, pts, _, _ in pois if pid == 'mirador' for p in pts]))]
+    for (x0, y0), (x1, y1) in trails:
+        mx, my = (x0 + x1) / 2 + (y1 - y0) * 0.12, (y0 + y1) / 2 - (x1 - x0) * 0.12
+        out.append(f'  <path d="M{x0:.0f} {y0:.0f} Q{mx:.0f} {my:.0f} {x1:.0f} {y1:.0f}" fill="none" stroke="{line}" stroke-opacity=".28" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/>')
+    # cada alojamiento: los domos redondos, la carpa y la cabaña rectangulares, con su deck
+    for uid, pts in units:
+        (x0, y0), (x1, y1) = to_img(*pts[0]), to_img(*pts[2])
+        kind = next(u for u in UNITS if u[0] == uid)
+        gen = kind[4]
+        if gen in (domo_duplex, domo_doble):
+            d = (760 if gen is domo_duplex else 640) * 0.0858
+            cx = (x0 + x1) / 2
+            out.append(f'  <rect x="{cx - d * 0.33:.0f}" y="{y0 + d * 0.98:.0f}" width="{d * 0.66:.0f}" height="{(y1 - y0) - d:.0f}" fill="#3A3528" stroke="{line}" stroke-opacity=".35"/>')
+            out.append(f'  <circle cx="{cx:.0f}" cy="{y0 + d / 2:.0f}" r="{d / 2:.0f}" fill="#E9E4D6" stroke="{line}" stroke-width="2"/>')
+            out.append(f'  <circle cx="{cx:.0f}" cy="{y0 + d / 2:.0f}" r="{d / 4:.0f}" fill="none" stroke="#5C6A4A" stroke-opacity=".5"/>')
+        else:
+            out.append(f'  <rect x="{x0:.0f}" y="{y0:.0f}" width="{x1 - x0:.0f}" height="{(y1 - y0) * 0.78:.0f}" fill="#E9E4D6" stroke="{line}" stroke-width="2"/>')
+            out.append(f'  <rect x="{x0 + (x1 - x0) * 0.2:.0f}" y="{y0 + (y1 - y0) * 0.78:.0f}" width="{(x1 - x0) * 0.6:.0f}" height="{(y1 - y0) * 0.22:.0f}" fill="#3A3528" stroke="{line}" stroke-opacity=".35"/>')
+    for pid, _, pts, _, _ in pois:
+        x, y = c(pts)
+        if pid == 'fogata':
+            out.append(f'  <circle cx="{x:.0f}" cy="{y:.0f}" r="14" fill="none" stroke="#D9A35B" stroke-width="2"/><circle cx="{x:.0f}" cy="{y:.0f}" r="5" fill="#D9A35B"/>')
+        elif pid == 'restaurante':
+            (a0, b0), (a1, b1) = to_img(*pts[0]), to_img(*pts[2])
+            out.append(f'  <rect x="{a0:.0f}" y="{b0:.0f}" width="{a1 - a0:.0f}" height="{b1 - b0:.0f}" fill="#E9E4D6" stroke="{line}" stroke-width="2"/>')
+        else:
+            out.append(f'  <circle cx="{x:.0f}" cy="{y:.0f}" r="9" fill="{ink}" stroke="{line}" stroke-width="2"/>')
+    out.append('</svg>\n')
+    return '\n'.join(out)
+
+
+def photo(name):
+    os.makedirs(f'{ROOT}/media/fotos', exist_ok=True)
+    jpg = f'media/fotos/{name}.jpg'
+    if os.path.exists(f'{ROOT}/{jpg}'):
+        src = jpg
+    elif name == 'aereo-terreno':
+        src = f'media/fotos/{name}.svg'  # el plano ilustrado lo escribe main()
+    else:
+        src = f'media/fotos/{name}.svg'
+        open(f'{ROOT}/{src}', 'w', encoding='utf-8', newline='\n').write(placeholder(name))
+    return {'id': f'foto-{name}', 'kind': 'photo', 'src': src, 'alt': f'{PHOTO_ALT[name]} (imagen ilustrativa)',
+            'fidelity': 'ilustrativa', 'width': 1600, 'height': 1000}
 
 
 # ------------------------------------------------------------------ terreno
 # Mapa de 160 × 120 m (cm en el SVG). El centro del mapa es el origen de la escena 3D.
 MAP_W, MAP_H = 16000, 12000
-REFUGIOS = [
-    # id, nombre, categoría, generador, centro en el mapa (cm), estilo, techo, capacidad, camas, precio, vista
-    ('encenillo', 'Cabaña Encenillo', 'cabana', encenillo, (4300, 6400), 'madera', 'dos-aguas', 2, '1 cama queen', 420000,
-     'Al borde del bosque de encenillos, con el valle al frente.'),
-    ('laguna', 'Refugio Laguna', 'vidrio', laguna, (11400, 4000), 'vidrio', 'plano', 2, '1 cama king', 520000,
-     'Frente a la laguna, con la tina caliente en el deck.'),
-    ('piedra', 'Refugio de Piedra', 'piedra', piedra, (6900, 3300), 'piedra', 'dos-aguas', 2, '1 cama queen', 460000,
-     'En lo alto del terreno, entre frailejones y rocas.'),
-    ('casa', 'Casa Frailejón', 'casa', casa, (10300, 8300), 'clara', 'dos-aguas', 5, '1 cama king + 2 sencillas', 690000,
-     'Cerca de la recepción y de la fogata, para ir en familia.'),
+UNITS = [
+    # id, nombre, palabra, categoría, generador, centro en el mapa (cm), estilo, techo, capacidad, camas, precio, vista, ocupada
+    ('sietecueros', 'Domo Sietecueros', 'domo', 'domo-duplex', domo_duplex, (5200, 3800), 'clara', 'plano', 2, '1 cama king', 480000,
+     'En lo alto del terreno: el embalse entero desde el jacuzzi.', False),
+    ('encenillo', 'Domo Encenillo', 'domo', 'domo-duplex', domo_duplex, (8000, 3000), 'clara', 'plano', 2, '1 cama king', 480000,
+     'Junto al bosque de encenillos, con el embalse al frente.', True),
+    ('aliso', 'Domo Aliso', 'domo', 'domo-doble', domo_doble, (10800, 3400), 'clara', 'plano', 2, '1 cama queen', 380000,
+     'Al borde de la ladera, frente al embalse.', False),
+    ('romero', 'Domo Romero', 'domo', 'domo-doble', domo_doble, (12800, 4800), 'clara', 'plano', 2, '1 cama queen', 360000,
+     'El más apartado, entre romeros y frailejones.', False),
+    ('mortino', 'Carpa Mortiño', 'carpa', 'carpa', carpa, (4200, 6900), 'clara', 'dos-aguas', 2, '1 cama queen', 300000,
+     'Abierta al páramo por tres lados, cerca del mirador.', False),
+    ('arrayan', 'Cabaña Arrayán', 'cabaña', 'cabana', cabana, (10400, 8200), 'madera', 'dos-aguas', 5, '1 cama king + 2 sencillas', 420000,
+     'Cerca del restaurante y de la fogata, para ir en familia.', False),
 ]
+CATEGORIES = [
+    {'id': 'domo-duplex', 'name': 'Domo dúplex con jacuzzi', 'tagline': 'Dos niveles, chimenea y jacuzzi frente al embalse.', 'highlights': ['Jacuzzi caliente', 'Altillo bajo la cúpula', 'Chimenea']},
+    {'id': 'domo-doble', 'name': 'Domo doble', 'tagline': 'Un domo para dos, con la vista al Tominé desde la cama.', 'highlights': ['Vista al embalse', 'Deck de madera', 'Calefactor']},
+    {'id': 'carpa', 'name': 'Carpa panorámica', 'tagline': 'Lona y ventanales: el páramo alrededor de la cama.', 'highlights': ['Ventanales a tres lados', 'Deck', 'Calefactor']},
+    {'id': 'cabana', 'name': 'Cabaña familiar', 'tagline': 'Dos alcobas, cocina y chimenea, para ir en familia.', 'highlights': ['Dos alcobas', 'Cocina completa', 'Chimenea']},
+]
+# fotos de cada espacio, por categoría (las mismas para las unidades del mismo tipo)
+SPACE_PHOTOS = {
+    'domo-duplex': {'altillo': ['domo-interior'], 'sala': ['domo-interior'], 'bano': ['domo-bano'], 'terraza': ['domo-jacuzzi-terraza']},
+    'domo-doble': {'dormitorio': ['domo-interior'], 'estar': ['domo-interior'], 'bano': ['domo-bano'], 'terraza': ['vista-embalse']},
+    'carpa': {'dormitorio': ['carpa-interior']},
+    'cabana': {'sala': ['cabana-interior']},
+}
 POIS = [
-    # id, nombre, polígono en el mapa (cm), descripción
-    ('recepcion', 'Recepción y café', rect(7300, 9900, 8700, 10700), 'Llegada, café de la casa y desayuno de campo cada mañana.'),
-    ('fogata', 'Fogata', rect(8300, 6700, 8900, 7300), 'Fogata cada noche, con cobijas y chocolate caliente.'),
-    ('laguna-poi', 'La laguna', [(12300, 1200), (14600, 1300), (15000, 2600), (13600, 3200), (12200, 2500)], 'Laguna pequeña de páramo, a cinco minutos a pie.'),
-    ('mirador', 'Mirador', rect(2200, 1600, 3000, 2400), 'Mirador sobre el valle, al final del sendero alto.'),
+    # id, nombre, polígono en el mapa (cm), descripción, foto
+    ('restaurante', 'Restaurante', rect(7300, 9900, 8700, 10700), 'Desayuno de campo incluido y cocina de la región en la noche.', 'restaurante'),
+    ('fogata', 'Fogata', rect(8300, 6700, 8900, 7300), 'Fogata cada noche, con cobijas y chocolate caliente.', 'fogata'),
+    ('mirador', 'Mirador', rect(2200, 1600, 3000, 2400), 'Mirador sobre el embalse, al final del sendero alto.', 'mirador'),
 ]
+
+# La foto aérea es la toma cenital del terreno (pipeline/renders.spec.ts, 1600 × 1000): de cm del
+# mapa a píxeles de esa toma, ajustado con las cabañas y la fogata del render.
+AER_W, AER_H = 1600, 1000
+
+
+def to_img(x, y):
+    return (0.0858 * x + 258, 0.0803 * y + 33)
 
 
 def main():
     os.makedirs(f'{ROOT}/plans', exist_ok=True)
-    units, cats = [], {}
+    units = []
     terreno_spaces = []
-    for uid, name, cat, gen, (cx, cy), style, roof, cap, beds, price, view in REFUGIOS:
-        plan, spaces = gen()
+    for uid, name, noun, cat, gen, (cx, cy), style, roof, cap, beds, price, view, occupied in UNITS:
+        plan, spaces = gen(name)
         open(f'{ROOT}/plans/{uid}.svg', 'w', encoding='utf-8', newline='\n').write(plan.svg())
-        # en el mapa, el refugio ocupa exactamente el tamaño de su plano (con deck o porche)
-        terreno_spaces.append((uid, rect(cx - plan.w / 2, cy - plan.h / 2, cx + plan.w / 2, cy + plan.h / 2), None))
+        terreno_spaces.append((uid, rect(cx - plan.w / 2, cy - plan.h / 2, cx + plan.w / 2, cy + plan.h / 2)))
         poly = {sid: pts for sid, pts, _ in plan.spaces}
         total = round(sum(area(poly[s[0]]) for s in spaces if s[2] != 'terraza'))
-        units.append({
+        photos = SPACE_PHOTOS.get(cat, {})
+        u = {
             'id': uid,
             'name': name,
+            'noun': noun,
             'categoryId': cat,
             'levelId': 'terreno',
             'capacity': cap,
@@ -319,19 +453,24 @@ def main():
             'view': view,
             'plan': f'plans/{uid}.svg',
             'cabin': {'style': style, 'roof': roof},
-            'featured': uid == 'laguna',
+            'featured': uid == 'sietecueros',
             'spaces': [
-                {'id': sid, 'name': sname, 'type': stype, 'areaM2': area(poly[sid]), 'description': desc, 'features': feats, 'media': []}
+                {'id': sid, 'name': sname, 'type': stype, 'areaM2': area(poly[sid]), 'description': desc, 'features': feats,
+                 'media': [photo(n) for n in photos.get(sid, [])]}
                 for sid, sname, stype, desc, feats in spaces
             ],
-        })
+        }
+        if occupied:
+            u['occupied'] = True
+        units.append(u)
+
     # mapa del terreno
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {MAP_W} {MAP_H}">',
            '  <title>Frailejón · mapa del terreno (160 × 120 m)</title>', '  <g id="walls">', '  </g>', '  <g id="spaces">']
-    for uid, pts, _ in terreno_spaces:
+    for uid, pts in terreno_spaces:
         out.append(f'    <polygon id="{uid}" data-finish="madera" points="{" ".join(f"{round(x)},{round(y)}" for x, y in pts)}"/>')
-    for pid, pname, pts, _ in POIS:
-        finish = 'deck' if pid in ('recepcion', 'fogata') else 'piedra'
+    for pid, pname, pts, _, _ in POIS:
+        finish = 'deck' if pid in ('restaurante', 'fogata') else 'piedra'
         out.append(f'    <polygon id="{pid}" data-label="{pname}" data-finish="{finish}" points="{" ".join(f"{round(x)},{round(y)}" for x, y in pts)}"/>')
     out += ['  </g>', '  <g id="openings">', '  </g>', '  <g id="furniture">', '  </g>', '</svg>', '']
     open(f'{ROOT}/plans/terreno.svg', 'w', encoding='utf-8', newline='\n').write('\n'.join(out))
@@ -341,18 +480,49 @@ def main():
         return ((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2)
 
     pois = []
-    for pid, pname, pts, desc in POIS:
+    for pid, pname, pts, desc, foto in POIS:
         cx, cy = center(pts)
         pois.append({'id': pid, 'name': pname, 'levelId': 'terreno', 'description': desc,
-                     'position': [round((cx - MAP_W / 2) / 100, 1), 2.0, round((cy - MAP_H / 2) / 100, 1)], 'media': []})
+                     'position': [round((cx - MAP_W / 2) / 100, 1), 2.0, round((cy - MAP_H / 2) / 100, 1)], 'media': [photo(foto)]})
+
+    # vista guiada del terreno: la foto aérea es el "piso" único; cada unidad, su contorno en la foto
+    aereo = photo('aereo-terreno')['src']
+    if aereo.endswith('.svg'):
+        open(f'{ROOT}/{aereo}', 'w', encoding='utf-8', newline='\n').write(aerial_map(terreno_spaces, POIS))
+
+    def norm(pts, ox, w):
+        return [[round((to_img(x, y)[0] - ox) / w, 4), round(to_img(x, y)[1] / AER_H, 4)] for x, y in pts]
+
+    def spaces_in(ox, w):
+        sp = [{'id': uid, 'kind': 'unit', 'poly': norm(pts, ox, w)} for uid, pts in terreno_spaces]
+        sp += [{'id': pid, 'kind': 'poi', 'poly': norm(pts, ox, w)} for pid, _, pts, _, _ in POIS]
+        return sp
+
+    whole = [[0, 0], [1, 0], [1, 1], [0, 1]]
+    manifest = {
+        'version': 1,
+        # el color del suelo del mapa: si la foto no llena el alto (celular), no se nota el borde
+        'background': '#22261F',
+        'sky': '#22261F',
+        'orients': {
+            'h': {'w': AER_W, 'h': AER_H, 'pisos': aereo, 'floors': {'terreno': whole},
+                  'levels': {'terreno': {'img': aereo, 'spaces': spaces_in(0, AER_W)}}},
+        },
+    }
+    os.makedirs(f'{ROOT}/media/guiada', exist_ok=True)
+    open(f'{ROOT}/media/guiada/manifest.json', 'w', encoding='utf-8', newline='\n').write(json.dumps(manifest, ensure_ascii=False, indent=1) + '\n')
 
     hotel_path = f'{ROOT}/hotel.json'
     base = json.load(open(hotel_path, encoding='utf-8')) if os.path.exists(hotel_path) else {}
     base.update({
         'units': units,
+        'categories': CATEGORIES,
         'levels': [{'id': 'terreno', 'name': 'El terreno', 'kind': 'zona', 'order': 1, 'plan': 'plans/terreno.svg'}],
     })
-    base.setdefault('site', {})['pois'] = pois
+    site = base.setdefault('site', {})
+    site['pois'] = pois
+    site['exterior'] = [photo(n) for n in ('aereo-terreno', 'domo-exterior-dia', 'domo-exterior-noche', 'vista-embalse')]
+    site['libre'] = False
     open(hotel_path, 'w', encoding='utf-8', newline='\n').write(json.dumps(base, ensure_ascii=False, indent=2) + '\n')
     for u in units:
         print(u['id'], u['areaM2'], 'm²', [(s['id'], s['areaM2']) for s in u['spaces']])

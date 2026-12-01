@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 1060">
+  <title>Domo Sietecueros · plano en centímetros (domo de 7,6 m)</title>
+  <g id="walls">
+  </g>
+  <g id="spaces">
+    <polygon id="altillo" data-finish="madera" points="760,380 250,380 250,24 282,13 330,3 380,0 430,3 478,13 525,29 570,51 611,79 649,111 681,149 709,190 731,235 747,282 757,330"/>
+    <polygon id="bano" data-finish="baldosa" points="250,380 0,380 3,330 13,282 29,235 51,190 79,149 111,111 149,79 190,51 235,29 250,24"/>
+    <polygon id="sala" data-finish="madera" points="760,380 757,430 747,478 731,525 709,570 681,611 649,649 611,681 570,709 525,731 478,747 430,757 380,760 330,757 282,747 235,731 190,709 149,681 111,649 79,611 51,570 29,525 13,478 3,430 0,380"/>
+    <polygon id="terraza" data-finish="deck" points="130,760 630,760 630,1060 130,1060"/>
+  </g>
+  <g id="openings">
+  </g>
+  <g id="furniture">
+    <rect data-item="bed" data-back="n" x="420" y="90" width="160" height="200"/>
+    <rect data-item="nightstand" x="370" y="90" width="40" height="40"/>
+    <rect data-item="nightstand" x="590" y="90" width="40" height="40"/>
+    <rect data-item="shower" x="80" y="120" width="90" height="90"/>
+    <rect data-item="toilet" data-back="s" x="190" y="260" width="40" height="50"/>
+    <rect data-item="sink" x="60" y="260" width="60" height="70"/>
+    <rect data-item="stairs" x="600" y="400" width="80" height="160"/>
+    <rect data-item="sofa" data-back="w" x="160" y="470" width="90" height="180"/>
+    <rect data-item="coffee" x="290" y="520" width="70" height="90"/>
+    <rect data-item="rug" x="270" y="450" width="200" height="230"/>
+    <rect data-item="armchair" x="480" y="600" width="80" height="80"/>
+    <rect data-item="bathtub" x="240" y="820" width="180" height="160"/>
+    <rect data-item="armchair" x="470" y="850" width="80" height="80"/>
+  </g>
+</svg>

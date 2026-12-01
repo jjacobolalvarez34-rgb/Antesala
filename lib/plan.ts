@@ -131,6 +131,14 @@ export function polygonAreaM2(pts: [number, number][]): number {
 
 /** Centroide aproximado (promedio de vértices) para ubicar etiquetas. */
 export function polygonLabelPoint(pts: [number, number][]): [number, number] {
+  // con bordes curvos (la planta redonda de un domo), el punto más lejos de los bordes;
+  // las plantas de muros rectos siguen con las bandas de abajo (no cambian)
+  const oblique = pts.some((p, i) => {
+    const q = pts[(i + 1) % pts.length]!;
+    return p[0] !== q[0] && p[1] !== q[1];
+  });
+  // (solo curvas: 10 vértices o más; los contornos en perspectiva del guiado, de 4 a 6, no cambian)
+  if (oblique && pts.length >= 10) return farthestFromEdges(pts);
   // Para polígonos en L el promedio de vértices puede caer fuera; usamos el
   // centro del rectángulo más grande del polígono descompuesto por bandas.
   const xs = [...new Set(pts.map((p) => p[0]))].sort((a, b) => a - b);
@@ -148,6 +156,41 @@ export function polygonLabelPoint(pts: [number, number][]): [number, number] {
   if (best) return [best.cx, best.cy];
   const n = pts.length;
   return [pts.reduce((s, p) => s + p[0], 0) / n, pts.reduce((s, p) => s + p[1], 0) / n];
+}
+
+/** El punto de adentro más alejado de los bordes (en una rejilla de 24 × 24): donde mejor cabe la etiqueta. */
+function farthestFromEdges(pts: [number, number][]): [number, number] {
+  const xs = pts.map((p) => p[0]);
+  const ys = pts.map((p) => p[1]);
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const edgeDist = (x: number, y: number) => {
+    let d = Infinity;
+    for (let i = 0; i < pts.length; i++) {
+      const [ax, ay] = pts[i]!;
+      const [bx, by] = pts[(i + 1) % pts.length]!;
+      const dx = bx - ax;
+      const dy = by - ay;
+      const t = dx || dy ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy))) : 0;
+      d = Math.min(d, Math.hypot(x - (ax + t * dx), y - (ay + t * dy)));
+    }
+    return d;
+  };
+  let best: [number, number] = [(x0 + x1) / 2, (y0 + y1) / 2];
+  let bestD = -1;
+  const N = 24;
+  for (let i = 1; i < N; i++) {
+    for (let j = 1; j < N; j++) {
+      const x = x0 + ((x1 - x0) * i) / N;
+      const y = y0 + ((y1 - y0) * j) / N;
+      if (!pointInPolygon([x, y], pts)) continue;
+      const d = edgeDist(x, y);
+      if (d > bestD) {
+        bestD = d;
+        best = [x, y];
+      }
+    }
+  }
+  return best;
 }
 
 export function pointInPolygon([x, y]: [number, number], pts: [number, number][]): boolean {

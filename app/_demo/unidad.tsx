@@ -53,14 +53,19 @@ export async function UnidadPage({ params }: DemoProps<{ hotel: string; unidad: 
       <div className="mx-auto max-w-6xl px-5 scene:hidden md:px-10">
         <div className="pt-6 md:pt-10">
           <Breadcrumbs
-            items={[
-              { label: tr('Pisos'), href: routes.lista(hotel.slug) },
-              {
-                label: level?.name ?? unit.levelId,
-                href: routes.piso(hotel.slug, unit.levelId),
-              },
-              { label: unit.name },
-            ]}
+            items={
+              // en un terreno (glamping) no hay pisos: de la lista a la unidad
+              hotel.site.kind === 'terreno'
+                ? [{ label: tr('Los alojamientos'), href: routes.lista(hotel.slug) }, { label: unit.name }]
+                : [
+                    { label: tr('Pisos'), href: routes.lista(hotel.slug) },
+                    {
+                      label: level?.name ?? unit.levelId,
+                      href: routes.piso(hotel.slug, unit.levelId),
+                    },
+                    { label: unit.name },
+                  ]
+            }
           />
         </div>
 
@@ -79,6 +84,8 @@ export async function UnidadPage({ params }: DemoProps<{ hotel: string; unidad: 
                   <p className="text-sm text-muted-foreground">{tr('Toca un espacio para verlo')}</p>
                 </div>
                 <PlanOr3d
+                  building={hotel.site.libre !== false}
+                  terrain={hotel.site.kind === 'terreno'}
                   room={{
                     plan: geometry,
                     spaces: unit.spaces.map((s) => ({ id: s.id, name: s.name, type: s.type })),

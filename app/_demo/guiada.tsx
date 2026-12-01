@@ -91,6 +91,8 @@ export async function GuiadaPage({ params }: DemoProps<{ hotel: string }>, lang:
     sky: manifest.sky ?? '#dfe3df',
     backgroundNight: manifest.backgroundNight ?? '#1f1e1c',
     skyNight: manifest.skyNight ?? '#1a1d24',
+    terrain: hotel.site.kind === 'terreno',
+    libre: hotel.site.libre !== false,
     orients,
     levels: sortedLevels(hotel)
       .reverse()

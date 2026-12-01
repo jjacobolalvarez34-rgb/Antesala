@@ -66,6 +66,8 @@ export interface Unit {
   id: string;
   /** "Suite 502" */
   name: string;
+  /** cómo se le dice en un glamping: domo, carpa, cabaña (si falta, "habitación") */
+  noun?: string;
   categoryId: string;
   levelId: string;
   capacity: number;
@@ -172,6 +174,8 @@ export interface Building {
 
 export interface Site {
   kind: 'edificio' | 'terreno';
+  /** false: sin el modo libre (3D); el recorrido es solo el guiado (D-101) */
+  libre?: boolean;
   building?: Building;
   /** glb | splat | foto aérea; si está vacío se usa el procedural */
   exterior: Media[];

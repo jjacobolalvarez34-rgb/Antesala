@@ -3,7 +3,7 @@ import { routesFor, t, type Lang } from '@/lib/i18n';
 
 import type { DemoProps } from './types';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 
 import { LevelPicker } from '@/components/hotel/LevelPicker';
 import { TerrainExplorar } from '@/components/hotel/TerrainExplorar';
@@ -29,6 +29,8 @@ export async function ExplorarPage({ params }: DemoProps<{ hotel: string }>, lan
   const bundle = await getHotelBundle((await params).hotel, lang);
   if (!bundle) notFound();
   const { hotel } = bundle;
+  // sin modo libre (D-101): el recorrido es el guiado
+  if (hotel.site.libre === false) redirect(routes.guiada(hotel.slug));
   if (hotel.site.kind === 'terreno') return <TerrainExplorar hotel={hotel} aerial={false} />;
   const levels = sortedLevels(hotel).map((l) => ({
     id: l.id,

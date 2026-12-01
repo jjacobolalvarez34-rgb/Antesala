@@ -3,7 +3,7 @@
 /* eslint-disable @next/next/no-img-element -- imágenes prerenderizadas a la medida de la toma; next/image no aplica */
 
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { AnimatePresence, motion, useMotionValue, useTransform, type Transition } from 'motion/react';
 import { ArrowLeft, ChevronDown, ChevronUp, Moon, Move3d, RotateCcw, Sun, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -124,6 +124,21 @@ function fitRect(
   return { s, w, h, left: (area.l + area.r) / 2 - ((r.x0 + r.x1) / 2) * w, top: (area.t + area.b) / 2 - ((r.y0 + r.y1) / 2) * h };
 }
 
+/** El terreno (glamping): la foto aérea cubre toda la pantalla, centrada en las unidades. */
+function coverRect(img: { w: number; h: number }, b: Box, W: number, H: number): Box {
+  // en vertical (celular) solo a lo ancho: si cubriera el alto, las unidades de los bordes se saldrían
+  const s = Math.max(b.s, W / img.w, W >= H ? H / img.h : 0);
+  if (s === b.s && b.left <= 0 && b.left + b.w >= W && (W < H || (b.top <= 0 && b.top + b.h >= H))) return b;
+  const w = img.w * s;
+  const h = img.h * s;
+  // el mismo centro, sin dejar ver el fondo por ningún lado
+  const cx = b.left + b.w / 2;
+  const cy = b.top + b.h / 2;
+  const left = Math.min(0, Math.max(W - w, cx - w / 2));
+  const top = W < H ? cy - h / 2 : Math.min(0, Math.max(H - h, cy - h / 2));
+  return { s, w, h, left, top };
+}
+
 /** Margen alrededor de la planta: más arriba, donde suben los muros en la toma en 3/4. */
 function padded(r: ReturnType<typeof bbox>, k = 1) {
   const bw = r.x1 - r.x0;
@@ -214,7 +229,9 @@ export function GuidedView({ data, offer }: { data: GuidedData; offer?: Offer })
 
   // ?u= solo también sirve (desde el modo libre): el piso sale de la unidad
   const unitId = params.get('u');
-  const levelId = params.get('piso') ?? (unitId ? (data.units[unitId]?.levelId ?? null) : null);
+  // un solo nivel (el terreno de un glamping, D-101): se abre directo, no hay edificio que mostrar
+  const fromUnit = unitId ? data.units[unitId]?.levelId : undefined;
+  const levelId = params.get('piso') ?? fromUnit ?? (data.levels.length === 1 ? data.levels[0]!.id : null);
   const level = data.levels.find((l) => l.id === levelId) ?? null;
   const unit = unitId && level && data.units[unitId]?.levelId === level.id ? data.units[unitId] : null;
 
@@ -334,7 +351,7 @@ export function GuidedView({ data, offer }: { data: GuidedData; offer?: Offer })
 
   const controls = (
     <div className="pointer-events-auto flex items-center gap-1.5 rounded-full bg-ink/85 p-1 text-bone shadow-[0_10px_30px_-12px_rgb(0_0_0/0.5)] backdrop-blur-sm">
-      <ModeSwitch slug={data.slug} current="guiado" place={{ level: levelId, unit: unit?.id }} />
+      {data.libre ? <ModeSwitch slug={data.slug} current="guiado" place={{ level: levelId, unit: unit?.id }} /> : null}
       <LangSwitch className="hidden pl-1 md:flex" />
       {hasNight ? (
         <button
@@ -438,7 +455,7 @@ export function GuidedView({ data, offer }: { data: GuidedData; offer?: Offer })
                 ? chrome.desktop
                   ? data.place
                   : tr('Vista guiada')
-                : tr('Vista guiada · elige un piso')}
+                : tr(data.terrain ? 'Vista guiada · elige dónde dormir' : 'Vista guiada · elige un piso')}
             </p>
             <p
               className={cn(
@@ -853,6 +870,9 @@ function Floor({
 
   // el piso que se ve (cambia con una animación propia al subir o bajar)
   const idx = data.levels.findIndex((l) => l.id === level.id);
+  const single = data.levels.length === 1;
+  const router = useRouter();
+  const routes = useRoutes();
   const above = data.levels[idx - 1];
   const below = data.levels[idx + 1];
   const [seen, setSeen] = useState({ id: level.id, order: level.order, dir: 1 });
@@ -884,7 +904,8 @@ function Floor({
 
   const base = useMemo(() => {
     if (!shot) return null;
-    return fitRect(shot, padded(bbox(shot.spaces.flatMap((s) => s.poly))), area, 1.6);
+    const b = fitRect(shot, padded(bbox(shot.spaces.flatMap((s) => s.poly))), area, 1.6);
+    return data.terrain ? coverRect(shot, b, chrome.W, chrome.H) : b;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- solo la planta y la pantalla
   }, [shot, chrome.W, chrome.H, chrome.barTop, chrome.desktop]);
 
@@ -893,8 +914,8 @@ function Floor({
     if (!shot || !base) return null;
     const sp = unit ? shot.spaces.find((s) => s.id === unit.id) : undefined;
     const t = sp
-      ? fitRect(shot, padded(bbox(sp.poly), 9), area, 1.3)
-      : fitRect(shot, padded(bbox(shot.spaces.flatMap((s) => s.poly))), area, 1.6);
+      ? fitRect(shot, padded(bbox(sp.poly), 9), area, data.terrain ? 2.4 : 1.3)
+      : base;
     return { k: t.s / base.s, x: t.left - base.left, y: t.top - base.top };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- el área cambia con la ficha
   }, [shot, base, unit, area.l, area.t, area.r, area.b]);
@@ -928,11 +949,13 @@ function Floor({
         })()
       : null;
   const pick = (id: string, isUnit: boolean) => (isUnit ? go({ piso: level.id, u: id }) : setPoi((p) => (p === id ? null : id)));
-  const fg = night ? 'text-bone' : 'text-ink';
-  const fgSoft = night ? 'text-bone/70' : 'text-ink/70';
+  // el mapa del terreno es oscuro de día y de noche: letra clara
+  const dark = night || data.terrain;
+  const fg = dark ? 'text-bone' : 'text-ink';
+  const fgSoft = dark ? 'text-bone/70' : 'text-ink/70';
 
   const list = level.units.length ? (
-    <ul aria-label={tr('Unidades del piso')} className={cn('flex gap-2', chrome.desktop ? 'flex-col' : '')}>
+    <ul aria-label={tr(data.terrain ? 'Unidades del terreno' : 'Unidades del piso')} className={cn('flex gap-2', chrome.desktop ? 'flex-col' : '')}>
       {level.units.map((id) => {
         const u = data.units[id];
         if (!u) return null;
@@ -950,7 +973,7 @@ function Floor({
               )}
             >
               <span aria-hidden className="size-2 shrink-0 rounded-full" style={{ background: u.occupied ? TAKEN : FREE }} />
-              <span className="font-medium tabular-nums">{u.id}</span>
+              <span className="font-medium tabular-nums">{data.terrain ? u.name : u.id}</span>
               {chrome.desktop && u.category ? (
                 <span className={cn('min-w-0 truncate text-xs', on ? 'text-bone/70' : 'text-ink/55')}>{u.category}</span>
               ) : null}
@@ -980,8 +1003,8 @@ function Floor({
           style={{ left: area.l + (area.r - area.l) * 0.08, top: area.t + (area.b - area.t) * 0.12, width: (area.r - area.l) * 0.84, height: (area.b - area.t) * 0.7 }}
         >
           <span aria-hidden className="cristal-brillo absolute inset-0" />
-          <span className={cn('relative text-xs font-medium tracking-[0.2em] uppercase', night ? 'text-bone/80' : 'text-ink/60')}>
-            {tr('Cargando el piso…')}
+          <span className={cn('relative text-xs font-medium tracking-[0.2em] uppercase', dark ? 'text-bone/80' : 'text-ink/60')}>
+            {tr(data.terrain ? 'Cargando el mapa…' : 'Cargando el piso…')}
           </span>
         </div>
       ) : null}
@@ -1007,14 +1030,17 @@ function Floor({
               className="absolute"
               style={{ left: base.left, top: base.top, width: base.w, height: base.h, transformOrigin: `${base.w / 2}px ${base.h / 2}px` }}
               variants={{
-                enter: (d: number) => ({ opacity: 0, rotateX: 32, rotateZ: -14 * d, scale: 0.74, y: 70 * d }),
+                enter: (d: number) =>
+                  data.terrain ? { opacity: 0, scale: 1.08 } : { opacity: 0, rotateX: 32, rotateZ: -14 * d, scale: 0.74, y: 70 * d },
                 show: {
                   opacity: 1,
                   rotateX: 0,
                   rotateZ: 0,
                   scale: 1,
                   y: 0,
-                  transition: { ...spring, delay: 0.18, opacity: { duration: 0.5, delay: 0.18 } },
+                  transition: data.terrain
+                    ? { duration: 3.2, ease: [0.16, 1, 0.3, 1], opacity: { duration: 0.9 } }
+                    : { ...spring, delay: 0.18, opacity: { duration: 0.5, delay: 0.18 } },
                 },
                 leave: (d: number) => ({ opacity: 0, rotateZ: 8 * d, scale: 0.86, y: -60 * d, transition: { duration: 0.45, ease: EASE } }),
               }}
@@ -1030,7 +1056,7 @@ function Floor({
                 dragElastic={0.18}
                 dragConstraints={{ left: -140, right: 140, top: -90, bottom: 90 }}
                 dragTransition={{ bounceStiffness: 180, bounceDamping: 16 }}
-                style={{ x: dragX, y: dragY, rotateX: tiltX, rotateY: tiltY, transformPerspective: 1400 }}
+                style={data.terrain ? { x: dragX, y: dragY } : { x: dragX, y: dragY, rotateX: tiltX, rotateY: tiltY, transformPerspective: 1400 }}
               >
                 <motion.div
                   className="absolute inset-0"
@@ -1085,7 +1111,8 @@ function Floor({
                   {/* etiquetas: tamaño fijo aunque la planta se acerque */}
                   {shot.spaces.map((s, i) => {
                     const u = s.kind === 'unit' ? data.units[s.id] : undefined;
-                    const name = u ? u.id : level.pois.find((p) => p.id === s.id)?.name;
+                    // en el terreno, el nombre; en el celular, corto ("Sietecueros"): el tipo ya se ve en la tira
+                    const name = u ? (data.terrain ? (chrome.desktop ? u.name : u.name.replace(/^\S+\s/, '')) : u.id) : level.pois.find((p) => p.id === s.id)?.name;
                     if (!name) return null;
                     const [lx, ly] = polygonLabelPoint(s.poly);
                     const on = hover === s.id || unit?.id === s.id || poi === s.id;
@@ -1110,6 +1137,11 @@ function Floor({
                       >
                         {u ? <span aria-hidden className="size-2 rounded-full" style={{ background: u.occupied ? TAKEN : FREE }} /> : null}
                         {name}
+                        {u && data.terrain && chrome.desktop ? (
+                          <span className={cn('font-normal tabular-nums', on ? 'text-bone/75' : 'text-ink/60')}>
+                            {u.occupied ? o.takenShort : u.price !== undefined ? formatPrice(u.price, offer, lang) : ''}
+                          </span>
+                        ) : null}
                       </motion.button>
                     );
                   })}
@@ -1138,15 +1170,15 @@ function Floor({
             <div className={cn(chrome.desktop ? '' : 'contents')}>
               <button
                 type="button"
-                onClick={() => go({})}
+                onClick={() => (single ? router.push(routes.hotel(data.slug)) : go({}))}
                 className={cn(
                   'inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-background/90 text-sm text-ink shadow-sm transition-colors hover:bg-background',
                   chrome.desktop ? 'px-4' : 'w-11 justify-center',
                 )}
-                aria-label={tr('Volver al edificio')}
+                aria-label={tr(single ? 'Volver a la entrada' : 'Volver al edificio')}
               >
                 <ArrowLeft aria-hidden className="size-4" strokeWidth={1.5} />
-                {chrome.desktop ? tr('Edificio') : null}
+                {chrome.desktop ? tr(single ? 'Entrada' : 'Edificio') : null}
               </button>
             </div>
             <div className={cn('min-w-0', chrome.desktop ? 'mt-6' : 'flex-1')}>
@@ -1159,7 +1191,7 @@ function Floor({
                   transition={{ duration: 0.3 }}
                 >
                   {chrome.desktop ? (
-                    <p className={cn('eyebrow transition-colors duration-700', night ? 'text-bone/60' : 'text-ink/60')}>{data.name}</p>
+                    <p className={cn('eyebrow transition-colors duration-700', dark ? 'text-bone/60' : 'text-ink/60')}>{data.name}</p>
                   ) : null}
                   <h1
                     className={cn(
@@ -1181,7 +1213,7 @@ function Floor({
                       : level.pois.map((p) => p.name).join(' · ')}
                   </p>
                   {!chrome.desktop ? (
-                    <p className={cn('truncate text-[0.625rem]', night ? 'text-bone/50' : 'text-ink/50')}>{data.note}</p>
+                    <p className={cn('truncate text-[0.625rem]', dark ? 'text-bone/50' : 'text-ink/50')}>{data.note}</p>
                   ) : null}
                 </motion.div>
               </AnimatePresence>
@@ -1202,10 +1234,13 @@ function Floor({
                   {spin3d ? '2D' : '3D'}
                 </button>
               ) : null}
-              {[
-                { l: above, icon: ChevronUp, label: tr('Piso de arriba') },
-                { l: below, icon: ChevronDown, label: tr('Piso de abajo') },
-              ].map(({ l, icon: Icon, label }) => (
+              {(single
+                ? []
+                : [
+                    { l: above, icon: ChevronUp, label: tr('Piso de arriba') },
+                    { l: below, icon: ChevronDown, label: tr('Piso de abajo') },
+                  ]
+              ).map(({ l, icon: Icon, label }) => (
                 <button
                   key={label}
                   type="button"
@@ -1239,7 +1274,7 @@ function Floor({
                 )}
                 {/* la lista ocupa lo que quede de alto y se desplaza si no cabe */}
                 <div className="mt-3 min-h-0 flex-1 overflow-y-auto overscroll-contain pb-1 [scrollbar-width:thin]">{list}</div>
-                <p className={cn('mt-3 text-[0.6875rem] transition-colors duration-700', night ? 'text-bone/50' : 'text-ink/50')}>
+                <p className={cn('mt-3 text-[0.6875rem] transition-colors duration-700', dark ? 'text-bone/50' : 'text-ink/50')}>
                   {data.note}
                 </p>
               </>
@@ -1266,7 +1301,7 @@ function Floor({
       </AnimatePresence>
 
       <AnimatePresence>
-        {handAt ? <GestureHint key="mano-planta" x={handAt.x} y={handAt.y} kind="tap" label={tr('Toca una habitación')} /> : null}
+        {handAt ? <GestureHint key="mano-planta" x={handAt.x} y={handAt.y} kind="tap" label={tr(data.terrain ? 'Toca para ver por dentro' : 'Toca una habitación')} /> : null}
       </AnimatePresence>
 
       {/* un lugar común: qué es */}
@@ -1419,13 +1454,15 @@ function UnitPanel({ data, unit, offer, onClose }: { data: GuidedData; unit: Gui
         </div>
       ) : null}
 
-      <Link
-        href={routes.unidad(data.slug, unit.id)}
-        className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--hotel-r-btn,3px)] border border-border text-sm transition-colors hover:border-ink/40 hover:bg-card"
-      >
-        <Move3d aria-hidden className="size-4" strokeWidth={1.5} />
-        {tr('Ver en modo libre')}
-      </Link>
+      {data.libre ? (
+        <Link
+          href={routes.unidad(data.slug, unit.id)}
+          className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--hotel-r-btn,3px)] border border-border text-sm transition-colors hover:border-ink/40 hover:bg-card"
+        >
+          <Move3d aria-hidden className="size-4" strokeWidth={1.5} />
+          {tr('Ver en modo libre')}
+        </Link>
+      ) : null}
     </div>
   );
 }

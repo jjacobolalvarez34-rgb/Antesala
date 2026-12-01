@@ -659,3 +659,10 @@ Formato: **D-NNN · fecha · título** — decisión · por qué · alternativas
   - Los tipos de habitación de la portada abren la ficha en "modo ficha" (`?ficha=1`, estado `ficha` en `lib/store.ts`, guardado en la sesión): plano, fotos y 360°, sin el 3D del edificio ni su telón. En la ficha, "Ver en 3D" lo enciende. Entrar a `/explorar` o a un piso sale del modo ficha. Desde la ficha, volver lleva a `#habitaciones`.
   - La flecha de volver pasa de la barra de reserva al encabezado, a la izquierda del nombre (`BackLink`, misma lógica de etapas). La barra de abajo queda para reservar. La vista guiada no cambia (tiene sus propios controles arriba).
 - Por qué: quien mira los tipos de habitación quiere ver la habitación, no cargar el edificio (Jacobo, 2026-11-30). La flecha arriba a la izquierda es donde la buscan en el celular (comentario que le hicieron a Jacobo).
+
+
+**D-101 · 2026-11-30 · Glamping: el terreno en una foto desde arriba, sin modo libre**
+- Decisión: Frailejón pasa a ser un glamping de domos frente al embalse de Tominé (6 unidades: 2 domos dúplex con jacuzzi, 2 domos dobles, una carpa y una cabaña). Su recorrido es la vista guiada: la foto aérea del terreno es el único "piso", con un pin por unidad (nombre, estado y precio); tocar un pin abre la ficha de siempre (plano, fotos, 360°, Reservar). `site.libre: false` quita el modo libre (no se monta el 3D; `/explorar` y `/piso` mandan al guiado). `unit.noun` guarda la palabra de cada unidad (domo, carpa, cabaña); en los textos generales se dice "alojamiento".
+- Los domos tienen planta redonda: se dibujan con sus espacios y sin muros, y su ficha no ofrece la maqueta 3D (el 3D solo hace muros rectos).
+- Mientras no llega la foto aérea, un plano ilustrado del terreno con la misma proyección (los pines caen igual); las demás fotos tienen un marcador sobrio. Todo sale de `pipeline/gen_frailejon.py` (mapa, planos, fichas, pines), así no se contradicen (regla 9).
+- Por qué: el 3D low-poly se veía de juguete al lado de Niebla Alta, y los glampings de gama alta venden la vista y la experiencia; lo que Antesala suma es elegir el domo exacto en el mapa (Jacobo, 2026-11-30).

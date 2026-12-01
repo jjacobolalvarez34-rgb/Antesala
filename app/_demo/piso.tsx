@@ -4,7 +4,7 @@ import { routesFor, t, type Lang } from '@/lib/i18n';
 
 import type { DemoProps } from './types';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { ArrowDown, ArrowRight, ArrowUp } from 'lucide-react';
 
 import { Breadcrumbs } from '@/components/hotel/Breadcrumbs';
@@ -50,6 +50,8 @@ export async function PisoPage({ params }: DemoProps<{ hotel: string; nivel: str
   const level = bundle ? findLevel(bundle.hotel, nivel) : undefined;
   if (!bundle || !level) notFound();
   const { hotel, plans } = bundle;
+  // sin modo libre (D-101): el terreno se ve en el guiado
+  if (hotel.site.libre === false) redirect(routes.guiada(hotel.slug));
 
   const levels = sortedLevels(hotel);
   const idx = levels.findIndex((l) => l.id === level.id);

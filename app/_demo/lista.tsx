@@ -24,15 +24,22 @@ export async function ListaPage({ params }: DemoProps<{ hotel: string }>, lang: 
   const bundle = await getHotelBundle((await params).hotel, lang);
   if (!bundle) notFound();
   const { hotel } = bundle;
+  // sin modo libre (D-101), el mapa del terreno es el guiado
+  const terrain = hotel.site.kind === 'terreno';
+  const levelHref = (id: string) => (hotel.site.libre === false ? routes.guiada(hotel.slug) : routes.piso(hotel.slug, id));
   const levels = sortedLevels(hotel).reverse();
 
   return (
     <main className="mx-auto max-w-6xl px-5 md:px-10">
       <header className="pt-8 md:pt-14">
         <p className="eyebrow">{hotel.name}</p>
-        <h1 className="mt-3 font-display text-display md:text-6xl">{tr('Pisos y unidades')}</h1>
+        <h1 className="mt-3 font-display text-display md:text-6xl">{tr(terrain ? 'Los alojamientos' : 'Pisos y unidades')}</h1>
         <p className="mt-4 max-w-lg text-pretty text-muted-foreground">
-          {tr('El edificio de arriba hacia abajo. Toca una unidad para ver su plano y recorrer cada espacio.')}
+          {tr(
+            terrain
+              ? 'Cada alojamiento del terreno. Toca uno para ver su plano y recorrer cada espacio.'
+              : 'El edificio de arriba hacia abajo. Toca una unidad para ver su plano y recorrer cada espacio.',
+          )}
         </p>
         <Link
           href={routes.comparar(hotel.slug)}
@@ -61,17 +68,17 @@ export async function ListaPage({ params }: DemoProps<{ hotel: string }>, lang: 
                   {empty ? (
                     <span className="text-muted-foreground">{level.name}</span>
                   ) : (
-                    <Link href={routes.piso(hotel.slug, level.id)} className="underline-offset-6 hover:underline">
+                    <Link href={levelHref(level.id)} className="underline-offset-6 hover:underline">
                       {level.name}
                     </Link>
                   )}
                 </h2>
                 {!empty ? (
                   <Link
-                    href={routes.piso(hotel.slug, level.id)}
+                    href={levelHref(level.id)}
                     className="inline-flex min-h-11 items-center gap-1 text-sm text-muted-foreground hover:text-foreground md:mt-2"
                   >
-                    Ver piso <ArrowRight aria-hidden className="size-4" />
+                    {tr(hotel.site.kind === 'terreno' ? 'Ver el mapa' : 'Ver piso')} <ArrowRight aria-hidden className="size-4" />
                   </Link>
                 ) : null}
               </div>

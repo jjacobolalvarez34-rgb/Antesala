@@ -59,6 +59,8 @@ const space = z.object({
 const unit = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
   name: z.string().min(1),
+  /** cómo se le dice en un glamping: domo, carpa, cabaña (si falta, "habitación") */
+  noun: z.string().optional(),
   categoryId: id,
   levelId: id,
   capacity: z.number().int().positive(),
@@ -96,6 +98,8 @@ const hotelSchema = z.object({
   }),
   site: z.object({
     kind: z.enum(['edificio', 'terreno']),
+    /** false: sin el modo libre (3D); el recorrido es solo el guiado (glamping de domos, D-101) */
+    libre: z.boolean().optional(),
     building: z
       .object({
         footprint: z.array(z.tuple([z.number(), z.number()])).min(3),

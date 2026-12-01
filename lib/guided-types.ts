@@ -102,6 +102,10 @@ export interface GuidedData {
   skyNight: string;
   orients: GuidedManifest['orients'];
   spin?: GuidedManifest['spin'];
+  /** un terreno (glamping, D-101): la foto aérea cubre la pantalla y los pines llevan nombre y precio */
+  terrain: boolean;
+  /** hay modo libre (3D); si no, el guiado es el único recorrido */
+  libre: boolean;
   /** de arriba hacia abajo */
   levels: GuidedLevel[];
   units: Record<string, GuidedUnit>;

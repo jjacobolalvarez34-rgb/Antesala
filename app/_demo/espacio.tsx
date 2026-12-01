@@ -83,10 +83,12 @@ export async function EspacioPage({ params }: DemoProps<{ hotel: string; unidad:
         <div className="pt-6 md:pt-10">
           <Breadcrumbs
             items={[
-              {
-                label: level?.name ?? unit.levelId,
-                href: routes.piso(hotel.slug, unit.levelId),
-              },
+              hotel.site.kind === 'terreno'
+                ? { label: tr('Los alojamientos'), href: routes.lista(hotel.slug) }
+                : {
+                    label: level?.name ?? unit.levelId,
+                    href: routes.piso(hotel.slug, unit.levelId),
+                  },
               { label: unit.name, href: routes.unidad(hotel.slug, unit.id) },
               { label: space.name },
             ]}

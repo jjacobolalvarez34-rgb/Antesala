@@ -152,7 +152,7 @@ export async function CompararPage({ params }: DemoProps<{ hotel: string }>, lan
                   Ver {c.rep.name} <ArrowRight aria-hidden className="size-4" />
                 </Link>
                 {c.count > 1 ? (
-                  <p className="mt-2 text-center text-xs text-muted-foreground">{c.count} unidades de esta categoría en el edificio</p>
+                  <p className="mt-2 text-center text-xs text-muted-foreground">{tr(hotel.site.kind === 'terreno' ? '{n} de esta categoría en el terreno' : '{n} unidades de esta categoría en el edificio', { n: c.count })}</p>
                 ) : null}
               </div>
             </article>

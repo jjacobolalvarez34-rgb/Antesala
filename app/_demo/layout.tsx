@@ -184,7 +184,7 @@ export async function HotelLayout({ children, params }: DemoLayoutProps, lang: L
   // glamping (D-083): refugios sueltos en un terreno; su lugar sale del mapa (plans/terreno.svg)
   const mapLevel = hotel.site.kind === 'terreno' ? hotel.levels.find((l) => l.plan) : undefined;
   const map = mapLevel?.plan ? bundle.plans[mapLevel.plan] : undefined;
-  const terrain: TerrainDataWire | null = map
+  const terrain: TerrainDataWire | null = map && hotel.site.libre !== false
     ? {
         kind: 'terreno',
         slug: hotel.slug,
@@ -245,7 +245,8 @@ export async function HotelLayout({ children, params }: DemoLayoutProps, lang: L
             phone: hotel.contact.whatsapp,
             hotelName: tokens.brand.name,
           }}
-          listLabel={hotel.site.kind === 'terreno' ? t(lang, 'Los refugios') : undefined}
+          listLabel={hotel.site.kind === 'terreno' ? t(lang, 'Los alojamientos') : undefined}
+          libre={hotel.site.libre !== false}
           upper={tokens.look?.title === 'mayusculas'}
           offer={hotel.offer}
           guided={!!(await loadGuided(hotel.slug))}

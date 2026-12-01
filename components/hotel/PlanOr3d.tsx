@@ -26,13 +26,26 @@ const pill =
  * El plano de la ficha, con el cambio a la maqueta 3D de la habitación sola (sin el edificio).
  * En el modo ficha (se llegó desde la portada) también ofrece ver la habitación en el edificio.
  */
-export function PlanOr3d({ children, room }: { children: ReactNode; room: RoomViewerProps }) {
+export function PlanOr3d({
+  children,
+  room,
+  building = true,
+  terrain = false,
+}: {
+  children: ReactNode;
+  room: RoomViewerProps;
+  /** hay modo libre para ver la unidad en su edificio o terreno */
+  building?: boolean;
+  terrain?: boolean;
+}) {
   const tr = useT();
   const [show3d, setShow3d] = useState(false);
   const ficha = useTour((s) => s.ficha);
   const setFicha = useTour((s) => s.setFicha);
   // si el equipo es justo, la pregunta de siempre sale al entrar al edificio (D-025)
-  const ok = useTour((s) => s.quality !== null && s.quality !== 'lista' && s.consent !== 'declined');
+  const can = useTour((s) => s.quality !== null && s.quality !== 'lista' && s.consent !== 'declined');
+  // sin muros (domos: planta redonda) no hay maqueta que mostrar todavía: solo el plano
+  const ok = can && room.plan.walls.length > 0;
   return (
     <>
       {ok ? (
@@ -41,10 +54,10 @@ export function PlanOr3d({ children, room }: { children: ReactNode; room: RoomVi
             {show3d ? <MapIcon aria-hidden className="size-4" strokeWidth={1.5} /> : <Move3d aria-hidden className="size-4" strokeWidth={1.5} />}
             {tr(show3d ? 'Ver el plano' : 'Ver en 3D')}
           </button>
-          {ficha ? (
+          {ficha && building ? (
             <button type="button" onClick={() => setFicha(false)} className={pill}>
               <Building2 aria-hidden className="size-4" strokeWidth={1.5} />
-              {tr('Ver en el edificio')}
+              {tr(terrain ? 'Ver en el terreno' : 'Ver en el edificio')}
             </button>
           ) : null}
         </div>

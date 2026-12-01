@@ -1,47 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 760">
-  <title>Cabaña Encenillo · plano en centímetros</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 1060">
+  <title>Domo Encenillo · plano en centímetros (domo de 7,6 m)</title>
   <g id="walls">
-    <rect x="0" y="0" width="600" height="15"/>
-    <rect x="0" y="745" width="600" height="15"/>
-    <rect x="0" y="0" width="15" height="760"/>
-    <rect x="585" y="0" width="15" height="760"/>
-    <rect x="15" y="320" width="570" height="10"/>
-    <rect x="15" y="510" width="225" height="10"/>
-    <rect x="230" y="520" width="10" height="225"/>
   </g>
   <g id="spaces">
-    <polygon id="dormitorio" data-finish="madera" points="15,15 585,15 585,320 15,320"/>
-    <polygon id="bano" data-finish="baldosa" points="15,520 230,520 230,745 15,745"/>
-    <polygon id="estar" data-finish="madera" points="15,330 585,330 585,745 240,745 240,510 15,510"/>
+    <polygon id="altillo" data-finish="madera" points="760,380 250,380 250,24 282,13 330,3 380,0 430,3 478,13 525,29 570,51 611,79 649,111 681,149 709,190 731,235 747,282 757,330"/>
+    <polygon id="bano" data-finish="baldosa" points="250,380 0,380 3,330 13,282 29,235 51,190 79,149 111,111 149,79 190,51 235,29 250,24"/>
+    <polygon id="sala" data-finish="madera" points="760,380 757,430 747,478 731,525 709,570 681,611 649,649 611,681 570,709 525,731 478,747 430,757 380,760 330,757 282,747 235,731 190,709 149,681 111,649 79,611 51,570 29,525 13,478 3,430 0,380"/>
+    <polygon id="terraza" data-finish="deck" points="130,760 630,760 630,1060 130,1060"/>
   </g>
   <g id="openings">
-    <rect data-type="window" x="170" y="0" width="260" height="15"/>
-    <rect data-type="window" x="585" y="90" width="15" height="160"/>
-    <rect data-type="door" x="440" y="320" width="80" height="10"/>
-    <rect data-type="window" x="0" y="360" width="15" height="120"/>
-    <rect data-type="door" x="230" y="560" width="10" height="80"/>
-    <rect data-type="window" x="0" y="600" width="15" height="90"/>
-    <rect data-type="door" x="450" y="745" width="80" height="15"/>
-    <rect data-type="window" x="260" y="745" width="160" height="15"/>
   </g>
   <g id="furniture">
-    <rect data-item="bed" data-back="n" x="210" y="30" width="160" height="200"/>
-    <rect data-item="nightstand" x="160" y="30" width="45" height="45"/>
-    <rect data-item="nightstand" x="375" y="30" width="45" height="45"/>
-    <rect data-item="wardrobe" data-back="w" x="15" y="60" width="60" height="240"/>
-    <rect data-item="rug" x="190" y="230" width="200" height="70"/>
-    <rect data-item="armchair" x="470" y="230" width="90" height="80"/>
-    <rect data-item="sofa" data-back="e" x="500" y="380" width="85" height="220"/>
-    <rect data-item="coffee" x="400" y="440" width="70" height="120"/>
-    <rect data-item="armchair" x="270" y="350" width="80" height="80"/>
-    <rect data-item="rug" x="300" y="420" width="180" height="180"/>
-    <rect data-item="counter" data-back="s" x="260" y="685" width="160" height="60"/>
-    <rect data-item="table" x="300" y="580" width="100" height="70"/>
-    <rect data-item="chair" data-back="w" x="255" y="590" width="40" height="40"/>
-    <rect data-item="chair" data-back="e" x="405" y="590" width="40" height="40"/>
-    <rect data-item="shower" x="15" y="650" width="95" height="95"/>
-    <rect data-item="toilet" data-back="s" x="150" y="690" width="40" height="55"/>
-    <rect data-item="sink" data-back="w" x="15" y="530" width="55" height="90"/>
-    <rect data-item="plant" x="535" y="690" width="45" height="45"/>
+    <rect data-item="bed" data-back="n" x="420" y="90" width="160" height="200"/>
+    <rect data-item="nightstand" x="370" y="90" width="40" height="40"/>
+    <rect data-item="nightstand" x="590" y="90" width="40" height="40"/>
+    <rect data-item="shower" x="80" y="120" width="90" height="90"/>
+    <rect data-item="toilet" data-back="s" x="190" y="260" width="40" height="50"/>
+    <rect data-item="sink" x="60" y="260" width="60" height="70"/>
+    <rect data-item="stairs" x="600" y="400" width="80" height="160"/>
+    <rect data-item="sofa" data-back="w" x="160" y="470" width="90" height="180"/>
+    <rect data-item="coffee" x="290" y="520" width="70" height="90"/>
+    <rect data-item="rug" x="270" y="450" width="200" height="230"/>
+    <rect data-item="armchair" x="480" y="600" width="80" height="80"/>
+    <rect data-item="bathtub" x="240" y="820" width="180" height="160"/>
+    <rect data-item="armchair" x="470" y="850" width="80" height="80"/>
   </g>
 </svg>

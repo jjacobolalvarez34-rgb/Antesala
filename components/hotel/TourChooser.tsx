@@ -31,9 +31,29 @@ export function useModeHrefs(slug: string, place: Place) {
 }
 
 /** "Recorrido 3D": si el hotel tiene vista guiada, pregunta el modo; si no, entra al libre. */
-export function TourButton({ slug, guided, className, children }: { slug: string; guided: boolean; className?: string; children: ReactNode }) {
+export function TourButton({
+  slug,
+  guided,
+  libre = true,
+  className,
+  children,
+}: {
+  slug: string;
+  guided: boolean;
+  /** hay modo libre; si no, el botón va directo al guiado (D-101) */
+  libre?: boolean;
+  className?: string;
+  children: ReactNode;
+}) {
   const routes = useRoutes();
   const [open, setOpen] = useState(false);
+  if (guided && !libre) {
+    return (
+      <Link href={routes.guiada(slug)} className={className}>
+        {children}
+      </Link>
+    );
+  }
   if (!guided) {
     return (
       <Link href={routes.explorar(slug)} className={className}>

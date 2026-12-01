@@ -37,8 +37,11 @@ export function HotelHeader({
   listLabel = 'Pisos y unidades',
   upper = false,
   guided = false,
+  libre = true,
   summary,
 }: {
+  /** hay modo libre (3D); si no, el recorrido es solo el guiado (D-101) */
+  libre?: boolean;
   /** para la flecha de volver (la misma lógica de etapas que la barra de reserva) */
   summary: BookingSummary;
   /** el hotel tiene vista guiada (D-095): "Recorrido 3D" pregunta el modo y el 3D lleva el selector */
@@ -83,7 +86,7 @@ export function HotelHeader({
         </div>
         <div className="flex items-center gap-2">
           {/* modo libre ⇄ guiado, en el mismo lugar (D-097) */}
-          {guided ? (
+          {guided && libre ? (
             <ModeSwitch
               slug={slug}
               current="libre"
@@ -119,7 +122,7 @@ export function HotelHeader({
           <span className={cn('mt-1 text-[0.625rem] tracking-[0.22em] uppercase', over ? 'text-bone/75' : 'text-bone/55')}>{place}</span>
         </Link>
         <nav aria-label={tr('Secciones')} className="ml-auto hidden items-center gap-7 text-[0.8125rem] lg:flex">
-          {SECTIONS.map(([id, label]) => (
+          {SECTIONS.map(([id, label]) => [id, summary.siteKind === 'terreno' ? (id === 'edificio' ? 'El terreno' : id === 'habitaciones' ? 'Alojamientos' : label) : label] as const).map(([id, label]) => (
             <a
               key={id}
               href={`${routes.hotel(slug)}#${id}`}
@@ -133,6 +136,7 @@ export function HotelHeader({
           <TourButton
             slug={slug}
             guided={guided}
+            libre={libre}
             className={cn(
               // píldora con borde: se lee como botón, no como un enlace más del menú
               'inline-flex min-h-10 items-center gap-2 rounded-[var(--hotel-r-btn,999px)] border px-3.5 text-[0.8125rem] font-medium transition-colors',
@@ -140,8 +144,8 @@ export function HotelHeader({
             )}
           >
             <Move3d aria-hidden className="size-4" strokeWidth={1.5} />
-            <span className="hidden sm:inline">{tr('Recorrido 3D')}</span>
-            <span className="sm:hidden">3D</span>
+            <span className="hidden sm:inline">{tr(libre ? 'Recorrido 3D' : 'Ver el mapa')}</span>
+            <span className="sm:hidden">{libre ? '3D' : tr('Mapa')}</span>
           </TourButton>
           <ReserveButton context={booking} offer={offer} tone="bone" className="max-md:hidden" />
         </div>

@@ -3,13 +3,14 @@
   <g id="walls">
   </g>
   <g id="spaces">
-    <polygon id="encenillo" data-finish="madera" points="4000,6020 4600,6020 4600,6780 4000,6780"/>
-    <polygon id="laguna" data-finish="madera" points="11040,3630 11760,3630 11760,4370 11040,4370"/>
-    <polygon id="piedra" data-finish="madera" points="6580,2990 7220,2990 7220,3610 6580,3610"/>
-    <polygon id="casa" data-finish="madera" points="9840,7800 10760,7800 10760,8800 9840,8800"/>
-    <polygon id="recepcion" data-label="Recepción y café" data-finish="deck" points="7300,9900 8700,9900 8700,10700 7300,10700"/>
+    <polygon id="sietecueros" data-finish="madera" points="4820,3270 5580,3270 5580,4330 4820,4330"/>
+    <polygon id="encenillo" data-finish="madera" points="7620,2470 8380,2470 8380,3530 7620,3530"/>
+    <polygon id="aliso" data-finish="madera" points="10480,2970 11120,2970 11120,3830 10480,3830"/>
+    <polygon id="romero" data-finish="madera" points="12480,4370 13120,4370 13120,5230 12480,5230"/>
+    <polygon id="mortino" data-finish="madera" points="3940,6450 4460,6450 4460,7350 3940,7350"/>
+    <polygon id="arrayan" data-finish="madera" points="9940,7700 10860,7700 10860,8700 9940,8700"/>
+    <polygon id="restaurante" data-label="Restaurante" data-finish="deck" points="7300,9900 8700,9900 8700,10700 7300,10700"/>
     <polygon id="fogata" data-label="Fogata" data-finish="deck" points="8300,6700 8900,6700 8900,7300 8300,7300"/>
-    <polygon id="laguna-poi" data-label="La laguna" data-finish="piedra" points="12300,1200 14600,1300 15000,2600 13600,3200 12200,2500"/>
     <polygon id="mirador" data-label="Mirador" data-finish="piedra" points="2200,1600 3000,1600 3000,2400 2200,2400"/>
   </g>
   <g id="openings">

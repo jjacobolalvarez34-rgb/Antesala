@@ -25,6 +25,17 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 
 ---
 
+## 2026-11-30 (noche) · Frailejón: glamping de domos con mapa del terreno; maqueta sola; WhatsApp de Antesala
+
+**Qué se hizo:**
+- (D-101) Frailejón rehecho como glamping de domos frente al Tominé: 6 unidades, restaurante, fogata y mirador, plano redondo de los domos, mapa del terreno en el guiado (pines con nombre, estado y precio), sin modo libre, textos sin "edificio" ni "piso", inglés completo. Fotos con marcador sobrio y plano ilustrado mientras llegan las reales. Se quitaron los renders de juguete y las maquetas de los refugios viejos.
+- Ficha: "Ver en 3D" abre la maqueta de la habitación sola (`RoomViewer`), sin el edificio.
+- WhatsApp oficial de Antesala (+57 322 273 6749) en la web de Antesala; las demos siguen con el de Jacobo.
+- Etiquetas de planos curvos: el punto más lejos de los bordes (`lib/plan.ts`); las plantas rectas no cambian.
+**Verificado:** lint, typecheck, build, budget (176,6 KB). Capturas a 390×844 y 1366×768: portada, mapa, ficha del Domo Aliso y reserva; ninguna pantalla de Frailejón dice edificio, piso ni torre; la ficha abre en 0,2 a 0,8 s.
+**Congelamiento del guiado de Niebla (502):** no se reproduce como celular lento (CPU 4×, 4G): tocar cada espacio bloquea como mucho 0,07 s. En Cénit, "Ver en modo libre" sí tarda (abre el 3D completo). Falta probarlo en un celular real.
+**Pendiente:** fotos reales de Frailejón (Higgsfield en la cuenta gratis: 5,25 créditos ≈ 3 imágenes; la aérea debe salir de una toma cenital nueva del terreno con las 6 unidades, para que los pines cuadren). Frailejón queda en la rama `frailejon-glamping` hasta que Jacobo vea las capturas.
+
 ## 2026-11-30 · Habitaciones sin 3D desde la portada, volver arriba, revisión en Instagram
 
 **Qué se hizo:** (D-100) los tipos de habitación de la portada abren la ficha sin el 3D del edificio: plano, fotos y 360°, sin telón. Un botón "Ver en 3D" en la ficha lo enciende. La flecha de volver pasó de la barra de abajo al encabezado, junto al nombre. Revisé la portada de Antesala simulando el navegador de Instagram (iPhone con WebKit, Android a 412 y 360 px): no hay desborde lateral y las capturas se ven bien. No pude reproducir el "todo corrido".
