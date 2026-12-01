@@ -3,6 +3,7 @@
 import { CalendarDays, MessageCircle, X } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 
+import { track } from '@/lib/analytics';
 import { buildWhatsAppUrl, type WhatsAppContext } from '@/lib/whatsapp';
 import { formatCOP, offerTexts } from '@/lib/hotel';
 import type { Offer } from '@/lib/types';
@@ -80,6 +81,10 @@ export function ReserveButton({
         href={buildWhatsAppUrl({ ...context, visit: true })}
         target="_blank"
         rel="noopener noreferrer"
+        onClick={() => {
+          track('reservar');
+          track('whatsapp');
+        }}
         className={cn(BTN, tone === 'bone' ? BTN_BONE : BTN_INK, className)}
       >
         {offerTexts(offer, lang).cta}
@@ -91,7 +96,10 @@ export function ReserveButton({
     <>
       <button
         type="button"
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          track('reservar');
+          setOpen(true);
+        }}
         className={cn(BTN, tone === 'bone' ? BTN_BONE : BTN_INK, className)}
       >
         {tr('Reservar')}
@@ -188,7 +196,11 @@ export function ReserveButton({
             aria-disabled={!valid}
             target="_blank"
             rel="noopener noreferrer"
-            onClick={() => valid && setOpen(false)}
+            onClick={() => {
+              if (!valid) return;
+              track('whatsapp');
+              setOpen(false);
+            }}
             className={cn(
               'mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[var(--hotel-r-btn,3px)] bg-ink px-5 text-[0.75rem] font-medium tracking-[0.16em] text-bone uppercase transition-colors hover:bg-accent',
               !valid && 'pointer-events-none opacity-50',

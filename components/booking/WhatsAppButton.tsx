@@ -3,6 +3,7 @@
 import { MessageCircle } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
+import { track } from '@/lib/analytics';
 import { buildWhatsAppUrl, type WhatsAppContext } from '@/lib/whatsapp';
 import { useT } from '@/components/i18n/Lang';
 
@@ -19,6 +20,7 @@ export function WhatsAppButton({
   return (
     <a
       href={buildWhatsAppUrl(context)}
+      onClick={() => track('whatsapp')}
       target="_blank"
       rel="noopener noreferrer"
       aria-label={`${tr(label)} ${tr('por WhatsApp')}${context.unitName ? `: ${context.unitName}` : ''}`}

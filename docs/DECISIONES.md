@@ -666,3 +666,8 @@ Formato: **D-NNN · fecha · título** — decisión · por qué · alternativas
 - Los domos tienen planta redonda: se dibujan con sus espacios y sin muros, y su ficha no ofrece la maqueta 3D (el 3D solo hace muros rectos).
 - Mientras no llega la foto aérea, un plano ilustrado del terreno con la misma proyección (los pines caen igual); las demás fotos tienen un marcador sobrio. Todo sale de `pipeline/gen_frailejon.py` (mapa, planos, fichas, pines), así no se contradicen (regla 9).
 - Por qué: el 3D low-poly se veía de juguete al lado de Niebla Alta, y los glampings de gama alta venden la vista y la experiencia; lo que Antesala suma es elegir el domo exacto en el mapa (Jacobo, 2026-11-30).
+
+**D-102 · 2026-11-30 · Analítica por hotel con Supabase, solo con la llave pública**
+- Decisión: los eventos (visita, recorrido, piso, unidad, espacio, 360°, Reservar, WhatsApp) van de la página directo a la tabla `eventos` de Supabase con la llave pública, que solo puede insertar. El panel real del hotel (`/h/<hotel>/panel?k=<enlace secreto>`) pide un resumen a la función `panel_resumen`, que solo responde si el enlace coincide con el de la tabla `paneles`. No se usa la llave `service_role`. Sin datos personales (ni IP, nombre o contacto): una sesión al azar para contar visitas sin repetir.
+- Por qué: la mensualidad promete analítica básica y el piloto pide números; con una sola tabla, una función y dos variables públicas es lo más simple de mantener, y un enlace filtrado se revoca borrando una fila (docs/ANALITICA.md).
+

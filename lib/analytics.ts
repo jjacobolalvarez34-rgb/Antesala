@@ -1,0 +1,64 @@
+/**
+ * Analítica por hotel (docs/ANALITICA.md). Cada evento va directo a Supabase (tabla `eventos`)
+ * con la llave pública: solo puede insertar, no leer. Sin datos personales: el hotel, el tipo,
+ * dónde estaba (piso, unidad, espacio, modo), celular o computador y una sesión al azar.
+ *
+ * Sin NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY no hace nada.
+ */
+
+export type EventType = 'visita' | 'recorrido' | 'piso' | 'unidad' | 'espacio' | 'pano' | 'reservar' | 'whatsapp' | 'motor';
+
+const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+/** dónde está el visitante, leído de la dirección (/h/<hotel>/…, /en/h/<hotel>/…, guiado con ?piso=&u=) */
+export function whereAmI(): { hotel: string; modo?: 'guiado' | 'libre'; piso?: string; unidad?: string; espacio?: string } | null {
+  if (typeof window === 'undefined') return null;
+  const parts = window.location.pathname.replace(/^\/en(?=\/)/, '').split('/').filter(Boolean);
+  if (parts[0] !== 'h' || !parts[1]) return null;
+  const [, hotel, stage, a, b] = parts;
+  const q = new URLSearchParams(window.location.search);
+  if (stage === 'guiada') {
+    return { hotel, modo: 'guiado', piso: q.get('piso') ?? undefined, unidad: q.get('u') ?? undefined };
+  }
+  if (stage === 'explorar') return { hotel, modo: 'libre' };
+  if (stage === 'piso') return { hotel, modo: 'libre', piso: a };
+  if (stage === 'unidad') return { hotel, unidad: a, espacio: b };
+  return { hotel };
+}
+
+function session(): string | undefined {
+  try {
+    let s = sessionStorage.getItem('antesala:sesion');
+    if (!s) {
+      s = crypto.randomUUID();
+      sessionStorage.setItem('antesala:sesion', s);
+    }
+    return s;
+  } catch {
+    return undefined;
+  }
+}
+
+export function track(tipo: EventType, extra: { modo?: 'guiado' | 'libre'; piso?: string; unidad?: string; espacio?: string } = {}) {
+  if (!URL_ || !KEY || typeof window === 'undefined') return;
+  const here = whereAmI();
+  if (!here) return;
+  const body = {
+    hotel: here.hotel,
+    tipo,
+    modo: extra.modo ?? here.modo ?? null,
+    piso: extra.piso ?? here.piso ?? null,
+    unidad: extra.unidad ?? here.unidad ?? null,
+    espacio: extra.espacio ?? here.espacio ?? null,
+    dispositivo: window.matchMedia('(pointer: coarse)').matches ? 'celular' : 'computador',
+    sesion: session() ?? null,
+  };
+  // keepalive: sale aunque el clic abra WhatsApp o cambie de página
+  fetch(`${URL_}/rest/v1/eventos`, {
+    method: 'POST',
+    keepalive: true,
+    headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+    body: JSON.stringify(body),
+  }).catch(() => {});
+}

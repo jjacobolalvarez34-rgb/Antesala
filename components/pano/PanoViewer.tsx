@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import * as THREE from "three";
 import { useT } from "@/components/i18n/Lang";
+import { track } from "@/lib/analytics";
 
 /**
  * Visor 360° (D-084): un panorama equirectangular desde un punto fijo del espacio, a
@@ -44,6 +45,10 @@ export default function PanoViewer({
     yaw: firstYaw,
   });
   const { url, title } = cur;
+  // cada 360° que se mira cuenta (docs/ANALITICA.md)
+  useEffect(() => {
+    track("pano");
+  }, [url]);
   const yaw = cur.yaw ?? 0;
   // entrar y salir con fundido y un leve acercamiento (antes era un corte seco)
   const [closing, setClosing] = useState(false);

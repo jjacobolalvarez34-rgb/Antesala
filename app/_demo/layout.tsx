@@ -4,6 +4,9 @@ import { routesFor, t, type Lang } from '@/lib/i18n';
 import type { DemoLayoutProps } from './types';
 import { notFound } from 'next/navigation';
 
+import { Suspense } from 'react';
+
+import { Tracker } from '@/components/analytics/Tracker';
 import { BookingBar, type BookingSummary } from '@/components/booking/BookingBar';
 import { BrandIntro } from '@/components/hotel/BrandIntro';
 import { DemoBanner } from '@/components/hotel/DemoBanner';
@@ -256,6 +259,10 @@ export async function HotelLayout({ children, params }: DemoLayoutProps, lang: L
         />
         <div className="relative z-10 flex-1">{children}</div>
         <BookingBar data={summary} />
+        {/* analítica por hotel (docs/ANALITICA.md): sin llaves no hace nada */}
+        <Suspense fallback={null}>
+          <Tracker />
+        </Suspense>
         <BrandIntro
           name={tokens.brand.name}
           tagline={tokens.brand.tagline}
