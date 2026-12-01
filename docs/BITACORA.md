@@ -25,6 +25,12 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 
 ---
 
+## 2026-11-30 (noche) · Niebla Alta lista para la semana de venta
+
+**Qué se hizo:** portada de Niebla sin los puntos sobre la foto y con el botón "Recorrer el edificio en 3D" sólido champán. Los hoteles con tema noche arrancan el recorrido de noche (el fondo de día del guiado se veía muy blanco). Guiado: el piso se resalta como un foco (el resto se oscurece) en vez de la caja blanca, sin el barrido de brillo; "Ver la llegada otra vez" pequeño en la esquina; título más chico en escritorio y, en el celular, debajo de los controles. 360°: en el celular abre con más campo de visión y la fila de espacios ya no corta el primero.
+**Verificado:** lint, typecheck, build; capturas a 390 y 1366.
+**Pendiente:** re-renderizar el día del guiado con cielo azul y suelo de color. Frailejón (domos, mapa del terreno) sigue en la rama `frailejon-glamping`, con la toma cenital lista para Higgsfield (sin gastar créditos aún).
+
 ## 2026-11-30 · Habitaciones sin 3D desde la portada, volver arriba, revisión en Instagram
 
 **Qué se hizo:** (D-100) los tipos de habitación de la portada abren la ficha sin el 3D del edificio: plano, fotos y 360°, sin telón. Un botón "Ver en 3D" en la ficha lo enciende. La flecha de volver pasó de la barra de abajo al encabezado, junto al nombre. Revisé la portada de Antesala simulando el navegador de Instagram (iPhone con WebKit, Android a 412 y 360 px): no hay desborde lateral y las capturas se ven bien. No pude reproducir el "todo corrido".

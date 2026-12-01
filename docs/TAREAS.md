@@ -390,9 +390,11 @@ Bloque A, lo que se ve en una reunión:
 - [ ] **Frailejón:** en el menú, "El edificio" → "El terreno". Revisar que ningún texto de glamping diga edificio, piso o torre
 - [ ] **Principal, paso 6 (La reserva):** al llegar se ve un instante un rectángulo gris vacío antes de la tarjeta de la Suite 502
 - [ ] **Principal, Demos:** la tarjeta "Su hotel aquí" queda sola en una fila con dos tercios vacíos (ya se había arreglado una vez: revisar si volvió con el cambio de Akuare oculto). Franja a todo el ancho o la misma cuadrícula sin huecos
-- [ ] **Guiada de Niebla Alta:** el título "NIEBLA ALTA" se monta sobre el edificio (moverlo o achicarlo); "Ver la llegada otra vez" tapa la entrada del edificio (llevarlo a una esquina)
+- [x] (2026-11-30) **Guiada de Niebla Alta:** el título "NIEBLA ALTA" se monta sobre el edificio (moverlo o achicarlo); "Ver la llegada otra vez" tapa la entrada del edificio (llevarlo a una esquina)
 - [ ] **Guiada, lista de habitaciones del piso:** en pantallas bajas (1366×590 útiles) se corta y la última no se ve. Scroll propio visible o más compacta
 - [ ] **Celular:** la principal y las tres demos (guiada, libre y lista) a 390×844 y 360×780: nada se sale, botones tocables, nada se congela
+
+- [ ] **Día del guiado con cielo azul y suelo de color** (Jacobo, 2026-11-30: "se ve muy blanco"): re-renderizar las tomas de día (pipeline/guiada.spec.ts). Mientras, Niebla arranca de noche
 
 Bloque B, medir:
 - [ ] **Analítica por hotel** (la mensualidad promete "analítica básica"; hoy dice "Próximamente"). Eventos sin datos personales: visita, entra al recorrido (guiado o libre), piso, habitación, espacio, 360°, Reservar, WhatsApp o motor; con hotel, habitación, fecha y celular/computador. Panel privado por hotel (enlace secreto): visitas por día, habitaciones más vistas, clics en Reservar a 7 y 30 días. **Decidir antes (Jacobo):** no hay Supabase todavía (es Fase 1), y los eventos propios de Vercel Analytics no vienen en el plan gratis. Opción simple: guardar los eventos en una tabla gratuita (Supabase free o similar). Al funcionar, quitar el "Próximamente" y documentar en `docs/` cómo se da acceso a un hotel
