@@ -105,7 +105,7 @@ export async function CompararPage({ params }: DemoProps<{ hotel: string }>, lan
           return (
             <article
               key={c.category.id}
-              className="flex w-[82%] shrink-0 snap-start flex-col overflow-hidden rounded-3xl border border-border bg-card md:w-auto"
+              className="relative flex w-[82%] shrink-0 snap-start flex-col overflow-hidden rounded-3xl border border-border bg-card md:w-auto"
             >
               {geometry ? (
                 <div className="bg-secondary p-6">
