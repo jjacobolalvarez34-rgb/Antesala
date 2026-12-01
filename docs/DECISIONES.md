@@ -670,4 +670,5 @@ Formato: **D-NNN · fecha · título** — decisión · por qué · alternativas
 **D-102 · 2026-11-30 · Analítica por hotel con Supabase, solo con la llave pública**
 - Decisión: los eventos (visita, recorrido, piso, unidad, espacio, 360°, Reservar, WhatsApp) van de la página directo a la tabla `eventos` de Supabase con la llave pública, que solo puede insertar. El panel real del hotel (`/h/<hotel>/panel?k=<enlace secreto>`) pide un resumen a la función `panel_resumen`, que solo responde si el enlace coincide con el de la tabla `paneles`. No se usa la llave `service_role`. Sin datos personales (ni IP, nombre o contacto): una sesión al azar para contar visitas sin repetir.
 - Por qué: la mensualidad promete analítica básica y el piloto pide números; con una sola tabla, una función y dos variables públicas es lo más simple de mantener, y un enlace filtrado se revoca borrando una fila (docs/ANALITICA.md).
+- Actualización de D-101 (2026-12-01): con los domos ya en 3D (cúpula geodésica: `cabin.roof: "domo"` en el terreno y `dome` en la maqueta, `components/scene/dome.ts`), Frailejón vuelve a tener modo libre. El guiado sigue siendo el recorrido principal.
 
