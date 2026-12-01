@@ -411,7 +411,7 @@ Bloque B, medir:
 - [x] (2026-11-30, construida; falta conectarla) **Analítica por hotel**: eventos sin datos personales, panel real en `/h/<hotel>/panel?k=<enlace>` (7 y 30 días), SQL y pasos en `docs/ANALITICA.md`. Probada contra un Supabase de prueba local. **Falta (Jacobo):** crear el proyecto en Supabase con antesala.mamut@gmail.com, correr el SQL y poner `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY` en Vercel y en `.env.local`. Con datos reales, quitar el "Próximamente" de precios
 
 Bloque C, después del martes (no empezar antes de A y B):
-- [ ] **"Escoja su habitación" después de reservar:** enlace que el hotel le manda a quien reservó por Booking u otra plataforma; abre el piso, escoge su habitación exacta (con su extra, p. ej. +$60.000 por la vista) y lo confirma por WhatsApp. Primero diseño y plan corto en `docs/`
+- [x] (2026-12-01: diseño y plan en `docs/ESCOJA-SU-HABITACION.md`; falta decidir y programar) **"Escoja su habitación" después de reservar:** enlace que el hotel le manda a quien reservó por Booking u otra plataforma; abre el piso, escoge su habitación exacta (con su extra, p. ej. +$60.000 por la vista) y lo confirma por WhatsApp. Primero diseño y plan corto en `docs/`
 
 Nota de esa revisión: no cambiar precios, textos de venta ni identidad visual (aprobados).
 - [x] Modo cine (3D y video) y modo ligero (plano y fotos), con botón para cambiar

@@ -86,6 +86,8 @@ Cada hotel es una carpeta de contenido. Un hotel nuevo no requiere código nuevo
 
 **Akuare fuera del sitio (2026-11-30):** su contenido pasó a `archivo/hoteles/akuare` (no se publica; `/h/akuare` da 404). Se puede volver a poner moviéndolo a `content/hotels/`. La página de Antesala muestra Niebla Alta y Frailejón como demos principales y Cénit en "Más ejemplos".
 
+**Analítica real (D-102, 2026-12-01):** el panel del hotel muestra datos reales con su enlace secreto (`/h/<hotel>/panel?k=…`), en cuanto se conecte Supabase (`docs/ANALITICA.md`); sin enlace sigue el panel de ejemplo. **Domos en 3D:** "Ver en 3D" en la ficha de un domo muestra la cúpula geodésica abierta con el interior. **"Escoja su habitación"** (para huéspedes que reservaron por OTA): diseño en `docs/ESCOJA-SU-HABITACION.md`, por decidir.
+
 **La barra de reserva** siempre está visible. En celular va abajo y centrada; en computador, en la esquina inferior derecha. Dice "Reservar" o "Agendar visita" según el tipo de oferta (noche, mes o venta). En una unidad ocupada ofrece la alternativa libre más parecida.
 
 **Las dos demos:**

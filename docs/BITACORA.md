@@ -25,6 +25,20 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 
 ---
 
+## 2026-12-01 (madrugada) · Analítica, domos en 3D, celular girado y día con cielo azul (rama)
+
+**Qué se hizo (en main):**
+- Analítica por hotel con Supabase (D-102, `docs/ANALITICA.md`): eventos sin datos personales y panel real en `/h/<hotel>/panel?k=<enlace>`. Probada contra un Supabase de prueba local; falta que Jacobo cree el proyecto y ponga las dos llaves.
+- Maqueta 3D del domo: cúpula geodésica que se abre hacia la cámara, con ventanal redondo, en "Ver en 3D" de la ficha.
+- Mapa de Frailejón: las etiquetas van encima de cada domo.
+- Guiado con el celular girado: diseño ancho compacto y botón de pantalla completa (Android).
+- Áreas de toque más grandes en el celular.
+- Diseño y plan de "Escoja su habitación" en `docs/ESCOJA-SU-HABITACION.md`.
+
+**En la rama `dia-cielo-azul` (sin pasar a main):** día con cielo azul (HDR de Poly Haven, CC0) y bruma azulada; plantas del guiado sobre fondo piedra; tomas de día de Niebla recapturadas. Link: antesala-git-dia-cielo-azul-antesala.vercel.app/h/niebla-alta/guiada (botón del sol para ver el día).
+**Verificado:** lint, typecheck, build, budget (177,5 KB); capturas a 390, 760×340 (girado) y 1366.
+**Pendiente:** Jacobo revisa la rama del cielo azul; Supabase; el domo en el terreno 3D (modo libre); más fotos de Frailejón (sin créditos); para Niebla con calidad máxima, renders de Blender o Higgsfield con créditos.
+
 ## 2026-11-30 (noche, 3) · Página de Antesala lista para vender
 
 **Qué se hizo:** Niebla Alta y Frailejón como demos principales (tarjetas grandes), Cénit en "Más ejemplos" con "Su hotel aquí" a su lado, sin huecos; Frailejón con su foto aérea. Akuare fuera del sitio (a `archivo/hoteles/akuare`). Precios: "paquete mixto, sujeto a determinar el valor de cada cosa" y el piloto fundador sin los meses sin mensualidad. Paso 6 del recorrido sin el rectángulo vacío. Revisión automática del sitio a 360 y 390 px: solo `/comparar` se salía de lado (un texto para lectores de pantalla fuera de su tarjeta); arreglado.
