@@ -4,7 +4,7 @@ import Link from 'next/link';
 
 import { AntesalaLogo } from '@/components/brand/AntesalaLogo';
 import { PlanSvg } from '@/components/plan/PlanSvg';
-import { ElevationArt, TerrainArt } from '@/components/producto/DemoArt';
+import { ElevationArt } from '@/components/producto/DemoArt';
 import { Intro, INTRO_PREPAINT } from '@/components/producto/Intro';
 import { TEMA_PREPAINT } from '@/components/producto/tema';
 import { Nav, QuoteForm, RecorridoConAviso, ReplayIntro } from '@/components/producto/Interactivos';
@@ -234,26 +234,14 @@ export default async function Home() {
     frailejon
       ? {
           key: 'frailejon',
-          img: null,
-          imgAlt: '',
-          art: (() => {
-            // cada refugio en su lugar del mapa real del terreno (plans/terreno.svg)
-            const level = frailejon.hotel.levels.find((l) => l.plan);
-            const map = level?.plan ? frailejon.plans[level.plan] : undefined;
-            const refugios = map
-              ? frailejon.hotel.units.flatMap((u) => {
-                  const poly = map.spaces.find((x) => x.id === u.id);
-                  if (!poly) return [];
-                  const xs = poly.points.map((p) => p[0]);
-                  const ys = poly.points.map((p) => p[1]);
-                  return [{ name: u.name, x: (Math.min(...xs) + Math.max(...xs)) / 2 / map.width, y: (Math.min(...ys) + Math.max(...ys)) / 2 / map.height }];
-                })
-              : undefined;
-            return <TerrainArt refugios={refugios} />;
-          })(),
-          badge: 'Glamping · páramo · Guasca',
+          // la foto aérea de dron (el mapa del terreno) y, al pasar, un domo por fuera (D-101)
+          img: photo('frailejon-aereo'),
+          imgHover: photo('frailejon-domo'),
+          imgAlt: 'Frailejón visto desde arriba: los domos, la carpa y la cabaña frente al embalse de Tominé (imagen ilustrativa)',
+          art: null,
+          badge: 'Glamping · domos · Tominé',
           name: frailejon.hotel.name,
-          text: `${frailejon.hotel.units.length} refugios sueltos en un valle de páramo: se llega desde arriba, se elige el refugio en el mapa y se entra a verlo por dentro.`,
+          text: 'Domos, una carpa y una cabaña frente al embalse de Tominé: se elige el alojamiento en el mapa del terreno y se entra a verlo por dentro.',
           href: routes.hotel('frailejon'),
         }
       : null,
@@ -310,8 +298,13 @@ export default async function Home() {
               <p className={s.lead}>Entre a los hoteles de ejemplo como lo haría su huésped.</p>
             </div>
             <div className={`${s.demoCards} ${s.reveal}`}>
-              {demos.map((d) => (
-                <article key={d.key} className={s.dcard}>
+              {demos.map((d) => [
+                d.key === 'cenit' ? (
+                  <p key="mas" className={s.moreHead}>
+                    Más ejemplos
+                  </p>
+                ) : null,
+                <article key={d.key} className={`${s.dcard} ${d.key === 'niebla' ? s.featured : ''}`}>
                   <div className={s.ph}>
                     {d.img ? <img src={d.img} alt={d.imgAlt} width={960} height={600} loading="lazy" /> : d.art}
                     {'imgHover' in d && d.imgHover ? (
@@ -328,8 +321,8 @@ export default async function Home() {
                       Entrar <span className={s.arr}>→</span>
                     </Link>
                   </div>
-                </article>
-              ))}
+                </article>,
+              ])}
               <article className={`${s.dcard} ${s.yours}`}>
                 <div className={s.dbody} style={{ justifyContent: 'center' }}>
                   <h3>
@@ -493,7 +486,7 @@ export default async function Home() {
             </div>
             <p className={`${s.medida} ${s.reveal}`}>
               <b>Piloto fundador:</b> 2 o 3 hoteles con precio de fundador, muy por debajo de la tarifa: $1 M fijo, a cambio de mostrarlo como caso y compartir sus
-              números de reservas. ¿Varias sedes o una cadena? Lo armamos a la medida.{' '}
+              números de reservas. <b>Paquete mixto</b> (por ejemplo, unas habitaciones en 3D y otras solo con fotos): sujeto a determinar el valor de cada cosa. ¿Varias sedes o una cadena? Lo armamos a la medida.{' '}
               <a href="#cotizar">
                 Hablemos <span className={s.arr}>→</span>
               </a>

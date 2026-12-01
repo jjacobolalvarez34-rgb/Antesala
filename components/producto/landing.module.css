@@ -873,9 +873,26 @@
   grid-template-columns: repeat(3, 1fr);
   gap: 18px;
 }
-/* cuatro demos en tres columnas: "Su hotel aquí" ocupa las dos que sobran de la segunda fila */
-.demoCards > .yours:nth-child(5) {
-  grid-column: span 2;
+/* Niebla Alta, la demo principal: a todo el ancho, la foto a un lado y el texto al otro; debajo,
+   "Más ejemplos": Cénit, Frailejón y "Su hotel aquí" en una fila, sin huecos (2026-11-30) */
+.demoCards > .featured {
+  grid-column: 1 / -1;
+  flex-direction: row;
+}
+.featured > .ph {
+  flex: 1.5 1 0;
+}
+.featured > .dbody {
+  flex: 1 1 0;
+  justify-content: center;
+}
+.moreHead {
+  grid-column: 1 / -1;
+  margin: 14px 0 -4px;
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--luz);
 }
 .dcard {
   border: 1px solid var(--line);
@@ -976,15 +993,22 @@
   .demoCards {
     grid-template-columns: 1fr 1fr;
   }
-  .demoCards > .yours:nth-child(5) {
+  .demoCards > .yours {
     grid-column: span 2;
+  }
+  .demoCards > .featured {
+    flex-direction: column;
+  }
+  .featured > .ph,
+  .featured > .dbody {
+    flex: none;
   }
 }
 @media (max-width: 640px) {
   .demoCards {
     grid-template-columns: 1fr;
   }
-  .demoCards > .yours:nth-child(5) {
+  .demoCards > .yours {
     grid-column: auto;
   }
 }
