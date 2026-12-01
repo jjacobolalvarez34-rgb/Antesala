@@ -118,12 +118,11 @@ const FAQ = [
   },
 ];
 
-const DEMO_ORDER = ['niebla', 'cenit', 'frailejon', 'akuare'];
+const DEMO_ORDER = ['niebla', 'frailejon', 'cenit'];
 
 export default async function Home() {
   const niebla = await getHotelBundle(ANTESALA.demoSlug);
   // Akuare (edificio real) no se muestra: no hay permiso del edificio (2026-11-28). La ruta sigue, sin enlazar
-  const akuare = null as Awaited<ReturnType<typeof getHotelBundle>>;
   const frailejon = await getHotelBundle('frailejon');
   const cenit = await getHotelBundle('cenit');
 
@@ -210,27 +209,6 @@ export default async function Home() {
           href: routes.hotel(niebla.hotel.slug),
         }
       : null,
-    akuare
-      ? {
-          key: 'akuare',
-          img: null,
-          imgAlt: '',
-          art: (
-            <ElevationArt
-              name={akuare.hotel.name}
-              heightM={(akuare.hotel.site.building?.floors ?? 5) * (akuare.hotel.site.building?.floorHeightM ?? 2.7)}
-              levels={sortedLevels(akuare.hotel).map((l) => ({
-                id: l.id,
-                units: akuare.hotel.units.filter((u) => u.levelId === l.id).map((u) => ({ id: u.id, sold: !!u.occupied })),
-              }))}
-            />
-          ),
-          badge: 'Edificio real · venta · Suba',
-          name: 'Akuare',
-          text: `La torre real desde el catastro de Bogotá, con ${akuare.hotel.units.length} apartamentos en venta y los vendidos marcados.`,
-          href: routes.hotel('akuare'),
-        }
-      : null,
     frailejon
       ? {
           key: 'frailejon',
@@ -304,13 +282,13 @@ export default async function Home() {
                     Más ejemplos
                   </p>
                 ) : null,
-                <article key={d.key} className={`${s.dcard} ${d.key === 'niebla' ? s.featured : ''}`}>
+                <article key={d.key} className={`${s.dcard} ${d.key === 'niebla' || d.key === 'frailejon' ? s.featured : ''} ${d.key === 'frailejon' ? s.featuredAlt : ''}`}>
                   <div className={s.ph}>
                     {d.img ? <img src={d.img} alt={d.imgAlt} width={960} height={600} loading="lazy" /> : d.art}
                     {'imgHover' in d && d.imgHover ? (
                       <img className={s.phHover} src={d.imgHover} alt="" aria-hidden width={960} height={600} loading="lazy" />
                     ) : null}
-                    <span className={s.tag}>{d.key === 'akuare' ? 'Datos reales' : 'Demo'}</span>
+                    <span className={s.tag}>Demo</span>
                   </div>
                   <div className={s.dbody}>
                     <span className={s.badge}>{d.badge}</span>

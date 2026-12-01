@@ -886,6 +886,14 @@
   flex: 1 1 0;
   justify-content: center;
 }
+/* Frailejón, la segunda principal: la foto al otro lado */
+.demoCards > .featuredAlt {
+  flex-direction: row-reverse;
+}
+/* abajo, Cénit y "Su hotel aquí" ocupando el resto de la fila */
+.demoCards > .yours {
+  grid-column: span 2;
+}
 .moreHead {
   grid-column: 1 / -1;
   margin: 14px 0 -4px;
@@ -994,9 +1002,10 @@
     grid-template-columns: 1fr 1fr;
   }
   .demoCards > .yours {
-    grid-column: span 2;
+    grid-column: auto;
   }
-  .demoCards > .featured {
+  .demoCards > .featured,
+  .demoCards > .featuredAlt {
     flex-direction: column;
   }
   .featured > .ph,

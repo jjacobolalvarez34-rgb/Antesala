@@ -84,6 +84,8 @@ Cada hotel es una carpeta de contenido. Un hotel nuevo no requiere código nuevo
 
 **Frailejón, glamping de domos (D-101, 2026-11-30):** 6 alojamientos frente al embalse de Tominé. El recorrido es la vista guiada: una foto aérea de dron (Higgsfield, hecha desde nuestra toma cenital, así que cada pin cae sobre su domo), con nombre, estado y precio; tocar un pin abre la ficha. Sin modo libre (el 3D todavía no hace domos). En el celular vertical invita a girarlo. Fotos reales: la aérea, el domo por fuera y por dentro; el resto, marcador sobrio hasta que haya créditos.
 
+**Akuare fuera del sitio (2026-11-30):** su contenido pasó a `archivo/hoteles/akuare` (no se publica; `/h/akuare` da 404). Se puede volver a poner moviéndolo a `content/hotels/`. La página de Antesala muestra Niebla Alta y Frailejón como demos principales y Cénit en "Más ejemplos".
+
 **La barra de reserva** siempre está visible. En celular va abajo y centrada; en computador, en la esquina inferior derecha. Dice "Reservar" o "Agendar visita" según el tipo de oferta (noche, mes o venta). En una unidad ocupada ofrece la alternativa libre más parecida.
 
 **Las dos demos:**
