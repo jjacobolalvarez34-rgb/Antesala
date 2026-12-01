@@ -162,7 +162,8 @@ const skyFragment = /* glsl */ `
     vec3 dir = normalize(vDir);
     float h = clamp(dir.y, 0.0, 1.0);
     // día: tarde bogotana; el sol bajo hacia el occidente (+x)
-    vec3 day = mix(vec3(0.87, 0.89, 0.88), vec3(0.50, 0.62, 0.71), pow(h, 0.55));
+    // cielo azul despejado (prueba del 2026-11-30: el de antes, casi blanco, se veía lavado)
+    vec3 day = mix(vec3(0.72, 0.82, 0.92), vec3(0.22, 0.44, 0.76), pow(h, 0.6));
     float sun = pow(max(dot(dir, normalize(vec3(0.75, 0.32, 0.55))), 0.0), 18.0);
     day += vec3(1.0, 0.89, 0.72) * sun * 0.6;
     // noche: azul profundo, resplandor de ciudad en el horizonte y estrellas
@@ -370,8 +371,8 @@ export function Context({
     [light],
   );
   // bruma más cerca: lo lejano se pierde como en Bogotá y el hotel queda al frente (2026-11-26)
-  const fog = useMemo(() => new THREE.Fog('#d9dcda', 110, 560), []);
-  const dayFog = useMemo(() => new THREE.Color('#d9dcda'), []);
+  const fog = useMemo(() => new THREE.Fog('#bcd0e2', 160, 820), []);
+  const dayFog = useMemo(() => new THREE.Color('#bcd0e2'), []);
   const nightFog = useMemo(() => new THREE.Color('#14161d'), []);
   const scene = useThree((s) => s.scene);
   useLayoutEffect(() => {

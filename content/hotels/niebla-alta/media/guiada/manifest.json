@@ -1,7 +1,7 @@
 {
  "version": 1,
- "background": "#eae6dd",
- "sky": "#d5d8da",
+ "background": "#d9d3c7",
+ "sky": "#c5cfd1",
  "backgroundNight": "#1f1e1c",
  "skyNight": "#121216",
  "orients": {
@@ -1486,7 +1486,7 @@
    }
   }
  },
- "facadeAz": -3.606381853149543e-7,
+ "facadeAz": -3.606381853149543e-07,
  "spin": {
   "1": {
    "w": 960,
