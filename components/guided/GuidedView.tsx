@@ -735,7 +735,7 @@ function Building({
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.4, delay: 0.2 + i * 0.07, ease: 'easeOut' }}
               className={cn(
-                'absolute flex -translate-y-1/2 items-center gap-2 pl-1.5 text-left',
+                "absolute flex -translate-y-1/2 items-center gap-2 pl-1.5 text-left after:absolute after:-inset-y-2 after:inset-x-0 after:content-['']",
                 showFloors ? 'pointer-events-auto' : 'pointer-events-none',
               )}
               style={{ left: x + (chrome.desktop ? 10 : 4), top: y }}
@@ -1161,7 +1161,7 @@ function Floor({
                         onPointerLeave={() => setHover((h) => (h === s.id ? null : h))}
                         onClick={() => pick(s.id, !!u)}
                         className={cn(
-                          'absolute flex items-center gap-1.5 rounded-full py-1 pr-2.5 pl-2 text-xs font-medium whitespace-nowrap shadow-sm transition-colors duration-200',
+                          "absolute flex items-center gap-1.5 rounded-full py-1 pr-2.5 pl-2 text-xs font-medium whitespace-nowrap shadow-sm transition-colors duration-200 after:absolute after:-inset-2.5 after:content-['']",
                           on ? 'bg-ink text-bone' : 'bg-background/92 text-ink',
                         )}
                         style={{ left: `${lx * 100}%`, top: `${ly * 100}%`, x: '-50%', y: data.terrain ? 'calc(-100% - 4px)' : '-50%', transformOrigin: data.terrain ? '50% 100%' : '50% 50%' }}

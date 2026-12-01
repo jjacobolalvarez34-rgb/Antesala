@@ -31,7 +31,7 @@ export function LangSwitch({ className }: { className?: string }) {
             aria-label={long}
             aria-current={l === lang ? 'true' : undefined}
             className={cn(
-              'inline-flex min-h-7 items-center rounded-full px-2.5 font-medium transition-colors',
+              "relative inline-flex min-h-7 items-center rounded-full px-2.5 font-medium transition-colors after:absolute after:-inset-y-2 after:inset-x-0 after:content-['']",
               l === lang ? 'bg-bone text-ink' : 'text-bone/75 hover:text-bone',
             )}
           >

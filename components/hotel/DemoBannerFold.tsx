@@ -60,7 +60,7 @@ export function DemoBannerFold({ label, hideLabel = 'Ocultar', children }: { lab
             type="button"
             onClick={() => toggle(true)}
             aria-expanded={false}
-            className="inline-flex h-6 items-center gap-1 px-2 text-[0.6875rem] tracking-wide text-bone/80 transition-colors hover:text-bone"
+            className="relative inline-flex h-6 items-center gap-1 px-2 text-[0.6875rem] tracking-wide text-bone/80 transition-colors after:absolute after:-inset-x-1 after:-inset-y-2.5 after:content-[''] hover:text-bone"
           >
             {label}
             <ChevronDown aria-hidden className="size-3.5" />
