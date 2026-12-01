@@ -1147,7 +1147,8 @@ function Floor({
                     // en el terreno, el nombre; en el celular, corto ("Sietecueros"): el tipo ya se ve en la tira
                     const name = u ? (data.terrain ? (chrome.desktop ? u.name : u.name.replace(/^\S+\s/, '')) : u.id) : level.pois.find((p) => p.id === s.id)?.name;
                     if (!name) return null;
-                    const [lx, ly] = polygonLabelPoint(s.poly);
+                    // en el terreno la etiqueta va encima de cada domo, no sobre él (tapaba la foto; Jacobo 2026-11-30)
+                    const [lx, ly] = data.terrain ? [polygonLabelPoint(s.poly)[0], Math.min(...s.poly.map((p) => p[1]))] : polygonLabelPoint(s.poly);
                     const on = hover === s.id || unit?.id === s.id || poi === s.id;
                     const dim = unit && unit.id !== s.id;
                     return (
@@ -1163,7 +1164,7 @@ function Floor({
                           'absolute flex items-center gap-1.5 rounded-full py-1 pr-2.5 pl-2 text-xs font-medium whitespace-nowrap shadow-sm transition-colors duration-200',
                           on ? 'bg-ink text-bone' : 'bg-background/92 text-ink',
                         )}
-                        style={{ left: `${lx * 100}%`, top: `${ly * 100}%`, x: '-50%', y: '-50%', transformOrigin: '50% 50%' }}
+                        style={{ left: `${lx * 100}%`, top: `${ly * 100}%`, x: '-50%', y: data.terrain ? 'calc(-100% - 4px)' : '-50%', transformOrigin: data.terrain ? '50% 100%' : '50% 50%' }}
                         initial={{ opacity: 0, scale: 0.6 / target.k }}
                         animate={{ opacity: dim ? 0.35 : 1, scale: 1 / target.k }}
                         transition={{ opacity: { duration: 0.35, delay: drawn ? 0 : 0.9 + i * 0.06 }, scale: spring }}
