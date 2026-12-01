@@ -5,8 +5,8 @@
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { AnimatePresence, motion, useMotionValue, useTransform, type Transition } from 'motion/react';
-import { ArrowLeft, ChevronDown, ChevronUp, Moon, Move3d, RotateCcw, Sun, X } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowLeft, ChevronDown, ChevronUp, Maximize2, Minimize2, Moon, Move3d, RotateCcw, Sun, X } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 
 import { Gallery } from '@/components/gallery/Gallery';
 import { useLang, useRoutes, useT } from '@/components/i18n/Lang';
@@ -53,9 +53,12 @@ function useChrome(unitKey: string | null): Chrome | null {
       const W = window.innerWidth;
       const H = window.innerHeight;
       const bar = document.querySelector('[data-booking-bar]')?.getBoundingClientRect();
-      const desktop = W >= 768;
-      // en escritorio la reserva es una tarjeta en la esquina: no tapa el centro
-      setC({ W, H, desktop, barTop: desktop || !bar ? H : Math.min(H, bar.top) });
+      // un celular girado (más ancho que alto) usa el diseño de pantalla ancha, compacto: con el de
+      // celular vertical el mapa quedaba apretado entre el título y la tira (Jacobo, 2026-11-30)
+      const desktop = W >= 768 || (W > H && W >= 560);
+      // en escritorio la reserva es una tarjeta en la esquina: no tapa el centro (por debajo de 768
+      // la barra va abajo a lo ancho, también en horizontal)
+      setC({ W, H, desktop, barTop: W >= 768 || !bar ? H : Math.min(H, bar.top) });
     };
     measure();
     // la barra de reserva entra y sale con la habitación: se mide otra vez cuando ya está
@@ -217,6 +220,26 @@ function DayNight({
   );
 }
 
+/** pantalla completa (celular en horizontal dentro del navegador: la barra se come el alto; Jacobo 2026-11-30) */
+function subscribeFs(cb: () => void) {
+  document.addEventListener('fullscreenchange', cb);
+  return () => document.removeEventListener('fullscreenchange', cb);
+}
+function useFullscreen() {
+  const on = useSyncExternalStore(subscribeFs, () => !!document.fullscreenElement, () => false);
+  // solo donde se puede (Android; el iPhone no deja poner una página en pantalla completa) y con dedo
+  const can = useSyncExternalStore(
+    () => () => {},
+    () => !!document.fullscreenEnabled && window.matchMedia('(pointer: coarse)').matches,
+    () => false,
+  );
+  const toggle = () => {
+    if (document.fullscreenElement) void document.exitFullscreen();
+    else void document.documentElement.requestFullscreen?.().catch(() => {});
+  };
+  return { on, can, toggle };
+}
+
 // ---------------------------------------------------------------- vista
 
 export function GuidedView({ data, offer }: { data: GuidedData; offer?: Offer }) {
@@ -226,6 +249,7 @@ export function GuidedView({ data, offer }: { data: GuidedData; offer?: Offer })
   const o = offerTexts(offer, lang);
   const params = useSearchParams();
   const chrome = useChrome(params.get('u'));
+  const fs = useFullscreen();
 
   // ?u= solo también sirve (desde el modo libre): el piso sale de la unidad
   const unitId = params.get('u');
@@ -351,6 +375,17 @@ export function GuidedView({ data, offer }: { data: GuidedData; offer?: Offer })
 
   const controls = (
     <div className="pointer-events-auto flex items-center gap-1.5 rounded-full bg-ink/85 p-1 text-bone shadow-[0_10px_30px_-12px_rgb(0_0_0/0.5)] backdrop-blur-sm">
+      {fs.can ? (
+        <button
+          type="button"
+          onClick={fs.toggle}
+          aria-pressed={fs.on}
+          aria-label={fs.on ? tr('Salir de pantalla completa') : tr('Pantalla completa')}
+          className="grid size-9 place-items-center rounded-full transition-colors hover:bg-bone/15"
+        >
+          {fs.on ? <Minimize2 aria-hidden className="size-4" strokeWidth={1.5} /> : <Maximize2 aria-hidden className="size-4" strokeWidth={1.5} />}
+        </button>
+      ) : null}
       {data.libre ? <ModeSwitch slug={data.slug} current="guiado" place={{ level: levelId, unit: unit?.id }} /> : null}
       <LangSwitch className="hidden pl-1 md:flex" />
       {hasNight ? (
@@ -903,7 +938,7 @@ function Floor({
 
   // área libre para la planta: sin la columna (o la ficha), los controles ni la reserva
   const area = chrome.desktop
-    ? { l: unit ? 24 + 416 + 40 : short ? 272 : 380, t: short ? 12 : TOP, r: chrome.W - 32, b: chrome.H - (short ? 24 : 110) }
+    ? { l: unit ? 24 + 416 + 40 : chrome.H < 430 ? 236 : short ? 272 : 380, t: short ? 12 : TOP, r: chrome.W - 32, b: chrome.H - (short ? 24 : 110) }
     : { l: 12, t: unit ? 16 : TOP + 4, r: chrome.W - 12, b: chrome.barTop - 16 - (unit ? sheetH : 64) };
 
   const base = useMemo(() => {
@@ -1313,7 +1348,11 @@ function Floor({
                   </p>
                 )}
                 {/* la lista ocupa lo que quede de alto y se desplaza si no cabe */}
-                <div className="mt-3 min-h-0 flex-1 overflow-y-auto overscroll-contain pb-1 [scrollbar-width:thin]">{list}</div>
+                {chrome.H >= 430 ? (
+                  <div className="mt-3 min-h-0 flex-1 overflow-y-auto overscroll-contain pb-1 [scrollbar-width:thin]">{list}</div>
+                ) : (
+                  <div className="flex-1" />
+                )}
                 <p className={cn('mt-3 text-[0.6875rem] transition-colors duration-700', dark ? 'text-bone/50' : 'text-ink/50')}>
                   {data.note}
                 </p>

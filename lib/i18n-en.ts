@@ -53,6 +53,8 @@ export const EN: Record<string, string> = {
   'Los refugios': 'The cabins',
   'Los alojamientos': 'Where to stay',
   'Alojamientos': 'Places to stay',
+  'Pantalla completa': 'Full screen',
+  'Salir de pantalla completa': 'Exit full screen',
   'Gira el celular para ver el terreno completo': 'Turn your phone to see the whole grounds',
   'Ver así': 'View like this',
   'Recorrer el terreno': 'Explore the grounds',
