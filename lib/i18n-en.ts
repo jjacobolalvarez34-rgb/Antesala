@@ -63,6 +63,7 @@ export const EN: Record<string, string> = {
   'Volver a la entrada': 'Back to the entrance',
   'Volver a las habitaciones': 'Back to the rooms',
   'Ver el plano': 'See the floor plan',
+  'Arrastra para mirar alrededor · rueda o dos dedos para acercarte': 'Drag to look around · scroll or pinch to zoom',
   'Ver en el edificio': 'See it in the building',
   'Arrastra para girar · toca un espacio para verlo': 'Drag to turn · tap a space to see it',
   'Comparar categorías': 'Compare room types',

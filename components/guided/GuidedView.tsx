@@ -431,7 +431,7 @@ export function GuidedView({ data, offer }: { data: GuidedData; offer?: Offer })
             animate={{ opacity: level ? 0 : 1, y: 0 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.6, ease: 'easeOut', delay: level ? 0 : 0.2 }}
-            className={cn('pointer-events-none absolute', chrome.desktop ? 'bottom-8 left-8 lg:left-12' : 'top-4 left-4')}
+            className={cn('pointer-events-none absolute', chrome.desktop ? 'bottom-8 left-8 lg:left-12' : 'top-[4.5rem] left-4')}
           >
             <p className={cn('eyebrow transition-colors duration-700', dark ? 'text-ink/65' : 'text-bone/70')}>
               {intro === 'video' || !chrome.desktop
@@ -445,7 +445,7 @@ export function GuidedView({ data, offer }: { data: GuidedData; offer?: Offer })
                 'font-display leading-[0.9] transition-colors duration-700',
                 dark ? 'text-ink' : 'text-bone',
                 data.upper ? 'tracking-[0.16em] uppercase' : 'tracking-tight',
-                chrome.desktop ? (data.upper ? 'mt-3 text-6xl' : 'mt-2 text-7xl') : data.upper ? 'mt-1.5 text-2xl' : 'mt-1 text-4xl',
+                chrome.desktop ? (data.upper ? 'mt-3 text-5xl' : 'mt-2 text-6xl') : data.upper ? 'mt-1.5 text-2xl' : 'mt-1 text-4xl',
               )}
             >
               {data.name}
@@ -643,49 +643,46 @@ function Building({
           role="group"
           aria-label={tr('Pisos')}
         >
-          <defs>
-            <linearGradient id="guiada-luz" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0" stopColor="#ffe2b0" stopOpacity="0.15" />
-              <stop offset="0.5" stopColor="#ffd28a" stopOpacity="0.55" />
-              <stop offset="1" stopColor="#ffe2b0" stopOpacity="0.15" />
-            </linearGradient>
-          </defs>
-          {bands.map((l, i) => {
+          {/* foco: el resto del edificio se oscurece y el piso queda encendido (antes, una caja blanca y un
+              barrido de brillo; Jacobo 2026-11-30: "algo más bonito, más limpio"). Una sola capa, liviana. */}
+          {(() => {
+            const id = hover ?? pressed;
+            const lit = id && orient.floors?.[id] ? toPath(orient.floors[id]!, orient.w, orient.h) : null;
+            return (
+              <path
+                d={`M0 0H${orient.w}V${orient.h}H0Z${lit ?? ''}`}
+                fillRule="evenodd"
+                fill="#0b0b0d"
+                className="pointer-events-none transition-opacity duration-500 ease-out"
+                style={{ opacity: lit ? 0.42 : 0 }}
+              />
+            );
+          })()}
+          {bands.map((l) => {
             const on = hover === l.id || pressed === l.id;
             const d = toPath(orient.floors![l.id]!, orient.w, orient.h);
             return (
-              <g key={l.id}>
-                {/* barrido: cada piso se enciende un instante, de arriba hacia abajo */}
-                <motion.path
-                  key={`sweep-${sweep}`}
-                  d={d}
-                  fill="url(#guiada-luz)"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: [0, 0.9, 0] }}
-                  transition={{ duration: 0.8, delay: 0.2 + i * 0.07, ease: 'easeInOut' }}
-                  pointerEvents="none"
-                />
-                <path
-                  d={d}
-                  className="cursor-pointer transition-[fill-opacity,stroke-opacity] duration-300"
-                  fill="url(#guiada-luz)"
-                  fillOpacity={on ? 1 : 0}
-                  stroke="#fff3dc"
-                  strokeOpacity={on ? 0.95 : 0}
-                  strokeWidth={1.5}
-                  vectorEffect="non-scaling-stroke"
-                  onPointerEnter={() => {
-                    setHover(l.id);
-                    onIntent(l.id);
-                  }}
-                  onPointerLeave={() => setHover((h) => (h === l.id ? null : h))}
-                  onPointerDown={() => onIntent(l.id)}
-                  onClick={() => {
-                    setPressed(l.id);
-                    onOpen(l.id);
-                  }}
-                />
-              </g>
+              <path
+                key={l.id}
+                d={d}
+                className="cursor-pointer transition-[fill-opacity,stroke-opacity] duration-500 ease-out"
+                fill="#ffd9a0"
+                fillOpacity={on ? 0.1 : 0}
+                stroke="#d2b88c"
+                strokeOpacity={on ? 0.7 : 0}
+                strokeWidth={1}
+                vectorEffect="non-scaling-stroke"
+                onPointerEnter={() => {
+                  setHover(l.id);
+                  onIntent(l.id);
+                }}
+                onPointerLeave={() => setHover((h) => (h === l.id ? null : h))}
+                onPointerDown={() => onIntent(l.id)}
+                onClick={() => {
+                  setPressed(l.id);
+                  onOpen(l.id);
+                }}
+              />
             );
           })}
         </svg>
@@ -756,7 +753,9 @@ function Building({
 
       {/* saltar la llegada, ayuda y repetir */}
       <div
-        className={cn('pointer-events-none absolute inset-x-0 flex px-4', playing || chrome.desktop ? 'justify-center' : 'justify-start')}
+        // "Saltar" al centro mientras corre el video; después, la repetición va pequeña en la esquina
+        // (Jacobo, 2026-11-30: en el centro "estorba muchísimo", tapaba la entrada del edificio)
+        className={cn('pointer-events-none absolute inset-x-0 flex px-4', playing ? 'justify-center' : chrome.desktop ? 'justify-end px-8' : 'justify-start')}
         style={{ bottom: chrome.desktop ? 32 : chrome.H - chrome.barTop + 14 }}
       >
         <AnimatePresence mode="wait">
@@ -798,10 +797,10 @@ function Building({
                   type="button"
                   onClick={onReplay}
                   aria-label={tr('Ver la llegada otra vez')}
-                  className="pointer-events-auto inline-flex min-h-11 items-center gap-2 rounded-full bg-background/90 px-4 text-sm text-ink shadow-sm transition-colors hover:bg-background"
+                  title={tr('Ver la llegada otra vez')}
+                  className="pointer-events-auto grid size-10 place-items-center rounded-full bg-background/70 text-ink/80 shadow-sm backdrop-blur-sm transition-colors hover:bg-background hover:text-ink"
                 >
                   <RotateCcw aria-hidden className="size-4" strokeWidth={1.5} />
-                  <span className="hidden md:inline">{tr('Ver la llegada otra vez')}</span>
                 </button>
               ) : null}
             </motion.div>
