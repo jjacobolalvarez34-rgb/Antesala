@@ -70,6 +70,9 @@ export function HotelHeader({
     return () => window.removeEventListener('scroll', on);
   }, [home]);
 
+  // el panel del gerente tiene su propio encabezado: sin el menú del sitio del huésped
+  if (segments[0] === 'panel') return null;
+
   if (inScene) {
     // con el 3D encendido (data-scene) va en pastillas oscuras sobre la escena; sin 3D, normal
     return (

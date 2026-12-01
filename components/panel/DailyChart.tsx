@@ -6,6 +6,9 @@ import { useId, useState } from 'react';
  * Serie diaria (una sola serie, un solo eje): línea de 2 px con área suave,
  * cruz y tooltip al pasar, y tabla equivalente para lectores de pantalla.
  */
+/** "2026-12-01" leído a mediodía: a medianoche UTC, en Colombia caía el día anterior */
+const day = (d: string) => new Date(`${d}T12:00:00`);
+
 export function DailyChart({ points, label }: { points: { date: string; value: number }[]; label: string }) {
   const [hover, setHover] = useState<number | null>(null);
   const id = useId();
@@ -56,7 +59,7 @@ export function DailyChart({ points, label }: { points: { date: string; value: n
           ) : null}
           {[0, Math.floor(points.length / 2), points.length - 1].map((i) => (
             <text key={i} x={x(i)} y={H - 6} textAnchor={i === 0 ? 'start' : i === points.length - 1 ? 'end' : 'middle'} className="fill-muted-foreground text-[10px]">
-              {fmt.format(new Date(points[i]!.date))}
+              {fmt.format(day(points[i]!.date))}
             </text>
           ))}
         </svg>
@@ -66,7 +69,7 @@ export function DailyChart({ points, label }: { points: { date: string; value: n
             style={{ left: `${(x(hover) / W) * 100}%`, transform: 'translateX(-50%)' }}
           >
             <span className="font-semibold">{h.value}</span>
-            <span className="text-muted-foreground"> · {fmt.format(new Date(h.date))}</span>
+            <span className="text-muted-foreground"> · {fmt.format(day(h.date))}</span>
           </div>
         ) : null}
       </div>
@@ -82,7 +85,7 @@ export function DailyChart({ points, label }: { points: { date: string; value: n
           <tbody>
             {points.map((p) => (
               <tr key={p.date} className="border-t border-border">
-                <td className="py-1">{fmt.format(new Date(p.date))}</td>
+                <td className="py-1">{fmt.format(day(p.date))}</td>
                 <td className="py-1 text-right tabular-nums">{p.value}</td>
               </tr>
             ))}

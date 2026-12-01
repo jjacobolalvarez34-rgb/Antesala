@@ -1,6 +1,7 @@
 'use client';
 
 import { ChevronDown, ChevronUp } from 'lucide-react';
+import { useSelectedLayoutSegments } from 'next/navigation';
 import { useSyncExternalStore, type ReactNode } from 'react';
 
 import { LangSwitch } from '@/components/i18n/LangSwitch';
@@ -36,6 +37,9 @@ export function DemoBannerFold({ label, hideLabel = 'Ocultar', children }: { lab
     }
     listeners.forEach((l) => l());
   };
+  // el panel del gerente no es una página para el huésped: sin la franja (ni el menú del sitio)
+  const segments = useSelectedLayoutSegments();
+  if (segments[0] === 'panel') return null;
 
   return (
     <div data-demo-banner className="pointer-events-none relative z-[60]">

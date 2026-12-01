@@ -18,6 +18,8 @@ export function whereAmI(): { hotel: string; modo?: 'guiado' | 'libre'; piso?: s
   const parts = window.location.pathname.replace(/^\/en(?=\/)/, '').split('/').filter(Boolean);
   if (parts[0] !== 'h' || !parts[1]) return null;
   const [, hotel, stage, a, b] = parts;
+  // el panel lo abre el gerente: no es una visita del huésped
+  if (stage === 'panel') return null;
   const q = new URLSearchParams(window.location.search);
   if (stage === 'guiada') {
     return { hotel, modo: 'guiado', piso: q.get('piso') ?? undefined, unidad: q.get('u') ?? undefined };
