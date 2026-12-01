@@ -35,7 +35,8 @@ const FRAMES = Number(process.env.CUADROS ?? 72);
 // de día y de noche (Jacobo, 2026-11-25: "que permita cambiar entre noche y día"). La cámara es la
 // misma: los contornos salen de la toma de día y sirven para las dos. MOMENTO=dia|noche filtra.
 const MOMENTS = [
-  { name: 'dia', hora: 10, floorBg: '#ebe6dd', suffix: '' },
+  // FONDO_DIA cambia el fondo liso de las plantas de día (prueba de cielo azul, 2026-11-30)
+  { name: 'dia', hora: 10, floorBg: process.env.FONDO_DIA ?? '#ebe6dd', suffix: '' },
   { name: 'noche', hora: 21, floorBg: '#1f1e1c', suffix: '-noche' },
 ].filter((m) => !process.env.MOMENTO || m.name === process.env.MOMENTO);
 const DEG = Math.PI / 180;
