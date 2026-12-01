@@ -103,7 +103,8 @@ export function SpaceLabelLayer({
   const tr = useT();
   return (
     <div
-      className={`pointer-events-none absolute inset-0 overflow-hidden transition-opacity duration-500 ${visible ? 'opacity-100' : 'opacity-0'}`}
+      // entran con una pausa (si la cámara arranca en ese instante, no alcanzan a aparecer) y salen de una
+      className={`pointer-events-none absolute inset-0 overflow-hidden transition-opacity ${visible ? 'opacity-100 delay-300 duration-500' : 'opacity-0 duration-150'}`}
     >
       <ul aria-label={tr(ariaLabel)}>
         {labels.map((l) => {
