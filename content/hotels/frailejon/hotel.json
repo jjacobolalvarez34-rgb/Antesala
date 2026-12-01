@@ -14,20 +14,20 @@
       {
         "id": "foto-aereo-terreno",
         "kind": "photo",
-        "src": "media/fotos/aereo-terreno.svg",
+        "src": "media/fotos/aereo-terreno.jpg",
         "alt": "El terreno de Frailejón visto desde arriba, a la hora dorada (imagen ilustrativa)",
         "fidelity": "ilustrativa",
         "width": 1600,
-        "height": 1000
+        "height": 893
       },
       {
         "id": "foto-domo-exterior-dia",
         "kind": "photo",
-        "src": "media/fotos/domo-exterior-dia.svg",
+        "src": "media/fotos/domo-exterior-dia.jpg",
         "alt": "Un domo de Frailejón por fuera, de día (imagen ilustrativa)",
         "fidelity": "ilustrativa",
-        "width": 1600,
-        "height": 1000
+        "width": 1376,
+        "height": 768
       },
       {
         "id": "foto-domo-exterior-noche",
@@ -203,11 +203,11 @@
             {
               "id": "foto-domo-interior",
               "kind": "photo",
-              "src": "media/fotos/domo-interior.svg",
+              "src": "media/fotos/domo-interior.jpg",
               "alt": "Interior de un domo (imagen ilustrativa)",
               "fidelity": "ilustrativa",
-              "width": 1600,
-              "height": 1000
+              "width": 1376,
+              "height": 768
             }
           ]
         },
@@ -226,11 +226,11 @@
             {
               "id": "foto-domo-interior",
               "kind": "photo",
-              "src": "media/fotos/domo-interior.svg",
+              "src": "media/fotos/domo-interior.jpg",
               "alt": "Interior de un domo (imagen ilustrativa)",
               "fidelity": "ilustrativa",
-              "width": 1600,
-              "height": 1000
+              "width": 1376,
+              "height": 768
             }
           ]
         },
@@ -313,11 +313,11 @@
             {
               "id": "foto-domo-interior",
               "kind": "photo",
-              "src": "media/fotos/domo-interior.svg",
+              "src": "media/fotos/domo-interior.jpg",
               "alt": "Interior de un domo (imagen ilustrativa)",
               "fidelity": "ilustrativa",
-              "width": 1600,
-              "height": 1000
+              "width": 1376,
+              "height": 768
             }
           ]
         },
@@ -336,11 +336,11 @@
             {
               "id": "foto-domo-interior",
               "kind": "photo",
-              "src": "media/fotos/domo-interior.svg",
+              "src": "media/fotos/domo-interior.jpg",
               "alt": "Interior de un domo (imagen ilustrativa)",
               "fidelity": "ilustrativa",
-              "width": 1600,
-              "height": 1000
+              "width": 1376,
+              "height": 768
             }
           ]
         },
@@ -424,11 +424,11 @@
             {
               "id": "foto-domo-interior",
               "kind": "photo",
-              "src": "media/fotos/domo-interior.svg",
+              "src": "media/fotos/domo-interior.jpg",
               "alt": "Interior de un domo (imagen ilustrativa)",
               "fidelity": "ilustrativa",
-              "width": 1600,
-              "height": 1000
+              "width": 1376,
+              "height": 768
             }
           ]
         },
@@ -446,11 +446,11 @@
             {
               "id": "foto-domo-interior",
               "kind": "photo",
-              "src": "media/fotos/domo-interior.svg",
+              "src": "media/fotos/domo-interior.jpg",
               "alt": "Interior de un domo (imagen ilustrativa)",
               "fidelity": "ilustrativa",
-              "width": 1600,
-              "height": 1000
+              "width": 1376,
+              "height": 768
             }
           ]
         },
@@ -533,11 +533,11 @@
             {
               "id": "foto-domo-interior",
               "kind": "photo",
-              "src": "media/fotos/domo-interior.svg",
+              "src": "media/fotos/domo-interior.jpg",
               "alt": "Interior de un domo (imagen ilustrativa)",
               "fidelity": "ilustrativa",
-              "width": 1600,
-              "height": 1000
+              "width": 1376,
+              "height": 768
             }
           ]
         },
@@ -555,11 +555,11 @@
             {
               "id": "foto-domo-interior",
               "kind": "photo",
-              "src": "media/fotos/domo-interior.svg",
+              "src": "media/fotos/domo-interior.jpg",
               "alt": "Interior de un domo (imagen ilustrativa)",
               "fidelity": "ilustrativa",
-              "width": 1600,
-              "height": 1000
+              "width": 1376,
+              "height": 768
             }
           ]
         },

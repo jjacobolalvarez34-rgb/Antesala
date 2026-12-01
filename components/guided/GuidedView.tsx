@@ -859,6 +859,11 @@ function Floor({
   const o = offerTexts(offer, lang);
   const [hover, setHover] = useState<string | null>(null);
   const [poi, setPoi] = useState<string | null>(null);
+  // terreno en un celular vertical: se ve pequeño; se invita a girarlo (Jacobo, 2026-11-30)
+  const [rotateOk, setRotateOk] = useState(false);
+  const askRotate = data.terrain && !chrome.desktop && chrome.W < chrome.H && !rotateOk && !unit;
+  // pantalla baja (un celular en horizontal): la columna se compacta
+  const short = chrome.H < 520;
   const [drawn, setDrawn] = useState(false);
   // la planta ya llegó (por imagen): mientras no, un cristal con "Cargando el piso…"
   const [planReadyFor, setPlanReady] = useState<string | null>(null);
@@ -899,13 +904,14 @@ function Floor({
 
   // área libre para la planta: sin la columna (o la ficha), los controles ni la reserva
   const area = chrome.desktop
-    ? { l: unit ? 24 + 416 + 40 : 380, t: TOP, r: chrome.W - 32, b: chrome.H - 110 }
+    ? { l: unit ? 24 + 416 + 40 : short ? 272 : 380, t: short ? 12 : TOP, r: chrome.W - 32, b: chrome.H - (short ? 24 : 110) }
     : { l: 12, t: unit ? 16 : TOP + 4, r: chrome.W - 12, b: chrome.barTop - 16 - (unit ? sheetH : 64) };
 
   const base = useMemo(() => {
     if (!shot) return null;
     const b = fitRect(shot, padded(bbox(shot.spaces.flatMap((s) => s.poly))), area, 1.6);
-    return data.terrain ? coverRect(shot, b, chrome.W, chrome.H) : b;
+    // en pantallas bajas (celular en horizontal) se encuadra junto a la columna; detrás, la foto difuminada
+    return data.terrain && !short ? coverRect(shot, b, chrome.W, chrome.H) : b;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- solo la planta y la pantalla
   }, [shot, chrome.W, chrome.H, chrome.barTop, chrome.desktop]);
 
@@ -952,7 +958,7 @@ function Floor({
   // el mapa del terreno es oscuro de día y de noche: letra clara
   const dark = night || data.terrain;
   const fg = dark ? 'text-bone' : 'text-ink';
-  const fgSoft = dark ? 'text-bone/70' : 'text-ink/70';
+  const fgSoft = data.terrain ? 'text-bone' : dark ? 'text-bone/70' : 'text-ink/70';
 
   const list = level.units.length ? (
     <ul aria-label={tr(data.terrain ? 'Unidades del terreno' : 'Unidades del piso')} className={cn('flex gap-2', chrome.desktop ? 'flex-col' : '')}>
@@ -974,12 +980,14 @@ function Floor({
             >
               <span aria-hidden className="size-2 shrink-0 rounded-full" style={{ background: u.occupied ? TAKEN : FREE }} />
               <span className="font-medium tabular-nums">{data.terrain ? u.name : u.id}</span>
-              {chrome.desktop && u.category ? (
+              {chrome.desktop && !short && u.category ? (
                 <span className={cn('min-w-0 truncate text-xs', on ? 'text-bone/70' : 'text-ink/55')}>{u.category}</span>
               ) : null}
-              <span className={cn('ml-auto pl-2 text-xs tabular-nums', on ? 'text-bone/80' : 'text-ink/65')}>
-                {u.occupied ? o.takenShort : u.price !== undefined ? formatPrice(u.price, offer, lang) : ''}
-              </span>
+              {short && !u.occupied ? null : (
+                <span className={cn('ml-auto pl-2 text-xs tabular-nums', on ? 'text-bone/80' : 'text-ink/65')}>
+                  {u.occupied ? o.takenShort : u.price !== undefined ? formatPrice(u.price, offer, lang) : ''}
+                </span>
+              )}
             </button>
           </li>
         );
@@ -1006,6 +1014,32 @@ function Floor({
           <span className={cn('relative text-xs font-medium tracking-[0.2em] uppercase', dark ? 'text-bone/80' : 'text-ink/60')}>
             {tr(data.terrain ? 'Cargando el mapa…' : 'Cargando el piso…')}
           </span>
+        </div>
+      ) : null}
+
+      {/* terreno: detrás, la misma foto difuminada (en el celular la foto llena solo el ancho y quedaban franjas lisas) */}
+      {data.terrain && shot ? (
+        <img aria-hidden alt="" src={shot.img} className="pointer-events-none absolute inset-0 size-full scale-110 object-cover opacity-60 blur-2xl" />
+      ) : null}
+      {askRotate ? (
+        <div className="absolute inset-0 z-[2] grid place-items-center bg-ink/70 backdrop-blur-sm">
+          <div className="flex flex-col items-center gap-5 px-8 text-center text-bone">
+            <svg viewBox="0 0 120 120" className="size-28" aria-hidden>
+              <path className="girar-flecha" d="M28 34 A40 40 0 0 1 92 30" fill="none" stroke="currentColor" strokeOpacity=".7" strokeWidth="2.5" strokeLinecap="round" />
+              <g className="girar-cel">
+                <rect x="42" y="22" width="36" height="76" rx="7" fill="none" stroke="currentColor" strokeWidth="3" />
+                <line x1="54" y1="90" x2="66" y2="90" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+              </g>
+            </svg>
+            <p className="font-display text-2xl leading-tight">{tr('Gira el celular para ver el terreno completo')}</p>
+            <button
+              type="button"
+              onClick={() => setRotateOk(true)}
+              className="inline-flex min-h-11 items-center rounded-full border border-bone/50 px-5 text-sm transition-colors hover:bg-bone/10"
+            >
+              {tr('Ver así')}
+            </button>
+          </div>
         </div>
       ) : null}
 
@@ -1164,7 +1198,13 @@ function Floor({
             transition={{ duration: 0.5, delay: 0.35, ease: 'easeOut' }}
             className={cn(
               'absolute',
-              chrome.desktop ? 'top-6 bottom-8 left-8 flex w-80 flex-col lg:left-12' : 'inset-x-3 top-3 flex items-center gap-2',
+              chrome.desktop
+                ? short
+                  ? 'top-3 bottom-3 left-4 flex w-60 flex-col'
+                  : 'top-6 bottom-8 left-8 flex w-80 flex-col lg:left-12'
+                : 'inset-x-3 top-3 flex items-center gap-2',
+              // sobre la foto aérea (clara), el texto lleva una sombra suave para leerse
+              data.terrain && '[text-shadow:0_1px_10px_rgb(0_0_0/0.85)]',
             )}
           >
             <div className={cn(chrome.desktop ? '' : 'contents')}>
@@ -1181,7 +1221,7 @@ function Floor({
                 {chrome.desktop ? tr(single ? 'Entrada' : 'Edificio') : null}
               </button>
             </div>
-            <div className={cn('min-w-0', chrome.desktop ? 'mt-6' : 'flex-1')}>
+            <div className={cn('min-w-0', chrome.desktop ? (short ? 'mt-2' : 'mt-6') : 'flex-1')}>
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
                   key={level.id}
@@ -1197,7 +1237,7 @@ function Floor({
                     className={cn(
                       'font-display leading-none transition-colors duration-700',
                       fg,
-                      chrome.desktop ? 'mt-2 text-5xl' : 'truncate text-2xl',
+                      chrome.desktop ? (short ? 'mt-1 text-3xl' : 'mt-2 text-5xl') : 'truncate text-2xl',
                     )}
                   >
                     {level.name}
@@ -1219,7 +1259,7 @@ function Floor({
               </AnimatePresence>
             </div>
             {/* subir y bajar de piso, y la planta en 3D si hay tomas de giro */}
-            <div className={cn('flex shrink-0 gap-1.5', chrome.desktop ? 'mt-5' : '')}>
+            <div className={cn('flex shrink-0 gap-1.5', chrome.desktop ? (short ? 'mt-2' : 'mt-5') : '')}>
               {spinData ? (
                 <button
                   type="button"
@@ -1257,7 +1297,7 @@ function Floor({
             {chrome.desktop ? (
               <>
                 {level.units.length ? (
-                  <p className={cn('mt-6 flex gap-4 text-xs transition-colors duration-700', fgSoft)}>
+                  <p className={cn('flex gap-4 text-xs transition-colors duration-700', short ? 'mt-2' : 'mt-6', fgSoft)}>
                     <span className="flex items-center gap-1.5">
                       <span aria-hidden className="size-2 rounded-full" style={{ background: FREE }} />
                       {tr('Libre')}
@@ -1301,7 +1341,7 @@ function Floor({
       </AnimatePresence>
 
       <AnimatePresence>
-        {handAt ? <GestureHint key="mano-planta" x={handAt.x} y={handAt.y} kind="tap" label={tr(data.terrain ? 'Toca para ver por dentro' : 'Toca una habitación')} /> : null}
+        {handAt && !askRotate ? <GestureHint key="mano-planta" x={handAt.x} y={handAt.y} kind="tap" label={tr(data.terrain ? 'Toca para ver por dentro' : 'Toca una habitación')} /> : null}
       </AnimatePresence>
 
       {/* un lugar común: qué es */}

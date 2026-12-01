@@ -625,3 +625,17 @@ body:has([data-guided-view]) [data-hotel-header] {
   to { background-position: -120% 0; }
 }
 
+
+/* gira el celular (mapa del terreno en vertical, D-101): el celular pasa de vertical a horizontal y vuelve */
+@keyframes girar-cel {
+  0%, 18% { transform: rotate(0deg); }
+  45%, 75% { transform: rotate(-90deg); }
+  100% { transform: rotate(0deg); }
+}
+@keyframes girar-flecha {
+  0%, 18% { opacity: 0; transform: rotate(20deg); }
+  32% { opacity: 1; }
+  45%, 100% { opacity: 0; transform: rotate(-70deg); }
+}
+.girar-cel { animation: girar-cel 2.6s cubic-bezier(0.65, 0, 0.35, 1) infinite; transform-origin: 50% 50%; }
+.girar-flecha { animation: girar-flecha 2.6s cubic-bezier(0.65, 0, 0.35, 1) infinite; transform-origin: 50% 50%; }

@@ -378,8 +378,9 @@ def photo(name):
     else:
         src = f'media/fotos/{name}.svg'
         open(f'{ROOT}/{src}', 'w', encoding='utf-8', newline='\n').write(placeholder(name))
+    w, h = img_size(src) if src.endswith('.jpg') else (1600, 1000)
     return {'id': f'foto-{name}', 'kind': 'photo', 'src': src, 'alt': f'{PHOTO_ALT[name]} (imagen ilustrativa)',
-            'fidelity': 'ilustrativa', 'width': 1600, 'height': 1000}
+            'fidelity': 'ilustrativa', 'width': w, 'height': h}
 
 
 # ------------------------------------------------------------------ terreno
@@ -426,7 +427,17 @@ AER_W, AER_H = 1600, 1000
 
 
 def to_img(x, y):
-    return (0.0858 * x + 258, 0.0803 * y + 33)
+    # toma del 2026-11-30 (6 unidades): el mismo tamaño que la anterior, corrida 33 px a la izquierda y 47 abajo
+    return (0.0858 * x + 225, 0.0803 * y + 80)
+
+
+def img_size(src):
+    """tamaño real de una foto (la aérea de Higgsfield salió 16:9: la misma toma, comprimida a lo alto;
+    los contornos van normalizados, así que siguen cayendo encima)"""
+    if src.endswith('.jpg'):
+        from PIL import Image
+        return Image.open(f'{ROOT}/{src}').size
+    return (AER_W, AER_H)
 
 
 def main():
@@ -505,7 +516,7 @@ def main():
         'background': '#22261F',
         'sky': '#22261F',
         'orients': {
-            'h': {'w': AER_W, 'h': AER_H, 'pisos': aereo, 'floors': {'terreno': whole},
+            'h': {'w': img_size(aereo)[0], 'h': img_size(aereo)[1], 'pisos': aereo, 'floors': {'terreno': whole},
                   'levels': {'terreno': {'img': aereo, 'spaces': spaces_in(0, AER_W)}}},
         },
     }
