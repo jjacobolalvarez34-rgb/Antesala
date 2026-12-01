@@ -187,7 +187,9 @@ export default function TerrainScene({ data, stage, active, quality, reduced, in
             hoveredSpace={hoveredSpace}
             reduced={reduced}
             shadows={shadows}
-            cut={spaceId !== null}
+            // el domo, siempre abierto hacia la cámara (si no, la cúpula tapa el interior)
+            cut={spaceId !== null || current.cabin.roof === 'domo'}
+            dome={current.cabin.roof === 'domo'}
             focus={spaceId}
             onHover={setHoveredSpace}
             onSelect={(sid) => router.push(routes.espacio(data.slug, current.cabin.id, sid))}

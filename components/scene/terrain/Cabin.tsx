@@ -6,6 +6,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 
 import { planToMesh, WALL_H } from '@/components/plan/planToMesh';
+import { domeCircle, domeGeometry, domeWindow } from '../dome';
 import type { PlanGeometry } from '@/lib/types';
 
 import type { UnitSpaceMeta } from '../UnitModel';
@@ -48,19 +49,41 @@ export function Cabin({
   shadows: boolean;
   reduced: boolean;
 }) {
-  const mats = useMemo(() => cabinMaterials(cabin.style), [cabin.style]);
+  const isDome = cabin.roof === 'domo';
+  const mats = useMemo(() => {
+    const m = cabinMaterials(cabin.style);
+    if (isDome) {
+      // la cúpula: lona blanca facetada, también por dentro
+      m.roof.color.set('#f2eee6');
+      m.roof.flatShading = true;
+      m.roof.side = THREE.DoubleSide;
+      m.roof.needsUpdate = true;
+    }
+    return m;
+  }, [cabin.style, isDome]);
   const meshes = useMemo(() => planToMesh(plan), [plan]);
   const W = plan.width / 100;
   const H = plan.height / 100;
   // muros: el rectángulo de los muros (sin el deck ni el porche)
+  // domo: el círculo de los espacios de adentro (sin el deck)
+  const dome = useMemo(
+    () => (isDome ? domeCircle(plan, new Set(spaces.filter((s) => s.type !== 'terraza' && s.type !== 'balcon').map((s) => s.id))) : null),
+    [isDome, plan, spaces],
+  );
   const bounds = useMemo(() => {
+    if (dome) return { x0: dome.cx - dome.r, x1: dome.cx + dome.r, z0: dome.cz - dome.r, z1: dome.cz + dome.r };
     const xs = plan.walls.flatMap((w) => [w.x, w.x + w.width]);
     const ys = plan.walls.flatMap((w) => [w.y, w.y + w.height]);
     return { x0: Math.min(...xs) / 100 - W / 2, x1: Math.max(...xs) / 100 - W / 2, z0: Math.min(...ys) / 100 - H / 2, z1: Math.max(...ys) / 100 - H / 2 };
-  }, [plan, W, H]);
+  }, [plan, W, H, dome]);
   const outdoor = useMemo(() => new Set(spaces.filter((s) => s.type === 'terraza' || s.type === 'balcon').map((s) => s.id)), [spaces]);
 
-  const roof = useMemo(() => roofGeometry(bounds, cabin.roof, cabin.style), [bounds, cabin.roof, cabin.style]);
+  const roof = useMemo(
+    () => (dome ? domeGeometry(dome.r).translate(dome.cx, 0, dome.cz) : roofGeometry(bounds, cabin.roof, cabin.style)),
+    [dome, bounds, cabin.roof, cabin.style],
+  );
+  // el ventanal redondo del domo (de noche se enciende como las ventanas)
+  const domeWin = useMemo(() => (dome ? domeWindow(dome) : null), [dome]);
   const gables = useMemo(() => (cabin.roof === 'dos-aguas' ? gableGeometry(bounds, cabin.style) : null), [bounds, cabin.roof, cabin.style]);
   const plinth = useMemo(() => {
     const drop = Math.max(0.35, position[1] - groundY + 0.6);
@@ -175,6 +198,12 @@ export function Cabin({
       <group ref={roofGroup}>
         <mesh geometry={roof} material={mats.roof} castShadow={shadows} raycast={noHit} />
         {gables ? <mesh geometry={gables} material={mats.walls} castShadow={shadows} raycast={noHit} /> : null}
+        {domeWin ? (
+          <>
+            <mesh geometry={domeWin.ring} material={mats.trim} raycast={noHit} />
+            <mesh geometry={domeWin.pane} material={mats.glass} raycast={noHit} />
+          </>
+        ) : null}
       </group>
     </group>
   );

@@ -79,7 +79,7 @@ const unit = z.object({
       }),
     )
     .optional(),
-  cabin: z.object({ style: z.enum(['madera', 'vidrio', 'piedra', 'clara']), roof: z.enum(['dos-aguas', 'plano']) }).optional(),
+  cabin: z.object({ style: z.enum(['madera', 'vidrio', 'piedra', 'clara']), roof: z.enum(['dos-aguas', 'plano', 'domo']) }).optional(),
   spaces: z.array(space).min(1),
   featured: z.boolean().optional(),
   occupied: z.boolean().optional(),

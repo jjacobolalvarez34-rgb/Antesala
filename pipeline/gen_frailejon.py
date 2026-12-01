@@ -388,13 +388,13 @@ def photo(name):
 MAP_W, MAP_H = 16000, 12000
 UNITS = [
     # id, nombre, palabra, categoría, generador, centro en el mapa (cm), estilo, techo, capacidad, camas, precio, vista, ocupada
-    ('sietecueros', 'Domo Sietecueros', 'domo', 'domo-duplex', domo_duplex, (5200, 3800), 'clara', 'plano', 2, '1 cama king', 480000,
+    ('sietecueros', 'Domo Sietecueros', 'domo', 'domo-duplex', domo_duplex, (5200, 3800), 'clara', 'domo', 2, '1 cama king', 480000,
      'En lo alto del terreno: el embalse entero desde el jacuzzi.', False),
-    ('encenillo', 'Domo Encenillo', 'domo', 'domo-duplex', domo_duplex, (8000, 3000), 'clara', 'plano', 2, '1 cama king', 480000,
+    ('encenillo', 'Domo Encenillo', 'domo', 'domo-duplex', domo_duplex, (8000, 3000), 'clara', 'domo', 2, '1 cama king', 480000,
      'Junto al bosque de encenillos, con el embalse al frente.', True),
-    ('aliso', 'Domo Aliso', 'domo', 'domo-doble', domo_doble, (10800, 3400), 'clara', 'plano', 2, '1 cama queen', 380000,
+    ('aliso', 'Domo Aliso', 'domo', 'domo-doble', domo_doble, (10800, 3400), 'clara', 'domo', 2, '1 cama queen', 380000,
      'Al borde de la ladera, frente al embalse.', False),
-    ('romero', 'Domo Romero', 'domo', 'domo-doble', domo_doble, (12800, 4800), 'clara', 'plano', 2, '1 cama queen', 360000,
+    ('romero', 'Domo Romero', 'domo', 'domo-doble', domo_doble, (12800, 4800), 'clara', 'domo', 2, '1 cama queen', 360000,
      'El más apartado, entre romeros y frailejones.', False),
     ('mortino', 'Carpa Mortiño', 'carpa', 'carpa', carpa, (4200, 6900), 'clara', 'dos-aguas', 2, '1 cama queen', 300000,
      'Abierta al páramo por tres lados, cerca del mirador.', False),
@@ -533,7 +533,8 @@ def main():
     site = base.setdefault('site', {})
     site['pois'] = pois
     site['exterior'] = [photo(n) for n in ('aereo-terreno', 'domo-exterior-dia', 'domo-exterior-noche', 'vista-embalse')]
-    site['libre'] = False
+    # con los domos en 3D (cúpula geodésica), el modo libre vuelve; el guiado sigue siendo el principal
+    site.pop('libre', None)
     open(hotel_path, 'w', encoding='utf-8', newline='\n').write(json.dumps(base, ensure_ascii=False, indent=2) + '\n')
     for u in units:
         print(u['id'], u['areaM2'], 'm²', [(s['id'], s['areaM2']) for s in u['spaces']])

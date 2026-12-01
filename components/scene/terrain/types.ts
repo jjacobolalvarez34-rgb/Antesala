@@ -18,7 +18,8 @@ export interface TerrainCabin {
   x: number;
   z: number;
   style: 'madera' | 'vidrio' | 'piedra' | 'clara';
-  roof: 'dos-aguas' | 'plano';
+  /** 'domo': cúpula geodésica sobre la planta redonda (glamping, D-101) */
+  roof: 'dos-aguas' | 'plano' | 'domo';
 }
 
 export interface TerrainData {

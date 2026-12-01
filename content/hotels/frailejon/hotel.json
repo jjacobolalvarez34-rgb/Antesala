@@ -115,8 +115,7 @@
           }
         ]
       }
-    ],
-    "libre": false
+    ]
   },
   "levels": [
     {
@@ -184,7 +183,7 @@
       "plan": "plans/sietecueros.svg",
       "cabin": {
         "style": "clara",
-        "roof": "plano"
+        "roof": "domo"
       },
       "featured": true,
       "spaces": [
@@ -294,7 +293,7 @@
       "plan": "plans/encenillo.svg",
       "cabin": {
         "style": "clara",
-        "roof": "plano"
+        "roof": "domo"
       },
       "featured": false,
       "spaces": [
@@ -405,7 +404,7 @@
       "plan": "plans/aliso.svg",
       "cabin": {
         "style": "clara",
-        "roof": "plano"
+        "roof": "domo"
       },
       "featured": false,
       "spaces": [
@@ -514,7 +513,7 @@
       "plan": "plans/romero.svg",
       "cabin": {
         "style": "clara",
-        "roof": "plano"
+        "roof": "domo"
       },
       "featured": false,
       "spaces": [

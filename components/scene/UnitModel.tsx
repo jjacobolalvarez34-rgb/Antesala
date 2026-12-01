@@ -12,6 +12,7 @@ import { polygonLabelPoint } from '@/lib/plan';
 import type { PlanGeometry, SpaceType } from '@/lib/types';
 
 import { loadBaked } from './bakedCache';
+import { domeCircle, domeGeometry, domeWindow } from './dome';
 import { usePrecompile } from './FloorPlanModel';
 
 /**
@@ -148,23 +149,6 @@ ${SURFACE[surface]}`);
   };
   mat.customProgramCacheKey = () => `unit-cut-${surface ?? 'plain'}`;
   return mat;
-}
-
-/** Cúpula geodésica (domo de glamping, D-101): icosaedro subdividido, solo la mitad de arriba, facetada. */
-function domeGeometry(r: number) {
-  const ico = new THREE.IcosahedronGeometry(r, 2).toNonIndexed();
-  const p = ico.getAttribute('position');
-  const keep: number[] = [];
-  for (let i = 0; i < p.count; i += 3) {
-    const cy = (p.getY(i) + p.getY(i + 1) + p.getY(i + 2)) / 3;
-    if (cy < -0.02 * r) continue;
-    for (let k = 0; k < 3; k++) keep.push(p.getX(i + k), Math.max(0, p.getY(i + k)), p.getZ(i + k));
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(keep, 3));
-  g.computeVertexNormals();
-  ico.dispose();
-  return g;
 }
 
 /** La cúpula se abre del lado de la cámara (su casa de muñecas): se ve adentro desde cualquier ángulo. */
@@ -362,13 +346,9 @@ export function UnitModel({
   const domeData = useMemo(() => {
     if (!dome) return null;
     const inner = new Set(spaces.filter((s) => s.type !== 'terraza' && s.type !== 'balcon').map((s) => s.id));
-    const pts = plan.spaces.filter((s) => inner.has(s.id)).flatMap((s) => s.points);
-    if (!pts.length) return null;
-    const xs = pts.map((p) => p[0] * 0.01 - (plan.width * 0.01) / 2);
-    const zs = pts.map((p) => p[1] * 0.01 - (plan.height * 0.01) / 2);
-    const cx = (Math.min(...xs) + Math.max(...xs)) / 2;
-    const cz = (Math.min(...zs) + Math.max(...zs)) / 2;
-    const r = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs)) / 2;
+    const c = domeCircle(plan, inner);
+    if (!c) return null;
+    const { cx, cz, r } = c;
     const center = new THREE.Vector2(cx, cz);
     const shell = domeCut(
       new THREE.MeshStandardMaterial({
@@ -394,13 +374,11 @@ export function UnitModel({
     );
     // el ventanal redondo mira al deck (al sur del plano, +z), a media altura de la cúpula
     // todo ya ubicado en el espacio de la maqueta (el recorte compara con la cámara en ese espacio)
-    const a = Math.PI / 5;
-    const place = (g: THREE.BufferGeometry) => g.rotateX(-a).translate(cx, r * Math.sin(a), cz + r * Math.cos(a));
-    const radius = r * 0.42;
+    const win = domeWindow(c);
     return {
       geometry: domeGeometry(r).translate(cx, 0, cz),
-      ring: place(new THREE.TorusGeometry(radius, 0.045, 8, 40)),
-      pane: place(new THREE.CircleGeometry(radius, 40)),
+      ring: win.ring,
+      pane: win.pane,
       shell,
       frame,
       glass,

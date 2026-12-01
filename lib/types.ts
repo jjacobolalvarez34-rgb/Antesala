@@ -94,7 +94,7 @@ export interface Unit {
    * (mismos muros, ventanas y puertas) con este acabado y este techo. Su lugar sale del
    * polígono con el mismo id en el mapa del terreno.
    */
-  cabin?: { style: 'madera' | 'vidrio' | 'piedra' | 'clara'; roof: 'dos-aguas' | 'plano' };
+  cabin?: { style: 'madera' | 'vidrio' | 'piedra' | 'clara'; roof: 'dos-aguas' | 'plano' | 'domo' };
   spaces: Space[];
   featured?: boolean;
   /**
