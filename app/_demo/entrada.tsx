@@ -262,7 +262,7 @@ export async function EntradaPage({ params }: DemoProps<{ hotel: string }>, lang
             <TourButton
               slug={hotel.slug}
               guided={!!guided}
-              className={`group inline-flex min-h-13 items-center gap-3 rounded-[var(--hotel-r-btn,3px)] px-6 text-[0.9375rem] font-medium transition-colors ${noche ? 'noche-lampara border border-accent-on-dark/70 bg-ink/55 text-bone tracking-[0.16em] uppercase text-[0.8125rem] backdrop-blur-sm hover:bg-ink/75 hover:border-accent-on-dark' : bruma ? 'bg-ink text-bone shadow-[0_18px_40px_-18px_rgb(0_0_0/0.5)] hover:bg-accent' : 'bg-bone text-ink shadow-[0_18px_40px_-18px_rgb(0_0_0/0.6)] hover:bg-white'} md:min-h-14 md:px-7 md:text-base`}
+              className={`group inline-flex min-h-13 items-center gap-3 rounded-[var(--hotel-r-btn,3px)] px-6 text-[0.9375rem] font-medium transition-colors ${noche ? 'noche-lampara border border-accent-on-dark bg-accent-on-dark font-semibold text-ink tracking-[0.16em] uppercase text-[0.8125rem] shadow-[0_20px_44px_-14px_rgb(0_0_0/0.8)] hover:border-bone hover:bg-bone' : bruma ? 'bg-ink text-bone shadow-[0_18px_40px_-18px_rgb(0_0_0/0.5)] hover:bg-accent' : 'bg-bone text-ink shadow-[0_18px_40px_-18px_rgb(0_0_0/0.6)] hover:bg-white'} md:min-h-14 md:px-7 md:text-base`}
             >
               <Move3d aria-hidden className="size-5" strokeWidth={1.5} />
               {terrain ? tr('Recorrer el terreno en 3D') : tr('Recorrer el edificio en 3D')}
