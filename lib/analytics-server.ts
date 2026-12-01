@@ -19,12 +19,12 @@ export interface PanelData {
 
 export async function loadPanel(hotel: string, token: string, dias: number): Promise<PanelData | null> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key || !token) return null;
   try {
     const res = await fetch(`${url}/rest/v1/rpc/panel_resumen`, {
       method: 'POST',
-      headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+      headers: { apikey: key, 'Content-Type': 'application/json' },
       body: JSON.stringify({ p_hotel: hotel, p_token: token, p_dias: dias }),
       cache: 'no-store',
     });

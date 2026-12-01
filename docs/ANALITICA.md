@@ -30,11 +30,11 @@ El código está en `lib/analytics.ts`, que envía los eventos, y en `components
 
 1. Entra a supabase.com con antesala.mamut@gmail.com y crea un proyecto. Región: la más cercana, por ejemplo São Paulo o us-east-1.
 2. Ve a **SQL Editor**, pega todo el bloque de abajo y dale **Run**.
-3. Ve a **Project Settings → API** y copia la **Project URL** y la llave **anon / public**.
+3. Ve a **Project Settings → API Keys** y copia la **Project URL** y la llave **publishable** (en proyectos viejos, la **anon / public**).
 4. Ponlas en Vercel (proyecto → Settings → Environment Variables, para Production y Preview) y en un archivo `.env.local` en la raíz del repo. Ese archivo no se sube a GitHub.
    ```
    NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJ...
+   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...   (en proyectos viejos: NEXT_PUBLIC_SUPABASE_ANON_KEY)
    ```
    La llave pública **no** permite leer los eventos. Solo permite agregarlos, y pedir el resumen de un hotel si se tiene su enlace secreto. **La llave `service_role` no se usa: no la pongas en ningún lado.**
 5. Haz un nuevo deploy en Vercel para que tome las variables.

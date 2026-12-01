@@ -3,13 +3,14 @@
  * con la llave pública: solo puede insertar, no leer. Sin datos personales: el hotel, el tipo,
  * dónde estaba (piso, unidad, espacio, modo), celular o computador y una sesión al azar.
  *
- * Sin NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY no hace nada.
+ * Sin NEXT_PUBLIC_SUPABASE_URL y NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY (o la anon de antes) no hace nada.
  */
 
 export type EventType = 'visita' | 'recorrido' | 'piso' | 'unidad' | 'espacio' | 'pano' | 'reservar' | 'whatsapp' | 'motor';
 
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+// la llave publicable (sb_publishable_…) o, en proyectos viejos, la anon
+const KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
 /** dónde está el visitante, leído de la dirección (/h/<hotel>/…, /en/h/<hotel>/…, guiado con ?piso=&u=) */
 export function whereAmI(): { hotel: string; modo?: 'guiado' | 'libre'; piso?: string; unidad?: string; espacio?: string } | null {
@@ -58,7 +59,8 @@ export function track(tipo: EventType, extra: { modo?: 'guiado' | 'libre'; piso?
   fetch(`${URL_}/rest/v1/eventos`, {
     method: 'POST',
     keepalive: true,
-    headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+    // solo `apikey`: las llaves nuevas (sb_publishable_) no son JWT y no van en Authorization
+    headers: { apikey: KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
     body: JSON.stringify(body),
   }).catch(() => {});
 }
