@@ -108,7 +108,10 @@ export const useTour = create<TourState>((set) => ({
     const forced = Number(new URLSearchParams(window.location.search).get('hora'));
     const hour = Number.isFinite(forced) && forced >= 0 && forced < 24 && window.location.search.includes('hora=')
       ? forced
-      : new Date().getHours();
+      : // los hoteles con tema noche arrancan de noche (Jacobo, 2026-11-30: "el fondo de día se ve muy blanco")
+        document.querySelector('[data-prefer-night]')
+        ? 21
+        : new Date().getHours();
     set({
       night: hour >= 18 || hour < 6,
       quality,

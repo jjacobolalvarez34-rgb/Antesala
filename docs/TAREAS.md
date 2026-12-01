@@ -390,10 +390,11 @@ Bloque A, lo que se ve en una reunión:
 - [ ] **Frailejón:** en el menú, "El edificio" → "El terreno". Revisar que ningún texto de glamping diga edificio, piso o torre
 - [ ] **Principal, paso 6 (La reserva):** al llegar se ve un instante un rectángulo gris vacío antes de la tarjeta de la Suite 502
 - [ ] **Principal, Demos:** la tarjeta "Su hotel aquí" queda sola en una fila con dos tercios vacíos (ya se había arreglado una vez: revisar si volvió con el cambio de Akuare oculto). Franja a todo el ancho o la misma cuadrícula sin huecos
-- [ ] **Guiada de Niebla Alta:** el título "NIEBLA ALTA" se monta sobre el edificio (moverlo o achicarlo); "Ver la llegada otra vez" tapa la entrada del edificio (llevarlo a una esquina)
+- [x] (2026-11-30) **Guiada de Niebla Alta:** el título "NIEBLA ALTA" se monta sobre el edificio (moverlo o achicarlo); "Ver la llegada otra vez" tapa la entrada del edificio (llevarlo a una esquina)
 - [ ] **Guiada, lista de habitaciones del piso:** en pantallas bajas (1366×590 útiles) se corta y la última no se ve. Scroll propio visible o más compacta
 - [ ] **Celular:** la principal y las tres demos (guiada, libre y lista) a 390×844 y 360×780: nada se sale, botones tocables, nada se congela
 
+- [ ] **Día del guiado con cielo azul y suelo de color** (Jacobo, 2026-11-30: "se ve muy blanco"): re-renderizar las tomas de día (pipeline/guiada.spec.ts). Mientras, Niebla arranca de noche
 - [x] **Frailejón premium (glamping de domos, mapa del terreno)** — hecho el 2026-11-30 (D-101), en la rama `frailejon-glamping`: falta que Jacobo vea las capturas para pasarlo a main
 - [ ] **Fotos de Frailejón:** aérea (toma cenital nueva del terreno con las 6 unidades → Higgsfield, conservando posiciones), domo por fuera de día y de noche, interior, baño, jacuzzi, vista al embalse, carpa, cabaña, fogata, restaurante, mirador. Van en `content/hotels/frailejon/media/fotos/<nombre>.jpg` y se corre `python pipeline/gen_frailejon.py content/hotels/frailejon`
 - [ ] **Congelamiento del guiado (Niebla 502):** no se reproduce en el emulador (CPU 4×, 4G). Probar en el celular donde pasó; si se repite, revisar la galería (fotos de 1.600 px en una ficha de 350 px) y el movimiento con el giroscopio de `LookImage`

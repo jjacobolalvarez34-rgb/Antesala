@@ -5,7 +5,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import gsap from 'gsap';
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import * as THREE from 'three';
 
 import {
@@ -347,6 +347,16 @@ function BuildingEnvironment({ map, light, interior }: { map: THREE.Texture | nu
   );
 }
 
+/** la cámara está quieta (CameraRig marca <html data-camera>): para no mostrar etiquetas en pleno vuelo */
+function subscribeCamera(cb: () => void) {
+  const mo = new MutationObserver(cb);
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-camera'] });
+  return () => mo.disconnect();
+}
+function useCameraIdle() {
+  return useSyncExternalStore(subscribeCamera, () => document.documentElement.dataset.camera !== 'moving', () => false);
+}
+
 export default function Scene({ data, stage, active, quality, qualityLocked, reduced, intro }: Props) {
   const router = useRouter();
   const lang = useLang();
@@ -538,6 +548,7 @@ export default function Scene({ data, stage, active, quality, qualityLocked, red
   const setUnitReady = useTour((s) => s.setUnitReady);
   // la cámara espera en el piso hasta que la habitación compila sus shaders (D-089)
   const holdCamera = stage.kind === 'unidad' && unitReady !== `${stage.unitId}-${nivel}`;
+  const cameraIdle = useCameraIdle();
   // los puntos del 360° en vivo del espacio (uno o dos: ver panoEyes)
   const spots = useMemo<[number, number][]>(() => {
     if (!unitId || !spaceId || !data.liveInterior) return [];
@@ -919,7 +930,9 @@ export default function Scene({ data, stage, active, quality, qualityLocked, red
         // con un espacio elegido solo queda su etiqueta: el resto se hundió (los demás, en el panel)
         labels={spaceId ? spaceLabels.filter((l) => l.id === spaceId) : spaceLabels}
         anchors={spaceAnchors}
-        visible={inUnit && active && !in360}
+        // solo con la cámara ya en la habitación y la maqueta lista: en pleno vuelo desde el piso
+        // ensuciaban la pantalla (Jacobo, 2026-11-30)
+        visible={inUnit && active && !in360 && !holdCamera && cameraIdle}
         current={spaceId}
         hovered={hoveredSpace}
         onHover={setHoveredSpace}

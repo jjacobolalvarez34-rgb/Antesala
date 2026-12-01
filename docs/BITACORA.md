@@ -25,6 +25,11 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 
 ---
 
+## 2026-11-30 (noche) · Niebla Alta lista para la semana de venta
+
+**Qué se hizo:** portada de Niebla sin los puntos sobre la foto y con el botón "Recorrer el edificio en 3D" sólido champán. Los hoteles con tema noche arrancan el recorrido de noche (el fondo de día del guiado se veía muy blanco). Guiado: el piso se resalta como un foco (el resto se oscurece) en vez de la caja blanca, sin el barrido de brillo; "Ver la llegada otra vez" pequeño en la esquina; título más chico en escritorio y, en el celular, debajo de los controles. 360°: en el celular abre con más campo de visión y la fila de espacios ya no corta el primero.
+**Verificado:** lint, typecheck, build; capturas a 390 y 1366.
+**Pendiente:** re-renderizar el día del guiado con cielo azul y suelo de color. Frailejón (domos, mapa del terreno) sigue en la rama `frailejon-glamping`, con la toma cenital lista para Higgsfield (sin gastar créditos aún).
 ## 2026-11-30 (noche) · Frailejón: glamping de domos con mapa del terreno; maqueta sola; WhatsApp de Antesala
 
 **Qué se hizo:**

@@ -1,10 +1,10 @@
-'use client';
+"use client";
 
-import { X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
-import * as THREE from 'three';
-import { useT } from '@/components/i18n/Lang';
+import { X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import * as THREE from "three";
+import { useT } from "@/components/i18n/Lang";
 
 /**
  * Visor 360° (D-084): un panorama equirectangular desde un punto fijo del espacio, a
@@ -37,8 +37,12 @@ export default function PanoViewer({
 }) {
   const tr = useT();
   const host = useRef<HTMLDivElement>(null);
-  const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
-  const [cur, setCur] = useState<PanoSpace>({ title: firstTitle, url: firstUrl, yaw: firstYaw });
+  const [state, setState] = useState<"loading" | "ready" | "error">("loading");
+  const [cur, setCur] = useState<PanoSpace>({
+    title: firstTitle,
+    url: firstUrl,
+    yaw: firstYaw,
+  });
   const { url, title } = cur;
   const yaw = cur.yaw ?? 0;
   // entrar y salir con fundido y un leve acercamiento (antes era un corte seco)
@@ -50,7 +54,7 @@ export default function PanoViewer({
   };
   const go = (sp: PanoSpace) => {
     if (sp.url === url) return;
-    setState('loading');
+    setState("loading");
     setCur(sp);
   };
 
@@ -62,7 +66,12 @@ export default function PanoViewer({
     renderer.setSize(el.clientWidth, el.clientHeight);
     el.appendChild(renderer.domElement);
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(75, el.clientWidth / Math.max(1, el.clientHeight), 0.1, 100);
+    const camera = new THREE.PerspectiveCamera(
+      75,
+      el.clientWidth / Math.max(1, el.clientHeight),
+      0.1,
+      100,
+    );
     const uniforms = { tMap: { value: null as THREE.Texture | null } };
     const mat = new THREE.ShaderMaterial({
       side: THREE.BackSide,
@@ -98,10 +107,10 @@ export default function PanoViewer({
         t.minFilter = THREE.LinearFilter;
         t.generateMipmaps = false;
         uniforms.tMap.value = t;
-        setState('ready');
+        setState("ready");
       },
       undefined,
-      () => alive && setState('error'),
+      () => alive && setState("error"),
     );
 
     // mirada: rumbo (lon) y altura (lat); arrastrar gira, rueda o pellizco acercan
@@ -109,7 +118,10 @@ export default function PanoViewer({
     let lat = -0.05;
     let vLon = 0;
     let vLat = 0;
-    let fov = 75;
+    // en vertical (celular) el mismo ángulo se ve con mucho zoom: se abre más (Jacobo, 2026-11-30)
+    const portrait = window.innerWidth < window.innerHeight;
+    const FOV_MAX = portrait ? 115 : 95;
+    let fov = portrait ? 100 : 75;
     let drag: { x: number; y: number } | null = null;
     const pts = new Map<number, { x: number; y: number }>();
     let pinch = 0;
@@ -125,7 +137,7 @@ export default function PanoViewer({
       if (pts.size === 2) {
         const [a, b] = [...pts.values()];
         const d = Math.hypot(a!.x - b!.x, a!.y - b!.y);
-        if (pinch) fov = THREE.MathUtils.clamp(fov * (pinch / d), 40, 95);
+        if (pinch) fov = THREE.MathUtils.clamp(fov * (pinch / d), 40, FOV_MAX);
         pinch = d;
         return;
       }
@@ -144,13 +156,13 @@ export default function PanoViewer({
     };
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
-      fov = THREE.MathUtils.clamp(fov + e.deltaY * 0.04, 40, 95);
+      fov = THREE.MathUtils.clamp(fov + e.deltaY * 0.04, 40, FOV_MAX);
     };
-    el.addEventListener('pointerdown', onDown);
-    el.addEventListener('pointermove', onMove);
-    el.addEventListener('pointerup', onUp);
-    el.addEventListener('pointercancel', onUp);
-    el.addEventListener('wheel', onWheel, { passive: false });
+    el.addEventListener("pointerdown", onDown);
+    el.addEventListener("pointermove", onMove);
+    el.addEventListener("pointerup", onUp);
+    el.addEventListener("pointercancel", onUp);
+    el.addEventListener("wheel", onWheel, { passive: false });
     const resize = () => {
       renderer.setSize(el.clientWidth, el.clientHeight);
       camera.aspect = el.clientWidth / Math.max(1, el.clientHeight);
@@ -169,7 +181,11 @@ export default function PanoViewer({
       }
       camera.fov += (fov - camera.fov) * 0.2;
       camera.updateProjectionMatrix();
-      dir.set(Math.cos(lon) * Math.cos(lat), Math.sin(lat), Math.sin(lon) * Math.cos(lat));
+      dir.set(
+        Math.cos(lon) * Math.cos(lat),
+        Math.sin(lat),
+        Math.sin(lon) * Math.cos(lat),
+      );
       camera.lookAt(dir);
       renderer.render(scene, camera);
     });
@@ -177,11 +193,11 @@ export default function PanoViewer({
       alive = false;
       renderer.setAnimationLoop(null);
       ro.disconnect();
-      el.removeEventListener('pointerdown', onDown);
-      el.removeEventListener('pointermove', onMove);
-      el.removeEventListener('pointerup', onUp);
-      el.removeEventListener('pointercancel', onUp);
-      el.removeEventListener('wheel', onWheel);
+      el.removeEventListener("pointerdown", onDown);
+      el.removeEventListener("pointermove", onMove);
+      el.removeEventListener("pointerup", onUp);
+      el.removeEventListener("pointercancel", onUp);
+      el.removeEventListener("wheel", onWheel);
       uniforms.tMap.value?.dispose();
       sphere.geometry.dispose();
       mat.dispose();
@@ -195,9 +211,10 @@ export default function PanoViewer({
     closeRef.current = close;
   });
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closeRef.current();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    const onKey = (e: KeyboardEvent) =>
+      e.key === "Escape" && closeRef.current();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, []);
 
   return createPortal(
@@ -205,23 +222,29 @@ export default function PanoViewer({
       role="dialog"
       aria-modal="true"
       aria-label={`${title} en 360°`}
-      className={`fixed inset-0 z-[100] bg-ink text-bone transition-opacity duration-300 ease-out starting:opacity-0 ${closing ? 'opacity-0' : 'opacity-100'}`}
+      className={`fixed inset-0 z-[100] bg-ink text-bone transition-opacity duration-300 ease-out starting:opacity-0 ${closing ? "opacity-0" : "opacity-100"}`}
     >
       <div
         ref={host}
         className={`absolute inset-0 cursor-grab touch-none transition-[opacity,transform,filter] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] active:cursor-grabbing ${
-          state === 'ready' && !closing ? 'scale-100 opacity-100 blur-0' : 'scale-[1.12] opacity-0 blur-sm'
+          state === "ready" && !closing
+            ? "scale-100 opacity-100 blur-0"
+            : "scale-[1.12] opacity-0 blur-sm"
         }`}
       />
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-4 p-4 md:p-6">
         <div className="pointer-events-auto rounded-md px-4 py-2 glass-dark">
           <p className="font-display text-xl leading-none">{title}</p>
-          <p className="mt-1 text-xs text-bone/70">Arrastra para mirar alrededor · rueda o dos dedos para acercarte</p>
+          <p className="mt-1 text-xs text-bone/70">
+            {tr(
+              "Arrastra para mirar alrededor · rueda o dos dedos para acercarte",
+            )}
+          </p>
         </div>
         <button
           type="button"
           onClick={close}
-          aria-label={tr('Cerrar el 360°')}
+          aria-label={tr("Cerrar el 360°")}
           className="pointer-events-auto grid size-11 place-items-center rounded-full glass-dark transition-colors hover:bg-ink"
         >
           <X aria-hidden className="size-5" />
@@ -230,25 +253,32 @@ export default function PanoViewer({
       {/* los otros espacios de la unidad, para pasar de uno a otro sin cerrar */}
       {spaces.length > 1 ? (
         <nav
-          aria-label={tr('Otros espacios')}
-          className="absolute inset-x-0 bottom-0 flex justify-center gap-2 overflow-x-auto px-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] [scrollbar-width:none]"
+          aria-label={tr("Otros espacios")}
+          className="absolute inset-x-0 bottom-0 overflow-x-auto px-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] [scrollbar-width:none]"
         >
-          {spaces.map((sp) => (
-            <button
-              key={sp.url}
-              type="button"
-              onClick={() => go(sp)}
-              aria-current={sp.url === url ? 'true' : undefined}
-              className={`min-h-11 shrink-0 rounded-full px-4 text-sm transition-colors ${sp.url === url ? 'bg-bone text-ink' : 'glass-dark hover:bg-ink'}`}
-            >
-              {sp.title}
-            </button>
-          ))}
+          {/* centrada si cabe; si no, se desliza desde el primero (centrada y desbordada, el primero quedaba cortado) */}
+          <div className="mx-auto flex w-max gap-2">
+            {spaces.map((sp) => (
+              <button
+                key={sp.url}
+                type="button"
+                onClick={() => go(sp)}
+                aria-current={sp.url === url ? "true" : undefined}
+                className={`min-h-11 shrink-0 rounded-full px-4 text-sm transition-colors ${sp.url === url ? "bg-bone text-ink" : "glass-dark hover:bg-ink"}`}
+              >
+                {sp.title}
+              </button>
+            ))}
+          </div>
         </nav>
       ) : null}
-      {state !== 'ready' ? (
+      {state !== "ready" ? (
         <div className="pointer-events-none absolute inset-0 grid place-items-center text-[0.625rem] tracking-[0.3em] text-bone/60 uppercase">
-          {tr(state === 'loading' ? 'Cargando el 360°' : 'No se pudo cargar el 360°')}
+          {tr(
+            state === "loading"
+              ? "Cargando el 360°"
+              : "No se pudo cargar el 360°",
+          )}
         </div>
       ) : null}
     </div>,
