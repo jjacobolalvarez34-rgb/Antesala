@@ -62,6 +62,7 @@ export async function GuiadaPage({ params }: DemoProps<{ hotel: string }>, lang:
       return {
         id: s.id,
         name: s.name,
+        type: s.type,
         areaM2: s.areaM2,
         outdoor: s.type === 'balcon' || s.type === 'terraza',
         photos: s.media
@@ -118,6 +119,8 @@ export async function GuiadaPage({ params }: DemoProps<{ hotel: string }>, lang:
           areaM2: u.areaM2,
           view: u.view,
           plan: planData[u.plan] ? u.plan : undefined,
+          noun: u.noun,
+          realista: u.realista ? mediaUrl(hotel.slug, u.realista) : undefined,
         },
       ]),
     ),

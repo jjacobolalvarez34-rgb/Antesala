@@ -51,6 +51,8 @@ export interface GuidedSpin {
 export interface GuidedSpace {
   id: string;
   name: string;
+  /** tipo del espacio (para la maqueta 3D) */
+  type: import('./types').SpaceType;
   areaM2?: number;
   outdoor: boolean;
   photos: {
@@ -78,6 +80,10 @@ export interface GuidedUnit {
   view?: string;
   /** clave del plano (las unidades tipo lo comparten) */
   plan?: string;
+  /** domo, carpa, cabaña (glamping, D-101) */
+  noun?: string;
+  /** maqueta horneada (Premium) */
+  realista?: string;
 }
 
 export interface GuidedLevel {

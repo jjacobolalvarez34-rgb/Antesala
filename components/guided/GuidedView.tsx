@@ -16,6 +16,7 @@ import { GestureHint } from '@/components/motion/GestureHint';
 import { ScrollHint } from '@/components/motion/ScrollHint';
 import { SpinPlan } from './SpinPlan';
 import { PanoButton } from '@/components/pano/PanoButton';
+import { PlanOr3d } from '@/components/hotel/PlanOr3d';
 import { PlanSvg } from '@/components/plan/PlanSvg';
 import type { GuidedData, GuidedLevel, GuidedOrient, GuidedUnit, P2 } from '@/lib/guided-types';
 import { formatArea, formatPrice, offerTexts, pluralize } from '@/lib/hotel';
@@ -1483,6 +1484,17 @@ function UnitPanel({ data, unit, offer, onClose }: { data: GuidedData; unit: Gui
       {unit.view ? <p className="mt-2 text-sm text-pretty text-ink/80">{unit.view}</p> : null}
 
       {plan ? (
+        // la planta, o la maqueta 3D de la unidad sola (el domo, con su cúpula) sin salir del guiado
+        <PlanOr3d
+          room={{
+            plan: plan.geometry,
+            spaces: plan.spaces.map((s) => ({ id: s.id, name: s.name, type: s.type })),
+            realista: unit.realista,
+            hrefs: {},
+            dome: unit.noun === 'domo',
+            onPick: setSpaceId,
+          }}
+        >
         <div className="mt-5 rounded-2xl border border-border bg-secondary p-3">
           <PlanSvg
             geometry={plan.geometry}
@@ -1499,6 +1511,7 @@ function UnitPanel({ data, unit, offer, onClose }: { data: GuidedData; unit: Gui
             className="mx-auto max-w-[17rem] md:max-w-sm"
           />
         </div>
+        </PlanOr3d>
       ) : null}
 
       {space ? (

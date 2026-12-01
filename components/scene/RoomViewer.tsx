@@ -21,6 +21,8 @@ export interface RoomViewerProps {
   hrefs: Record<string, string>;
   /** domo de glamping: cúpula geodésica en vez de muros (D-101) */
   dome?: boolean;
+  /** tocar un espacio: si se da, en vez de ir a su página (en la vista guiada se abre ahí mismo) */
+  onPick?: (spaceId: string) => void;
 }
 
 /** registra el renderer para leer los GLB con texturas KTX2 (igual que la escena completa) */
@@ -35,7 +37,7 @@ function RendererHook() {
  * 2026-11-30): un lienzo propio y liviano, con luz de estudio. Se gira con el dedo, da una
  * vuelta lenta al abrir y al tocar un espacio lleva a sus fotos y 360°.
  */
-export default function RoomViewer({ plan, spaces, realista, hrefs, dome = false }: RoomViewerProps) {
+export default function RoomViewer({ plan, spaces, realista, hrefs, dome = false, onPick }: RoomViewerProps) {
   const router = useRouter();
   const nivel = useNivel();
   const quality = useTour((s) => s.quality);
@@ -96,6 +98,7 @@ export default function RoomViewer({ plan, spaces, realista, hrefs, dome = false
         dome={dome}
         onHover={setHovered}
         onSelect={(sid) => {
+          if (onPick) return onPick(sid);
           const href = hrefs[sid];
           if (href) router.push(href as Parameters<typeof router.push>[0]);
         }}
