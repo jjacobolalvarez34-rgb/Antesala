@@ -18,6 +18,9 @@ import { test, type Page } from '@playwright/test';
  * (con el build hecho). Necesita ffmpeg para el video.
  */
 test.describe.configure({ mode: 'serial' });
+// ESCALA=2: las tomas al doble de resolución (las plantas se ven nítidas al acercarse a una habitación
+// en pantallas de alta densidad); los contornos van en proporciones, no cambian
+test.use({ deviceScaleFactor: Number(process.env.ESCALA ?? 1) });
 
 type V3 = [number, number, number];
 type P2 = [number, number];
