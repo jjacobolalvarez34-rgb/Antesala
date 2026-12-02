@@ -408,22 +408,22 @@ Bloque A, lo que se ve en una reunión:
 - [x] (2026-12-01: área de toque invisible más grande en la franja de la demo, ES/EN, los números de piso y los pines) **Botones pequeños en el celular** (revisión del 2026-11-30): la franja "Demo · hotel ficticio" (24 px de alto), ES/EN (28×20), los números de piso del guiado (28 px), los pines de Frailejón (24 px) y "Ver todas" en la ficha. Pasan el mínimo de 24 px pero no los 44 px recomendados: agrandar el área de toque sin cambiar cómo se ven
 
 ### Revisión de Jacobo del 2026-12-02 (Niebla Alta; hay un cliente nuevo pidiendo demo: verificar todo otra vez)
-- [ ] **Modo libre, del piso a la habitación (fotos 1 a 3):** entre el piso abierto y la maqueta de la habitación hay un cuadro intermedio (todo el piso en casa de muñecas, con huecos) y después un salto brusco a la maqueta. Que el paso sea continuo: el piso se desvanece mientras la cámara entra y la maqueta aparece encima, sin el cuadro intermedio
-- [ ] **Portada del hotel, tipos de habitación (foto 4):** nada dice que la foto se puede tocar. Poner una señal (el dedito o un "Ver por dentro" sobre la foto al pasar el mouse, y en el celular visible)
-- [ ] **De la portada a la ficha (fotos 4 a 5):** el cambio es brusco porque la portada es oscura (tema noche) y la ficha es clara. Que la ficha siga el tema del hotel (oscura en Niebla) o que el paso tenga una transición
-- [ ] **"Ver en 3D" en la ficha (foto 6):** se trabó, mostró la maqueta sin terminar de cargar (la de código antes que la horneada) y tardó. Mostrar el cristal de carga hasta que la maqueta esté completa (en Premium, la horneada), y revisar por qué se traba
-- [ ] **"Ver en 3D" y "Ver en el edificio" (foto 5):** el 3D va con el plano, no al lado del edificio. Un solo interruptor de modo "Plano · 3D" que alterna, y "Ver en el edificio" aparte, más discreto
-- [ ] **La maqueta 3D de la ficha (foto 7):** no se sabe a qué espacio lleva cada clic. Al pasar el mouse, encender el espacio y mostrar su nombre (como en el modo libre); en el celular, los nombres visibles
-- [ ] **"Elige tu unidad exacta" (foto 8):** mal ubicado respecto a "Espacios", y a la derecha sobra espacio. Llevarlo a la columna de la derecha (bajo el precio) y resumirlo: una fila corta por unidad (nombre, piso, precio) y el detalle al tocarla
+- [x] (2026-12-02) **Modo libre, del piso a la habitación (fotos 1 a 3):** entre el piso abierto y la maqueta de la habitación hay un cuadro intermedio (todo el piso en casa de muñecas, con huecos) y después un salto brusco a la maqueta. Que el paso sea continuo: el piso se desvanece mientras la cámara entra y la maqueta aparece encima, sin el cuadro intermedio
+- [x] (2026-12-02) **Portada del hotel, tipos de habitación (foto 4):** nada dice que la foto se puede tocar. Poner una señal (el dedito o un "Ver por dentro" sobre la foto al pasar el mouse, y en el celular visible)
+- [x] (2026-12-02) **De la portada a la ficha (fotos 4 a 5):** el cambio es brusco porque la portada es oscura (tema noche) y la ficha es clara. Que la ficha siga el tema del hotel (oscura en Niebla) o que el paso tenga una transición
+- [x] (2026-12-02) **"Ver en 3D" en la ficha (foto 6):** se trabó, mostró la maqueta sin terminar de cargar (la de código antes que la horneada) y tardó. Mostrar el cristal de carga hasta que la maqueta esté completa (en Premium, la horneada), y revisar por qué se traba
+- [x] (2026-12-02) **"Ver en 3D" y "Ver en el edificio" (foto 5):** el 3D va con el plano, no al lado del edificio. Un solo interruptor de modo "Plano · 3D" que alterna, y "Ver en el edificio" aparte, más discreto
+- [x] (2026-12-02) **La maqueta 3D de la ficha (foto 7):** no se sabe a qué espacio lleva cada clic. Al pasar el mouse, encender el espacio y mostrar su nombre (como en el modo libre); en el celular, los nombres visibles
+- [x] (2026-12-02) **"Elige tu unidad exacta" (foto 8):** mal ubicado respecto a "Espacios", y a la derecha sobra espacio. Llevarlo a la columna de la derecha (bajo el precio) y resumirlo: una fila corta por unidad (nombre, piso, precio) y el detalle al tocarla
 - [x] (2026-12-02) **El cliente nuevo:** The Click Clack Hotel Bogotá (mercadeo): rendimiento de la ficha (3D y 360°), ventana del 360° de la 502, panel con datos de ejemplo, marca por hotel y Reservar con el motor del hotel (docs/MOTOR.md)
 
 ### Revisión de Frailejón (2026-12-02, mandada por la otra conversación)
-- [ ] **Pestaña 3D del alojamiento** (lo más importante: el 3D de cada alojamiento es lo que se vende): la maqueta se ve pequeña y las etiquetas se tapan ("Baño" sobre "Dormitorio en el altillo"). Encuadre inicial cercano que llene el recuadro, etiquetas que nunca se tapen, indicador mientras carga
-- [ ] **Celular vertical, guiado:** en vez de "Gira el celular", la foto aérea llena la altura (recortada y centrada en los alojamientos) con arrastre horizontal
-- [ ] **Modal "¿Cómo quieres recorrerlo?" en glamping:** "llegas al terreno y eliges tu alojamiento" y "El terreno en 3D"; revisar que no quede "edificio" ni "piso" en ninguna pantalla de Frailejón
-- [ ] **Zoom de la foto aérea al abrir un alojamiento se pixela:** versión de más resolución o acercar menos
-- [ ] **Lista de alojamientos (computador):** el tipo se corta ("Domo dúpl…"); segunda línea o lista más ancha
-- [ ] **WhatsApp de reserva de las demos** → 573222736749 (antes 573204871882)
+- [x] (2026-12-02) **Pestaña 3D del alojamiento** (lo más importante: el 3D de cada alojamiento es lo que se vende): la maqueta se ve pequeña y las etiquetas se tapan ("Baño" sobre "Dormitorio en el altillo"). Encuadre inicial cercano que llene el recuadro, etiquetas que nunca se tapen, indicador mientras carga
+- [x] (2026-12-02) **Celular vertical, guiado:** en vez de "Gira el celular", la foto aérea llena la altura (recortada y centrada en los alojamientos) con arrastre horizontal
+- [x] (2026-12-02) **Modal "¿Cómo quieres recorrerlo?" en glamping:** "llegas al terreno y eliges tu alojamiento" y "El terreno en 3D"; revisar que no quede "edificio" ni "piso" en ninguna pantalla de Frailejón
+- [x] (2026-12-02) **Zoom de la foto aérea al abrir un alojamiento se pixela:** versión de más resolución o acercar menos
+- [x] (2026-12-02) **Lista de alojamientos (computador):** el tipo se corta ("Domo dúpl…"); segunda línea o lista más ancha
+- [x] (2026-12-02) **WhatsApp de reserva de las demos** → 573222736749 (antes 573204871882)
 
 Bloque B, medir:
 - [x] (2026-12-01, conectada a Supabase: tablas, función y enlaces de Niebla, Frailejón y Cénit creados; probada con datos reales desde la página. **Falta: las dos variables en Vercel**) **Analítica por hotel**: eventos sin datos personales, panel real en `/h/<hotel>/panel?k=<enlace>` (7 y 30 días), SQL y pasos en `docs/ANALITICA.md`. Probada contra un Supabase de prueba local. **Falta (Jacobo):** crear el proyecto en Supabase con antesala.mamut@gmail.com, correr el SQL y poner `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY` en Vercel y en `.env.local`. Con datos reales, quitar el "Próximamente" de precios
