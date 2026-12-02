@@ -1495,7 +1495,7 @@ function UnitPanel({ data, unit, offer, onClose }: { data: GuidedData; unit: Gui
             onPick: setSpaceId,
           }}
         >
-        <div className="mt-5 rounded-2xl border border-border bg-secondary p-3">
+        <div className="papel mt-5 rounded-2xl border border-border bg-secondary p-3">
           <PlanSvg
             geometry={plan.geometry}
             spaces={plan.spaces.map((s) => ({

@@ -494,7 +494,25 @@ body:has([data-guided-view]) [data-hotel-header] {
    hotel de noche con las ventanas encendidas. Se activa en toda la página mientras la portada está
    en pantalla (así la barra de reserva y el pie también van oscuros). Los colores salen de la tinta
    y el acento del hotel; nada de un hotel en particular. */
-:root:has(main.tema-noche) {
+/* El plano siempre en claro, como un papel, también con el tema noche: en oscuro los muebles y los
+   metros casi no se leían (2026-12-02) */
+.papel {
+  --background: var(--hotel-base);
+  --foreground: var(--hotel-ink);
+  --card: color-mix(in oklab, var(--hotel-base) 55%, white);
+  --secondary: color-mix(in oklab, var(--hotel-stone) 45%, var(--hotel-base));
+  --muted: color-mix(in oklab, var(--hotel-stone) 35%, var(--hotel-base));
+  --muted-foreground: color-mix(in oklab, var(--hotel-ink) 68%, var(--hotel-base));
+  --border: color-mix(in oklab, var(--hotel-stone) 80%, var(--hotel-ink) 8%);
+  --accent: var(--hotel-accent);
+  color: var(--foreground);
+  color-scheme: light;
+}
+
+/* también en la ficha, el espacio y la lista (data-tema en el layout del hotel): antes la portada era
+   oscura y la ficha clara, y el paso entre las dos se veía brusco (Jacobo, 2026-12-02) */
+:root:has(main.tema-noche),
+:root:has([data-tema='noche']) {
   --background: color-mix(in oklab, var(--hotel-ink) 70%, black);
   --foreground: color-mix(in oklab, var(--hotel-base) 92%, var(--hotel-accent-on-dark));
   --card: color-mix(in oklab, var(--hotel-ink) 92%, var(--hotel-base));
@@ -508,7 +526,8 @@ body:has([data-guided-view]) [data-hotel-header] {
   --primary-foreground: var(--hotel-ink);
   color-scheme: dark;
 }
-:root:has(main.tema-noche) body {
+:root:has(main.tema-noche) body,
+:root:has([data-tema='noche']) body {
   background: var(--background);
 }
 

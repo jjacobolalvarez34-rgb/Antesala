@@ -94,7 +94,7 @@ export async function UnidadPage({ params }: DemoProps<{ hotel: string; unidad: 
                     dome: unit.noun === 'domo',
                   }}
                 >
-                  <div className="mt-3 rounded-3xl border border-border bg-secondary p-4 sm:p-8">
+                  <div className="papel mt-3 rounded-3xl border border-border bg-secondary p-4 sm:p-8">
                     <PlanSvg
                       geometry={geometry}
                       spaces={unit.spaces.map((s) => ({
@@ -160,6 +160,8 @@ export async function UnidadPage({ params }: DemoProps<{ hotel: string; unidad: 
                   <WhatsAppButton
                     context={{
                       phone: hotel.contact.whatsapp,
+                      engine: hotel.contact.bookingUrl,
+                      unitId: unit.id,
                       hotelName: hotel.name,
                       unitName: unit.name,
                       visit: (hotel.offer ?? 'noche') !== 'noche',
@@ -181,10 +183,12 @@ export async function UnidadPage({ params }: DemoProps<{ hotel: string; unidad: 
                 ))}
               </ul>
             ) : null}
+
+            {/* la misma unidad en otros pisos, en corto y junto al precio (antes, abajo y con mucho texto; Jacobo 2026-12-02) */}
+            <ExactUnitPicker hotel={hotel} unit={unit} compact />
           </aside>
         </div>
 
-        <ExactUnitPicker hotel={hotel} unit={unit} className="mt-12 max-w-2xl md:mt-16" />
 
         <section aria-labelledby="espacios" className="mt-12 md:mt-16">
           <h2 id="espacios" className="font-display text-title md:text-4xl">

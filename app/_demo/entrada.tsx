@@ -22,6 +22,7 @@ import {
   Plus,
   Sparkles,
   Sunset,
+  Pointer,
   Tv,
   WashingMachine,
   Wifi,
@@ -155,6 +156,7 @@ export async function EntradaPage({ params }: DemoProps<{ hotel: string }>, lang
 
   const booking = {
     phone: hotel.contact.whatsapp,
+    engine: hotel.contact.bookingUrl,
     hotelName: tokens.brand.name,
   };
   const whatsapp = buildWhatsAppUrl({
@@ -376,6 +378,12 @@ export async function EntradaPage({ params }: DemoProps<{ hotel: string }>, lang
                           base={c.photo?.base}
                           className="aspect-[4/3] w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.03]"
                         />
+                        {/* que se note que la foto se toca (Jacobo, 2026-12-02): siempre a la vista, más fuerte al pasar */}
+                        <span className="absolute right-4 bottom-4 inline-flex min-h-10 items-center gap-2 rounded-full bg-ink/70 px-4 text-sm font-medium text-bone backdrop-blur-sm transition-colors duration-300 group-hover:bg-ink">
+                          <Pointer aria-hidden className="size-4" strokeWidth={1.5} />
+                          {tr('Ver por dentro')}
+                          <ArrowRight aria-hidden className="size-4 transition-transform duration-300 group-hover:translate-x-0.5" />
+                        </span>
                       </FichaLink>
                     ) : null}
                     {c.photo?.any ? <FidelityBadge fidelity={c.photo.any.fidelity} className="absolute top-3 left-3" /> : null}

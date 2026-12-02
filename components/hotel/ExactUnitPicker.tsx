@@ -21,11 +21,14 @@ export function ExactUnitPicker({
   hotel,
   unit,
   tone = 'light',
+  compact = false,
   className,
 }: {
   hotel: Hotel;
   unit: Unit;
   tone?: 'light' | 'dark';
+  /** en corto: una fila por unidad (nombre, piso, precio); la vista, al pasar el mouse */
+  compact?: boolean;
   className?: string;
 }) {
   const tr = useT();
@@ -82,8 +85,10 @@ export function ExactUnitPicker({
                 <Link
                   href={routes.unidad(hotel.slug, s.id)}
                   aria-current={current ? 'page' : undefined}
+                  title={compact && s.view ? s.view : undefined}
                   className={cn(
-                    'group flex items-center gap-3 rounded-2xl border px-3.5 py-2.5 transition-colors',
+                    'group flex items-center gap-3 rounded-2xl border px-3.5 transition-colors',
+                    compact ? 'min-h-11 py-1.5' : 'py-2.5',
                     dark
                       ? current
                         ? 'border-accent-on-dark bg-bone/10'
@@ -101,7 +106,7 @@ export function ExactUnitPicker({
                         {findLevel(hotel, s.levelId)?.name}
                       </span>
                     </span>
-                    {s.view ? (
+                    {s.view && !compact ? (
                       <span className={cn('block truncate text-xs', dark ? 'text-bone/65' : 'text-muted-foreground')}>
                         {s.view}
                       </span>
