@@ -491,7 +491,8 @@ export function UnitModel({
     const now = performance.now() / 1000;
     if (!visible) shownAt.current = 0;
     else if (!shownAt.current) shownAt.current = now;
-    const wait = visible ? Math.max(0, 0.9 - (now - shownAt.current)) : 0;
+    // entra mientras la cámara llega (antes esperaba 0,9 s y aparecía de golpe al final)
+    const wait = visible ? Math.max(0, 0.3 - (now - shownAt.current)) : 0;
     const off = !!real || waiting; // con la maqueta realista (o mientras llega), la de código se apaga
     const on = off ? 0 : 1;
     // y del todo: invisibles igual escribían profundidad y tapaban lo horneado (manchas oscuras)

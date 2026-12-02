@@ -415,7 +415,15 @@ Bloque A, lo que se ve en una reunión:
 - [ ] **"Ver en 3D" y "Ver en el edificio" (foto 5):** el 3D va con el plano, no al lado del edificio. Un solo interruptor de modo "Plano · 3D" que alterna, y "Ver en el edificio" aparte, más discreto
 - [ ] **La maqueta 3D de la ficha (foto 7):** no se sabe a qué espacio lleva cada clic. Al pasar el mouse, encender el espacio y mostrar su nombre (como en el modo libre); en el celular, los nombres visibles
 - [ ] **"Elige tu unidad exacta" (foto 8):** mal ubicado respecto a "Espacios", y a la derecha sobra espacio. Llevarlo a la columna de la derecha (bajo el precio) y resumirlo: una fila corta por unidad (nombre, piso, precio) y el detalle al tocarla
-- [ ] **El cliente nuevo:** Jacobo cuenta qué pidió
+- [x] (2026-12-02) **El cliente nuevo:** The Click Clack Hotel Bogotá (mercadeo): rendimiento de la ficha (3D y 360°), ventana del 360° de la 502, panel con datos de ejemplo, marca por hotel y Reservar con el motor del hotel (docs/MOTOR.md)
+
+### Revisión de Frailejón (2026-12-02, mandada por la otra conversación)
+- [ ] **Pestaña 3D del alojamiento** (lo más importante: el 3D de cada alojamiento es lo que se vende): la maqueta se ve pequeña y las etiquetas se tapan ("Baño" sobre "Dormitorio en el altillo"). Encuadre inicial cercano que llene el recuadro, etiquetas que nunca se tapen, indicador mientras carga
+- [ ] **Celular vertical, guiado:** en vez de "Gira el celular", la foto aérea llena la altura (recortada y centrada en los alojamientos) con arrastre horizontal
+- [ ] **Modal "¿Cómo quieres recorrerlo?" en glamping:** "llegas al terreno y eliges tu alojamiento" y "El terreno en 3D"; revisar que no quede "edificio" ni "piso" en ninguna pantalla de Frailejón
+- [ ] **Zoom de la foto aérea al abrir un alojamiento se pixela:** versión de más resolución o acercar menos
+- [ ] **Lista de alojamientos (computador):** el tipo se corta ("Domo dúpl…"); segunda línea o lista más ancha
+- [ ] **WhatsApp de reserva de las demos** → 573222736749 (antes 573204871882)
 
 Bloque B, medir:
 - [x] (2026-12-01, conectada a Supabase: tablas, función y enlaces de Niebla, Frailejón y Cénit creados; probada con datos reales desde la página. **Falta: las dos variables en Vercel**) **Analítica por hotel**: eventos sin datos personales, panel real en `/h/<hotel>/panel?k=<enlace>` (7 y 30 días), SQL y pasos en `docs/ANALITICA.md`. Probada contra un Supabase de prueba local. **Falta (Jacobo):** crear el proyecto en Supabase con antesala.mamut@gmail.com, correr el SQL y poner `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY` en Vercel y en `.env.local`. Con datos reales, quitar el "Próximamente" de precios

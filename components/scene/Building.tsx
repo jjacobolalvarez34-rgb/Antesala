@@ -620,8 +620,11 @@ function Floor({
       const keep = key === 'slab';
       gsap.to(mat, {
         opacity: dim ? BASE_OPACITY[key] * fade : cutaway && !keep ? 0 : BASE_OPACITY[key],
-        duration: gone ? d * 0.9 : d * 0.7,
-        delay: reduced ? rd : gone ? 0.55 : cutaway ? cutDelay : 0,
+        // al entrar a una habitación el piso se va desde el principio, cruzándose con la maqueta
+        // durante el vuelo (antes esperaba 0,55 s y se veía un salto; Jacobo, 2026-12-02)
+        // la losa (clara) se va enseguida: sobre el fondo oscuro, a medio desvanecer se veía como un plano blanco
+        duration: gone ? (keep ? 0.08 : d * 0.55) : d * 0.7,
+        delay: reduced ? rd : gone ? (keep ? 0 : 0.1) : cutaway ? cutDelay : 0,
         ease,
         overwrite: true,
         onComplete:
@@ -648,8 +651,10 @@ function Floor({
       if (!m) return;
       gsap.to(m, {
         opacity: dim ? fade : cutaway && !keep ? 0 : 1,
-        duration: gone ? d * 0.9 : d * 0.7,
-        delay: reduced ? rd : gone ? 0.55 : cutaway ? cutDelay : 0,
+        // al entrar a una habitación el piso se va desde el principio, cruzándose con la maqueta
+        // durante el vuelo (antes esperaba 0,55 s y se veía un salto; Jacobo, 2026-12-02)
+        duration: gone ? (keep ? 0.08 : d * 0.55) : d * 0.7,
+        delay: reduced ? rd : gone ? (keep ? 0 : 0.1) : cutaway ? cutDelay : 0,
         ease,
         overwrite: true,
       });
