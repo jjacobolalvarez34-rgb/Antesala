@@ -56,6 +56,7 @@ export async function HotelLayout({ children, params }: DemoLayoutProps, lang: L
     slug: hotel.slug,
     name: hotel.name,
     whatsapp: hotel.contact.whatsapp,
+    engine: hotel.contact.bookingUrl,
     priceFrom: priceFrom(hotel),
     offer: hotel.offer,
     siteKind: hotel.site.kind,
@@ -230,6 +231,7 @@ export async function HotelLayout({ children, params }: DemoLayoutProps, lang: L
         style={tokensToStyle(tokens)}
         // tema noche (D-099): el recorrido (guiado y libre) arranca de noche, no a la hora del equipo
         data-prefer-night={tokens.look?.theme === 'noche' ? '' : undefined}
+        data-tema={tokens.look?.theme === 'noche' ? 'noche' : undefined}
         className="relative flex min-h-dvh flex-col bg-background text-foreground scene:pointer-events-none scene:bg-transparent"
       >
         {/* el 3D vive en el layout raíz (SceneHost): así no se desmonta al cambiar de idioma */}
@@ -248,6 +250,7 @@ export async function HotelLayout({ children, params }: DemoLayoutProps, lang: L
           place={[hotel.neighborhood, hotel.city].filter(Boolean).join(' · ')}
           booking={{
             phone: hotel.contact.whatsapp,
+            engine: hotel.contact.bookingUrl,
             hotelName: tokens.brand.name,
           }}
           listLabel={hotel.site.kind === 'terreno' ? t(lang, 'Los alojamientos') : undefined}

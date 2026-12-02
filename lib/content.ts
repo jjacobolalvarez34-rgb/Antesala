@@ -94,7 +94,11 @@ const hotelSchema = z.object({
   locale: z.enum(['es', 'en']),
   contact: z.object({
     whatsapp: z.string().regex(/^\d{10,15}$/, 'WhatsApp en formato internacional, solo dígitos'),
-    bookingUrl: z.url().optional(),
+    /** plantilla del motor de reservas: URL absoluta o ruta del sitio, con {unidad}, {llegada}… (docs/MOTOR.md) */
+    bookingUrl: z
+      .string()
+      .refine((v) => v.startsWith('/') || URL.canParse(v.replace(/[{}]/g, '')), 'el motor de reservas debe ser una URL o una ruta que empiece por /')
+      .optional(),
   }),
   site: z.object({
     kind: z.enum(['edificio', 'terreno']),

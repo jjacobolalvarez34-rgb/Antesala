@@ -4,7 +4,7 @@ import { CalendarDays, MessageCircle, X } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 
 import { track } from '@/lib/analytics';
-import { buildWhatsAppUrl, type WhatsAppContext } from '@/lib/whatsapp';
+import { buildEngineUrl, buildWhatsAppUrl, type WhatsAppContext } from '@/lib/whatsapp';
 import { formatCOP, offerTexts } from '@/lib/hotel';
 import type { Offer } from '@/lib/types';
 import { cn } from '@/lib/utils';
@@ -191,6 +191,31 @@ export function ReserveButton({
             )}
           </div>
 
+          {/* con motor de reservas del hotel (docs/MOTOR.md): reservar en línea; WhatsApp queda de segunda opción */}
+          {context.engine ? (
+            <a
+              href={
+                valid
+                  ? buildEngineUrl(context.engine, { unitId: context.unitId, unitName: context.unitName, checkIn, checkOut, nights, guests })
+                  : undefined
+              }
+              aria-disabled={!valid}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => {
+                if (!valid) return;
+                track('motor');
+                setOpen(false);
+              }}
+              className={cn(
+                'mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[var(--hotel-r-btn,3px)] bg-ink px-5 text-[0.75rem] font-medium tracking-[0.16em] text-bone uppercase transition-colors hover:bg-accent',
+                !valid && 'pointer-events-none opacity-50',
+              )}
+            >
+              <CalendarDays aria-hidden className="size-4" />
+              {tr('Reservar en línea')}
+            </a>
+          ) : null}
           <a
             href={valid ? url : undefined}
             aria-disabled={!valid}
@@ -202,16 +227,20 @@ export function ReserveButton({
               setOpen(false);
             }}
             className={cn(
-              'mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[var(--hotel-r-btn,3px)] bg-ink px-5 text-[0.75rem] font-medium tracking-[0.16em] text-bone uppercase transition-colors hover:bg-accent',
+              context.engine
+                ? 'mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline'
+                : 'mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[var(--hotel-r-btn,3px)] bg-ink px-5 text-[0.75rem] font-medium tracking-[0.16em] text-bone uppercase transition-colors hover:bg-accent',
               !valid && 'pointer-events-none opacity-50',
             )}
           >
             <MessageCircle aria-hidden className="size-4" />
-            {tr('Enviar por WhatsApp')}
+            {tr(context.engine ? 'o escríbenos por WhatsApp' : 'Enviar por WhatsApp')}
           </a>
-          <p className="mt-2 text-center text-xs text-muted-foreground">
-            {tr('Se abre WhatsApp con el mensaje listo; el hotel confirma disponibilidad.')}
-          </p>
+          {context.engine ? null : (
+            <p className="mt-2 text-center text-xs text-muted-foreground">
+              {tr('Se abre WhatsApp con el mensaje listo; el hotel confirma disponibilidad.')}
+            </p>
+          )}
         </form>
       </dialog>
     </>

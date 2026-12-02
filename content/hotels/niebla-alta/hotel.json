@@ -6,7 +6,8 @@
   "intro": "Apartahotel de seis pisos en Chapinero Alto, a pocas cuadras de la Circunvalar. Cada unidad tiene cocina propia, luz de tarde y, en los pisos altos, vista a los cerros orientales.",
   "locale": "es",
   "contact": {
-    "whatsapp": "573204871882"
+    "whatsapp": "573204871882",
+    "bookingUrl": "/motor-demo?hotel=niebla-alta&hab={unidad}&in={llegada}&out={salida}&adultos={huespedes}"
   },
   "isDemo": true,
   "site": {

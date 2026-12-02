@@ -16,6 +16,30 @@ export interface WhatsAppContext {
   guests?: number;
   /** venta o arriendo: el mensaje pide una visita en vez de fechas (D-057) */
   visit?: boolean;
+  /** id de la unidad (para el motor de reservas) */
+  unitId?: string;
+  /** plantilla del motor de reservas del hotel (contact.bookingUrl, docs/MOTOR.md) */
+  engine?: string;
+}
+
+/**
+ * El enlace al motor de reservas del hotel con la habitación y las fechas (docs/MOTOR.md).
+ * La plantilla lleva {unidad}, {habitacion}, {llegada}, {salida}, {noches} y {huespedes};
+ * las fechas van en AAAA-MM-DD.
+ */
+export function buildEngineUrl(
+  template: string,
+  v: { unitId?: string; unitName?: string; checkIn: string; checkOut: string; nights: number; guests: number },
+): string {
+  const values: Record<string, string> = {
+    unidad: v.unitId ?? '',
+    habitacion: v.unitName ?? '',
+    llegada: v.checkIn,
+    salida: v.checkOut,
+    noches: String(v.nights),
+    huespedes: String(v.guests),
+  };
+  return template.replace(/\{(unidad|habitacion|llegada|salida|noches|huespedes)\}/g, (_, k: string) => encodeURIComponent(values[k] ?? ''));
 }
 
 export function buildWhatsAppMessage(ctx: WhatsAppContext): string {

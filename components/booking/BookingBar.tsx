@@ -20,6 +20,8 @@ export interface BookingSummary {
   slug: string;
   name: string;
   whatsapp: string;
+  /** plantilla del motor de reservas (contact.bookingUrl) */
+  engine?: string;
   priceFrom?: number;
   offer?: Offer;
   /** glamping (D-083): "el terreno" en vez de "el edificio" */
@@ -53,7 +55,7 @@ interface Stage {
 
 function resolveStage(data: BookingSummary, segments: string[], lang: Lang): Stage {
   const routes = routesFor(lang);
-  const base: WhatsAppContext = { phone: data.whatsapp, hotelName: data.name };
+  const base: WhatsAppContext = { phone: data.whatsapp, hotelName: data.name, engine: data.engine };
   const t = offerTexts(data.offer, lang);
   const from = data.priceFrom !== undefined ? tr(lang, 'Desde {p}', { p: `${formatCOP(data.priceFrom)}${t.suffix}` }) : undefined;
   const [stage, a, b] = segments;
@@ -70,7 +72,7 @@ function resolveStage(data: BookingSummary, segments: string[], lang: Lang): Sta
         detail: unit.occupied ? t.taken : unit.price !== undefined ? `${formatCOP(unit.price)}${t.suffix}` : undefined,
         back: space ? routes.unidad(data.slug, unit.id) : routes.piso(data.slug, unit.levelId),
         backLabel: tr(lang, 'Volver a {x}', { x: space ? unit.name : (level?.name ?? tr(lang, 'el piso')) }),
-        context: { ...base, unitName: unit.name, spaceName: space?.name },
+        context: { ...base, unitId: unit.id, unitName: unit.name, spaceName: space?.name },
         price: unit.price,
         capacity: unit.capacity,
       };
