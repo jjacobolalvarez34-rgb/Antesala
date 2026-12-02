@@ -68,6 +68,9 @@ export default async function PanelPage({ params, searchParams }: PageProps<'/h/
   const nights = 3.2;
   const saved = direct * adr * nights * OTA_COMMISSION;
 
+  // celular vs computador (en hoteles de ciudad, la mayoría llega desde el celular)
+  const mobileShare = 0.68 + rand() * 0.08;
+
   const units = hotel.units
     .map((u) => ({
       name: u.name,
@@ -136,11 +139,25 @@ export default async function PanelPage({ params, searchParams }: PageProps<'/h/
         </section>
 
         <section aria-labelledby="ranking" className="rounded-3xl border border-border bg-card p-5 md:col-span-2">
-          <h2 id="ranking" className="font-medium">
+          <h2 id="dispositivo" className="font-medium">
+            Celular y computador
+          </h2>
+          <div className="mt-3 flex h-3 overflow-hidden rounded-full bg-secondary" aria-hidden>
+            <div className="h-3 bg-accent" style={{ width: `${mobileShare * 100}%` }} />
+          </div>
+          <p className="mt-2 flex justify-between text-sm" aria-labelledby="dispositivo">
+            <span>
+              Celular <b className="tabular-nums">{Math.round(mobileShare * 100)} %</b>
+            </span>
+            <span className="text-muted-foreground">
+              Computador <b className="tabular-nums">{100 - Math.round(mobileShare * 100)} %</b>
+            </span>
+          </p>
+          <h2 id="ranking" className="mt-6 font-medium">
             Unidades más vistas
           </h2>
           <ol className="mt-4 space-y-3">
-            {units.map((u) => (
+            {units.slice(0, 8).map((u) => (
               <li key={u.name} title={`${u.name}: ${u.views.toLocaleString('es-CO')} vistas`}>
                 <div className="flex items-baseline justify-between gap-3 text-sm">
                   <span>{u.name}</span>
