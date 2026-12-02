@@ -26,6 +26,9 @@ export interface RoomViewerProps {
   onPick?: (spaceId: string) => void;
   /** la maqueta ya está completa (compilada y, en Premium, la horneada): se quita el cristal de carga */
   onReady?: () => void;
+  /** el espacio señalado, controlado desde afuera (la fila de nombres bajo la maqueta) */
+  hovered?: string | null;
+  onHoverChange?: (id: string | null) => void;
 }
 
 /** registra el renderer para leer los GLB con texturas KTX2 (igual que la escena completa) */
@@ -40,11 +43,17 @@ function RendererHook() {
  * 2026-11-30): un lienzo propio y liviano, con luz de estudio. Se gira con el dedo, da una
  * vuelta lenta al abrir y al tocar un espacio lleva a sus fotos y 360°.
  */
-export default function RoomViewer({ plan, spaces, realista, hrefs, dome = false, onPick, onReady }: RoomViewerProps) {
+export default function RoomViewer({ plan, spaces, realista, hrefs, dome = false, onPick, onReady, hovered: hoveredProp, onHoverChange }: RoomViewerProps) {
   const router = useRouter();
   const nivel = useNivel();
   const quality = useTour((s) => s.quality);
-  const [hovered, setHovered] = useState<string | null>(null);
+  const [hoveredOwn, setHoveredOwn] = useState<string | null>(null);
+  const hovered = hoveredProp !== undefined ? hoveredProp : hoveredOwn;
+  const setHovered = (v: string | null | ((h: string | null) => string | null)) => {
+    const next = typeof v === 'function' ? v(hovered) : v;
+    setHoveredOwn(next);
+    onHoverChange?.(next);
+  };
   const [spin, setSpin] = useState(true);
   const [ready, setReady] = useState(false);
   // el nombre de cada espacio sobre la maqueta: se sabe a dónde lleva cada clic (Jacobo, 2026-12-02)
@@ -64,7 +73,12 @@ export default function RoomViewer({ plan, spaces, realista, hrefs, dome = false
   };
   const w = plan.width / 100;
   const h = plan.height / 100;
-  const d = Math.max(w, h) * 1.35 + 2;
+  const FOV = 35;
+  const radius = Math.hypot(w, h) / 2;
+  const d = (radius / Math.tan(((FOV / 2) * Math.PI) / 180)) * 0.78;
+  const dir = dome ? [0.6, 0.55, 0.85] : [0.5, 0.85, 0.75];
+  const len = Math.hypot(dir[0]!, dir[1]!, dir[2]!);
+  const cam: [number, number, number] = [(dir[0]! / len) * d, (dir[1]! / len) * d, (dir[2]! / len) * d];
   const shadows = quality === 'alto' || quality === 'medio';
 
   return (
@@ -73,7 +87,7 @@ export default function RoomViewer({ plan, spaces, realista, hrefs, dome = false
       dpr={quality === 'alto' ? [1, 2] : [1, 1.75]}
       gl={{ antialias: true, alpha: true }}
       // el domo, un poco más de lado: se lee la cúpula (más de arriba solo se ve el piso)
-      camera={{ fov: 35, near: 0.1, far: 200, position: dome ? [d * 0.62, d * 0.62, d * 0.95] : [d * 0.55, d * 0.95, d * 0.8] }}
+      camera={{ fov: FOV, near: 0.1, far: 200, position: cam }}
       className="touch-none"
       onPointerDown={() => setSpin(false)}
     >
@@ -123,7 +137,7 @@ export default function RoomViewer({ plan, spaces, realista, hrefs, dome = false
         }}
       />
       {ready
-        ? labels.map((l) => (
+        ? labels.filter((l) => l.id === hovered).map((l) => (
             <Html key={l.id} position={l.pos} center zIndexRange={[20, 0]}>
               <button
                 type="button"
@@ -144,9 +158,9 @@ export default function RoomViewer({ plan, spaces, realista, hrefs, dome = false
         enablePan={false}
         enableDamping
         dampingFactor={0.15}
-        target={[0, 0.6, 0]}
-        minDistance={d * 0.55}
-        maxDistance={d * 1.6}
+        target={[0, dome ? 1.2 : 0.6, 0]}
+        minDistance={d * 0.45}
+        maxDistance={d * 1.5}
         minPolarAngle={0.25}
         maxPolarAngle={1.25}
         autoRotate={spin && ready}

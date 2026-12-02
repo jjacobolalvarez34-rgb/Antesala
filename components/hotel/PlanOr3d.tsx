@@ -1,6 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import { useRouter } from 'next/navigation';
 import { Building2, Map as MapIcon, Move3d } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 
@@ -41,6 +42,8 @@ export function PlanOr3d({
   const tr = useT();
   const [show3d, setShow3dRaw] = useState(false);
   const [ready, setReady] = useState(false);
+  const [hot, setHot] = useState<string | null>(null);
+  const router = useRouter();
   const setShow3d = (v: boolean) => {
     setShow3dRaw(v);
     if (!v) setReady(false);
@@ -112,7 +115,7 @@ export function PlanOr3d({
       ) : null}
       {show3d ? (
         <div className="relative mt-3 aspect-square overflow-hidden rounded-3xl border border-border bg-secondary sm:aspect-[4/3]">
-          <RoomViewer {...room} onReady={() => setReady(true)} />
+          <RoomViewer {...room} onReady={() => setReady(true)} hovered={hot} onHoverChange={setHot} />
           {/* hasta que la maqueta esté completa: el cristal, no una maqueta a medias (foto 6 de Jacobo) */}
           {!ready ? (
             <div role="status" className="pointer-events-none absolute inset-0 grid place-items-center bg-secondary/80 backdrop-blur-md">
@@ -124,6 +127,33 @@ export function PlanOr3d({
             {tr('Arrastra para girar · toca un espacio para verlo')}
           </p>
         </div>
+      ) : null}
+      {show3d ? (
+        // los espacios en una fila bajo la maqueta: nunca se tapan entre sí; al pasar, se enciende el espacio
+        <ul className="mt-3 flex flex-wrap gap-2" aria-label={tr('Espacios')}>
+          {room.spaces.map((sp) => (
+            <li key={sp.id}>
+              <button
+                type="button"
+                onPointerEnter={() => setHot(sp.id)}
+                onPointerLeave={() => setHot((h) => (h === sp.id ? null : h))}
+                onFocus={() => setHot(sp.id)}
+                onBlur={() => setHot(null)}
+                onClick={() => {
+                  if (room.onPick) return room.onPick(sp.id);
+                  const href = room.hrefs[sp.id];
+                  if (href) router.push(href as Parameters<typeof router.push>[0]);
+                }}
+                className={cn(
+                  'inline-flex min-h-10 items-center rounded-full border px-3.5 text-sm transition-colors',
+                  hot === sp.id ? 'border-foreground bg-foreground text-background' : 'border-border hover:border-foreground/40',
+                )}
+              >
+                {sp.name}
+              </button>
+            </li>
+          ))}
+        </ul>
       ) : (
         children
       )}
