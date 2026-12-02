@@ -7,11 +7,13 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useT } from '@/components/i18n/Lang';
 import type { RoomViewerProps } from '@/components/scene/RoomViewer';
 import { detectCapability, qualityOverride } from '@/lib/capabilities';
+import { prefetchBaked } from '@/components/scene/bakedCache';
 import { useTour } from '@/lib/store';
 import { cn } from '@/lib/utils';
 
 // el 3D de la habitación se baja solo al pedirlo: la ficha sigue liviana
-const RoomViewer = dynamic(() => import('@/components/scene/RoomViewer'), {
+const loadRoom = () => import('@/components/scene/RoomViewer');
+const RoomViewer = dynamic(loadRoom, {
   ssr: false,
   loading: () => (
     <div role="status" aria-label="Cargando" className="absolute inset-0 overflow-hidden rounded-2xl">
@@ -19,9 +21,6 @@ const RoomViewer = dynamic(() => import('@/components/scene/RoomViewer'), {
     </div>
   ),
 });
-
-const pill =
-  'inline-flex min-h-11 items-center gap-2 rounded-full border border-border px-4 text-sm transition-colors hover:border-ink/40 hover:bg-card';
 
 /**
  * El plano de la ficha, con el cambio a la maqueta 3D de la habitación sola (sin el edificio).
@@ -40,7 +39,12 @@ export function PlanOr3d({
   terrain?: boolean;
 }) {
   const tr = useT();
-  const [show3d, setShow3d] = useState(false);
+  const [show3d, setShow3dRaw] = useState(false);
+  const [ready, setReady] = useState(false);
+  const setShow3d = (v: boolean) => {
+    setShow3dRaw(v);
+    if (!v) setReady(false);
+  };
   const ficha = useTour((s) => s.ficha);
   const setFicha = useTour((s) => s.setFicha);
   // si el equipo es justo, la pregunta de siempre sale al entrar al edificio (D-025)
@@ -53,19 +57,53 @@ export function PlanOr3d({
     const cap = forced ? { quality: forced, ask: false } : detectCapability();
     init(cap.quality, { locked: forced !== null, ask: cap.ask });
   }, [quality, init]);
+  // la maqueta se baja en segundo plano al abrir la ficha (antes, al tocar "3D" se congelaba ~3 s)
+  useEffect(() => {
+    if (quality === null || quality === 'lista') return;
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (conn?.saveData) return;
+    const run = () => {
+      void loadRoom().catch(() => {});
+      if (room.realista) prefetchBaked(room.realista);
+    };
+    const idle = 'requestIdleCallback' in window;
+    const id = idle ? window.requestIdleCallback(run, { timeout: 4000 }) : window.setTimeout(run, 2000);
+    return () => (idle ? window.cancelIdleCallback(id as number) : window.clearTimeout(id as number));
+  }, [quality, room.realista]);
   const can = useTour((s) => s.quality !== null && s.quality !== 'lista' && s.consent !== 'declined');
   // sin muros rectos solo hay maqueta si es un domo (cúpula geodésica, D-101); si no, solo el plano
   const ok = can && (room.plan.walls.length > 0 || !!room.dome);
   return (
     <>
       {ok ? (
-        <div className="mt-3 flex flex-wrap gap-2">
-          <button type="button" aria-pressed={show3d} onClick={() => setShow3d((v) => !v)} className={cn(pill, show3d && 'border-ink bg-ink text-bone hover:bg-ink')}>
-            {show3d ? <MapIcon aria-hidden className="size-4" strokeWidth={1.5} /> : <Move3d aria-hidden className="size-4" strokeWidth={1.5} />}
-            {tr(show3d ? 'Ver el plano' : 'Ver en 3D')}
-          </button>
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+          {/* un solo interruptor de modo: el 3D es otra forma de ver el plano (Jacobo, 2026-12-02) */}
+          <div role="group" aria-label={tr('Vista')} className="inline-flex rounded-full border border-border p-1">
+            {[
+              { on: !show3d, label: tr('Plano'), Icon: MapIcon, go: () => setShow3d(false) },
+              { on: show3d, label: '3D', Icon: Move3d, go: () => setShow3d(true) },
+            ].map(({ on, label, Icon, go }) => (
+              <button
+                key={label}
+                type="button"
+                aria-pressed={on}
+                onClick={go}
+                className={cn(
+                  'inline-flex min-h-9 items-center gap-1.5 rounded-full px-4 text-sm transition-colors',
+                  on ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground',
+                )}
+              >
+                <Icon aria-hidden className="size-4" strokeWidth={1.5} />
+                {label}
+              </button>
+            ))}
+          </div>
           {ficha && building ? (
-            <button type="button" onClick={() => setFicha(false)} className={pill}>
+            <button
+              type="button"
+              onClick={() => setFicha(false)}
+              className="inline-flex min-h-11 items-center gap-1.5 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+            >
               <Building2 aria-hidden className="size-4" strokeWidth={1.5} />
               {tr(terrain ? 'Ver en el terreno' : 'Ver en el edificio')}
             </button>
@@ -74,7 +112,14 @@ export function PlanOr3d({
       ) : null}
       {show3d ? (
         <div className="relative mt-3 aspect-square overflow-hidden rounded-3xl border border-border bg-secondary sm:aspect-[4/3]">
-          <RoomViewer {...room} />
+          <RoomViewer {...room} onReady={() => setReady(true)} />
+          {/* hasta que la maqueta esté completa: el cristal, no una maqueta a medias (foto 6 de Jacobo) */}
+          {!ready ? (
+            <div role="status" className="pointer-events-none absolute inset-0 grid place-items-center bg-secondary/80 backdrop-blur-md">
+              <span aria-hidden className="cristal-brillo absolute inset-0" />
+              <span className="relative text-xs font-medium tracking-[0.2em] text-ink/60 uppercase">{tr('Cargando la maqueta…')}</span>
+            </div>
+          ) : null}
           <p className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-background/85 px-3 py-1 text-center text-xs whitespace-nowrap text-muted-foreground">
             {tr('Arrastra para girar · toca un espacio para verlo')}
           </p>
