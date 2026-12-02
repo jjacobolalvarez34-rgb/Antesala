@@ -25,6 +25,12 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 
 ---
 
+## 2026-12-02 · Revisión de Jacobo, cliente The Click Clack y pulido de Frailejón
+
+**Qué se hizo:** transición piso→habitación sin salto; señal "Ver por dentro" en las fotos de la portada; tema noche en todas las páginas del hotel (plano siempre claro); ficha con interruptor Plano · 3D, carga completa con cristal, precarga y fila de espacios; "Elige tu unidad exacta" compacta junto al precio. Para The Click Clack: 3D sin bloqueos de más de 1 s (máximo 0,65 s con CPU 4×), 360° con imagen al instante (0,4 s) y precarga, ventana del dormitorio de la Suite 502 con vista a los cerros, `/panel/<hotel>` y celular/computador en el panel, Reservar con el motor del hotel (docs/MOTOR.md), piloto fundador con súper descuento sin cifra. Frailejón: maqueta más cerca y etiquetas que no se tapan, modal con terreno y alojamiento, mapa que llena el celular vertical sin pedir girarlo, foto aérea de 2400 px, tipo en segunda línea, WhatsApp de las demos a 573222736749. Plantas del guiado de Niebla recapturadas al doble de resolución (3200 × 2000; `ESCALA=2`).
+**Verificado:** lint, typecheck, build, budget (178,6 KB); capturas a 390 y 1366; medición con CPU 4×.
+**Pendiente:** logo en imagen por hotel (hoy el nombre en la tipografía del hotel); un destello claro breve al entrar a la habitación en el modo libre; rama dia-cielo-azul sin revisar.
+
 ## 2026-12-01 (madrugada) · Analítica, domos en 3D, celular girado y día con cielo azul (rama)
 
 **Qué se hizo (en main):**
