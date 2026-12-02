@@ -229,6 +229,11 @@ export default function PanoViewer({
       aria-label={`${title} en 360°`}
       className={`fixed inset-0 z-[100] bg-ink text-bone transition-opacity duration-300 ease-out starting:opacity-0 ${closing ? "opacity-0" : "opacity-100"}`}
     >
+      {/* mientras carga la imagen nítida: la misma, difuminada (nada de pantalla vacía) */}
+      {state !== "ready" ? (
+        // eslint-disable-next-line @next/next/no-img-element -- la misma imagen del 360°
+        <img src={url} alt="" aria-hidden className="pointer-events-none absolute inset-0 size-full scale-110 object-cover opacity-70 blur-xl" />
+      ) : null}
       <div
         ref={host}
         className={`absolute inset-0 cursor-grab touch-none transition-[opacity,transform,filter] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] active:cursor-grabbing ${
