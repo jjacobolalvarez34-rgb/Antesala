@@ -512,7 +512,7 @@ body:has([data-guided-view]) [data-hotel-header] {
 /* también en la ficha, el espacio y la lista (data-tema en el layout del hotel): antes la portada era
    oscura y la ficha clara, y el paso entre las dos se veía brusco (Jacobo, 2026-12-02) */
 :root:has(main.tema-noche),
-:root:has([data-tema='noche']) {
+:root:has([data-tema='noche']):not(:has([data-guided-view])) {
   --background: color-mix(in oklab, var(--hotel-ink) 70%, black);
   --foreground: color-mix(in oklab, var(--hotel-base) 92%, var(--hotel-accent-on-dark));
   --card: color-mix(in oklab, var(--hotel-ink) 92%, var(--hotel-base));
@@ -527,7 +527,7 @@ body:has([data-guided-view]) [data-hotel-header] {
   color-scheme: dark;
 }
 :root:has(main.tema-noche) body,
-:root:has([data-tema='noche']) body {
+:root:has([data-tema='noche']):not(:has([data-guided-view])) body {
   background: var(--background);
 }
 

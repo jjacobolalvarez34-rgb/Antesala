@@ -316,7 +316,8 @@ function Rig({
       } else {
         pose = {
           target: [p.pos[0], p.pos[1] + 0.8, p.pos[2]],
-          radius: (Math.max(W, D) * 1.35 + 6) * (portrait ? 1.45 : 1),
+          // más cerca: la maqueta llena la pantalla (antes se veía pequeña, sobre todo en el celular)
+          radius: (Math.max(W, D) * 0.95 + 3) * (portrait ? 1.6 : 0.85),
           polar: 0.86,
           azimuth: 0.5,
           shiftX: wide ? 0.13 : 0,

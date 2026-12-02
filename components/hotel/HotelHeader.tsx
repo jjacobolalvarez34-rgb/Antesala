@@ -140,6 +140,7 @@ export function HotelHeader({
             slug={slug}
             guided={guided}
             libre={libre}
+            terrain={summary.siteKind === 'terreno'}
             className={cn(
               // píldora con borde: se lee como botón, no como un enlace más del menú
               'inline-flex min-h-10 items-center gap-2 rounded-[var(--hotel-r-btn,999px)] border px-3.5 text-[0.8125rem] font-medium transition-colors',

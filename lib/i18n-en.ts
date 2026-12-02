@@ -53,6 +53,8 @@ export const EN: Record<string, string> = {
   'Los refugios': 'The cabins',
   'Los alojamientos': 'Where to stay',
   'Alojamientos': 'Places to stay',
+  'Como un video: llegas al terreno y eliges tu alojamiento. Más liviano, ideal en el celular.': 'Like a video: you arrive at the grounds and choose your place to stay. Lighter, ideal on your phone.',
+  'El terreno en 3D a tu ritmo: lo recorres y entras a cada alojamiento.': 'The grounds in 3D at your own pace: explore them and step inside each place to stay.',
   'Reservar en línea': 'Book online',
   'o escríbenos por WhatsApp': 'or message us on WhatsApp',
   'Vista': 'View',

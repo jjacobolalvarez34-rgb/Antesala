@@ -65,6 +65,9 @@ export function PoiProjector({
   const size = useThree((s) => s.size);
   const v = useRef(new THREE.Vector3());
   useFrame(() => {
+    // primero dónde cae cada etiqueta; luego se separan las que se tocarían (en un domo los espacios
+    // están muy juntos y "Baño" tapaba "Dormitorio en el altillo"; revisión del 2026-12-02)
+    const placed: { el: HTMLElement; x: number; y: number; w: number; h: number }[] = [];
     for (const p of pois) {
       const el = anchors.current.get(p.id);
       if (!el) continue;
@@ -73,7 +76,19 @@ export function PoiProjector({
       el.style.visibility = hidden ? 'hidden' : 'visible';
       const x = ((v.current.x + 1) / 2) * size.width;
       const y = ((1 - v.current.y) / 2) * size.height;
-      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, ${anchor === 'bottom' ? '-100%' : '-50%'})`;
+      if (!hidden) placed.push({ el, x, y, w: el.offsetWidth || 80, h: el.offsetHeight || 26 });
+    }
+    placed.sort((a, b) => a.y - b.y);
+    for (let i = 0; i < placed.length; i++) {
+      const a = placed[i]!;
+      for (let j = 0; j < i; j++) {
+        const b = placed[j]!;
+        const overlapX = Math.abs(a.x - b.x) < (a.w + b.w) / 2 + 4;
+        if (overlapX && a.y - b.y < (a.h + b.h) / 2 + 4) a.y = b.y + (a.h + b.h) / 2 + 4;
+      }
+    }
+    for (const q of placed) {
+      q.el.style.transform = `translate3d(${q.x.toFixed(1)}px, ${q.y.toFixed(1)}px, 0) translate(-50%, ${anchor === 'bottom' ? '-100%' : '-50%'})`;
     }
   });
   return null;

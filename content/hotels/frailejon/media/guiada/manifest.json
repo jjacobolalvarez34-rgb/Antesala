@@ -4,8 +4,8 @@
  "sky": "#22261F",
  "orients": {
   "h": {
-   "w": 1600,
-   "h": 893,
+   "w": 2400,
+   "h": 1340,
    "pisos": "media/fotos/aereo-terreno.jpg",
    "floors": {
     "terreno": [

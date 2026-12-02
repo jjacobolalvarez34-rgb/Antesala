@@ -10,7 +10,18 @@ import { useT } from '@/components/i18n/Lang';
 import { useModeHrefs } from './TourChooser';
 
 /** La elección de modo del recorrido (D-097): se carga aparte, al tocar "Recorrido 3D". */
-export default function TourChooser({ slug, open, onClose }: { slug: string; open: boolean; onClose: () => void }) {
+export default function TourChooser({
+  slug,
+  open,
+  onClose,
+  terrain = false,
+}: {
+  slug: string;
+  open: boolean;
+  onClose: () => void;
+  /** glamping: el terreno y los alojamientos, no el edificio y los pisos */
+  terrain?: boolean;
+}) {
   const tr = useT();
   const titleId = useId();
   const { guided, free } = useModeHrefs(slug, {});
@@ -28,13 +39,21 @@ export default function TourChooser({ slug, open, onClose }: { slug: string; ope
       href: guided,
       icon: Clapperboard,
       title: tr('Modo guiado'),
-      text: tr('Como un video: llegas al edificio, eliges el piso y la habitación. Más liviano, ideal en el celular.'),
+      text: tr(
+        terrain
+          ? 'Como un video: llegas al terreno y eliges tu alojamiento. Más liviano, ideal en el celular.'
+          : 'Como un video: llegas al edificio, eliges el piso y la habitación. Más liviano, ideal en el celular.',
+      ),
     },
     {
       href: free,
       icon: Move3d,
       title: tr('Modo libre'),
-      text: tr('El edificio en 3D a tu ritmo: lo giras, abres los pisos y entras a las habitaciones.'),
+      text: tr(
+        terrain
+          ? 'El terreno en 3D a tu ritmo: lo recorres y entras a cada alojamiento.'
+          : 'El edificio en 3D a tu ritmo: lo giras, abres los pisos y entras a las habitaciones.',
+      ),
     },
   ];
 

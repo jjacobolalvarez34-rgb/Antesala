@@ -264,7 +264,7 @@ export async function EntradaPage({ params }: DemoProps<{ hotel: string }>, lang
           <div className={`mt-8 flex flex-wrap gap-3 md:mt-10 ${centered ? 'justify-center' : ''}`}>
             <TourButton
               slug={hotel.slug}
-              guided={!!guided} libre={hotel.site.libre !== false}
+              guided={!!guided} libre={hotel.site.libre !== false} terrain={terrain}
               className={`group inline-flex min-h-13 items-center gap-3 rounded-[var(--hotel-r-btn,3px)] px-6 text-[0.9375rem] font-medium transition-colors ${noche ? 'noche-lampara border border-accent-on-dark bg-accent-on-dark font-semibold text-ink tracking-[0.16em] uppercase text-[0.8125rem] shadow-[0_20px_44px_-14px_rgb(0_0_0/0.8)] hover:border-bone hover:bg-bone' : bruma ? 'bg-ink text-bone shadow-[0_18px_40px_-18px_rgb(0_0_0/0.5)] hover:bg-accent' : 'bg-bone text-ink shadow-[0_18px_40px_-18px_rgb(0_0_0/0.6)] hover:bg-white'} md:min-h-14 md:px-7 md:text-base`}
             >
               <Move3d aria-hidden className="size-5" strokeWidth={1.5} />
@@ -315,7 +315,7 @@ export async function EntradaPage({ params }: DemoProps<{ hotel: string }>, lang
             ) : null}
             <TourButton
               slug={hotel.slug}
-              guided={!!guided} libre={hotel.site.libre !== false}
+              guided={!!guided} libre={hotel.site.libre !== false} terrain={terrain}
               className="group mt-8 inline-flex min-h-11 items-center gap-2 border-b border-foreground pb-1 text-sm font-medium transition-colors hover:border-accent hover:text-accent"
             >
               <Move3d aria-hidden className="size-4" strokeWidth={1.5} />
@@ -499,7 +499,7 @@ export async function EntradaPage({ params }: DemoProps<{ hotel: string }>, lang
             </ol>
             <TourButton
               slug={hotel.slug}
-              guided={!!guided} libre={hotel.site.libre !== false}
+              guided={!!guided} libre={hotel.site.libre !== false} terrain={terrain}
               className="mt-10 inline-flex min-h-12 items-center gap-2 rounded-[var(--hotel-r-btn,3px)] bg-bone px-7 text-[0.75rem] font-medium tracking-[0.16em] text-ink uppercase transition-colors hover:bg-white"
             >
               <Move3d aria-hidden className="size-4" strokeWidth={1.5} />
@@ -711,7 +711,7 @@ export async function EntradaPage({ params }: DemoProps<{ hotel: string }>, lang
                 </a>
               </li>
               <li>
-                <TourButton slug={hotel.slug} guided={!!guided} libre={hotel.site.libre !== false} className="hover:text-bone">
+                <TourButton slug={hotel.slug} guided={!!guided} libre={hotel.site.libre !== false} terrain={terrain} className="hover:text-bone">
                   {tr(hotel.site.libre === false ? 'Ver el mapa' : 'Recorrido 3D')}
                 </TourButton>
               </li>

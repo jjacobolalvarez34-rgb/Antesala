@@ -35,11 +35,14 @@ export function TourButton({
   slug,
   guided,
   libre = true,
+  terrain = false,
   className,
   children,
 }: {
   slug: string;
   guided: boolean;
+  /** glamping: los textos hablan del terreno (D-101) */
+  terrain?: boolean;
   /** hay modo libre; si no, el botón va directo al guiado (D-101) */
   libre?: boolean;
   className?: string;
@@ -66,7 +69,7 @@ export function TourButton({
       <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" className={className}>
         {children}
       </button>
-      {open ? <TourChooser slug={slug} open onClose={() => setOpen(false)} /> : null}
+      {open ? <TourChooser slug={slug} open terrain={terrain} onClose={() => setOpen(false)} /> : null}
     </>
   );
 }

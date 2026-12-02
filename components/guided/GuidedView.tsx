@@ -130,16 +130,17 @@ function fitRect(
 
 /** El terreno (glamping): la foto aérea cubre toda la pantalla, centrada en las unidades. */
 function coverRect(img: { w: number; h: number }, b: Box, W: number, H: number): Box {
-  // en vertical (celular) solo a lo ancho: si cubriera el alto, las unidades de los bordes se saldrían
-  const s = Math.max(b.s, W / img.w, W >= H ? H / img.h : 0);
-  if (s === b.s && b.left <= 0 && b.left + b.w >= W && (W < H || (b.top <= 0 && b.top + b.h >= H))) return b;
+  // la foto llena la pantalla también en vertical (celular): se centra en los alojamientos y se arrastra
+  // de lado para ver el resto (antes llenaba solo el ancho y quedaba media pantalla vacía; 2026-12-02)
+  const s = Math.max(b.s, W / img.w, H / img.h);
+  if (s === b.s && b.left <= 0 && b.left + b.w >= W && b.top <= 0 && b.top + b.h >= H) return b;
   const w = img.w * s;
   const h = img.h * s;
   // el mismo centro, sin dejar ver el fondo por ningún lado
   const cx = b.left + b.w / 2;
   const cy = b.top + b.h / 2;
   const left = Math.min(0, Math.max(W - w, cx - w / 2));
-  const top = W < H ? cy - h / 2 : Math.min(0, Math.max(H - h, cy - h / 2));
+  const top = Math.min(0, Math.max(H - h, cy - h / 2));
   return { s, w, h, left, top };
 }
 
@@ -895,8 +896,8 @@ function Floor({
   const [hover, setHover] = useState<string | null>(null);
   const [poi, setPoi] = useState<string | null>(null);
   // terreno en un celular vertical: se ve pequeño; se invita a girarlo (Jacobo, 2026-11-30)
-  const [rotateOk, setRotateOk] = useState(false);
-  const askRotate = data.terrain && !chrome.desktop && chrome.W < chrome.H && !rotateOk && !unit;
+  // el terreno en un celular vertical: la foto llena el alto y se arrastra de lado (ya no se pide girarlo)
+  const panX = data.terrain && !chrome.desktop;
   // pantalla baja (un celular en horizontal): la columna se compacta
   const short = chrome.H < 520;
   const [drawn, setDrawn] = useState(false);
@@ -955,7 +956,8 @@ function Floor({
     if (!shot || !base) return null;
     const sp = unit ? shot.spaces.find((s) => s.id === unit.id) : undefined;
     const t = sp
-      ? fitRect(shot, padded(bbox(sp.poly), 9), area, data.terrain ? 2.4 : 1.3)
+      ? // en el terreno, hasta el tamaño real de la foto (más allá se pixelaba)
+        fitRect(shot, padded(bbox(sp.poly), 9), area, data.terrain ? 1.05 : 1.3)
       : base;
     return { k: t.s / base.s, x: t.left - base.left, y: t.top - base.top };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- el área cambia con la ficha
@@ -1009,13 +1011,22 @@ function Floor({
               onPointerEnter={() => setHover(id)}
               onPointerLeave={() => setHover((h) => (h === id ? null : h))}
               className={cn(
-                'flex min-h-11 w-full items-center gap-2.5 rounded-full px-4 text-left text-sm whitespace-nowrap shadow-sm transition-colors duration-200',
+                'flex min-h-11 w-full items-center gap-2.5 px-4 text-left text-sm whitespace-nowrap shadow-sm transition-colors duration-200',
+                // en el terreno, el tipo va en una segunda línea (se cortaba: "Domo dúpl…")
+                data.terrain && chrome.desktop && !short ? 'rounded-2xl py-1.5' : 'rounded-full',
                 on ? 'bg-ink text-bone' : 'bg-background/92 text-ink',
               )}
             >
               <span aria-hidden className="size-2 shrink-0 rounded-full" style={{ background: u.occupied ? TAKEN : FREE }} />
-              <span className="font-medium tabular-nums">{data.terrain ? u.name : u.id}</span>
-              {chrome.desktop && !short && u.category ? (
+              {data.terrain && chrome.desktop && !short ? (
+                <span className="flex min-w-0 flex-col">
+                  <span className="font-medium">{u.name}</span>
+                  {u.category ? <span className={cn('text-xs', on ? 'text-bone/70' : 'text-ink/55')}>{u.category}</span> : null}
+                </span>
+              ) : (
+                <span className="font-medium tabular-nums">{data.terrain ? u.name : u.id}</span>
+              )}
+              {chrome.desktop && !short && u.category && !data.terrain ? (
                 <span className={cn('min-w-0 truncate text-xs', on ? 'text-bone/70' : 'text-ink/55')}>{u.category}</span>
               ) : null}
               {short && !u.occupied ? null : (
@@ -1055,27 +1066,6 @@ function Floor({
       {/* terreno: detrás, la misma foto difuminada (en el celular la foto llena solo el ancho y quedaban franjas lisas) */}
       {data.terrain && shot ? (
         <img aria-hidden alt="" src={shot.img} className="pointer-events-none absolute inset-0 size-full scale-110 object-cover opacity-60 blur-2xl" />
-      ) : null}
-      {askRotate ? (
-        <div className="absolute inset-0 z-[2] grid place-items-center bg-ink/70 backdrop-blur-sm">
-          <div className="flex flex-col items-center gap-5 px-8 text-center text-bone">
-            <svg viewBox="0 0 120 120" className="size-28" aria-hidden>
-              <path className="girar-flecha" d="M28 34 A40 40 0 0 1 92 30" fill="none" stroke="currentColor" strokeOpacity=".7" strokeWidth="2.5" strokeLinecap="round" />
-              <g className="girar-cel">
-                <rect x="42" y="22" width="36" height="76" rx="7" fill="none" stroke="currentColor" strokeWidth="3" />
-                <line x1="54" y1="90" x2="66" y2="90" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-              </g>
-            </svg>
-            <p className="font-display text-2xl leading-tight">{tr('Gira el celular para ver el terreno completo')}</p>
-            <button
-              type="button"
-              onClick={() => setRotateOk(true)}
-              className="inline-flex min-h-11 items-center rounded-full border border-bone/50 px-5 text-sm transition-colors hover:bg-bone/10"
-            >
-              {tr('Ver así')}
-            </button>
-          </div>
-        </div>
       ) : null}
 
       {/* la planta: entra girando y se asienta */}
@@ -1120,10 +1110,12 @@ function Floor({
               {/* se puede arrastrar: se inclina hacia donde se lleva y vuelve sola a su sitio (Jacobo) */}
               <motion.div
                 className="absolute inset-0 cursor-grab touch-none active:cursor-grabbing"
-                drag
-                dragSnapToOrigin
-                dragElastic={0.18}
-                dragConstraints={{ left: -140, right: 140, top: -90, bottom: 90 }}
+                drag={panX ? 'x' : true}
+                dragSnapToOrigin={!panX}
+                dragElastic={panX ? 0.06 : 0.18}
+                dragConstraints={
+                  panX ? { left: Math.min(0, chrome.W - (base.left + base.w)), right: Math.max(0, -base.left) } : { left: -140, right: 140, top: -90, bottom: 90 }
+                }
                 dragTransition={{ bounceStiffness: 180, bounceDamping: 16 }}
                 style={data.terrain ? { x: dragX, y: dragY } : { x: dragX, y: dragY, rotateX: tiltX, rotateY: tiltY, transformPerspective: 1400 }}
               >
@@ -1381,7 +1373,7 @@ function Floor({
       </AnimatePresence>
 
       <AnimatePresence>
-        {handAt && !askRotate ? <GestureHint key="mano-planta" x={handAt.x} y={handAt.y} kind="tap" label={tr(data.terrain ? 'Toca para ver por dentro' : 'Toca una habitación')} /> : null}
+        {handAt ? <GestureHint key="mano-planta" x={handAt.x} y={handAt.y} kind="tap" label={tr(data.terrain ? 'Toca para ver por dentro' : 'Toca una habitación')} /> : null}
       </AnimatePresence>
 
       {/* un lugar común: qué es */}
