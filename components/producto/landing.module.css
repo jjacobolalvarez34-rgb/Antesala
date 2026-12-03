@@ -1190,9 +1190,63 @@
 }
 
 /* precios */
-.prices {
+.pzStep {
+  margin-top: 48px;
+}
+.stepHead {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 18px;
+}
+.stepN {
+  font: 500 11.5px/1 var(--f-body);
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--champ);
+}
+.stepHead h3 {
+  font-size: 22px;
+  margin: 0;
+}
+.stepTag {
+  font: italic 18px/1 var(--f-it);
+  color: var(--luz);
+}
+.stepNote {
+  margin: -6px 0 18px;
+  font: italic 19px/1.4 var(--f-it);
+  color: var(--luz);
+}
+.baseCard {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: 1.6fr 1fr;
+  gap: 32px;
+  border: 1px solid var(--line);
+  background: var(--noche);
+  padding: 26px 28px;
+  border-radius: 2px;
+}
+.baseCard ul,
+.founder ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 14.5px;
+  color: var(--txt-2);
+}
+.baseCard li,
+.founder li {
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line-2);
+}
+.baseCard .amt {
+  align-self: center;
+}
+.tiers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 16px;
 }
 .pcard {
@@ -1262,6 +1316,176 @@
 .root a.ex:hover {
   color: var(--txt);
 }
+.tierPrice {
+  margin: 10px 0 16px;
+  font: 500 24px/1.1 var(--f-title);
+  color: var(--champ);
+}
+.tierPrice span {
+  font: italic 17px/1 var(--f-it);
+  color: var(--luz);
+}
+.tiers .for {
+  min-height: 0;
+  margin: auto 0 0;
+}
+.extras {
+  margin: 0;
+  border-top: 1px solid var(--line-2);
+}
+.extras div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line-2);
+}
+.extras dt {
+  color: var(--txt-2);
+  font-size: 15px;
+}
+.extras dd {
+  margin: 0;
+  font: 500 15px/1.3 var(--f-title);
+  color: var(--champ);
+  text-align: right;
+}
+.calcRow {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 16px;
+  margin-top: 56px;
+  align-items: start;
+}
+.founder {
+  position: relative;
+  border: 1px solid var(--champ);
+  background: var(--noche-2);
+  padding: 34px 26px 26px;
+  border-radius: 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.founder h3 {
+  margin: 0;
+  font-size: 20px;
+}
+.founder .btn {
+  align-self: flex-start;
+}
+.pzCalc {
+  border: 1px solid var(--line);
+  background: var(--noche);
+  padding: 26px;
+  border-radius: 2px;
+  scroll-margin-top: 96px;
+}
+.pzCalc h3 {
+  margin: 0 0 18px;
+  font-size: 20px;
+}
+.calcFields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px 20px;
+}
+.calcFields label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font: 500 11px/1.3 var(--f-body);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--champ);
+}
+.stepper {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  width: max-content;
+}
+.stepper button {
+  width: 44px;
+  height: 44px;
+  background: transparent;
+  border: 0;
+  color: var(--champ);
+  font: 400 20px/1 var(--f-body);
+  cursor: pointer;
+}
+.stepper button:hover {
+  background: var(--noche-2);
+}
+.stepper input {
+  width: 52px;
+  height: 44px;
+  text-align: center;
+  background: transparent;
+  border: 0;
+  border-inline: 1px solid var(--line);
+  color: var(--txt);
+  font: 400 17px/1 var(--f-body);
+}
+.calcFields .check {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  align-self: end;
+  min-height: 44px;
+  letter-spacing: 0.08em;
+  text-transform: none;
+  font: 400 15px/1.3 var(--f-body);
+  color: var(--txt-2);
+}
+.check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--champ);
+}
+.calcTotal {
+  margin: 24px 0 18px;
+  border-top: 1px solid var(--line);
+}
+.calcTotal div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line-2);
+  color: var(--txt-3);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+}
+.calcTotal b {
+  font: 500 24px/1.2 var(--f-title);
+  color: var(--champ);
+}
+.calcTotal small {
+  font: italic 16px/1 var(--f-it);
+  color: var(--luz);
+}
+.calcEx {
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--line-2);
+  font: italic 17px/1.45 var(--f-it);
+  color: var(--luz);
+}
+.calcEx li + li {
+  margin-top: 6px;
+}
+.conditions {
+  margin: 40px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--txt-3);
+}
+.conditions li + li {
+  margin-top: 4px;
+}
 .medida {
   margin: 22px 0 0;
   font: italic 20px/1.4 var(--f-it);
@@ -1310,17 +1534,19 @@
   font-size: 15px;
 }
 @media (max-width: 1060px) {
-  .prices {
-    grid-template-columns: 1fr 1fr;
-  }
-  .pextra {
+  .calcRow {
     grid-template-columns: 1fr;
-    gap: 26px;
   }
 }
-@media (max-width: 600px) {
-  .prices {
+@media (max-width: 700px) {
+  .baseCard,
+  .tiers,
+  .calcFields {
     grid-template-columns: 1fr;
+  }
+  .baseCard {
+    gap: 18px;
+    padding: 22px 20px;
   }
 }
 

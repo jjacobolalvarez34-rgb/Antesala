@@ -152,7 +152,7 @@ export function Nav() {
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <TemaToggle />
         <ModoToggle />
-        <a className={`${s.btn} ${s.solid} ${s.navCta}`} href="#cotizar" style={{ minHeight: 40, padding: '0 16px' }}>
+        <a className={`${s.btn} ${s.solid} ${s.navCta}`} href="#calculadora" style={{ minHeight: 40, padding: '0 16px' }}>
           Cotizar
         </a>
       </div>
@@ -185,7 +185,7 @@ export function QuoteForm({ whatsapp, email }: { whatsapp: string; email: string
       v('ciudad') && `Ciudad: ${v('ciudad')}`,
       `Tipo: ${v('tipo')}`,
       v('unidades') && `Unidades: ${v('unidades')}`,
-      `Paquete de interés: ${v('paquete')}`,
+      `Habitaciones: ${v('paquete')}`,
       v('mensaje') && `\n${v('mensaje')}`,
     ].filter(Boolean);
     setText(lines.join('\n'));
@@ -220,14 +220,13 @@ export function QuoteForm({ whatsapp, email }: { whatsapp: string; email: string
         <input id={`${id}-u`} name="unidades" inputMode="numeric" />
       </label>
       <label htmlFor={`${id}-p`}>
-        Paquete de interés
+        Habitaciones
         <select id={`${id}-p`} name="paquete">
           <option>Aún no sé</option>
-          <option>Solo página web</option>
-          <option>Esencial</option>
-          <option>Inmersivo</option>
-          <option>Premium</option>
-          <option>A la medida (varias sedes)</option>
+          <option>Todas estándar</option>
+          <option>Todas hiperrealistas</option>
+          <option>Unas estándar y otras hiperrealistas</option>
+          <option>Varias sedes</option>
         </select>
       </label>
       <label htmlFor={`${id}-m`} className={s.full}>

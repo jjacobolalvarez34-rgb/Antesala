@@ -1,5 +1,5 @@
 /* eslint-disable @next/next/no-img-element -- fotos estáticas livianas en public/demo */
-import type { Metadata, Route, Viewport } from 'next';
+import type { Metadata, Viewport } from 'next';
 import Link from 'next/link';
 
 import { AntesalaLogo } from '@/components/brand/AntesalaLogo';
@@ -7,6 +7,8 @@ import { PlanSvg } from '@/components/plan/PlanSvg';
 import { ElevationArt } from '@/components/producto/DemoArt';
 import { Intro, INTRO_PREPAINT } from '@/components/producto/Intro';
 import { TEMA_PREPAINT } from '@/components/producto/tema';
+import { PriceCalculator } from '@/components/producto/PriceCalculator';
+import { cop, PRICING } from '@/lib/pricing';
 import { Nav, QuoteForm, RecorridoConAviso, ReplayIntro } from '@/components/producto/Interactivos';
 import s from '@/components/producto/landing.module.css';
 import type { RecorridoData } from '@/components/producto/Recorrido';
@@ -47,47 +49,35 @@ function MamutMark({ className }: { className?: string }) {
   );
 }
 
-/**
- * Paquetes (definidos con Jacobo, 2026-11-12, D-069). Cada uno con su ejemplo:
- * Esencial = la lista de Niebla Alta (sin 3D), Inmersivo = Niebla Alta en 3D,
- * Premium = la producción visual de esta misma página. Las cadenas, a la medida.
- */
-const PRICES: {
-  name: string;
-  for: string;
-  items: string[];
-  impl: string;
-  month: string;
-  star?: boolean;
-  example: { label: string; href: string };
-}[] = [
+/** Modelo por piezas (D-103, 2026-12-02): una base y cada tipo de habitación al nivel que se elija. */
+const BASE_ITEMS = [
+  'Su página con la identidad de su hotel',
+  'Ficha de cada habitación con plano, metros y precio',
+  'Botón de reserva directa: su motor de reservas o WhatsApp',
+  'Analítica: visitas, habitaciones más vistas y clics en Reservar',
+  'Español e inglés',
+  'La mensualidad cubre hosting, analítica y cambios de precios o fotos',
+];
+const ROOM_TIERS = [
   {
-    name: 'Esencial',
-    for: 'Que el huésped vea cada espacio antes de reservar.',
-    items: ['Fotos de cada espacio', 'Recorrido 360° por espacio', 'Botón de reserva o WhatsApp', 'Sin 3D: liviano en cualquier celular'],
-    // precios del 22 de noviembre (Jacobo, publicados el 28): un espacio es cada habitación y cada área común
-    impl: '$1 M + $100 mil por espacio',
-    month: '$150 mil',
-    example: { label: 'Ver ejemplo', href: `/h/${ANTESALA.demoSlug}/lista?nivel=esencial&calidad=lista` },
+    name: 'Estándar',
+    price: PRICING.standard,
+    items: ['Maqueta 3D sencilla de la habitación', 'Plano con los metros de cada espacio', 'Fotos reales'],
+    ideal: 'habitaciones que ya existen y se ven bien en foto.',
   },
   {
-    name: 'Inmersivo',
-    for: 'El hotel en 3D, como la demo de Niebla Alta.',
-    items: ['Edificio 3D con su barrio', 'Pisos y habitaciones que se tocan', 'Planos y maqueta amoblada', 'Todo lo de Esencial'],
-    impl: 'Desde $6,5 M',
-    month: '$300 mil',
-    star: true,
-    example: { label: 'Ver ejemplo', href: `/h/${ANTESALA.demoSlug}/explorar?nivel=inmersivo` },
-  },
-  {
-    name: 'Premium',
-    for: 'Inmersivo con producción hiperrealista.',
-    items: ['3D hiperrealista: edificio, pisos y habitaciones', 'Fotos profesionales de cada espacio', 'Portada con puntos tocables', 'Todo lo de Inmersivo'],
-    impl: 'A la medida',
-    month: 'Según el proyecto',
-    example: { label: 'Ver ejemplo', href: `/h/${ANTESALA.demoSlug}?nivel=premium` },
+    name: 'Hiperrealista',
+    price: PRICING.hyper,
+    items: ['Modelo 3D detallado de la habitación, recorrible', '4 imágenes fotorrealistas', 'Plano con los metros de cada espacio'],
+    ideal: 'suites, habitaciones nuevas y hoteles en construcción o preventa.',
   },
 ];
+const EXTRAS = [
+  ['El edificio o el terreno en 3D', `desde ${cop(PRICING.building)}`],
+  ['360° de un espacio, con captura en sitio', `${cop(PRICING.pano)} por espacio`],
+  ['Imagen fotorrealista adicional', cop(PRICING.extraImage)],
+];
+const FOUNDER_MSG = 'Hola, quiero ser hotel fundador de Antesala. Mi hotel es: ';
 
 const FAQ = [
   {
@@ -104,13 +94,13 @@ const FAQ = [
   },
   {
     q: '¿Quién toma las fotos?',
-    a: 'Podemos usar su material si tiene la calidad. Si no, la captura de fotos, 360° y dron se cotiza como adicional.',
+    a: 'Podemos usar su material si tiene la calidad. El 360° con captura en sitio está en los extras ($100.000 por espacio); la fotografía profesional y el dron se cotizan aparte.',
   },
   {
     q: '¿Qué pasa si cancelo?',
     a: 'Las condiciones de permanencia y salida quedan escritas en cada propuesta. Las fotos y planos que usted entregó siguen siendo suyos.',
   },
-  { q: '¿Puedo actualizar las fotos?', a: 'Sí. Los cambios de contenido están dentro del mantenimiento; las áreas o unidades nuevas se cotizan.' },
+  { q: '¿Puedo actualizar las fotos?', a: 'Sí. Los cambios de precios o fotos están dentro de la mensualidad; un tipo de habitación nuevo se suma a precio de lista.' },
   { q: '¿Sirve para glampings y constructoras?', a: 'Sí. En un glamping se muestra el mapa del terreno y cada domo o cabaña; en una constructora, la torre con sus apartamentos disponibles y vendidos.' },
   {
     q: '¿Mide las reservas?',
@@ -317,7 +307,7 @@ export default async function Home() {
                     <li>Armamos su recorrido 3D.</li>
                     <li>Lo revisa y sale publicado.</li>
                   </ol>
-                  <a className={s.btn} href="#cotizar">
+                  <a className={s.btn} href="#calculadora">
                     Cotizar <span className={s.arr}>→</span>
                   </a>
                 </div>
@@ -423,73 +413,105 @@ export default async function Home() {
           </div>
         </section>
 
-        {/* 6 · Precios */}
+        {/* 6 · Precios: modelo por piezas (D-103) */}
         <section className={`${s.blk} ${s.alt}`} id="precios">
           <div className={s.wrap}>
             <div className={`${s.secHead} ${s.reveal}`}>
               <div className={s.kicker}>Precios</div>
-              <h2>Una implementación y una mensualidad.</h2>
-              <p className={s.lead}>Valores de referencia en pesos colombianos. Cada propuesta los confirma, con o sin IVA.</p>
+              <h2>Pague solo lo que su hotel necesita.</h2>
+              <p className={s.lead}>Una base para su página, y cada tipo de habitación al nivel que usted elija.</p>
             </div>
-            <div className={`${s.prices} ${s.reveal}`}>
-              {PRICES.map((p) => (
-                <div key={p.name} className={`${s.pcard} ${p.star ? s.star : ''}`}>
-                  {p.star ? <span className={s.starTag}>Recomendado para empezar</span> : null}
-                  <h3>{p.name}</h3>
-                  <p className={s.for}>{p.for}</p>
-                  <ul>
-                    {p.items.map((i) => (
-                      <li key={i}>{i}</li>
-                    ))}
-                  </ul>
-                  <div className={s.amt}>
-                    <div>
-                      Implementación<b>{p.impl}</b>
-                    </div>
-                    <div>
-                      Mensualidad<b>{p.month}</b>
-                    </div>
+
+            <div className={`${s.pzStep} ${s.reveal}`}>
+              <div className={s.stepHead}>
+                <span className={s.stepN}>Paso 1</span>
+                <h3>La base</h3>
+                <span className={s.stepTag}>Siempre incluida</span>
+              </div>
+              <div className={s.baseCard}>
+                <ul>
+                  {BASE_ITEMS.map((i) => (
+                    <li key={i}>{i}</li>
+                  ))}
+                </ul>
+                <div className={s.amt}>
+                  <div>
+                    Una vez<b>{cop(PRICING.base)}</b>
                   </div>
-                  {p.example.href.startsWith('#') ? (
-                    <a className={s.ex} href={p.example.href}>
-                      {p.example.label} <span className={s.arr}>→</span>
-                    </a>
-                  ) : (
-                    <Link className={s.ex} href={p.example.href as Route} target="_blank" rel="noopener">
-                      {p.example.label} <span className={s.arr}>→</span>
-                    </Link>
-                  )}
+                  <div>
+                    Al mes<b>{cop(PRICING.monthly)}</b>
+                  </div>
                 </div>
-              ))}
-            </div>
-            <p className={`${s.medida} ${s.reveal}`}>
-              <b>Piloto fundador:</b> los 3 primeros hoteles tienen un súper descuento de fundador en el plan que elijan, a cambio de mostrarlos como caso y compartir sus
-              números de reservas. <b>Paquete mixto</b> (por ejemplo, unas habitaciones en 3D y otras solo con fotos): sujeto a determinar el valor de cada cosa. ¿Varias sedes o una cadena? Lo armamos a la medida.{' '}
-              <a href="#cotizar">
-                Hablemos <span className={s.arr}>→</span>
-              </a>
-            </p>
-            <div className={`${s.pextra} ${s.reveal}`}>
-              <div>
-                <h4>La mensualidad incluye</h4>
-                <p>Alojamiento, CDN y transferencia dentro del límite del plan, mantenimiento, copias de seguridad, soporte, panel y analítica básica.</p>
-              </div>
-              <div>
-                <h4>Se cotizan aparte</h4>
-                <p>
-                  La página web sola, fotografía o 360° extra, dron, modelado de áreas nuevas, nuevas unidades o sedes, traducción, integración
-                  con motor de reservas o PMS, desplazamientos fuera de Bogotá.
-                </p>
-                {/* servicio de Jacobo, se mostrará con su portafolio (2026-11-28) */}
-                <p>
-                  <b>Próximamente:</b> análisis estadístico de sus reservas, ocupación y visitas al recorrido.
-                </p>
-              </div>
-              <div>
-                <h4>Forma de pago</h4>
-                <p>50 % al aprobar la propuesta y 50 % al publicar.</p>
               </div>
             </div>
+
+            <div className={`${s.pzStep} ${s.reveal}`}>
+              <div className={s.stepHead}>
+                <span className={s.stepN}>Paso 2</span>
+                <h3>Sus habitaciones, por tipo</h3>
+              </div>
+              <p className={s.stepNote}>Se cobra por tipo de habitación, no por habitación. Si tiene 20 habitaciones iguales, es un solo tipo.</p>
+              <div className={s.tiers}>
+                {ROOM_TIERS.map((t) => (
+                  <div key={t.name} className={s.pcard}>
+                    <h3>{t.name}</h3>
+                    <p className={s.tierPrice}>
+                      {cop(t.price)} <span>por tipo</span>
+                    </p>
+                    <ul>
+                      {t.items.map((i) => (
+                        <li key={i}>{i}</li>
+                      ))}
+                    </ul>
+                    <p className={s.for}>Ideal para: {t.ideal}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className={`${s.pzStep} ${s.reveal}`}>
+              <div className={s.stepHead}>
+                <span className={s.stepN}>Paso 3</span>
+                <h3>Extras</h3>
+                <span className={s.stepTag}>Opcionales</span>
+              </div>
+              <dl className={s.extras}>
+                {EXTRAS.map(([k, v]) => (
+                  <div key={k}>
+                    <dt>{k}</dt>
+                    <dd>{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+
+            <div className={`${s.calcRow} ${s.reveal}`}>
+              <div className={s.founder}>
+                <span className={s.starTag}>Piloto fundador</span>
+                <h3>Buscamos los primeros 3 hoteles.</h3>
+                <ul>
+                  <li>{cop(PRICING.base)} fijo: la base + hasta 4 tipos de habitación estándar</li>
+                  <li>3 meses sin mensualidad</li>
+                  <li>A cambio, lo mostramos como caso y compartimos los resultados</li>
+                  <li>Lo hiperrealista y los extras se suman a precio de lista</li>
+                </ul>
+                <a
+                  className={`${s.btn} ${s.solid}`}
+                  href={`https://wa.me/${ANTESALA.whatsapp}?text=${encodeURIComponent(FOUNDER_MSG)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Quiero ser fundador <span className={s.arr}>→</span>
+                </a>
+              </div>
+              <PriceCalculator whatsapp={ANTESALA.whatsapp} />
+            </div>
+
+            <ul className={`${s.conditions} ${s.reveal}`}>
+              <li>Pago 50 % al aprobar la propuesta y 50 % al entregar.</li>
+              <li>El plazo de entrega depende del número de tipos de habitación y se acuerda en la propuesta.</li>
+              <li>Valores en pesos colombianos.</li>
+            </ul>
           </div>
         </section>
 
@@ -586,7 +608,7 @@ export default async function Home() {
               <a href="#recorrido">Recorrido</a>
               <a href="#precios">Precios</a>
               <a href="#demos">Demos</a>
-              <a href="#cotizar">Cotizar</a>
+              <a href="#calculadora">Cotizar</a>
               <a href="#mamut">{ANTESALA.brandOwner}</a>
               <ReplayIntro />
             </nav>
