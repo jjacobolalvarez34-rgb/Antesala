@@ -108,14 +108,19 @@ Cada hotel es una carpeta de contenido. Un hotel nuevo no requiere código nuevo
 
 ## 5. Decisiones comerciales
 
-**Paquetes** (publicados el 2026-11-28; los acordó Jacobo el 22 de noviembre en la conversación de estrategia; valores en COP):
+**Precios por piezas** (D-103, publicados el 2026-12-02; reemplazan los paquetes Esencial, Inmersivo y Premium; valores en COP):
 
-| Paquete | Incluye | Implementación | Mensualidad |
-|---|---|---|---|
-| **Esencial** | Fotos y 360° de cada espacio, botón de reserva o WhatsApp. Sin 3D. | $1 M + $100 mil por espacio (cada habitación y cada área común) | $150 mil |
-| **Inmersivo** (recomendado para empezar) | Edificio 3D con su barrio, pisos y habitaciones que se tocan, planos y maqueta amoblada, modo guiado y libre. Todo Esencial. | Desde $6,5 M | $300 mil |
-| **Premium** | Producción hiperrealista. Todo Inmersivo. | A la medida | Según el proyecto |
-| **Piloto fundador** (2 o 3 cupos) | Inmersivo a cambio de mostrarlo como caso y compartir sus números de reservas. | (no se publica la cifra) | La web dice "súper descuento de fundador en el plan que elijan", sin cifra (Jacobo, 2026-12-02); internamente, $1 M fijo. La web ya no anuncia los 3 meses sin mensualidad (Jacobo, 2026-11-30: no le parece buena idea); se conversa con cada piloto |
+| Pieza | Incluye | Precio |
+|---|---|---|
+| **Base** (siempre) | Página con la identidad del hotel, ficha de cada habitación (plano, metros, precio), reserva directa (motor o WhatsApp), analítica, español e inglés | $1.000.000 una vez + $150.000 al mes |
+| **Tipo de habitación estándar** | Maqueta 3D sencilla, plano con metros, fotos reales | $300.000 por tipo |
+| **Tipo de habitación hiperrealista** | Modelo 3D detallado recorrible, 4 imágenes fotorrealistas, plano con metros | $1.200.000 por tipo |
+| Extra: edificio o terreno en 3D | | desde $2.000.000 |
+| Extra: 360° con captura en sitio | | $100.000 por espacio |
+| Extra: imagen fotorrealista adicional | | $250.000 |
+| **Piloto fundador** (3 cupos) | La base + hasta 4 tipos estándar, 3 meses sin mensualidad, a cambio de mostrarlo como caso; lo hiperrealista y los extras a precio de lista | $1.000.000 fijo |
+
+Se cobra por tipo de habitación, no por habitación. La página tiene una calculadora (pago inicial y mensualidad; "Cotizar" lleva a ella). Pago 50 % al aprobar y 50 % al entregar.
 
 - **Pendiente:** el tope de alcance del "desde $6,5 M" (cuántas unidades tipo y pisos).
 - **Próximamente** (en la página): análisis estadístico de reservas, ocupación y visitas, como servicio aparte de Jacobo, cuando arme su portafolio.
