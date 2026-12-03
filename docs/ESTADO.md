@@ -118,7 +118,7 @@ Cada hotel es una carpeta de contenido. Un hotel nuevo no requiere código nuevo
 | Extra: edificio o terreno en 3D | | desde $2.000.000 |
 | Extra: 360° con captura en sitio | | $100.000 por espacio |
 | Extra: imagen fotorrealista adicional | | $250.000 |
-| **Piloto fundador** (3 cupos) | La base + hasta 4 tipos estándar, 3 meses sin mensualidad, a cambio de mostrarlo como caso; lo hiperrealista y los extras a precio de lista | $1.000.000 fijo |
+| **Piloto fundador** (3 cupos) | La web dice "súper descuento de fundador en lo que elija", sin cifra ni meses sin mensualidad (Jacobo, 2026-12-02, como se había acordado); se conversa con cada uno | (no se publica) |
 
 Se cobra por tipo de habitación, no por habitación. La página tiene una calculadora (pago inicial y mensualidad; "Cotizar" lleva a ella). Pago 50 % al aprobar y 50 % al entregar.
 

@@ -490,10 +490,8 @@ export default async function Home() {
                 <span className={s.starTag}>Piloto fundador</span>
                 <h3>Buscamos los primeros 3 hoteles.</h3>
                 <ul>
-                  <li>{cop(PRICING.base)} fijo: la base + hasta 4 tipos de habitación estándar</li>
-                  <li>3 meses sin mensualidad</li>
+                  <li>Un súper descuento de fundador en lo que elija</li>
                   <li>A cambio, lo mostramos como caso y compartimos los resultados</li>
-                  <li>Lo hiperrealista y los extras se suman a precio de lista</li>
                 </ul>
                 <a
                   className={`${s.btn} ${s.solid}`}
