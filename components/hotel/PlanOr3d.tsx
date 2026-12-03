@@ -40,7 +40,8 @@ export function PlanOr3d({
   terrain?: boolean;
 }) {
   const tr = useT();
-  const [show3d, setShow3dRaw] = useState(false);
+  // en un glamping la maqueta va primero: el 3D de cada alojamiento es lo que se vende (Jacobo, 2026-12-02)
+  const [show3dRaw, setShow3dRaw] = useState(terrain);
   const [ready, setReady] = useState(false);
   const [hot, setHot] = useState<string | null>(null);
   const router = useRouter();
@@ -76,6 +77,7 @@ export function PlanOr3d({
   const can = useTour((s) => s.quality !== null && s.quality !== 'lista' && s.consent !== 'declined');
   // sin muros rectos solo hay maqueta si es un domo (cúpula geodésica, D-101); si no, solo el plano
   const ok = can && (room.plan.walls.length > 0 || !!room.dome);
+  const show3d = show3dRaw && ok;
   return (
     <>
       {ok ? (

@@ -50,7 +50,8 @@ export function TourButton({
 }) {
   const routes = useRoutes();
   const [open, setOpen] = useState(false);
-  if (guided && !libre) {
+  // sin modo libre, o en un glamping (el guiado es el predeterminado; Jacobo, 2026-12-02): directo al guiado
+  if (guided && (!libre || terrain)) {
     return (
       <Link href={routes.guiada(slug)} className={className}>
         {children}

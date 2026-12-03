@@ -1478,6 +1478,8 @@ function UnitPanel({ data, unit, offer, onClose }: { data: GuidedData; unit: Gui
       {plan ? (
         // la planta, o la maqueta 3D de la unidad sola (el domo, con su cúpula) sin salir del guiado
         <PlanOr3d
+          terrain={data.terrain}
+          building={false}
           room={{
             plan: plan.geometry,
             spaces: plan.spaces.map((s) => ({ id: s.id, name: s.name, type: s.type })),
