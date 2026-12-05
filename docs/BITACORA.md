@@ -25,11 +25,12 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 
 ---
 
-## 2026-12-05 · Frailejón: la maqueta en cada espacio y fotos nuevas
+## 2026-12-05 · Frailejón: la maqueta en cada espacio y los domos en Blender
 
 **Qué se hizo:** fuera "Ver en modo libre" de la hoja del guiado; la página de cada espacio abre con la maqueta 3D (ese espacio encendido; el plano queda en el interruptor); el botón de la alternativa ocupada ya no dice "Ver la Domo…". Se generaron en Canva 4 fotos (baño del domo, domo de noche, jacuzzi en la terraza, vista al embalse).
 **No hecho:** las demás fotos y los 360°: Canva gratis se agotó en 4 imágenes, Higgsfield tiene 0,25 créditos y el MCP pide volver a iniciar sesión. Canva tampoco deja exportar desde aquí: las 4 fotos hay que bajarlas a mano.
-**Siguiente:** guardar las 4 fotos y correr `gen_frailejon.py`; decidir créditos (Higgsfield) o Blender para el resto y los 360°.
+**Después:** las fotos de Canva no se pueden recuperar (el Canva conectado a Claude es otra cuenta) y no hay plata para créditos: todo en Blender. `amoblar.py` arma ahora la cúpula geodésica con las medidas del visor y el paisaje real (HDRI CC0 de montaña y represa, `qwantani_mid_morning` en 8K, en `D:/Herramientas/assets-polyhaven/hdri`). La prueba del 360° del altillo salió bien. `gen_frailejon.py` conserva los renders. Se agregó el pendiente de los textos del recorrido de la portada (que sirvan para cualquier lugar). Jacobo pidió pausa.
+**Siguiente:** tabiques del baño de los domos y el render de noche (comando en TAREAS, "Frailejón incompleto").
 
 ---
 
