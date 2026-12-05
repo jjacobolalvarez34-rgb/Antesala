@@ -425,13 +425,16 @@ Bloque A, lo que se ve en una reunión:
 - [x] (2026-12-02) **Lista de alojamientos (computador):** el tipo se corta ("Domo dúpl…"); segunda línea o lista más ancha
 - [x] (2026-12-02) **WhatsApp de reserva de las demos** → 573222736749 (antes 573204871882)
 
+### Página de Antesala: textos para cualquier lugar (Jacobo, 2026-12-05, anotado sin hacer)
+- [ ] Los textos que van saliendo al bajar por el recorrido de la portada (`components/producto/Recorrido.tsx`) todavía hablan de "su edificio", "su unidad", pisos: aunque la maqueta sea un edificio, el texto tiene que dejar entender que sirve para cualquier tipo de lugar (hotel, glamping, salón, proyecto en venta). Ya se cambió el título a "Su lugar, antes de llegar"; falta lo demás del recorrido
+
 ### Frailejón incompleto (Jacobo, 2026-12-05, urgente)
 - [x] Quitar "Ver en modo libre" de la hoja de la vista guiada (sobraba)
 - [x] La maqueta 3D en la página de cada espacio, abierta de entrada y con ese espacio encendido (antes solo había plano)
 - [x] El botón de la alternativa ocupada decía "Ver la Domo Sietecueros": ahora "Ver Domo Sietecueros, libre" y en celular "Ver otra opción"
-- [ ] Bajar de Canva (Subidas de Jacobo, 2496×1664) las 4 fotos generadas y guardarlas como `content/hotels/frailejon/media/fotos/<nombre>.jpg`: `domo-bano`, `domo-exterior-noche`, `domo-jacuzzi-terraza`, `vista-embalse`; luego `python pipeline/gen_frailejon.py content/hotels/frailejon`
-- [ ] Fotos que faltan (sin créditos: Canva gratis dio 4 y Higgsfield tiene 0,25): carpa por dentro, sala de la cabaña, fogata, restaurante, mirador; y fotos propias para altillo y sala del domo (hoy comparten `domo-interior`), baño y terraza de la carpa, y alcobas, cocina, baño y porche de la cabaña
-- [ ] 360° de todos los espacios de Frailejón: ninguno tiene. Opciones: créditos en Higgsfield (o un plan) para generarlos, o adaptar `pipeline/realista` a los domos y renderizar de noche en Blender (CPU, horas)
+- [x] ~~Fotos de Canva~~: el Canva conectado a Claude es otra cuenta y no deja exportar; se descarta (no hay plata para créditos: todo en Blender)
+- [ ] **Fotos y 360° de todos los espacios de Frailejón en Blender** (Jacobo: "con la mejor calidad posible", sin GPU): `amoblar.py` ya arma la cúpula geodésica (lona translúcida, estructura de madera, ventanal redondo al deck, las medidas del visor) y el paisaje real alrededor (HDRI CC0 `qwantani_mid_morning` de Poly Haven, montaña y represa, con el suelo como atrapa-sombras). Render de noche en CPU; a la web van el 360° de 2048 × 1024 y fotos de 1600 (optimizado para celular); el maestro se guarda aparte
+- [ ] Después de Blender, `gen_frailejon.py` ya conserva los renders (no los borra)
 
 ### Hecho el 2026-12-05: Antesala, "la visita antes de llegar" (D-106)
 Cambio de posicionamiento: deja de ser solo para hoteles. Es cambio de textos y de una sección, no de diseño.

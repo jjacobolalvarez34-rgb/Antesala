@@ -368,6 +368,24 @@ def aerial_map(units, pois):
     return '\n'.join(out)
 
 
+def renders(uid, sid, sname):
+    """lo que dejó Blender para el espacio (pipeline/realista/lote_fotos.py): el 360° y las dos fotos
+    salen de la misma maqueta, así que van primero; volver a correr este generador no los borra"""
+    d = f'media/fotos/{uid}'
+    out = []
+    pano = f'{d}/{sid}-360.jpg'
+    if os.path.exists(f'{ROOT}/{pano}'):
+        yaw = YAWS.get(f'{uid}:{sid}', 0)
+        out.append({'id': f'pano-{uid}-{sid}', 'kind': 'pano360', 'src': pano, 'alt': f'{sname} en 360° (imagen ilustrativa)',
+                    'fidelity': 'ilustrativa', 'width': 2048, 'height': 1024, 'yaw': yaw})
+    for k, label in (('amplia', 'vista general'), ('detalle', 'detalle')):
+        src = f'{d}/{sid}-{k}.jpg'
+        if os.path.exists(f'{ROOT}/{src}'):
+            out.append({'id': f'foto-{uid}-{sid}-{k}', 'kind': 'photo', 'src': src, 'alt': f'{sname}: {label} (imagen ilustrativa)',
+                        'fidelity': 'ilustrativa', 'width': 1600, 'height': 1000})
+    return out
+
+
 def photo(name):
     os.makedirs(f'{ROOT}/media/fotos', exist_ok=True)
     jpg = f'media/fotos/{name}.jpg'
@@ -440,7 +458,17 @@ def img_size(src):
     return (AER_W, AER_H)
 
 
+YAWS = {}
+
+
 def main():
+    hp = f'{ROOT}/hotel.json'
+    if os.path.exists(hp):
+        for u in json.load(open(hp, encoding='utf-8')).get('units', []):
+            for sp in u.get('spaces', []):
+                for m in sp.get('media', []):
+                    if m.get('kind') == 'pano360' and 'yaw' in m:
+                        YAWS[f"{u['id']}:{sp['id']}"] = m['yaw']
     os.makedirs(f'{ROOT}/plans', exist_ok=True)
     units = []
     terreno_spaces = []
@@ -467,7 +495,7 @@ def main():
             'featured': uid == 'sietecueros',
             'spaces': [
                 {'id': sid, 'name': sname, 'type': stype, 'areaM2': area(poly[sid]), 'description': desc, 'features': feats,
-                 'media': [photo(n) for n in photos.get(sid, [])]}
+                 'media': renders(uid, sid, sname) + [photo(n) for n in photos.get(sid, [])]}
                 for sid, sname, stype, desc, feats in spaces
             ],
         }

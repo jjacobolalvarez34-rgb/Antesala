@@ -779,6 +779,84 @@ if PLANTA:
             o.scale.z *= k
 log('muebles', count)
 
+# ---------------------------------------------------------------- domo de glamping (D-101)
+# Un plano sin muros es un domo: la cúpula geodésica se arma aquí con las mismas medidas del visor
+# (components/scene/dome.ts): el círculo de los espacios de adentro, icosaedro de 2 subdivisiones,
+# la mitad de arriba, y el ventanal redondo a 36° de altura mirando al deck. Lo de afuera tiene
+# que ser lo de adentro (regla 9).
+DOMO = None
+if not WALLS:
+    import bmesh
+    pts = [p_ for sid, poly in SPACES if not any(k in sid for k in ('terraza', 'balcon', 'deck', 'porche')) for p_ in poly]
+    if pts:
+        xs_d, ys_d = [p_[0] for p_ in pts], [p_[1] for p_ in pts]
+        dcx, dcy = (min(xs_d) + max(xs_d)) / 2, (min(ys_d) + max(ys_d)) / 2
+        dr = max(max(xs_d) - min(xs_d), max(ys_d) - min(ys_d)) / 2
+        DOMO = (dcx, dcy, dr)
+        me = bpy.data.meshes.new('domo')
+        bm = bmesh.new()
+        bmesh.ops.create_icosphere(bm, subdivisions=2, radius=dr)
+        # solo la mitad de arriba (las caras con el centro bajo el piso se van)
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.calc_center_median().z < -0.02 * dr], context='FACES')
+        for v in bm.verts:
+            v.co.z = max(0.0, v.co.z)
+        bm.to_mesh(me)
+        bm.free()
+        lona_m = bpy.data.materials.new('domo-lona')
+        lona_m.use_nodes = True
+        ln_, ll_ = lona_m.node_tree.nodes, lona_m.node_tree.links
+        pb = ln_['Principled BSDF']
+        pb.inputs['Base Color'].default_value = (*srgb('#f1ece2'), 1)
+        pb.inputs['Roughness'].default_value = 0.75
+        tl = ln_.new('ShaderNodeBsdfTranslucent')
+        tl.inputs['Color'].default_value = (*srgb('#fff4e0'), 1)
+        mx = ln_.new('ShaderNodeMixShader')
+        mx.inputs['Fac'].default_value = 0.35  # lona de PVC: deja pasar algo de luz, como de día en un domo real
+        ll_.new(pb.outputs[0], mx.inputs[1])
+        ll_.new(tl.outputs[0], mx.inputs[2])
+        ll_.new(mx.outputs[0], ln_['Material Output'].inputs['Surface'])
+        lona = bpy.data.objects.new('domo-lona', me)
+        lona.location = (dcx, dcy, 0)
+        lona.data.materials.append(lona_m)
+        sc0 = bpy.context.scene
+        sc0.collection.objects.link(lona)
+        sol_ = lona.modifiers.new('grosor', 'SOLIDIFY')
+        sol_.thickness = 0.012
+        # el ventanal: hueco redondo en la lona, vidrio y aro de madera
+        a_w = math.radians(36)
+        wr = dr * 0.42
+        wpos = Vector((dcx, dcy - dr * math.cos(a_w), dr * math.sin(a_w)))
+        wn_dir = Vector((0, -math.cos(a_w), math.sin(a_w)))
+        rot_w = wn_dir.to_track_quat('Z', 'Y').to_euler()
+        bpy.ops.mesh.primitive_cylinder_add(radius=wr, depth=0.8, vertices=48, location=wpos, rotation=rot_w)
+        hueco = bpy.context.active_object
+        bo = lona.modifiers.new('hueco', 'BOOLEAN')
+        bo.operation = 'DIFFERENCE'
+        bo.object = hueco
+        hueco.hide_render = True
+        hueco.hide_viewport = True
+        bpy.ops.mesh.primitive_circle_add(radius=wr, vertices=48, fill_type='NGON', location=wpos, rotation=rot_w)
+        vidrio_d = bpy.context.active_object
+        vidrio_d.data.materials.append(M['vidrio'])
+        bpy.ops.mesh.primitive_torus_add(major_radius=wr, minor_radius=0.045, major_segments=48, minor_segments=8, location=wpos, rotation=rot_w)
+        aro = bpy.context.active_object
+        aro.data.materials.append(M['roble'])
+        # la estructura: las aristas del icosaedro en madera
+        est = bpy.data.objects.new('domo-estructura', me.copy())
+        est.location = lona.location
+        sc0.collection.objects.link(est)
+        wf = est.modifiers.new('estructura', 'WIREFRAME')
+        wf.thickness = 0.05
+        wf.use_replace = True
+        est.data.materials.append(M['roble'])
+        bo2 = est.modifiers.new('hueco', 'BOOLEAN')
+        bo2.operation = 'DIFFERENCE'
+        bo2.object = hueco
+        for o_ in (lona, est, aro):
+            o_['tipo'] = 'domo'
+        vidrio_d['tipo'] = 'domo'
+        log('domo', round(dr, 2), 'm de radio')
+
 # ---------------------------------------------------------------- luz, cámara, render de muestra
 sc = bpy.context.scene
 meshes = [o for o in sc.objects if o.type == 'MESH']
@@ -794,11 +872,15 @@ size = max(maxs.x - mins.x, maxs.y - mins.y)
 bpy.ops.mesh.primitive_plane_add(size=size * 6, location=(center.x, center.y, -0.02))
 suelo = bpy.context.active_object
 suelo.data.materials.append(plain('suelo', '#d9d4cb', 0.9))
+PAISAJE = os.environ.get('PAISAJE')
+if PAISAJE:
+    # glamping: alrededor se ve el paisaje del HDRI (Poly Haven, CC0); el suelo solo atrapa la sombra
+    suelo.is_shadow_catcher = True
 suelo['tipo'] = 'suelo'
 
 # ---- luz de arquitecto: cielo real (HDRI de Poly Haven) que se ve por las ventanas, un sol de
 # borde nítido que entra por la ventana principal y lámparas cálidas encendidas (ver bulb()).
-CIELO = f'{A}/hdri/kloofendal_48d_partly_cloudy_puresky_4k.hdr'
+CIELO = os.environ.get('CIELO') or f'{A}/hdri/kloofendal_48d_partly_cloudy_puresky_4k.hdr'
 if not os.path.exists(CIELO):
     log('sin el cielo de Poly Haven (bajar_polyhaven.py): se usa el del visor')
     CIELO = HDRI
@@ -1024,6 +1106,10 @@ if FOTOS:
                     w, h = float(r.get('width')) * 0.01, float(r.get('height')) * 0.01
                     win_rects.append((x + w / 2 - PW / 2, -(y + h / 2 - PH / 2), max(w, h)))
     wall_rects = WALLS
+    if DOMO:
+        # la caja de la cúpula hace de muros para ubicar el techo (que no se crea) y las luces
+        wall_rects = [{'cx': DOMO[0], 'cy': DOMO[1], 'sx': DOMO[2] * 2, 'sy': DOMO[2] * 2}]
+        WALL_TOP = 2.4
     xs_w = [w['cx'] - w['sx'] / 2 for w in wall_rects] + [w['cx'] + w['sx'] / 2 for w in wall_rects]
     ys_w = [w['cy'] - w['sy'] / 2 for w in wall_rects] + [w['cy'] + w['sy'] / 2 for w in wall_rects]
     # techo (solo para las fotos): un plano blanco sobre los muros
@@ -1031,6 +1117,8 @@ if FOTOS:
     techo = bpy.context.active_object
     techo.scale = (max(xs_w) - min(xs_w), max(ys_w) - min(ys_w), 1)
     techo.data.materials.append(plain('techo-fotos', '#f2efe9', 0.9))
+    if DOMO:
+        techo.hide_render = True
     # luz de techo suave por espacio, solo de relleno: ahora el sol y el cielo entran por las
     # ventanas (con 30 W/m² todo quedaba parejo y plano)
     luces = []
