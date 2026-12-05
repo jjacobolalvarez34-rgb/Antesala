@@ -892,9 +892,9 @@
 .demoCards > .featuredAlt {
   flex-direction: row-reverse;
 }
-/* abajo, Cénit y "Su hotel aquí" ocupando el resto de la fila */
+/* "Su hotel aquí" a todo el ancho, debajo de las dos demos (Cénit salió de las demos, 2026-12-05) */
 .demoCards > .yours {
-  grid-column: span 2;
+  grid-column: 1 / -1;
 }
 .moreHead {
   grid-column: 1 / -1;

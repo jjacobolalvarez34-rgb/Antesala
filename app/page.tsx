@@ -4,7 +4,6 @@ import Link from 'next/link';
 
 import { AntesalaLogo } from '@/components/brand/AntesalaLogo';
 import { PlanSvg } from '@/components/plan/PlanSvg';
-import { ElevationArt } from '@/components/producto/DemoArt';
 import { Intro, INTRO_PREPAINT } from '@/components/producto/Intro';
 import { TEMA_PREPAINT } from '@/components/producto/tema';
 import { PriceCalculator } from '@/components/producto/PriceCalculator';
@@ -33,7 +32,7 @@ const frameOf = (pts?: [number, number][]) => {
 };
 
 /** la misma nota bajo las demos y en el pie (antes decían cosas distintas) */
-const DEMOS_NOTE = 'Niebla Alta, Frailejón y Cénit son ficticios. Imágenes ilustrativas.';
+const DEMOS_NOTE = 'Niebla Alta y Frailejón son ficticios. Imágenes ilustrativas.';
 
 const photo = (key: string, w: 960 | 1600 = 960) => `/demo/${key}-${w}.webp`;
 
@@ -108,13 +107,12 @@ const FAQ = [
   },
 ];
 
-const DEMO_ORDER = ['niebla', 'frailejon', 'cenit'];
+const DEMO_ORDER = ['niebla', 'frailejon'];
 
 export default async function Home() {
   const niebla = await getHotelBundle(ANTESALA.demoSlug);
   // Akuare (edificio real) no se muestra: no hay permiso del edificio (2026-11-28). La ruta sigue, sin enlazar
   const frailejon = await getHotelBundle('frailejon');
-  const cenit = await getHotelBundle('cenit');
 
   // la unidad del recorrido: la suite con balcón del piso 5 de Niebla Alta
   let recorrido: RecorridoData | null = null;
@@ -213,33 +211,6 @@ export default async function Home() {
           href: routes.hotel('frailejon'),
         }
       : null,
-    cenit
-      ? {
-          key: 'cenit',
-          // la torre de noche de la vista guiada (D-095) y, al pasar, una habitación por dentro
-          img: photo('cenit-noche'),
-          imgHover: photo('cenit-habitacion'),
-          imgAlt: 'La torre de Cénit de noche, con las ventanas encendidas, entre los edificios de Bogotá (imagen ilustrativa)',
-          art: (
-            <ElevationArt
-              id="art-cenit"
-              tower
-              name={cenit.hotel.name}
-              heightM={(cenit.hotel.site.building?.floors ?? 15) * (cenit.hotel.site.building?.floorHeightM ?? 3.2)}
-              taken="Ocupada"
-              source="TORRE DE 15 PISOS"
-              levels={sortedLevels(cenit.hotel).map((l) => ({
-                id: l.id,
-                units: cenit.hotel.units.filter((u) => u.levelId === l.id).map((u) => ({ id: u.id, sold: !!u.occupied })),
-              }))}
-            />
-          ),
-          badge: 'Hotel de lujo · Bogotá',
-          name: cenit.hotel.name,
-          text: `Una torre de ${cenit.hotel.levels.length} pisos y ${cenit.hotel.units.length} habitaciones: se elige el piso en el mismo edificio, la habitación por su vista y se entra a verla por dentro.`,
-          href: routes.hotel('cenit'),
-        }
-      : null,
   ]
     .filter((d) => d !== null)
     // los ficticios primero (del más chico al más grande) y Akuare, que es de prueba, al final
@@ -267,11 +238,6 @@ export default async function Home() {
             </div>
             <div className={`${s.demoCards} ${s.reveal}`}>
               {demos.map((d) => [
-                d.key === 'cenit' ? (
-                  <p key="mas" className={s.moreHead}>
-                    Más ejemplos
-                  </p>
-                ) : null,
                 <article key={d.key} className={`${s.dcard} ${d.key === 'niebla' || d.key === 'frailejon' ? s.featured : ''} ${d.key === 'frailejon' ? s.featuredAlt : ''}`}>
                   <div className={s.ph}>
                     {d.img ? <img src={d.img} alt={d.imgAlt} width={960} height={600} loading="lazy" /> : d.art}
