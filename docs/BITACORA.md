@@ -25,6 +25,14 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 
 ---
 
+## 2026-12-05 · Frailejón: la maqueta en cada espacio y fotos nuevas
+
+**Qué se hizo:** fuera "Ver en modo libre" de la hoja del guiado; la página de cada espacio abre con la maqueta 3D (ese espacio encendido; el plano queda en el interruptor); el botón de la alternativa ocupada ya no dice "Ver la Domo…". Se generaron en Canva 4 fotos (baño del domo, domo de noche, jacuzzi en la terraza, vista al embalse).
+**No hecho:** las demás fotos y los 360°: Canva gratis se agotó en 4 imágenes, Higgsfield tiene 0,25 créditos y el MCP pide volver a iniciar sesión. Canva tampoco deja exportar desde aquí: las 4 fotos hay que bajarlas a mano.
+**Siguiente:** guardar las 4 fotos y correr `gen_frailejon.py`; decidir créditos (Higgsfield) o Blender para el resto y los 360°.
+
+---
+
 ## 2026-12-05 · Primero la experiencia (después de la reunión con un hotel grande)
 
 **Qué se hizo:** (D-104) portada con "Elige tu habitación" de entrada y "Ver dónde queda" como opción; tarjetas con la frase de cómo se siente, precio por noche, "Ver por dentro" y "Comparar". Ficha en orden de huésped (fotos y 360°, qué incluye e ideal para, 3D, plano plegado). Comparador con fotos y "Por $X más". Lenguaje de hotel (18 textos). Las frases están en las tres demos, en español e inglés.

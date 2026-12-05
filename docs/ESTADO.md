@@ -152,6 +152,11 @@ Se cobra por tipo de habitación, no por habitación. La página tiene una calcu
 
 ## 6. Qué está en curso
 
+- **Frailejón, 2026-12-05 (Jacobo: "está incompleto"):**
+  - la página de cada espacio abre con la maqueta 3D y ese espacio señalado;
+  - fuera "Ver en modo libre" de la vista guiada;
+  - 4 fotos nuevas generadas en Canva (baño, domo de noche, jacuzzi, vista al embalse), pendientes de bajar a mano;
+  - faltan las demás fotos y **todos los 360°**: no hay créditos (Canva gratis dio 4 fotos; Higgsfield tiene 0,25).
 - **Hecho el 2026-11-26:**
   - "Recorrido 3D" pregunta modo guiado o libre, y se cambia entre los dos sin perder el lugar (D-097);
   - Niebla Alta ya tiene vista guiada;
@@ -231,6 +236,7 @@ Se cobra por tipo de habitación, no por habitación. La página tiene una calcu
 
 ## 7. Decisiones abiertas (para decidir)
 
+0. **Cómo completar las fotos y los 360° de Frailejón:** comprar créditos o un plan de generación de imágenes (Higgsfield o Canva Pro), o renderizar en Blender en el PC (gratis, pero horas de noche y hay que adaptar el pipeline a los domos).
 1. **Precio de la página web sola.** Debe quedar claramente por debajo del piloto con 3D.
 2. **Mensualidad y tope de transferencia** por paquete.
 3. **Qué es Premium exactamente y cuánto cuesta producirlo.** Hoy: el 3D realista horneado en Blender (D-074, D-076), las fotos profesionales y la portada con puntos. Producirlo cuesta unas 3 horas de máquina por hotel como Niebla Alta. Para un hotel real, ¿fotografía real, renders con IA desde su 3D o ambos? En un hotel que ya existe, las imágenes con IA pueden no coincidir con lo real. Para constructoras sobre planos sí encajan, porque no hay edificio que fotografiar. Cuántas horas de Blender por hotel define el precio.

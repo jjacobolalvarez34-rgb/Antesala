@@ -425,6 +425,14 @@ Bloque A, lo que se ve en una reunión:
 - [x] (2026-12-02) **Lista de alojamientos (computador):** el tipo se corta ("Domo dúpl…"); segunda línea o lista más ancha
 - [x] (2026-12-02) **WhatsApp de reserva de las demos** → 573222736749 (antes 573204871882)
 
+### Frailejón incompleto (Jacobo, 2026-12-05, urgente)
+- [x] Quitar "Ver en modo libre" de la hoja de la vista guiada (sobraba)
+- [x] La maqueta 3D en la página de cada espacio, abierta de entrada y con ese espacio encendido (antes solo había plano)
+- [x] El botón de la alternativa ocupada decía "Ver la Domo Sietecueros": ahora "Ver Domo Sietecueros, libre" y en celular "Ver otra opción"
+- [ ] Bajar de Canva (Subidas de Jacobo, 2496×1664) las 4 fotos generadas y guardarlas como `content/hotels/frailejon/media/fotos/<nombre>.jpg`: `domo-bano`, `domo-exterior-noche`, `domo-jacuzzi-terraza`, `vista-embalse`; luego `python pipeline/gen_frailejon.py content/hotels/frailejon`
+- [ ] Fotos que faltan (sin créditos: Canva gratis dio 4 y Higgsfield tiene 0,25): carpa por dentro, sala de la cabaña, fogata, restaurante, mirador; y fotos propias para altillo y sala del domo (hoy comparten `domo-interior`), baño y terraza de la carpa, y alcobas, cocina, baño y porche de la cabaña
+- [ ] 360° de todos los espacios de Frailejón: ninguno tiene. Opciones: créditos en Higgsfield (o un plan) para generarlos, o adaptar `pipeline/realista` a los domos y renderizar de noche en Blender (CPU, horas)
+
 ### Hecho el 2026-12-05: Antesala, "la visita antes de llegar" (D-106)
 Cambio de posicionamiento: deja de ser solo para hoteles. Es cambio de textos y de una sección, no de diseño.
 - [x] **Documentos:** en CLAUDE.md, README.md y docs/, "Plataforma de experiencias hoteleras inmersivas" → "Antesala: la visita antes de llegar". Descripción: "Una página donde los clientes de un lugar lo conocen por dentro, escogen su espacio y reservan o separan directo. Primer sector: hoteles y glampings."
