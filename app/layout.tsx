@@ -7,7 +7,7 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: { default: 'Antesala', template: '%s' },
-  description: 'Explora el hotel antes de llegar.',
+  description: 'La visita antes de llegar.',
 };
 
 export const viewport: Viewport = {

@@ -76,7 +76,8 @@ export function setNivel(n: Nivel, base: string) {
   window.dispatchEvent(new Event(EVENT));
 }
 
-const LABELS: Record<Nivel, string> = { esencial: 'Esencial', inmersivo: 'Inmersivo', premium: 'Premium' };
+// lo que ve el visitante: los nombres internos (esencial, inmersivo, premium) no se muestran (2026-12-05)
+const LABELS: Record<Nivel, string> = { esencial: 'Sin 3D', inmersivo: 'Estándar', premium: 'Hiperrealista' };
 
 /** "Ver como: Esencial · Inmersivo · Premium" en la banda de demo. */
 export function NivelSelector({ base, className }: { base: string; className?: string }) {

@@ -180,7 +180,7 @@ export function Recorrido({ data, onReserve, onPlanPick }: { data: RecorridoData
   }, []);
 
   return (
-    <section id="recorrido" aria-label="Así recorre su huésped el hotel" className={s.recorrido}>
+    <section id="recorrido" aria-label="Así recorren sus clientes su lugar" className={s.recorrido}>
       <div ref={stageRef} className={s.stage} data-step={step} data-modo={ligero ? 'ligero' : 'cine'}>
         {modo === null ? null : ligero ? (
           <PlanoLigero
@@ -295,13 +295,13 @@ export function Recorrido({ data, onReserve, onPlanPick }: { data: RecorridoData
       <div ref={stepsRef} className={s.steps} data-modo={ligero ? 'ligero' : 'cine'}>
         <div className={`${s.step} ${s.heroStep}`} data-step={0} id="hero">
           <div className={s.heroCard}>
-            <div className={`${s.kicker} ${s.heroFade}`}>Recorridos para hoteles</div>
+            <div className={`${s.kicker} ${s.heroFade}`}>La visita antes de llegar</div>
             <h1 className={s.heroFade} style={{ marginTop: 26 }}>
-              Su hotel,
+              Su lugar,
               <br />
               antes de llegar.
             </h1>
-            <p className={`${s.lead} ${s.heroFade}`}>Su huésped recorre cada espacio antes de reservar.</p>
+            <p className={`${s.lead} ${s.heroFade}`}>Sus clientes lo conocen por dentro, escogen su espacio y reservan directo con usted.</p>
             <div className={`${s.ctas} ${s.heroFade}`}>
               <a className={`${s.btn} ${s.solid}`} href="#paso-1">
                 Ver cómo funciona <span className={s.arr}>↓</span>
@@ -320,11 +320,11 @@ export function Recorrido({ data, onReserve, onPlanPick }: { data: RecorridoData
               <p className={s.lead}>{typeof st.lead === 'function' ? st.lead(data) : st.lead}</p>
               <dl>
                 <div>
-                  <dt>El huésped observa</dt>
+                  <dt>Sus clientes ven</dt>
                   <dd>{st.sees}</dd>
                 </div>
                 <div>
-                  <dt>Su hotel resuelve</dt>
+                  <dt>Usted resuelve</dt>
                   <dd>{st.solves}</dd>
                 </div>
               </dl>

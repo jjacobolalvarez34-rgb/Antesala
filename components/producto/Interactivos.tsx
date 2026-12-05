@@ -211,7 +211,8 @@ export function QuoteForm({ whatsapp, email }: { whatsapp: string; email: string
           <option>Hotel boutique</option>
           <option>Apartahotel</option>
           <option>Glamping</option>
-          <option>Constructora</option>
+          <option>Proyecto en preventa</option>
+          <option>Salón de eventos</option>
           <option>Otro</option>
         </select>
       </label>
@@ -231,7 +232,7 @@ export function QuoteForm({ whatsapp, email }: { whatsapp: string; email: string
       </label>
       <label htmlFor={`${id}-m`} className={s.full}>
         Mensaje
-        <textarea id={`${id}-m`} name="mensaje" placeholder="Lo que quiera contarnos de su hotel" />
+        <textarea id={`${id}-m`} name="mensaje" placeholder="Lo que quiera contarnos de su lugar" />
       </label>
       <div className={s.full}>
         <button className={`${s.btn} ${s.solid}`} type="submit">

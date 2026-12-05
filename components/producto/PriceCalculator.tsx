@@ -17,8 +17,8 @@ export function PriceCalculator({ whatsapp }: { whatsapp: string }) {
   const clamp = (v: string) => Math.max(0, Math.min(99, Math.round(Number(v) || 0)));
   const msg = [
     'Hola, quiero una propuesta de Antesala.',
-    `Tipos de habitación estándar: ${std}`,
-    `Tipos de habitación hiperrealistas: ${hyp}`,
+    `Tipos de espacio estándar: ${std}`,
+    `Tipos de espacio hiperrealistas: ${hyp}`,
     building ? 'Edificio o terreno en 3D: sí' : null,
     panos ? `Espacios en 360°: ${panos}` : null,
     `Estimado: ${building ? 'desde ' : ''}${cop(total)} + ${cop(PRICING.monthly)}/mes`,
@@ -45,8 +45,8 @@ export function PriceCalculator({ whatsapp }: { whatsapp: string }) {
     <div className={s.pzCalc} id="calculadora">
       <h3>Calcule su inversión</h3>
       <div className={s.calcFields}>
-        {field('Tipos de habitación estándar', std, setStd, 'std')}
-        {field('Tipos de habitación hiperrealistas', hyp, setHyp, 'hyp')}
+        {field('Tipos de espacio estándar', std, setStd, 'std')}
+        {field('Tipos de espacio hiperrealistas', hyp, setHyp, 'hyp')}
         {field('Espacios en 360°', panos, setPanos, 'pano')}
         <label htmlFor={`${id}-bld`} className={s.check}>
           <input id={`${id}-bld`} type="checkbox" checked={building} onChange={(e) => setBuilding(e.target.checked)} />

@@ -39,9 +39,9 @@ export const EN: Record<string, string> = {
   ': volver a la página de Antesala': ': back to the Antesala page',
   'Ver como': 'View as',
   'Ver la demo como': 'View the demo as',
-  Esencial: 'Essential',
-  Inmersivo: 'Immersive',
-  Premium: 'Premium',
+  'Sin 3D': 'No 3D',
+  Estándar: 'Standard',
+  Hiperrealista: 'Hyperrealistic',
 
   // encabezado y barra de reserva
   Secciones: 'Sections',

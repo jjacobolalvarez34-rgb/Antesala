@@ -18,9 +18,9 @@ import { findLevel, formatArea, formatCOP, sortedLevels, unitPrice } from '@/lib
 import { routes } from '@/lib/routes';
 
 export const metadata: Metadata = {
-  title: 'Antesala · Su hotel, antes de llegar',
+  title: 'Antesala · Su lugar, antes de llegar',
   description:
-    'Recorrido 3D del edificio, cada piso y cada habitación para hoteles boutique, apartahoteles y glampings en Colombia. El huésped elige su habitación exacta y reserva directo.',
+    'La visita antes de llegar: una página donde sus clientes conocen su lugar por dentro, escogen su espacio y reservan o separan directo. Hoteles, glampings, proyectos en preventa y salones en Colombia.',
 };
 
 export const viewport: Viewport = { themeColor: '#111B33' };
@@ -48,12 +48,12 @@ function MamutMark({ className }: { className?: string }) {
   );
 }
 
-/** Modelo por piezas (D-103, 2026-12-02): una base y cada tipo de habitación al nivel que se elija. */
+/** Modelo por piezas (D-103, 2026-12-02): una base y cada tipo de espacio al nivel que se elija. */
 const BASE_ITEMS = [
-  'Su página con la identidad de su hotel',
-  'Ficha de cada habitación con plano, metros y precio',
+  'Su página con la identidad de su lugar',
+  'Ficha de cada espacio con fotos, plano y precio',
   'Botón de reserva directa: su motor de reservas o WhatsApp',
-  'Analítica: visitas, habitaciones más vistas y clics en Reservar',
+  'Analítica: visitas, espacios más vistos y clics en Reservar',
   'Español e inglés',
   'La mensualidad cubre hosting, analítica y cambios de precios o fotos',
 ];
@@ -61,14 +61,14 @@ const ROOM_TIERS = [
   {
     name: 'Estándar',
     price: PRICING.standard,
-    items: ['Maqueta 3D sencilla de la habitación', 'Plano con los metros de cada espacio', 'Fotos reales'],
-    ideal: 'habitaciones que ya existen y se ven bien en foto.',
+    items: ['Maqueta 3D sencilla del espacio', 'Plano con los metros', 'Fotos reales'],
+    ideal: 'espacios que ya existen y se ven bien en foto.',
   },
   {
     name: 'Hiperrealista',
     price: PRICING.hyper,
-    items: ['Modelo 3D detallado de la habitación, recorrible', '4 imágenes fotorrealistas', 'Plano con los metros de cada espacio'],
-    ideal: 'suites, habitaciones nuevas y hoteles en construcción o preventa.',
+    items: ['Modelo 3D detallado del espacio, recorrible', '4 imágenes fotorrealistas', 'Plano con los metros'],
+    ideal: 'suites, espacios nuevos y proyectos en construcción o preventa.',
   },
 ];
 const EXTRAS = [
@@ -81,15 +81,15 @@ const FOUNDER_MSG = 'Hola, quiero ser hotel fundador de Antesala. Mi hotel es: '
 const FAQ = [
   {
     q: '¿Tengo que cambiar mi web?',
-    a: 'No. El recorrido vive en una dirección propia (por ejemplo, recorrido.suhotel.com) y se enlaza desde su web, su Instagram o su WhatsApp. Solo se agrega un registro en su dominio.',
+    a: 'No. La visita vive en una dirección propia (por ejemplo, visita.sulugar.com) y se enlaza desde su web, su Instagram o su WhatsApp. Solo se agrega un registro en su dominio.',
   },
   {
     q: '¿Y si no tengo página web?',
-    a: 'Se la hacemos: portada, habitaciones, servicios, ubicación, políticas y reserva por WhatsApp, con su dominio. Puede empezar solo con la página y sumar el recorrido después.',
+    a: 'Se la hacemos: portada, espacios, servicios, ubicación, políticas y reserva por WhatsApp, con su dominio. Puede empezar solo con la página y sumar la visita después.',
   },
   {
     q: '¿Funciona en celular?',
-    a: 'Sí, se diseña primero para celular. Si un teléfono no puede con el 3D, el huésped ve la misma información en lista: pisos, unidades, planos y fotos.',
+    a: 'Sí, se diseña primero para celular. Si un teléfono no puede con el 3D, sus clientes ven la misma información en lista: espacios, fotos y planos.',
   },
   {
     q: '¿Quién toma las fotos?',
@@ -99,11 +99,11 @@ const FAQ = [
     q: '¿Qué pasa si cancelo?',
     a: 'Las condiciones de permanencia y salida quedan escritas en cada propuesta. Las fotos y planos que usted entregó siguen siendo suyos.',
   },
-  { q: '¿Puedo actualizar las fotos?', a: 'Sí. Los cambios de precios o fotos están dentro de la mensualidad; un tipo de habitación nuevo se suma a precio de lista.' },
+  { q: '¿Puedo actualizar las fotos?', a: 'Sí. Los cambios de precios o fotos están dentro de la mensualidad; un tipo de espacio nuevo se suma a precio de lista.' },
   { q: '¿Sirve para glampings y constructoras?', a: 'Sí. En un glamping se muestra el mapa del terreno y cada domo o cabaña; en una constructora, la torre con sus apartamentos disponibles y vendidos.' },
   {
     q: '¿Mide las reservas?',
-    a: 'La analítica básica mide visitas, unidades más vistas y clics en reservar. Las reservas se cuentan en su motor o en su WhatsApp.',
+    a: 'La analítica básica mide visitas, espacios más vistos y clics en Reservar. Las reservas se cuentan en su motor o en su WhatsApp.',
   },
 ];
 
@@ -226,6 +226,58 @@ export default async function Home() {
 
       <main id="top">
         {recorrido ? <RecorridoConAviso data={recorrido} /> : null}
+
+        {/* Para quién (2026-12-05): la visita antes de llegar sirve a cualquier lugar que se vende o se reserva */}
+        <section className={`${s.blk} ${s.alt}`} id="para-quien">
+          <div className={s.wrap}>
+            <div className={`${s.secHead} ${s.reveal}`}>
+              <div className={s.kicker}>Para quién</div>
+              <h2>Para cualquier lugar que se conoce antes de llegar.</h2>
+            </div>
+            <div className={`${s.forWho} ${s.reveal}`}>
+              <article>
+                <h3>Hoteles y glampings</h3>
+                <p>Que el huésped escoja su habitación o su domo viéndolo, y reserve directo.</p>
+                <div className={s.forWhoActs}>
+                  <Link className={`${s.btn} ${s.solid}`} href={routes.hotel(ANTESALA.demoSlug)} target="_blank" rel="noopener">
+                    Niebla Alta <span className={s.arr}>→</span>
+                  </Link>
+                  <Link className={s.btn} href={routes.hotel('frailejon')} target="_blank" rel="noopener">
+                    Frailejón <span className={s.arr}>→</span>
+                  </Link>
+                </div>
+              </article>
+              <article>
+                <h3>Proyectos en preventa</h3>
+                <p>Que el comprador recorra el apartamento antes de que exista y separe el suyo.</p>
+                <div className={s.forWhoActs}>
+                  <a
+                    className={s.btn}
+                    href={`https://wa.me/${ANTESALA.whatsapp}?text=${encodeURIComponent('Hola, me interesa Antesala para un proyecto inmobiliario.')}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Escríbanos <span className={s.arr}>→</span>
+                  </a>
+                </div>
+              </article>
+              <article>
+                <h3>Salones y eventos</h3>
+                <p>Que quien organiza vea el salón montado antes de visitarlo.</p>
+                <div className={s.forWhoActs}>
+                  <a
+                    className={s.btn}
+                    href={`https://wa.me/${ANTESALA.whatsapp}?text=${encodeURIComponent('Hola, me interesa Antesala para un salón de eventos.')}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Escríbanos <span className={s.arr}>→</span>
+                  </a>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
         {/* "Así se entra" (Pelicula) se quitó: Jacobo no le vio razón de ser (D-073). El componente sigue en el repo. */}
 
         {/* 3 · Demos */}
@@ -260,12 +312,12 @@ export default async function Home() {
               <article className={`${s.dcard} ${s.yours}`}>
                 <div className={s.dbody} style={{ justifyContent: 'center' }}>
                   <h3>
-                    Su hotel
+                    Su lugar
                     <br />
                     aquí
                   </h3>
                   <p className={s.it} style={{ fontSize: 20, color: 'var(--luz)' }}>
-                    ¿Cómo se vería su hotel?
+                    ¿Cómo se vería su lugar?
                   </p>
                   {/* los pasos de "Cómo trabajamos", en corto: llenan la tarjeta sin inventar nada */}
                   <ol className={s.yoursSteps}>
@@ -283,18 +335,18 @@ export default async function Home() {
           </div>
         </section>
 
-        {/* 4 · Para su hotel */}
+        {/* 4 · Para su lugar */}
         <section className={`${s.blk} ${s.ivory}`} id="para-su-hotel">
           <div className={s.wrap}>
             <div className={`${s.secHead} ${s.reveal}`}>
-              <div className={s.kicker}>Para su hotel</div>
+              <div className={s.kicker}>Para su lugar</div>
               <h2>Lo que una galería no alcanza a explicar.</h2>
-              <p className={s.lead}>Para hoteles boutique, apartahoteles y glampings que venden espacios distintos entre sí.</p>
+              <p className={s.lead}>Para lugares que venden o reservan espacios distintos entre sí.</p>
             </div>
             <div className={`${s.three} ${s.reveal}`}>
               <div>
                 <span className={s.n}>i.</span>
-                <h3>Más reserva directa</h3>
+                <h3>Más reservas directas</h3>
                 <p>
                   El botón de reservar lleva a su motor o a su WhatsApp. Las plataformas cobran comisión por cada reserva; la que entra por
                   su canal no paga a nadie en el medio.
@@ -304,26 +356,26 @@ export default async function Home() {
               <div>
                 <span className={s.n}>ii.</span>
                 <h3>Categorías que se entienden</h3>
-                <p>Estudio, suite, penthouse: con plano y metros, el huésped entiende la diferencia y elige la que quiere pagar.</p>
+                <p>Estudio o suite, domo o cabaña, apartamento tipo A o B: viéndolos, sus clientes entienden la diferencia y eligen lo que quieren pagar.</p>
               </div>
               <div>
                 <span className={s.n}>iii.</span>
-                <h3>La unidad exacta</h3>
+                <h3>El espacio exacto</h3>
                 <p>El piso alto, la vista, la esquina. Lo que antes se pedía por chat ahora se elige en el recorrido, y puede tener su propio valor.</p>
               </div>
             </div>
 
             <div className={`${s.web} ${s.reveal}`} id="pagina-web">
               <div>
-                <div className={s.kicker}>¿Su hotel no tiene página web?</div>
+                <div className={s.kicker}>¿Su lugar no tiene página web?</div>
                 <h3 style={{ marginTop: 18, fontSize: 24 }}>Se la hacemos.</h3>
                 <p className={s.lead} style={{ fontSize: 21 }}>
-                  Puede empezar solo con la página y sumar el recorrido cuando quiera.
+                  Puede empezar solo con la página y sumar la visita cuando quiera.
                 </p>
               </div>
               <ul>
-                <li>Portada con su edificio</li>
-                <li>Habitaciones y precios</li>
+                <li>Portada con su lugar</li>
+                <li>Sus espacios y precios</li>
                 <li>Servicios y zonas comunes</li>
                 <li>Ubicación y políticas</li>
                 <li>Reserva directa por WhatsApp</li>
@@ -344,13 +396,13 @@ export default async function Home() {
           <div className={s.wrap}>
             <div className={`${s.secHead} ${s.reveal}`}>
               <div className={s.kicker}>Cómo trabajamos</div>
-              <h2>De su edificio a su recorrido.</h2>
+              <h2>De su lugar a su visita.</h2>
             </div>
             <ol className={`${s.flow} ${s.reveal}`}>
               {[
-                ['Diagnóstico', 'Vemos su hotel, sus unidades y su forma de vender.'],
+                ['Diagnóstico', 'Vemos su lugar, sus espacios y su forma de vender.'],
                 ['Captura', 'Fotos, 360° y planos. O trabajamos con su material.'],
-                ['Producción', 'Edificio 3D, planos interactivos y galerías por espacio.'],
+                ['Producción', 'Fotos, 360° y 3D de cada espacio, y el recorrido completo.'],
                 ['Revisión y publicación', 'Usted revisa una versión de prueba antes de salir.'],
                 ['Mantenimiento', 'Alojamiento, cambios de contenido y soporte cada mes.'],
               ].map(([t, d], i) => (
@@ -363,13 +415,13 @@ export default async function Home() {
             </ol>
             <div className={`${s.need} ${s.reveal}`}>
               <div>
-                <h3>Qué necesitamos de su hotel</h3>
+                <h3>Qué necesitamos de su lugar</h3>
                 <p className={s.lead} style={{ fontSize: 21 }}>
-                  No movemos su web ni su correo. El recorrido se suma a lo que ya tiene.
+                  No movemos su web ni su correo. La visita se suma a lo que ya tiene.
                 </p>
               </div>
               <ul>
-                <li>Planos o medidas de las unidades.</li>
+                <li>Planos o medidas de los espacios.</li>
                 <li>Acceso para la captura, o sus fotos si tienen la calidad.</li>
                 <li>Su logo y sus colores.</li>
                 <li>El enlace de su motor de reservas o su WhatsApp.</li>
@@ -384,8 +436,8 @@ export default async function Home() {
           <div className={s.wrap}>
             <div className={`${s.secHead} ${s.reveal}`}>
               <div className={s.kicker}>Precios</div>
-              <h2>Pague solo lo que su hotel necesita.</h2>
-              <p className={s.lead}>Una base para su página, y cada tipo de habitación al nivel que usted elija.</p>
+              <h2>Pague solo lo que su lugar necesita.</h2>
+              <p className={s.lead}>Una base para su página, y cada tipo de espacio al nivel que usted elija.</p>
             </div>
 
             <div className={`${s.pzStep} ${s.reveal}`}>
@@ -414,9 +466,11 @@ export default async function Home() {
             <div className={`${s.pzStep} ${s.reveal}`}>
               <div className={s.stepHead}>
                 <span className={s.stepN}>Paso 2</span>
-                <h3>Sus habitaciones, por tipo</h3>
+                <h3>Sus espacios, por tipo</h3>
               </div>
-              <p className={s.stepNote}>Se cobra por tipo de habitación, no por habitación. Si tiene 20 habitaciones iguales, es un solo tipo.</p>
+              <p className={s.stepNote}>
+                Se cobra por tipo de espacio (habitación, domo, apartamento o salón), no por cada uno. Si tiene 20 habitaciones iguales, es un solo tipo.
+              </p>
               <div className={s.tiers}>
                 {ROOM_TIERS.map((t) => (
                   <div key={t.name} className={s.pcard}>
@@ -531,8 +585,8 @@ export default async function Home() {
           <div className={`${s.wrap} ${s.quote}`}>
             <div className={s.reveal}>
               <div className={s.kicker}>Cotización</div>
-              <h2 style={{ marginTop: 22 }}>¿Cómo se vería su hotel?</h2>
-              <p className={s.lead}>Cuéntenos de su hotel y le respondemos con una propuesta.</p>
+              <h2 style={{ marginTop: 22 }}>¿Cómo se vería su lugar?</h2>
+              <p className={s.lead}>Cuéntenos de su lugar y le respondemos con una propuesta.</p>
               <div className={s.contact}>
                 <span>
                   <span className={s.tiny} style={{ display: 'block', marginBottom: 4 }}>

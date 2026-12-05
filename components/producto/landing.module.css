@@ -1190,6 +1190,42 @@
 }
 
 /* precios */
+/* Para quién (2026-12-05) */
+.forWho {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.forWho article {
+  border: 1px solid var(--line);
+  background: var(--noche);
+  border-radius: 2px;
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.forWho h3 {
+  margin: 0;
+  font-size: 20px;
+}
+.forWho p {
+  margin: 0;
+  font: italic 20px/1.4 var(--f-it);
+  color: var(--luz);
+}
+.forWhoActs {
+  margin-top: auto;
+  padding-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+@media (max-width: 900px) {
+  .forWho {
+    grid-template-columns: 1fr;
+  }
+}
 .pzStep {
   margin-top: 48px;
 }
