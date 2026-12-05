@@ -129,6 +129,8 @@
   "categories": [
     {
       "id": "domo-duplex",
+      "feeling": "Para ver el cielo desde la almohada.",
+      "idealFor": "Parejas, aniversarios y escapadas especiales.",
       "name": "Domo dúplex con jacuzzi",
       "tagline": "Dos niveles, chimenea y jacuzzi frente al embalse.",
       "highlights": [
@@ -139,6 +141,8 @@
     },
     {
       "id": "domo-doble",
+      "feeling": "Para despertar frente al embalse.",
+      "idealFor": "Parejas que buscan una escapada tranquila.",
       "name": "Domo doble",
       "tagline": "Un domo para dos, con la vista al Tominé desde la cama.",
       "highlights": [
@@ -149,6 +153,8 @@
     },
     {
       "id": "carpa",
+      "feeling": "Para dormir con el páramo alrededor.",
+      "idealFor": "Quienes quieren estar cerca de la naturaleza.",
       "name": "Carpa panorámica",
       "tagline": "Lona y ventanales: el páramo alrededor de la cama.",
       "highlights": [
@@ -159,6 +165,8 @@
     },
     {
       "id": "cabana",
+      "feeling": "Para la chimenea y la familia junta.",
+      "idealFor": "Familias y grupos de hasta cinco personas.",
       "name": "Cabaña familiar",
       "tagline": "Dos alcobas, cocina y chimenea, para ir en familia.",
       "highlights": [

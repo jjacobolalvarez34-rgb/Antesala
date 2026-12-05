@@ -164,7 +164,20 @@ const hotelSchema = z.object({
       }),
     )
     .min(1),
-  categories: z.array(z.object({ id, name: z.string(), tagline: z.string(), highlights: z.array(z.string()) })).min(1),
+  categories: z
+    .array(
+      z.object({
+        id,
+        name: z.string(),
+        tagline: z.string(),
+        highlights: z.array(z.string()),
+        /** cómo se siente, en una frase ("Para despertar con los cerros"): la entrada habla de eso, no de metros */
+        feeling: z.string().optional(),
+        /** para quién es ("Parejas y estadías largas") */
+        idealFor: z.string().optional(),
+      }),
+    )
+    .min(1),
   units: z.array(unit),
   isDemo: z.boolean(),
   demoNote: z.string().min(1).optional(),

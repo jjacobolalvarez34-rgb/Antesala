@@ -263,7 +263,9 @@
         "Cama king",
         "Tina en el baño",
         "Vestier"
-      ]
+      ],
+      "feeling": "Para ver la ciudad desde lo alto.",
+      "idealFor": "Viajes de negocios y parejas que buscan lujo."
     },
     {
       "id": "superior",
@@ -273,7 +275,9 @@
         "Cama queen",
         "Ducha de lluvia",
         "Escritorio"
-      ]
+      ],
+      "feeling": "Para descansar en silencio, en el centro de todo.",
+      "idealFor": "Viajes de trabajo y estadías cortas."
     }
   ],
   "units": [

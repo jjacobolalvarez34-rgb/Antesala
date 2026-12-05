@@ -109,6 +109,10 @@ export interface Category {
   name: string;
   tagline: string;
   highlights: string[];
+  /** cómo se siente, en una frase (la entrada habla de eso, no de metros) */
+  feeling?: string;
+  /** para quién es */
+  idealFor?: string;
 }
 
 export interface Level {

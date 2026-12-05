@@ -402,10 +402,10 @@ UNITS = [
      'Cerca del restaurante y de la fogata, para ir en familia.', False),
 ]
 CATEGORIES = [
-    {'id': 'domo-duplex', 'name': 'Domo dúplex con jacuzzi', 'tagline': 'Dos niveles, chimenea y jacuzzi frente al embalse.', 'highlights': ['Jacuzzi caliente', 'Altillo bajo la cúpula', 'Chimenea']},
-    {'id': 'domo-doble', 'name': 'Domo doble', 'tagline': 'Un domo para dos, con la vista al Tominé desde la cama.', 'highlights': ['Vista al embalse', 'Deck de madera', 'Calefactor']},
-    {'id': 'carpa', 'name': 'Carpa panorámica', 'tagline': 'Lona y ventanales: el páramo alrededor de la cama.', 'highlights': ['Ventanales a tres lados', 'Deck', 'Calefactor']},
-    {'id': 'cabana', 'name': 'Cabaña familiar', 'tagline': 'Dos alcobas, cocina y chimenea, para ir en familia.', 'highlights': ['Dos alcobas', 'Cocina completa', 'Chimenea']},
+    {'id': 'domo-duplex', 'feeling': 'Para ver el cielo desde la almohada.', 'idealFor': 'Parejas, aniversarios y escapadas especiales.', 'name': 'Domo dúplex con jacuzzi', 'tagline': 'Dos niveles, chimenea y jacuzzi frente al embalse.', 'highlights': ['Jacuzzi caliente', 'Altillo bajo la cúpula', 'Chimenea']},
+    {'id': 'domo-doble', 'feeling': 'Para despertar frente al embalse.', 'idealFor': 'Parejas que buscan una escapada tranquila.', 'name': 'Domo doble', 'tagline': 'Un domo para dos, con la vista al Tominé desde la cama.', 'highlights': ['Vista al embalse', 'Deck de madera', 'Calefactor']},
+    {'id': 'carpa', 'feeling': 'Para dormir con el páramo alrededor.', 'idealFor': 'Quienes quieren estar cerca de la naturaleza.', 'name': 'Carpa panorámica', 'tagline': 'Lona y ventanales: el páramo alrededor de la cama.', 'highlights': ['Ventanales a tres lados', 'Deck', 'Calefactor']},
+    {'id': 'cabana', 'feeling': 'Para la chimenea y la familia junta.', 'idealFor': 'Familias y grupos de hasta cinco personas.', 'name': 'Cabaña familiar', 'tagline': 'Dos alcobas, cocina y chimenea, para ir en familia.', 'highlights': ['Dos alcobas', 'Cocina completa', 'Chimenea']},
 ]
 # fotos de cada espacio, por categoría (las mismas para las unidades del mismo tipo)
 SPACE_PHOTOS = {

@@ -304,7 +304,9 @@
         "Cama queen",
         "Cocineta equipada",
         "Escritorio frente a la ventana"
-      ]
+      ],
+      "feeling": "Para sentirse en casa unos días en Bogotá.",
+      "idealFor": "Viajes de trabajo y estadías cortas, solo o en pareja."
     },
     {
       "id": "suite-balcon",
@@ -314,7 +316,9 @@
         "Dormitorio independiente",
         "Balcón con mesa para dos",
         "Cocina abierta en L"
-      ]
+      ],
+      "feeling": "Para despertar con los cerros.",
+      "idealFor": "Parejas y estadías largas que quieren espacio y balcón."
     },
     {
       "id": "penthouse",
@@ -324,7 +328,9 @@
         "Terraza privada de 20 m²",
         "Bañera y ducha separadas",
         "Comedor para seis"
-      ]
+      ],
+      "feeling": "Para tener la ciudad a sus pies.",
+      "idealFor": "Ocasiones especiales y familias pequeñas que quieren terraza propia."
     }
   ],
   "units": [
