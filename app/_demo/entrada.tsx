@@ -87,7 +87,6 @@ export async function EntradaPage({ params }: DemoProps<{ hotel: string }>, lang
   const terrain = hotel.site.kind === 'terreno';
   // en un glamping hay domos, carpas y cabañas: "alojamientos" (cada unidad lleva su palabra en el nombre)
   const unitsLabel = terrain ? tr('Alojamientos') : offer.units;
-  const unitLabel = terrain ? tr('alojamiento') : offer.unit.toLowerCase();
   const place = [hotel.neighborhood, hotel.city].filter(Boolean).join(', ');
   const floors = hotel.site.building?.floors ?? hotel.levels.length;
   const url = (m: Media) => mediaUrl(hotel.slug, m.src);
@@ -260,16 +259,23 @@ export async function EntradaPage({ params }: DemoProps<{ hotel: string }>, lang
               {tokens.brand.tagline}
             </p>
           ) : null}
-          {/* el recorrido 3D, de primeras: es lo que distingue la demo (Jacobo, 2026-11-24: "está muy escondido") */}
-          <div className={`mt-8 flex flex-wrap gap-3 md:mt-10 ${centered ? 'justify-center' : ''}`}>
+          {/* primero la experiencia (reunión del 2026-12-04: "se ve como para inmobiliarias"): se entra eligiendo
+              la habitación; el edificio y los pisos quedan como "Ver dónde queda" */}
+          <div className={`mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 md:mt-10 ${centered ? 'justify-center' : ''}`}>
+            <a
+              href="#habitaciones"
+              className={`group inline-flex min-h-13 items-center gap-3 rounded-[var(--hotel-r-btn,3px)] px-6 text-[0.9375rem] font-medium transition-colors ${noche ? 'noche-lampara border border-accent-on-dark bg-accent-on-dark font-semibold text-ink tracking-[0.16em] uppercase text-[0.8125rem] shadow-[0_20px_44px_-14px_rgb(0_0_0/0.8)] hover:border-bone hover:bg-bone' : bruma ? 'bg-ink text-bone shadow-[0_18px_40px_-18px_rgb(0_0_0/0.5)] hover:bg-accent' : 'bg-bone text-ink shadow-[0_18px_40px_-18px_rgb(0_0_0/0.6)] hover:bg-white'} md:min-h-14 md:px-7 md:text-base`}
+            >
+              {tr(terrain ? 'Elige dónde dormir' : 'Elige tu habitación')}
+              <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-0.5" />
+            </a>
             <TourButton
               slug={hotel.slug}
               guided={!!guided} libre={hotel.site.libre !== false} terrain={terrain}
-              className={`group inline-flex min-h-13 items-center gap-3 rounded-[var(--hotel-r-btn,3px)] px-6 text-[0.9375rem] font-medium transition-colors ${noche ? 'noche-lampara border border-accent-on-dark bg-accent-on-dark font-semibold text-ink tracking-[0.16em] uppercase text-[0.8125rem] shadow-[0_20px_44px_-14px_rgb(0_0_0/0.8)] hover:border-bone hover:bg-bone' : bruma ? 'bg-ink text-bone shadow-[0_18px_40px_-18px_rgb(0_0_0/0.5)] hover:bg-accent' : 'bg-bone text-ink shadow-[0_18px_40px_-18px_rgb(0_0_0/0.6)] hover:bg-white'} md:min-h-14 md:px-7 md:text-base`}
+              className={`group inline-flex min-h-11 items-center gap-2 border-b pb-1 text-sm font-medium transition-colors ${bruma ? 'border-ink/40 text-ink hover:border-ink' : 'border-bone/50 text-bone hover:border-bone'}`}
             >
-              <Move3d aria-hidden className="size-5" strokeWidth={1.5} />
-              {terrain ? tr(hotel.site.libre === false ? 'Recorrer el terreno' : 'Recorrer el terreno en 3D') : tr('Recorrer el edificio en 3D')}
-              <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-0.5" />
+              <Move3d aria-hidden className="size-4" strokeWidth={1.5} />
+              {tr('Ver dónde queda')}
             </TourButton>
           </div>
         </div>
@@ -319,7 +325,7 @@ export async function EntradaPage({ params }: DemoProps<{ hotel: string }>, lang
               className="group mt-8 inline-flex min-h-11 items-center gap-2 border-b border-foreground pb-1 text-sm font-medium transition-colors hover:border-accent hover:text-accent"
             >
               <Move3d aria-hidden className="size-4" strokeWidth={1.5} />
-              {terrain ? tr(hotel.site.libre === false ? 'Recorrer el terreno' : 'Recorrer el terreno en 3D') : tr('Recorrer el edificio en 3D')}
+              {tr('Ver dónde queda')}
               <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-0.5" />
             </TourButton>
           </div>
@@ -340,9 +346,9 @@ export async function EntradaPage({ params }: DemoProps<{ hotel: string }>, lang
         <section id="habitaciones" aria-labelledby="titulo-habitaciones" className="mt-24 scroll-mt-24 md:mt-40">
           <div className="flex flex-wrap items-end justify-between gap-6 border-b border-border pb-8">
             <div>
-              <p className={`${eyebrow} text-accent`}>{pluralize(hotel.units.length, unitLabel, unitsLabel.toLowerCase())}</p>
+              <p className={`${eyebrow} text-accent`}>{unitsLabel}</p>
               <h2 id="titulo-habitaciones" className={`mt-3 ${h2}`}>
-                {unitsLabel}
+                {tr(terrain ? 'Elige dónde dormir' : 'Elige tu habitación')}
               </h2>
             </div>
             <div className="flex gap-6 text-sm">
@@ -362,7 +368,7 @@ export async function EntradaPage({ params }: DemoProps<{ hotel: string }>, lang
                 }
                 className="inline-flex min-h-11 items-center gap-1.5 underline-offset-[6px] hover:underline"
               >
-                {tr(terrain ? 'Ver el mapa' : 'Todas por piso')} <ArrowRight aria-hidden className="size-4" />
+                {tr('Ver dónde queda')} <ArrowRight aria-hidden className="size-4" />
               </Link>
             </div>
           </div>
@@ -391,19 +397,16 @@ export async function EntradaPage({ params }: DemoProps<{ hotel: string }>, lang
                   <div className="md:col-span-5">
                     <p className={`${eyebrow} text-muted-foreground`}>{String(i + 1).padStart(2, '0')}</p>
                     <h3 className="mt-3 font-display text-[2.5rem] leading-none md:text-[3.25rem]">{c.name}</h3>
-                    {c.tagline ? <p className="mt-4 max-w-md text-[1.0625rem] text-pretty text-foreground/75">{c.tagline}</p> : null}
-                    <p className="mt-6 flex flex-wrap gap-x-4 gap-y-1 text-sm text-foreground/80">
-                      {[
-                        c.area ? formatArea(c.area) : null,
-                        c.capacity ? pluralize(c.capacity, tr('persona'), tr('personas')) : null,
-                        c.beds,
-                        pluralize(c.count, tr('unidad'), tr('unidades')),
-                      ]
+                    {/* cómo se siente, primero; lo que tiene, después */}
+                    {c.feeling ? <p className="mt-4 max-w-md font-display text-[1.5rem] leading-snug text-pretty italic md:text-[1.75rem]">{c.feeling}</p> : null}
+                    {c.tagline ? <p className="mt-3 max-w-md text-[1.0625rem] text-pretty text-foreground/75">{c.tagline}</p> : null}
+                    <p className="mt-5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-foreground/65">
+                      {[c.capacity ? pluralize(c.capacity, tr('persona'), tr('personas')) : null, c.beds, c.area ? formatArea(c.area) : null]
                         .filter(Boolean)
                         .map((t, k) => (
                           <span key={k} className="whitespace-nowrap">
                             {k ? (
-                              <span aria-hidden className="mr-4 text-border">
+                              <span aria-hidden className="mr-3 text-border">
                                 |
                               </span>
                             ) : null}
@@ -424,7 +427,7 @@ export async function EntradaPage({ params }: DemoProps<{ hotel: string }>, lang
                     <div className="mt-8 flex flex-wrap items-end justify-between gap-6">
                       {c.from !== undefined ? (
                         <p>
-                          <span className={`${eyebrow} block text-muted-foreground`}>{tr('Desde')}</span>
+                          <span className={`${eyebrow} block text-muted-foreground`}>{offer.priceLabel}</span>
                           <span className="font-display text-[2rem] leading-none whitespace-nowrap">{formatCOP(c.from)}</span>
                           <span className="text-sm text-muted-foreground">{offer.suffix}</span>
                         </p>
@@ -438,12 +441,12 @@ export async function EntradaPage({ params }: DemoProps<{ hotel: string }>, lang
                             {tr('Ver por dentro')}
                           </FichaLink>
                         ) : null}
-                        <ReserveButton
-                          context={{ ...booking, unitName: c.show?.name }}
-                          capacity={c.capacity}
-                          price={c.from}
-                          offer={hotel.offer}
-                        />
+                        <Link
+                          href={routes.comparar(hotel.slug)}
+                          className="inline-flex min-h-11 items-center border-b border-foreground/30 text-sm text-foreground/80 transition-colors hover:border-accent hover:text-accent"
+                        >
+                          {tr('Comparar')}
+                        </Link>
                       </div>
                     </div>
                   </div>
@@ -483,9 +486,9 @@ export async function EntradaPage({ params }: DemoProps<{ hotel: string }>, lang
                       [tr('Míralo por dentro'), tr('Cada espacio, con fotos y su plano.')],
                     ]
                   : [
-                      [tr('Abre un piso'), tr('El piso sale del edificio y se ve la planta amoblada.')],
-                      [tr('Toca tu habitación'), tr('Con su precio, su vista y el piso en que queda.')],
-                      [tr('Mírala por dentro'), tr('Cada espacio, y la vista desde la ventana.')],
+                      [tr('Mírala por dentro'), tr('Fotos y 360° de cada espacio, y la vista desde la ventana.')],
+                      [tr('Compárala'), tr('Qué ganas en cada categoría y cuánto cuesta.')],
+                      [tr('Mira dónde queda'), tr('El edificio en 3D, si quieres saber el piso y la vista.')],
                     ]),
               ].map(([t, d], i) => (
                 <li key={t} className="flex gap-5 border-b border-bone/15 py-5">
@@ -712,12 +715,12 @@ export async function EntradaPage({ params }: DemoProps<{ hotel: string }>, lang
               </li>
               <li>
                 <TourButton slug={hotel.slug} guided={!!guided} libre={hotel.site.libre !== false} terrain={terrain} className="hover:text-bone">
-                  {tr(hotel.site.libre === false ? 'Ver el mapa' : 'Recorrido 3D')}
+                  {tr('Ver dónde queda')}
                 </TourButton>
               </li>
               <li>
                 <Link href={routes.lista(hotel.slug)} className="hover:text-bone">
-                  {tr(terrain ? 'Los alojamientos' : 'Pisos y unidades')}
+                  {tr(terrain ? 'Los alojamientos' : 'Todas las habitaciones')}
                 </Link>
               </li>
             </ul>

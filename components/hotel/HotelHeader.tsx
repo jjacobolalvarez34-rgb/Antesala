@@ -34,7 +34,7 @@ export function HotelHeader({
   place,
   booking,
   offer,
-  listLabel = 'Pisos y unidades',
+  listLabel = 'Todas las habitaciones',
   upper = false,
   guided = false,
   libre = true,
@@ -143,13 +143,13 @@ export function HotelHeader({
             terrain={summary.siteKind === 'terreno'}
             className={cn(
               // píldora con borde: se lee como botón, no como un enlace más del menú
-              'inline-flex min-h-10 items-center gap-2 rounded-[var(--hotel-r-btn,999px)] border px-3.5 text-[0.8125rem] font-medium transition-colors',
+              'inline-flex min-h-10 items-center gap-2 whitespace-nowrap rounded-[var(--hotel-r-btn,999px)] border px-3.5 text-[0.8125rem] font-medium transition-colors',
               over ? 'border-bone/60 text-bone hover:bg-bone/10' : 'border-bone/30 text-bone hover:border-bone/70 hover:bg-bone/10',
             )}
           >
             <Move3d aria-hidden className="size-4" strokeWidth={1.5} />
-            <span className="hidden sm:inline">{tr(libre ? 'Recorrido 3D' : 'Ver el mapa')}</span>
-            <span className="sm:hidden">{libre ? '3D' : tr('Mapa')}</span>
+            <span className="hidden sm:inline">{tr('Ver dónde queda')}</span>
+            <span className="sm:hidden">{tr('Dónde queda')}</span>
           </TourButton>
           <ReserveButton context={booking} offer={offer} tone="bone" className="max-md:hidden" />
         </div>
