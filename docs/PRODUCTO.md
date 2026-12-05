@@ -2,7 +2,9 @@
 
 ## La idea en una frase
 
-Que una persona pueda conocer y explorar un hotel digitalmente antes de hospedarse, en vez de imaginárselo a partir de unas cuantas fotos.
+**Antesala: la visita antes de llegar.** Una página donde los clientes de un lugar lo conocen por dentro, escogen su espacio y reservan o separan directo. Primer sector: hoteles y glampings.
+
+Que una persona pueda conocer un lugar por dentro antes de ir, en vez de imaginárselo a partir de unas cuantas fotos. Se vende esa experiencia, no los modelos (regla 10 de CLAUDE.md). Sectores: hoteles y glampings (primero), proyectos en preventa y salones de eventos.
 
 ## Marca
 

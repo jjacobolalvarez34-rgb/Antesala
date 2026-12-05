@@ -1,8 +1,8 @@
 # Antesala
 
-> Explora el hotel antes de llegar.
+> La visita antes de llegar.
 
-Antesala es una plataforma para que el huésped explore un hotel antes de reservar: edificio 3D → piso → unidad → espacio en 360° → reserva.
+**Antesala: la visita antes de llegar.** Una página donde los clientes de un lugar lo conocen por dentro, escogen su espacio y reservan o separan directo. Primer sector: hoteles y glampings.
 
 **Estado:** Fase 0, demo de venta con el hotel ficticio *Niebla Alta*.
 

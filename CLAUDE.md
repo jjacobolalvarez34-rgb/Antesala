@@ -30,7 +30,7 @@ Este archivo es el punto de entrada para Claude Code. Es corto a propósito; el 
 
 ## Qué estamos construyendo
 
-**Antesala** es una plataforma B2B para hoteles boutique y apartahoteles en Colombia: el huésped explora el hotel antes de reservar (edificio 3D → piso → unidad → espacio en 360°/fotos → reservar).
+**Antesala: la visita antes de llegar.** Una página donde los clientes de un lugar lo conocen por dentro, escogen su espacio y reservan o separan directo. Primer sector: hoteles y glampings. Se vende la experiencia de conocer el lugar sin ir (regla 10); la palabra "inmersiva" no se usa (se asocia con gafas de realidad virtual): se dice "visita", "conocer por dentro", "recorrer".
 
 **Fase actual: Fase 0, demo de venta.** Hotel ficticio *Niebla Alta*, un apartahotel urbano en Bogotá. Todo el contenido es sin captura real. Detalle en `docs/PRODUCTO.md`.
 

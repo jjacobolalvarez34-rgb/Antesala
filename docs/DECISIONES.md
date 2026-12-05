@@ -684,3 +684,7 @@ Formato: **D-NNN · fecha · título** — decisión · por qué · alternativas
 - Decisión: las demos públicas son Niebla Alta y Frailejón. El contenido de Cénit pasa a `archivo/hoteles/cenit` (como Akuare): `/h/cenit` da 404 y se puede volver a poner moviéndolo a `content/hotels/`. Sus videos del guiado siguen en `public/demo/guiada/cenit/`.
 - Por qué: Jacobo, 2026-12-05.
 
+**D-106 · 2026-12-05 · Antesala, la visita antes de llegar (no solo hoteles)**
+- Decisión: Antesala deja de presentarse como "solo para hoteles": es la visita antes de llegar para cualquier lugar que se vende o se reserva (primer sector, hoteles y glampings; también proyectos en preventa y salones). La portada dice "Su lugar, antes de llegar." y tiene la sección "Para quién"; los textos generales hablan de "su lugar", "sus clientes" y "tipo de espacio". Fuera la palabra "inmersiva" (se asocia con gafas de realidad virtual): "visita", "conocer por dentro", "recorrer". Las demos siguen hablando como hotel o glamping.
+- Por qué: Jacobo, 2026-12-05, después de la reunión con un hotel grande; ver también la regla 10 (se vende la experiencia).
+

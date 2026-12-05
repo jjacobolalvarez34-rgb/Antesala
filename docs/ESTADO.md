@@ -22,6 +22,8 @@ Antesala es una plataforma B2B que deja al cliente final recorrer un edificio an
 
 ## 2. La página de Antesala (la del producto)
 
+**Posicionamiento (D-106, 2026-12-05):** "Su lugar, antes de llegar." La visita antes de llegar para cualquier lugar que se vende o se reserva; la sección "Para quién" muestra hoteles y glampings (con las dos demos), proyectos en preventa y salones de eventos (con botón a WhatsApp). Sin la palabra "inmersiva".
+
 Es la página principal (`/`). Le habla de "usted" al dueño del hotel. Tiene la identidad de Antesala: azul noche, marfil y champán; tipografías Cinzel, Cormorant y Jost; logo de la "ranura de luz".
 
 **Orden de las secciones, de arriba hacia abajo:**
