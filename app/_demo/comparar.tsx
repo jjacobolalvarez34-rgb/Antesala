@@ -6,9 +6,9 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowRight, Check, Minus } from 'lucide-react';
 
-import { PlanSvg } from '@/components/plan/PlanSvg';
 import { getHotelBundle } from '@/lib/content';
 import { formatArea, formatPrice, pluralize, unitPrice } from '@/lib/hotel';
+import { mediaUrl } from '@/lib/media';
 import type { Unit } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
@@ -24,7 +24,7 @@ export async function CompararPage({ params }: DemoProps<{ hotel: string }>, lan
   const routes = routesFor(lang);
   const bundle = await getHotelBundle((await params).hotel, lang);
   if (!bundle) notFound();
-  const { hotel, plans } = bundle;
+  const { hotel } = bundle;
 
   const columns = hotel.categories.flatMap((c) => {
     const units = hotel.units.filter((u) => u.categoryId === c.id);
@@ -46,6 +46,21 @@ export async function CompararPage({ params }: DemoProps<{ hotel: string }>, lan
       },
     ];
   });
+  // de la más económica a la más alta: cada una dice cuánto más cuesta que la anterior y qué se gana
+  columns.sort((a, b) => (a.from ?? 0) - (b.from ?? 0));
+  const upgrade = (i: number) => {
+    const c = columns[i];
+    const prev = columns[i - 1];
+    if (!c || !prev || c.from === undefined || prev.from === undefined || c.from <= prev.from) return null;
+    const gains: string[] = [];
+    if (c.area - prev.area >= 3) gains.push(tr('{n} m² más', { n: Math.round(c.area - prev.area) }));
+    if (c.rooms > prev.rooms) gains.push(tr('dormitorio aparte'));
+    if (c.outdoor && !prev.outdoor) gains.push(c.outdoor.name.toLowerCase());
+    if (c.capacity > prev.capacity) gains.push(pluralize(c.capacity, tr('persona'), tr('personas')));
+    for (const h of c.category.highlights) if (gains.length < 3 && !prev.category.highlights.includes(h)) gains.push(h.toLowerCase());
+    if (!gains.length) return null;
+    return { diff: c.from - prev.from, prev: prev.category.name, gains: gains.slice(0, 3) };
+  };
   const maxArea = Math.max(...columns.map((c) => c.area));
   const maxCapacity = Math.max(...columns.map((c) => c.capacity));
 
@@ -100,32 +115,30 @@ export async function CompararPage({ params }: DemoProps<{ hotel: string }>, lan
       </header>
 
       <div className="scrollbar-none -mx-5 mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 md:mx-0 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-0">
-        {columns.map((c) => {
-          const geometry = plans[c.rep.plan];
+        {columns.map((c, i) => {
+          const up = upgrade(i);
+          const photo = c.rep.spaces.flatMap((sp) => sp.media).find((m) => m.kind === 'photo' && !m.src.endsWith('.svg'));
           return (
             <article
               key={c.category.id}
               className="relative flex w-[82%] shrink-0 snap-start flex-col overflow-hidden rounded-3xl border border-border bg-card md:w-auto"
             >
-              {geometry ? (
-                <div className="bg-secondary p-6">
-                  <PlanSvg
-                    geometry={geometry}
-                    spaces={c.rep.spaces.map((s) => ({
-                      id: s.id,
-                      name: s.name,
-                      href: routes.espacio(hotel.slug, c.rep.id, s.id),
-                      outdoor: s.type === 'balcon' || s.type === 'terraza',
-                    }))}
-                    variant="thumb"
-                    title={tr('Plano de {x}', { x: c.rep.name })}
-                    className="mx-auto max-w-[220px]"
-                  />
-                </div>
+              {/* una foto, no el plano: se compara cómo se siente cada una (reunión del 2026-12-04) */}
+              {photo ? (
+                // eslint-disable-next-line @next/next/no-img-element -- foto del contenido del hotel
+                <img src={mediaUrl(hotel.slug, photo.src)} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover" />
               ) : null}
               <div className="flex flex-1 flex-col p-5">
                 <h2 className="font-display text-title">{c.category.name}</h2>
+                {c.category.feeling ? <p className="mt-1 font-display text-[1.125rem] text-pretty italic">{c.category.feeling}</p> : null}
                 <p className="mt-1 text-sm text-pretty text-muted-foreground">{c.category.tagline}</p>
+                {up ? (
+                  <p className="mt-4 rounded-2xl border border-accent/40 bg-accent/8 px-4 py-3 text-sm text-pretty">
+                    <b className="font-semibold text-accent">{tr('Por {p} más', { p: formatPrice(up.diff, hotel.offer, lang) })}</b>
+                    {tr(' que {x}: ', { x: up.prev })}
+                    {up.gains.join(', ')}
+                  </p>
+                ) : null}
                 <dl className="mt-4 divide-y divide-border border-y border-border text-sm">
                   {rows.map((r) => (
                     <div key={r.label} className="flex min-h-11 items-center justify-between gap-3 py-2">

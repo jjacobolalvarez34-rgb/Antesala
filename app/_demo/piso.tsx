@@ -129,7 +129,7 @@ export async function PisoPage({ params }: DemoProps<{ hotel: string; nivel: str
         {level.plan && plans[level.plan] ? (
           <section aria-labelledby="planta" className="mt-8 rounded-3xl border border-border bg-secondary p-4 sm:p-8 md:mt-12">
             <h2 id="planta" className="eyebrow">
-              {terrain ? tr('Mapa del terreno · toca un refugio') : units.length ? tr('Planta del piso · toca una unidad') : tr('Planta del piso')}
+              {terrain ? tr('Mapa del terreno · toca un refugio') : units.length ? tr('El piso · toca una habitación') : tr('El piso')}
             </h2>
             <PlanSvg
               geometry={plans[level.plan]!}
@@ -142,7 +142,7 @@ export async function PisoPage({ params }: DemoProps<{ hotel: string; nivel: str
                 status: u.occupied ? ('ocupada' as const) : ('libre' as const),
                 statusLabel: u.occupied ? offerOf(hotel, lang).takenShort : capitalize(offerOf(hotel, lang).free),
               }))}
-              title={tr('Planta del {x}', { x: level.name })}
+              title={tr('El {x}', { x: level.name })}
               className="mx-auto mt-4 max-w-2xl"
             />
             {units.length ? (
@@ -164,7 +164,7 @@ export async function PisoPage({ params }: DemoProps<{ hotel: string; nivel: str
         ) : null}
 
         {units.length ? (
-          <section aria-label={tr('Unidades')} className="mt-8 flex flex-col gap-5 md:mt-12">
+          <section aria-label={tr('Habitaciones')} className="mt-8 flex flex-col gap-5 md:mt-12">
             {units.map((u) => {
               const category = findCategory(hotel, u.categoryId);
               const geometry = plans[u.plan];
@@ -266,7 +266,7 @@ export async function PisoPage({ params }: DemoProps<{ hotel: string; nivel: str
 
         {!units.length && !pois.length ? (
           <div className="mt-10 rounded-3xl border border-dashed border-border p-8 text-center">
-            <p className="text-muted-foreground">{tr('Este piso no tiene unidades de muestra en la demo.')}</p>
+            <p className="text-muted-foreground">{tr('Este piso no tiene habitaciones de muestra en la demo.')}</p>
             <Link
               href={routes.lista(hotel.slug)}
               className="mt-4 inline-flex min-h-11 items-center gap-1 text-sm font-medium underline-offset-4 hover:underline"

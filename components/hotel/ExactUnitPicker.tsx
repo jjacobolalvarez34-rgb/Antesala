@@ -47,7 +47,7 @@ export function ExactUnitPicker({
   return (
     <section aria-labelledby={`exacta-${unit.id}`} className={className}>
       <h2 id={`exacta-${unit.id}`} className={dark ? 'text-xs tracking-[0.12em] text-bone/60 uppercase' : 'eyebrow'}>
-        {tr('Elige tu unidad exacta')}
+        {tr('Elige tu habitación exacta')}
       </h2>
       <div className="mt-3 flex gap-4">
         {/* alzado esquemático: un rectángulo por piso; se marcan las unidades de la categoría */}
@@ -55,7 +55,7 @@ export function ExactUnitPicker({
           viewBox={`0 0 40 ${levels.length * 12 + 4}`}
           className="w-10 shrink-0"
           role="img"
-          aria-label={tr('Ubicación en el edificio de las unidades {x}', { x: siblings.map((s) => s.name).join(', ') })}
+          aria-label={tr('Dónde quedan en el edificio: {x}', { x: siblings.map((s) => s.name).join(', ') })}
         >
           {levels.map((l, i) => {
             const here = siblings.find((s) => s.levelId === l.id);

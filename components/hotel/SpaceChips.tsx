@@ -23,7 +23,7 @@ export function SpaceChips({
   const tr = useT();
   const routes = useRoutes();
   return (
-    <nav aria-label={tr('Espacios de la unidad')} className={className}>
+    <nav aria-label={tr('Espacios de la habitación')} className={className}>
       <ul className="scrollbar-none -mx-5 flex gap-2 overflow-x-auto px-5 pb-1 md:mx-0 md:flex-wrap md:px-0">
         {spaces.map((s) => {
           const active = s.id === currentId;

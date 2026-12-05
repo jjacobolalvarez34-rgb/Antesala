@@ -76,7 +76,7 @@ export function UnitTagLayer({
 
   return (
     <div className={cn('pointer-events-none absolute inset-0 overflow-hidden', !shown && 'invisible')}>
-      <ul aria-label={tr('Unidades y lugares del piso')}>
+      <ul aria-label={tr('Habitaciones y lugares del piso')}>
         {tags.map((t, i) => {
           const open = armed === t.id || hovered === t.id;
           const poi = t.kind === 'poi';

@@ -109,7 +109,7 @@ function resolveStage(data: BookingSummary, segments: string[], lang: Lang): Sta
   }
   if (stage === 'lista') {
     return {
-      label: tr(lang, data.siteKind === 'terreno' ? 'Los alojamientos' : 'Pisos y unidades'),
+      label: tr(lang, data.siteKind === 'terreno' ? 'Los alojamientos' : 'Todas las habitaciones'),
       detail: from,
       back: routes.hotel(data.slug),
       backLabel: tr(lang, 'Volver a la entrada'),

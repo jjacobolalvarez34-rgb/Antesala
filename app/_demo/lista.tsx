@@ -12,7 +12,7 @@ import { NoSceneNotice } from '@/components/scene/NoSceneNotice';
 import { getHotelBundle } from '@/lib/content';
 import { findCategory, poisOnLevel, sortedLevels, unitsOnLevel } from '@/lib/hotel';
 
-export const metadata: Metadata = { title: 'Pisos y unidades' };
+export const metadata: Metadata = { title: 'Todas las habitaciones' };
 
 /**
  * Modo lista: el recorrido completo sin 3D. Es el fallback real
@@ -33,7 +33,7 @@ export async function ListaPage({ params }: DemoProps<{ hotel: string }>, lang: 
     <main className="mx-auto max-w-6xl px-5 md:px-10">
       <header className="pt-8 md:pt-14">
         <p className="eyebrow">{hotel.name}</p>
-        <h1 className="mt-3 font-display text-display md:text-6xl">{tr(terrain ? 'Los alojamientos' : 'Pisos y unidades')}</h1>
+        <h1 className="mt-3 font-display text-display md:text-6xl">{tr(terrain ? 'Los alojamientos' : 'Todas las habitaciones')}</h1>
         <p className="mt-4 max-w-lg text-pretty text-muted-foreground">
           {tr(
             terrain
@@ -95,7 +95,7 @@ export async function ListaPage({ params }: DemoProps<{ hotel: string }>, lang: 
                     ))}
                   </ul>
                 ) : null}
-                {empty ? <p className="text-sm text-muted-foreground">{tr('Sin unidades de muestra en esta demo.')}</p> : null}
+                {empty ? <p className="text-sm text-muted-foreground">{tr('Sin habitaciones de muestra en esta demo.')}</p> : null}
               </div>
             </li>
           );

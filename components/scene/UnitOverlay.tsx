@@ -67,7 +67,7 @@ export function UnitOverlay({ data, visible }: { data: SceneData; visible: boole
           close();
         }}
         onClick={(e) => e.target === e.currentTarget && close()}
-        aria-label={tr('Vista desde la unidad')}
+        aria-label={tr('Vista desde la habitación')}
         className="m-auto w-[min(92vw,960px)] max-w-none overflow-hidden rounded-3xl bg-transparent p-0 text-bone backdrop:bg-ink/80 backdrop:backdrop-blur-sm"
       >
         {view ? (
@@ -75,7 +75,7 @@ export function UnitOverlay({ data, visible }: { data: SceneData; visible: boole
             <div className="relative bg-ink">
               <img
                 src={view.src}
-                alt={tr('Vista aproximada desde la ventana de {x}', { x: viewUnit?.name ?? tr('la unidad') })}
+                alt={tr('Vista aproximada desde la ventana de {x}', { x: viewUnit?.name ?? tr('la habitación') })}
                 className="block aspect-[16/10] w-full object-cover"
               />
               <span className="glass absolute top-3 left-3 rounded-full px-2.5 py-1 text-xs font-medium text-ink">

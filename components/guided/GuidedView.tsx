@@ -1293,7 +1293,7 @@ function Floor({
                   type="button"
                   onClick={() => setSpin3d((v) => !v)}
                   aria-pressed={spin3d}
-                  aria-label={spin3d ? tr('Ver la planta en 2D') : tr('Ver la planta en 3D')}
+                  aria-label={spin3d ? tr('Ver el piso en 2D') : tr('Ver el piso en 3D')}
                   className={cn(
                     'grid h-11 min-w-11 place-items-center rounded-full px-3 text-xs font-semibold tracking-wide shadow-sm transition-colors',
                     spin3d ? 'bg-ink text-bone' : 'bg-background/90 text-ink hover:bg-background',

@@ -131,7 +131,7 @@ export async function EspacioPage({ params }: DemoProps<{ hotel: string; unidad:
             {geometry ? (
               <section aria-labelledby="ubicacion" className="mt-8">
                 <h2 id="ubicacion" className="eyebrow">
-                  {tr('Ubicación en la unidad')}
+                  {tr('Dónde queda en la habitación')}
                 </h2>
                 <div className="mt-3 rounded-2xl border border-border bg-secondary p-4">
                   <PlanSvg
@@ -154,7 +154,7 @@ export async function EspacioPage({ params }: DemoProps<{ hotel: string; unidad:
 
         <section aria-labelledby="otros" className="mt-12 border-t border-border pt-8">
           <h2 id="otros" className="font-display text-subtitle">
-            {tr('Otros espacios de esta unidad')}
+            {tr('Otros espacios de esta habitación')}
           </h2>
           <SpaceChips hotel={hotel.slug} unitId={unit.id} spaces={unit.spaces} currentId={space.id} className="mt-4" />
           <nav aria-label={tr('Espacio anterior y siguiente')} className="mt-8 grid grid-cols-2 gap-3">
@@ -189,7 +189,7 @@ export async function EspacioPage({ params }: DemoProps<{ hotel: string; unidad:
                 <span className="flex items-center gap-1 text-xs text-muted-foreground">
                   Volver <ArrowRight aria-hidden className="size-3.5" />
                 </span>
-                <span className="truncate text-sm font-medium">{tr('Resumen de la unidad')}</span>
+                <span className="truncate text-sm font-medium">{tr('Resumen de la habitación')}</span>
               </Link>
             )}
           </nav>
