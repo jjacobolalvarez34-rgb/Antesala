@@ -425,6 +425,16 @@ Bloque A, lo que se ve en una reunión:
 - [x] (2026-12-02) **Lista de alojamientos (computador):** el tipo se corta ("Domo dúpl…"); segunda línea o lista más ancha
 - [x] (2026-12-02) **WhatsApp de reserva de las demos** → 573222736749 (antes 573204871882)
 
+### Siguiente: Antesala, "la visita antes de llegar" (pedido por Jacobo el 2026-12-05; hacer después de lo que está en curso)
+Cambio de posicionamiento: deja de ser solo para hoteles. Es cambio de textos y de una sección, no de diseño.
+- [ ] **Documentos:** en CLAUDE.md, README.md y docs/, "Plataforma de experiencias hoteleras inmersivas" → "Antesala: la visita antes de llegar". Descripción: "Una página donde los clientes de un lugar lo conocen por dentro, escogen su espacio y reservan o separan directo. Primer sector: hoteles y glampings."
+- [ ] **Fuera "inmersiva/inmersivo/inmersión"** de toda la página, textos y metadatos (se asocia con gafas de realidad virtual). En su lugar: "visita", "conocer por dentro", "recorrer". Al final, listar los archivos donde se quitó
+- [ ] **Portada de Antesala:** titular "Su lugar, antes de llegar."; subtítulo "Sus clientes lo conocen por dentro, escogen su espacio y reservan directo con usted." En las secciones generales, "su hotel" → "su lugar" y "huésped" → "sus clientes" ("Su hotel aquí", "Qué necesitamos de su hotel", "Pague solo lo que su hotel necesita.", "¿Cómo se vería su hotel?"). "Buscamos los primeros 3 hoteles." queda igual
+- [ ] **Sección nueva "Para quién"** (después del recorrido de la portada), tres tarjetas: "Hoteles y glampings" (con botones a Niebla Alta y Frailejón); "Proyectos en preventa" (botón "Escríbanos" a WhatsApp 573222736749: "Hola, me interesa Antesala para un proyecto inmobiliario."); "Salones y eventos" (botón "Escríbanos": "Hola, me interesa Antesala para un salón de eventos."). Sin demos nuevas
+- [ ] **Precios:** "tipo de habitación" → "tipo de espacio", con la nota "habitación, domo, apartamento o salón". Los valores no cambian
+- [ ] **No cambiar:** las demos siguen hablando como hotel o glamping (huésped, habitación, domo); el piloto fundador tampoco
+- [ ] Al terminar: capturas de la portada y de "Para quién" a 390×844 y 1366×768
+
 Bloque B, medir:
 - [x] (2026-12-01, conectada a Supabase: tablas, función y enlaces de Niebla, Frailejón y Cénit creados; probada con datos reales desde la página. **Falta: las dos variables en Vercel**) **Analítica por hotel**: eventos sin datos personales, panel real en `/h/<hotel>/panel?k=<enlace>` (7 y 30 días), SQL y pasos en `docs/ANALITICA.md`. Probada contra un Supabase de prueba local. **Falta (Jacobo):** crear el proyecto en Supabase con antesala.mamut@gmail.com, correr el SQL y poner `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY` en Vercel y en `.env.local`. Con datos reales, quitar el "Próximamente" de precios
 

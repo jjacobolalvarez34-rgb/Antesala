@@ -90,6 +90,8 @@ Cada hotel es una carpeta de contenido. Un hotel nuevo no requiere código nuevo
 
 **Primero la experiencia (D-104, 2026-12-05):** después de que un hotel grande dijera que "se ve como para inmobiliarias", la portada entra por "Elige tu habitación" (tarjetas con cómo se siente y el precio por noche) y el edificio queda como "Ver dónde queda". La ficha muestra primero fotos y 360°, luego qué incluye e ideal para, luego el 3D, y el plano al final, plegado. El comparador dice "Por $X más: lo que ganas".
 
+**Demos (D-105, 2026-12-05):** solo Niebla Alta y Frailejón. Cénit pasó a `archivo/` (no se publica).
+
 **La barra de reserva** siempre está visible. En celular va abajo y centrada; en computador, en la esquina inferior derecha. Dice "Reservar" o "Agendar visita" según el tipo de oferta (noche, mes o venta). En una unidad ocupada ofrece la alternativa libre más parecida.
 
 **Las dos demos:**

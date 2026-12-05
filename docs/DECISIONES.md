@@ -680,3 +680,7 @@ Formato: **D-NNN · fecha · título** — decisión · por qué · alternativas
 - Decisión: en la portada del hotel el botón principal es "Elige tu habitación" ("Elige dónde dormir" en un glamping) y el edificio o el mapa queda como "Ver dónde queda". Cada categoría lleva una frase de cómo se siente (`category.feeling`) y para quién es (`category.idealFor`). La ficha va en orden de huésped: fotos y 360° arriba, qué incluye e ideal para, el 3D, y el plano con los metros al final, plegado; los m² como dato pequeño. El comparador muestra fotos y "Por $X más que…: lo que ganas". Fuera "unidad", "planta" y "Pisos y unidades" en lo que ve el huésped.
 - Por qué: en la primera reunión con un hotel grande (2026-12-04) dijeron que "se ve como para inmobiliarias": edificio → piso → plano con metros es como se vende un apartamento; un huésped decide por cómo se va a sentir, la vista y el precio.
 
+**D-105 · 2026-12-05 · Cénit sale de las demos**
+- Decisión: las demos públicas son Niebla Alta y Frailejón. El contenido de Cénit pasa a `archivo/hoteles/cenit` (como Akuare): `/h/cenit` da 404 y se puede volver a poner moviéndolo a `content/hotels/`. Sus videos del guiado siguen en `public/demo/guiada/cenit/`.
+- Por qué: Jacobo, 2026-12-05.
+
