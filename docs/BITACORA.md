@@ -25,6 +25,12 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 
 ---
 
+## 2026-12-05 · Primero la experiencia (después de la reunión con un hotel grande)
+
+**Qué se hizo:** (D-104) portada con "Elige tu habitación" de entrada y "Ver dónde queda" como opción; tarjetas con la frase de cómo se siente, precio por noche, "Ver por dentro" y "Comparar". Ficha en orden de huésped (fotos y 360°, qué incluye e ideal para, 3D, plano plegado). Comparador con fotos y "Por $X más". Lenguaje de hotel (18 textos). Las frases están en las tres demos, en español e inglés.
+**No hecho:** el prototipo de llegada cinematográfica (Jacobo: con las fotos de Higgsfield quedaría como el video que ya se descartó); el piloto fundador sigue sin cifra ni meses sin mensualidad (decisión de Jacobo).
+**Verificado:** lint, typecheck, build, budget (178,9 KB); capturas a 390 y 1366.
+
 ## 2026-12-02 (tarde) · Precios por piezas
 
 **Qué se hizo:** (D-103) la sección de precios pasa a tres pasos (base, tipos de habitación estándar o hiperrealista, extras), con calculadora (precargada en 6 hiperrealistas: $8.200.000 + $150.000/mes), dos ejemplos fijos, piloto fundador destacado con botón a WhatsApp y condiciones. "Cotizar" (menú, demos y pie) lleva a la calculadora. El formulario de cotización pregunta por las habitaciones en vez del paquete. Fuera Esencial, Inmersivo, Premium, "$100 mil por espacio", "desde $6,5 M", "a la medida" y el "Próximamente".

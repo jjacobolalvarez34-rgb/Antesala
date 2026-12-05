@@ -88,6 +88,8 @@ Cada hotel es una carpeta de contenido. Un hotel nuevo no requiere código nuevo
 
 **Analítica real (D-102, 2026-12-01):** el panel del hotel muestra datos reales con su enlace secreto (`/h/<hotel>/panel?k=…`), en cuanto se conecte Supabase (`docs/ANALITICA.md`); sin enlace sigue el panel de ejemplo. **Domos en 3D:** "Ver en 3D" en la ficha de un domo muestra la cúpula geodésica abierta con el interior. **"Escoja su habitación"** (para huéspedes que reservaron por OTA): diseño en `docs/ESCOJA-SU-HABITACION.md`, por decidir.
 
+**Primero la experiencia (D-104, 2026-12-05):** después de que un hotel grande dijera que "se ve como para inmobiliarias", la portada entra por "Elige tu habitación" (tarjetas con cómo se siente y el precio por noche) y el edificio queda como "Ver dónde queda". La ficha muestra primero fotos y 360°, luego qué incluye e ideal para, luego el 3D, y el plano al final, plegado. El comparador dice "Por $X más: lo que ganas".
+
 **La barra de reserva** siempre está visible. En celular va abajo y centrada; en computador, en la esquina inferior derecha. Dice "Reservar" o "Agendar visita" según el tipo de oferta (noche, mes o venta). En una unidad ocupada ofrece la alternativa libre más parecida.
 
 **Las dos demos:**
