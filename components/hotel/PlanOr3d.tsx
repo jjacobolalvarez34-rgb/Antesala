@@ -32,7 +32,10 @@ export function PlanOr3d({
   room,
   building = true,
   terrain = false,
+  only3d = false,
 }: {
+  /** solo la maqueta, sin el interruptor con el plano (la ficha muestra el plano aparte) */
+  only3d?: boolean;
   children: ReactNode;
   room: RoomViewerProps;
   /** hay modo libre para ver la unidad en su edificio o terreno */
@@ -77,10 +80,11 @@ export function PlanOr3d({
   const can = useTour((s) => s.quality !== null && s.quality !== 'lista' && s.consent !== 'declined');
   // sin muros rectos solo hay maqueta si es un domo (cúpula geodésica, D-101); si no, solo el plano
   const ok = can && (room.plan.walls.length > 0 || !!room.dome);
-  const show3d = show3dRaw && ok;
+  const show3d = (only3d || show3dRaw) && ok;
+  if (only3d && !ok) return null;
   return (
     <>
-      {ok ? (
+      {ok && !only3d ? (
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
           {/* un solo interruptor de modo: el 3D es otra forma de ver el plano (Jacobo, 2026-12-02) */}
           <div role="group" aria-label={tr('Vista')} className="inline-flex rounded-full border border-border p-1">
