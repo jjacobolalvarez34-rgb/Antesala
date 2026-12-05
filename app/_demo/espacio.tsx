@@ -13,6 +13,7 @@ import { PanoButton } from '@/components/pano/PanoButton';
 import { SplatButton } from '@/components/splat/SplatButton';
 import { SpaceChips } from '@/components/hotel/SpaceChips';
 import { PlanSvg } from '@/components/plan/PlanSvg';
+import { PlanOr3d } from '@/components/hotel/PlanOr3d';
 import { getHotelBundle } from '@/lib/content';
 import { findLevel, findUnit, formatArea } from '@/lib/hotel';
 import { mediaUrl } from '@/lib/media';
@@ -112,6 +113,41 @@ export async function EspacioPage({ params }: DemoProps<{ hotel: string; unidad:
               </div>
             ) : null}
 
+            {geometry ? (
+              <section aria-labelledby="ubicacion" className="mt-8">
+                <h2 id="ubicacion" className="eyebrow">
+                  {tr('Dónde queda en la habitación')}
+                </h2>
+                <PlanOr3d
+                  start3d
+                  current={space.id}
+                  building={false}
+                  terrain={hotel.site.kind === 'terreno'}
+                  room={{
+                    plan: geometry,
+                    spaces: unit.spaces.map((s) => ({ id: s.id, name: s.name, type: s.type })),
+                    realista: unit.realista ? mediaUrl(hotel.slug, unit.realista) : undefined,
+                    hrefs: Object.fromEntries(unit.spaces.map((s) => [s.id, routes.espacio(hotel.slug, unit.id, s.id)])),
+                    dome: unit.noun === 'domo',
+                  }}
+                >
+                <div className="mt-3 rounded-2xl border border-border bg-secondary p-4">
+                  <PlanSvg
+                    geometry={geometry}
+                    spaces={unit.spaces.map((s) => ({
+                      id: s.id,
+                      name: s.name,
+                      href: routes.espacio(hotel.slug, unit.id, s.id),
+                      outdoor: s.type === 'balcon' || s.type === 'terraza',
+                    }))}
+                    selectedId={space.id}
+                    title={tr('Plano de {x} con {y} resaltado', { x: unit.name, y: space.name })}
+                    className="mx-auto max-w-sm"
+                  />
+                </div>
+                </PlanOr3d>
+              </section>
+            ) : null}
             {space.features.length ? (
               <section aria-labelledby="dotacion" className="mt-8">
                 <h2 id="dotacion" className="eyebrow">
@@ -128,27 +164,6 @@ export async function EspacioPage({ params }: DemoProps<{ hotel: string; unidad:
               </section>
             ) : null}
 
-            {geometry ? (
-              <section aria-labelledby="ubicacion" className="mt-8">
-                <h2 id="ubicacion" className="eyebrow">
-                  {tr('Dónde queda en la habitación')}
-                </h2>
-                <div className="mt-3 rounded-2xl border border-border bg-secondary p-4">
-                  <PlanSvg
-                    geometry={geometry}
-                    spaces={unit.spaces.map((s) => ({
-                      id: s.id,
-                      name: s.name,
-                      href: routes.espacio(hotel.slug, unit.id, s.id),
-                      outdoor: s.type === 'balcon' || s.type === 'terraza',
-                    }))}
-                    selectedId={space.id}
-                    title={tr('Plano de {x} con {y} resaltado', { x: unit.name, y: space.name })}
-                    className="mx-auto max-w-sm"
-                  />
-                </div>
-              </section>
-            ) : null}
           </div>
         </div>
 

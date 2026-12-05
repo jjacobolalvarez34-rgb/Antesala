@@ -5,7 +5,7 @@
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { AnimatePresence, motion, useMotionValue, useTransform, type Transition } from 'motion/react';
-import { ArrowLeft, ChevronDown, ChevronUp, Maximize2, Minimize2, Moon, Move3d, RotateCcw, Sun, X } from 'lucide-react';
+import { ArrowLeft, ChevronDown, ChevronUp, Maximize2, Minimize2, Moon, RotateCcw, Sun, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 
 import { Gallery } from '@/components/gallery/Gallery';
@@ -1538,16 +1538,6 @@ function UnitPanel({ data, unit, offer, onClose }: { data: GuidedData; unit: Gui
             </motion.div>
           </AnimatePresence>
         </div>
-      ) : null}
-
-      {data.libre ? (
-        <Link
-          href={routes.unidad(data.slug, unit.id)}
-          className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--hotel-r-btn,3px)] border border-border text-sm transition-colors hover:border-ink/40 hover:bg-card"
-        >
-          <Move3d aria-hidden className="size-4" strokeWidth={1.5} />
-          {tr('Ver en modo libre')}
-        </Link>
       ) : null}
     </div>
   );

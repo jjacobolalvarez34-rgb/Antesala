@@ -233,7 +233,6 @@ function Bar({
 }) {
   const lang = useLang();
   const o = offerTexts(data.offer, lang);
-  const venta = data.offer && data.offer !== 'noche';
   return (
     <div
       data-booking-bar
@@ -271,9 +270,9 @@ function Bar({
               className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-[var(--hotel-r-btn,3px)] bg-ink px-4 text-[0.75rem] font-medium tracking-[0.12em] text-bone uppercase transition-colors hover:bg-accent"
             >
               <span className="hidden sm:inline">
-                {tr(lang, venta ? 'Ver {x}, {libre}' : 'Ver la {x}, {libre}', { x: stage.occupied.name ?? '', libre: o.free })}
+                {tr(lang, 'Ver {x}, {libre}', { x: stage.occupied.name ?? '', libre: o.free })}
               </span>
-              <span className="sm:hidden">{tr(lang, venta ? 'Ver uno disponible' : 'Ver una libre')}</span>
+              <span className="sm:hidden">{tr(lang, 'Ver otra opción')}</span>
               <ArrowRight aria-hidden className="size-4" />
             </Link>
           ) : null

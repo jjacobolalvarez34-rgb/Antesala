@@ -33,7 +33,13 @@ export function PlanOr3d({
   building = true,
   terrain = false,
   only3d = false,
+  start3d = false,
+  current,
 }: {
+  /** abre directo en la maqueta (la página de un espacio: el 3D es la estrella) */
+  start3d?: boolean;
+  /** el espacio que se está viendo: queda encendido en la maqueta */
+  current?: string;
   /** solo la maqueta, sin el interruptor con el plano (la ficha muestra el plano aparte) */
   only3d?: boolean;
   children: ReactNode;
@@ -44,7 +50,7 @@ export function PlanOr3d({
 }) {
   const tr = useT();
   // en un glamping la maqueta va primero: el 3D de cada alojamiento es lo que se vende (Jacobo, 2026-12-02)
-  const [show3dRaw, setShow3dRaw] = useState(terrain);
+  const [show3dRaw, setShow3dRaw] = useState(terrain || start3d);
   const [ready, setReady] = useState(false);
   const [hot, setHot] = useState<string | null>(null);
   const router = useRouter();
@@ -121,7 +127,7 @@ export function PlanOr3d({
       ) : null}
       {show3d ? (
         <div className="relative mt-3 aspect-square overflow-hidden rounded-3xl border border-border bg-secondary sm:aspect-[4/3]">
-          <RoomViewer {...room} onReady={() => setReady(true)} hovered={hot} onHoverChange={setHot} />
+          <RoomViewer {...room} onReady={() => setReady(true)} hovered={hot ?? current ?? null} onHoverChange={setHot} />
           {/* hasta que la maqueta esté completa: el cristal, no una maqueta a medias (foto 6 de Jacobo) */}
           {!ready ? (
             <div role="status" className="pointer-events-none absolute inset-0 grid place-items-center bg-secondary/80 backdrop-blur-md">
@@ -152,7 +158,7 @@ export function PlanOr3d({
                 }}
                 className={cn(
                   'inline-flex min-h-10 items-center rounded-full border px-3.5 text-sm transition-colors',
-                  hot === sp.id ? 'border-foreground bg-foreground text-background' : 'border-border hover:border-foreground/40',
+                  (hot ?? current) === sp.id ? 'border-foreground bg-foreground text-background' : 'border-border hover:border-foreground/40',
                 )}
               >
                 {sp.name}

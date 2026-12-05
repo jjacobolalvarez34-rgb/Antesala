@@ -142,6 +142,7 @@ export const EN: Record<string, string> = {
   'Volver a pisos y unidades': 'Back to floors and rooms',
   'Ver la {x}, {libre}': 'See {x}, {libre}',
   'Ver {x}, {libre}': 'See {x}, {libre}',
+  'Ver otra opción': 'See another option',
   'Ver una libre': 'See an available one',
   'Ver uno disponible': 'See an available one',
 
