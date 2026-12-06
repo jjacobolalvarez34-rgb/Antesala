@@ -428,6 +428,28 @@ Bloque A, lo que se ve en una reunión:
 ### Página de Antesala: textos para cualquier lugar (Jacobo, 2026-12-05, anotado sin hacer)
 - [ ] Los textos que van saliendo al bajar por el recorrido de la portada (`components/producto/Recorrido.tsx`) todavía hablan de "su edificio", "su unidad", pisos: aunque la maqueta sea un edificio, el texto tiene que dejar entender que sirve para cualquier tipo de lugar (hotel, glamping, salón, proyecto en venta). Ya se cambió el título a "Su lugar, antes de llegar"; falta lo demás del recorrido
 
+### Plan de demos nuevas (Jacobo, 2026-12-06; detalle en "Antesala · Plan de demos nuevas (preventa, lotes, salones).md", en Descargas)
+Orden de Jacobo, porque los tokens no alcanzan para todo:
+1. [ ] **Terminar Frailejón** (la sección de abajo):
+   - relanzar `pnpm start` y `.tmp/trabajo/fotos-domos.sh` (Aliso completo con el plano nuevo, luego fotos de Sietecueros);
+   - arreglar la carpa Mortiño negra por fuera y repetir su terraza;
+   - revisar el Aliso (la cama mira al ventanal) y devolver las fotos de los baños si sirven;
+   - registrar, build, capturas y subir;
+   - textos de la portada de Antesala (`Recorrido.tsx`) para cualquier lugar.
+2. [ ] **Salón Casa Almendro** (instrucción 3; lo más importante para el siguiente nicho). Proyecto ficticio en Chía, ruta corta `/s/casa-almendro`, carpeta en `content/hotels/` con tipo "salón":
+   - portada: etiqueta "Proyecto ficticio · imágenes ilustrativas · precios de ejemplo", capacidad, área, parqueadero, "Ver el salón montado" y "Consultar mi fecha";
+   - visor 360° con 4 montajes (vacío, boda, corporativo, fiesta) que no pierde el ángulo al cambiar; capacidad, qué incluye y precio "desde" por montaje;
+   - terraza y jardín en 360° con plano SVG;
+   - calendario de 6 meses (ocupado, con opción, libre) y "Consultar mi fecha" por WhatsApp (+57 322 273 6749), sin guardar nada;
+   - imágenes que falten: recuadro gris con el nombre; celular primero (390 px).
+   Propuesta: los 360° del salón en Blender (gratis y el mismo salón exacto en los 4 montajes); Skybox AI pide plan pago para uso comercial.
+3. [ ] Después, en este orden:
+   - preventa sobre Cénit (instrucción 1; Cénit vuelve del archivo);
+   - lotes fase A y B (instrucción 2; falta el nombre, "Arrayán" choca con la cabaña de Frailejón: propuesta "Guayacán");
+   - mejoras para todas (instrucción 4: entrada satelital, La zona, puntos de vista, chat), primero en Frailejón;
+   - lista de revisión final del plan.
+   Adaptaciones a las reglas: cada proyecto es una carpeta de contenido (regla 1), los assets pesados van a R2 (regla 6), y las animaciones siguen D-067.
+
 ### Frailejón incompleto (Jacobo, 2026-12-05, urgente)
 - [x] Quitar "Ver en modo libre" de la hoja de la vista guiada (sobraba)
 - [x] La maqueta 3D en la página de cada espacio, abierta de entrada y con ese espacio encendido (antes solo había plano)
