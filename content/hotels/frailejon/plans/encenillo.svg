@@ -1,6 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 1060">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 1060" data-roof="domo">
   <title>Domo Encenillo · plano en centímetros (domo de 7,6 m)</title>
   <g id="walls">
+    <rect x="245" y="0" width="10" height="385"/>
+    <rect x="0" y="375" width="255" height="10"/>
   </g>
   <g id="spaces">
     <polygon id="altillo" data-finish="madera" points="760,380 250,380 250,24 282,13 330,3 380,0 430,3 478,13 525,29 570,51 611,79 649,111 681,149 709,190 731,235 747,282 757,330"/>
@@ -9,6 +11,7 @@
     <polygon id="terraza" data-finish="deck" points="130,760 630,760 630,1060 130,1060"/>
   </g>
   <g id="openings">
+    <rect data-type="door" x="245" y="110" width="10" height="80"/>
   </g>
   <g id="furniture">
     <rect data-item="bed" data-back="n" x="420" y="90" width="160" height="200"/>

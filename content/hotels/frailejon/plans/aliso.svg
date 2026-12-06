@@ -1,6 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 860">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 860" data-roof="domo">
   <title>Domo Aliso · plano en centímetros (domo de 6,4 m)</title>
   <g id="walls">
+    <rect x="0" y="395" width="325" height="10"/>
+    <rect x="315" y="395" width="10" height="245"/>
   </g>
   <g id="spaces">
     <polygon id="dormitorio" data-finish="madera" points="640,320 637,362 630,400 10,400 3,362 0,320 3,278 11,237 24,198 43,160 66,125 94,94 125,66 160,43 198,24 237,11 278,3 320,0 362,3 403,11 442,24 480,43 515,66 546,94 574,125 597,160 616,198 629,237 637,278"/>
@@ -9,6 +11,7 @@
     <polygon id="terraza" data-finish="deck" points="120,640 520,640 520,860 120,860"/>
   </g>
   <g id="openings">
+    <rect data-type="door" x="200" y="395" width="80" height="10"/>
   </g>
   <g id="furniture">
     <rect data-item="bed" data-back="n" x="240" y="80" width="160" height="200"/>

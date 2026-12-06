@@ -38,6 +38,7 @@ class Plan:
     def __init__(self, title, w, h):
         self.title, self.w, self.h = title, w, h
         self.walls, self.spaces, self.openings, self.furniture = [], [], [], []
+        self.roof = None
 
     def wall(self, x0, y0, x1, y1):
         self.walls.append((min(x0, x1), min(y0, y1), abs(x1 - x0), abs(y1 - y0)))
@@ -62,7 +63,8 @@ class Plan:
 
     def svg(self):
         r = round
-        out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {self.w} {self.h}">', f'  <title>{self.title}</title>', '  <g id="walls">']
+        roof = f' data-roof="{self.roof}"' if self.roof else ''
+        out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {self.w} {self.h}"{roof}>', f'  <title>{self.title}</title>', '  <g id="walls">']
         out += [f'    <rect x="{r(x)}" y="{r(y)}" width="{r(w)}" height="{r(h)}"/>' for x, y, w, h in self.walls]
         out += ['  </g>', '  <g id="spaces">']
         for id, pts, finish in self.spaces:
@@ -127,6 +129,11 @@ def domo_duplex(name):
     p.space('bano', clip(c, 0, 0, 250, R), 'baldosa')
     p.space('sala', clip(c, 0, R, D, D))
     p.space('terraza', rect(130, D, 630, D + 300), 'deck')
+    # el baño cerrado: tabiques hasta la cúpula y puerta hacia el altillo (no un inodoro junto a la cama)
+    p.wall(245, 0, 255, 385)
+    p.wall(0, 375, 255, 385)
+    p.door(245, 110, 255, 190)
+    p.roof = 'domo'
     p.item('bed', 420, 90, 580, 290, 'n')
     p.item('nightstand', 370, 90, 410, 130)
     p.item('nightstand', 590, 90, 630, 130)
@@ -158,6 +165,10 @@ def domo_doble(name):
     p.space('bano', clip(c, 0, 400, R, D), 'baldosa')
     p.space('estar', clip(c, R, 400, D, D))
     p.space('terraza', rect(120, D, 520, D + 220), 'deck')
+    p.wall(0, 395, 325, 405)
+    p.wall(315, 395, 325, 640)
+    p.door(200, 395, 280, 405)
+    p.roof = 'domo'
     p.item('bed', 240, 80, 400, 280, 'n')
     p.item('nightstand', 190, 80, 230, 120)
     p.item('nightstand', 410, 80, 450, 120)

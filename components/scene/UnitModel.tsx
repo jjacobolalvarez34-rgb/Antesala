@@ -237,7 +237,14 @@ export function UnitModel({
 }) {
   const group = useRef<THREE.Group>(null);
   usePrecompile(group, 0);
-  const meshes = useMemo(() => planToMesh(plan), [plan]);
+  const meshes = useMemo(() => {
+    if (!dome) return planToMesh(plan);
+    // en el domo, los tabiques del baño suben hasta la cúpula y no la atraviesan
+    const inner = new Set(spaces.filter((s) => s.type !== 'terraza' && s.type !== 'balcon').map((s) => s.id));
+    const c = domeCircle(plan, inner);
+    if (!c) return planToMesh(plan);
+    return planToMesh(plan, { ceiling: (x, z) => Math.sqrt(Math.max(0, c.r * c.r - (x - c.cx) ** 2 - (z - c.cz) ** 2)) });
+  }, [plan, dome, spaces]);
   const railing = useMemo(() => railingFor(plan, spaces), [plan, spaces]);
   useEffect(
     () => () => {

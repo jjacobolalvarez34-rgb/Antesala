@@ -785,7 +785,7 @@ log('muebles', count)
 # la mitad de arriba, y el ventanal redondo a 36° de altura mirando al deck. Lo de afuera tiene
 # que ser lo de adentro (regla 9).
 DOMO = None
-if not WALLS:
+if not WALLS or root.get('data-roof') == 'domo':
     import bmesh
     pts = [p_ for sid, poly in SPACES if not any(k in sid for k in ('terraza', 'balcon', 'deck', 'porche')) for p_ in poly]
     if pts:

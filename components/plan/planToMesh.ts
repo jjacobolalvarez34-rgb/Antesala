@@ -52,7 +52,10 @@ function box(x0: number, x1: number, z0: number, z1: number, y0: number, y1: num
 }
 
 /** wallHeight < 2,6 m da una maqueta en corte (planta de piso vista desde arriba). */
-export function planToMesh(plan: PlanGeometry, { wallHeight = WALL_H }: { wallHeight?: number } = {}): UnitMeshes {
+export function planToMesh(
+  plan: PlanGeometry,
+  { wallHeight = WALL_H, ceiling }: { wallHeight?: number; ceiling?: (x: number, z: number) => number } = {},
+): UnitMeshes {
   const ox = (plan.width * CM) / 2;
   const oz = (plan.height * CM) / 2;
   // cm → m, centrado (x del SVG = x; y del SVG = z)
@@ -69,6 +72,22 @@ export function planToMesh(plan: PlanGeometry, { wallHeight = WALL_H }: { wallHe
     const end = horizontal ? w.x + w.width : w.y + w.height;
     const segment = (s0: number, s1: number, y0: number, y1: number) => {
       if (s1 - s0 < 0.5 || y1 - y0 <= 0) return;
+      if (ceiling) {
+        // bajo una cúpula (domo de glamping): el tabique sube hasta ella en tramos de 12 cm, sin atravesarla
+        const n = Math.max(1, Math.ceil((s1 - s0) / 12));
+        const mid = horizontal ? w.y + w.height / 2 : w.x + w.width / 2;
+        for (let i = 0; i < n; i++) {
+          const a = s0 + ((s1 - s0) * i) / n;
+          const b = s0 + ((s1 - s0) * (i + 1)) / n;
+          const c = (a + b) / 2;
+          const top = Math.min(y1, ceiling(horizontal ? X(c) : X(mid), horizontal ? Z(mid) : Z(c)) - 0.04);
+          if (top - y0 < 0.05) continue;
+          wallParts.push(
+            horizontal ? box(X(a), X(b), Z(w.y), Z(w.y + w.height), y0, top) : box(X(w.x), X(w.x + w.width), Z(a), Z(b), y0, top),
+          );
+        }
+        return;
+      }
       wallParts.push(
         horizontal
           ? box(X(s0), X(s1), Z(w.y), Z(w.y + w.height), y0, y1)
