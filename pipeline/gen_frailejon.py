@@ -386,7 +386,8 @@ def renders(uid, sid, sname):
     out = []
     pano = f'{d}/{sid}-360.jpg'
     if os.path.exists(f'{ROOT}/{pano}'):
-        yaw = YAWS.get(f'{uid}:{sid}', 0)
+        # las copias (mismo plano) usan el rumbo del 360° de la unidad que se renderizó
+        yaw = YAWS.get(f'{uid}:{sid}', YAWS.get(f"{COPIAS.get(uid, '')}:{sid}", 0))
         out.append({'id': f'pano-{uid}-{sid}', 'kind': 'pano360', 'src': pano, 'alt': f'{sname} en 360° (imagen ilustrativa)',
                     'fidelity': 'ilustrativa', 'width': 2048, 'height': 1024, 'yaw': yaw})
     for k, label in (('amplia', 'vista general'), ('detalle', 'detalle')):
@@ -470,6 +471,7 @@ def img_size(src):
 
 
 YAWS = {}
+COPIAS = {'encenillo': 'sietecueros', 'romero': 'aliso'}
 
 
 def main():
