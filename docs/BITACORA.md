@@ -45,6 +45,11 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 - Domo Aliso y Romero: el dormitorio pasó al lado del deck, frente al ventanal redondo (lo que ya prometía su texto), y el baño (con lavamanos) y el estar quedaron al fondo. Se quitaron sus renders viejos. El render completo de Aliso quedó en cola en `.tmp/trabajo/fotos-domos.sh`, detrás del render de noche, y luego vienen las fotos de Sietecueros.
 - Mortiño terminó a las 05:13. El dormitorio y el baño salieron bien. Desde la terraza, la carpa se ve negra por fuera, así que queda oculta (`SIN_FOTOS`) hasta revisar `amoblar.py`.
 
+**Mañana (09:00)**
+- El render de noche terminó a las 08:58. La cabaña Arrayán salió completa, con 6 espacios (alcobas, baño, cocina, sala y porche), y se ve bien. Su exterior desde el porche sale iluminado, no como la carpa.
+- Ya van 16 360° registrados. Se arregló un error: `SIN_FOTOS` estaba ocultando el 360° de los baños de los domos, y ahora solo oculta sus fotos. Los marcadores grises se quitan donde el espacio ya tiene renders (`con_renders`).
+- A las 08:59 arrancó la cola `.tmp/trabajo/fotos-domos.sh`: primero el Aliso completo con el plano nuevo y después las fotos del Sietecueros.
+
 **Siguiente sesión**
 - Empezar por: `.tmp/trabajo/noche.log` y `.tmp/trabajo/fotos-domos.log`. Mirar las fotos de Mortiño, Arrayán y las nuevas de los domos. Si las fotos de los baños sirven, quitar `SIN_FOTOS`. Después `gen_frailejon`, build, capturas, commit y push.
 

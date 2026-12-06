@@ -309,13 +309,14 @@
           ],
           "media": [
             {
-              "id": "foto-domo-bano",
-              "kind": "photo",
-              "src": "media/fotos/domo-bano.svg",
-              "alt": "Baño de un domo (imagen ilustrativa)",
+              "id": "pano-sietecueros-bano",
+              "kind": "pano360",
+              "src": "media/fotos/sietecueros/bano-360.jpg",
+              "alt": "Baño en 360° (imagen ilustrativa)",
               "fidelity": "ilustrativa",
-              "width": 1600,
-              "height": 1000
+              "width": 2048,
+              "height": 1024,
+              "yaw": 0
             }
           ]
         },
@@ -354,15 +355,6 @@
               "kind": "photo",
               "src": "media/fotos/sietecueros/terraza-detalle.jpg",
               "alt": "Terraza con jacuzzi: detalle (imagen ilustrativa)",
-              "fidelity": "ilustrativa",
-              "width": 1600,
-              "height": 1000
-            },
-            {
-              "id": "foto-domo-jacuzzi-terraza",
-              "kind": "photo",
-              "src": "media/fotos/domo-jacuzzi-terraza.svg",
-              "alt": "Terraza con jacuzzi frente al embalse (imagen ilustrativa)",
               "fidelity": "ilustrativa",
               "width": 1600,
               "height": 1000
@@ -503,13 +495,14 @@
           ],
           "media": [
             {
-              "id": "foto-domo-bano",
-              "kind": "photo",
-              "src": "media/fotos/domo-bano.svg",
-              "alt": "Baño de un domo (imagen ilustrativa)",
+              "id": "pano-encenillo-bano",
+              "kind": "pano360",
+              "src": "media/fotos/encenillo/bano-360.jpg",
+              "alt": "Baño en 360° (imagen ilustrativa)",
               "fidelity": "ilustrativa",
-              "width": 1600,
-              "height": 1000
+              "width": 2048,
+              "height": 1024,
+              "yaw": 0
             }
           ]
         },
@@ -548,15 +541,6 @@
               "kind": "photo",
               "src": "media/fotos/encenillo/terraza-detalle.jpg",
               "alt": "Terraza con jacuzzi: detalle (imagen ilustrativa)",
-              "fidelity": "ilustrativa",
-              "width": 1600,
-              "height": 1000
-            },
-            {
-              "id": "foto-domo-jacuzzi-terraza",
-              "kind": "photo",
-              "src": "media/fotos/domo-jacuzzi-terraza.svg",
-              "alt": "Terraza con jacuzzi frente al embalse (imagen ilustrativa)",
               "fidelity": "ilustrativa",
               "width": 1600,
               "height": 1000
@@ -841,15 +825,6 @@
               "fidelity": "ilustrativa",
               "width": 1600,
               "height": 1000
-            },
-            {
-              "id": "foto-carpa-interior",
-              "kind": "photo",
-              "src": "media/fotos/carpa-interior.svg",
-              "alt": "Interior de la carpa panorámica (imagen ilustrativa)",
-              "fidelity": "ilustrativa",
-              "width": 1600,
-              "height": 1000
             }
           ]
         },
@@ -928,7 +903,36 @@
             "Clóset",
             "Cobijas de lana"
           ],
-          "media": []
+          "media": [
+            {
+              "id": "pano-arrayan-alcoba",
+              "kind": "pano360",
+              "src": "media/fotos/arrayan/alcoba-360.jpg",
+              "alt": "Alcoba principal en 360° (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 2048,
+              "height": 1024,
+              "yaw": -0.6697
+            },
+            {
+              "id": "foto-arrayan-alcoba-amplia",
+              "kind": "photo",
+              "src": "media/fotos/arrayan/alcoba-amplia.jpg",
+              "alt": "Alcoba principal: vista general (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            },
+            {
+              "id": "foto-arrayan-alcoba-detalle",
+              "kind": "photo",
+              "src": "media/fotos/arrayan/alcoba-detalle.jpg",
+              "alt": "Alcoba principal: detalle (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            }
+          ]
         },
         {
           "id": "alcoba-2",
@@ -940,7 +944,36 @@
             "Dos camas sencillas",
             "Mesa de noche"
           ],
-          "media": []
+          "media": [
+            {
+              "id": "pano-arrayan-alcoba-2",
+              "kind": "pano360",
+              "src": "media/fotos/arrayan/alcoba-2-360.jpg",
+              "alt": "Alcoba de los niños en 360° (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 2048,
+              "height": 1024,
+              "yaw": -2.4489
+            },
+            {
+              "id": "foto-arrayan-alcoba-2-amplia",
+              "kind": "photo",
+              "src": "media/fotos/arrayan/alcoba-2-amplia.jpg",
+              "alt": "Alcoba de los niños: vista general (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            },
+            {
+              "id": "foto-arrayan-alcoba-2-detalle",
+              "kind": "photo",
+              "src": "media/fotos/arrayan/alcoba-2-detalle.jpg",
+              "alt": "Alcoba de los niños: detalle (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            }
+          ]
         },
         {
           "id": "sala",
@@ -955,10 +988,29 @@
           ],
           "media": [
             {
-              "id": "foto-cabana-interior",
+              "id": "pano-arrayan-sala",
+              "kind": "pano360",
+              "src": "media/fotos/arrayan/sala-360.jpg",
+              "alt": "Sala y comedor en 360° (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 2048,
+              "height": 1024,
+              "yaw": 0.8748
+            },
+            {
+              "id": "foto-arrayan-sala-amplia",
               "kind": "photo",
-              "src": "media/fotos/cabana-interior.svg",
-              "alt": "Interior de la cabaña familiar (imagen ilustrativa)",
+              "src": "media/fotos/arrayan/sala-amplia.jpg",
+              "alt": "Sala y comedor: vista general (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            },
+            {
+              "id": "foto-arrayan-sala-detalle",
+              "kind": "photo",
+              "src": "media/fotos/arrayan/sala-detalle.jpg",
+              "alt": "Sala y comedor: detalle (imagen ilustrativa)",
               "fidelity": "ilustrativa",
               "width": 1600,
               "height": 1000
@@ -976,7 +1028,36 @@
             "Isla",
             "Nevera"
           ],
-          "media": []
+          "media": [
+            {
+              "id": "pano-arrayan-cocina",
+              "kind": "pano360",
+              "src": "media/fotos/arrayan/cocina-360.jpg",
+              "alt": "Cocina en 360° (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 2048,
+              "height": 1024,
+              "yaw": 1.6232
+            },
+            {
+              "id": "foto-arrayan-cocina-amplia",
+              "kind": "photo",
+              "src": "media/fotos/arrayan/cocina-amplia.jpg",
+              "alt": "Cocina: vista general (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            },
+            {
+              "id": "foto-arrayan-cocina-detalle",
+              "kind": "photo",
+              "src": "media/fotos/arrayan/cocina-detalle.jpg",
+              "alt": "Cocina: detalle (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            }
+          ]
         },
         {
           "id": "bano",
@@ -988,7 +1069,36 @@
             "Ducha",
             "Toallas"
           ],
-          "media": []
+          "media": [
+            {
+              "id": "pano-arrayan-bano",
+              "kind": "pano360",
+              "src": "media/fotos/arrayan/bano-360.jpg",
+              "alt": "Baño en 360° (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 2048,
+              "height": 1024,
+              "yaw": -1.6301
+            },
+            {
+              "id": "foto-arrayan-bano-amplia",
+              "kind": "photo",
+              "src": "media/fotos/arrayan/bano-amplia.jpg",
+              "alt": "Baño: vista general (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            },
+            {
+              "id": "foto-arrayan-bano-detalle",
+              "kind": "photo",
+              "src": "media/fotos/arrayan/bano-detalle.jpg",
+              "alt": "Baño: detalle (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            }
+          ]
         },
         {
           "id": "porche",
@@ -1000,7 +1110,36 @@
             "Banca",
             "Dos sillas"
           ],
-          "media": []
+          "media": [
+            {
+              "id": "pano-arrayan-porche",
+              "kind": "pano360",
+              "src": "media/fotos/arrayan/porche-360.jpg",
+              "alt": "Porche en 360° (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 2048,
+              "height": 1024,
+              "yaw": -2.7809
+            },
+            {
+              "id": "foto-arrayan-porche-amplia",
+              "kind": "photo",
+              "src": "media/fotos/arrayan/porche-amplia.jpg",
+              "alt": "Porche: vista general (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            },
+            {
+              "id": "foto-arrayan-porche-detalle",
+              "kind": "photo",
+              "src": "media/fotos/arrayan/porche-detalle.jpg",
+              "alt": "Porche: detalle (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            }
+          ]
         }
       ]
     }

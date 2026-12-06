@@ -386,7 +386,15 @@ def aerial_map(units, pois):
 # contra los tabiques y solo se ven paredes. Ese espacio se muestra con su 360°, que sí se entiende.
 # Clave 'unidad:espacio' (todas sus fotos) o 'unidad:espacio:tipo' (360, amplia o detalle).
 # Mortiño: desde la terraza la carpa sale negra por fuera (por revisar en amoblar.py).
-SIN_FOTOS = {'sietecueros:bano', 'aliso:bano', 'mortino:bano:amplia', 'mortino:terraza'}
+SIN_FOTOS = {'sietecueros:bano:amplia', 'sietecueros:bano:detalle', 'aliso:bano:amplia', 'aliso:bano:detalle',
+             'mortino:bano:amplia', 'mortino:terraza'}
+
+
+def con_renders(rend, fotos):
+    """Si el espacio ya tiene renders, los marcadores grises (SVG) sobran; las fotos reales se quedan."""
+    if rend:
+        fotos = [f for f in fotos if not f['src'].endswith('.svg')]
+    return rend + fotos
 
 
 def renders(uid, sid, sname):
@@ -519,7 +527,7 @@ def main():
             'featured': uid == 'sietecueros',
             'spaces': [
                 {'id': sid, 'name': sname, 'type': stype, 'areaM2': area(poly[sid]), 'description': desc, 'features': feats,
-                 'media': renders(uid, sid, sname) + [photo(n) for n in photos.get(sid, [])]}
+                 'media': con_renders(renders(uid, sid, sname), [photo(n) for n in photos.get(sid, [])])}
                 for sid, sname, stype, desc, feats in spaces
             ],
         }

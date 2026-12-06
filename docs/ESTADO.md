@@ -155,7 +155,7 @@ Se cobra por tipo de habitación, no por habitación. La página tiene una calcu
 - **Frailejón, 2026-12-05 (Jacobo: "está incompleto"):**
   - la página de cada espacio abre con la maqueta 3D y ese espacio señalado;
   - fuera "Ver en modo libre" de la vista guiada;
-  - las fotos y **todos los 360°** se hacen en Blender en el PC (no hay plata para créditos). **2026-12-06:** los 4 domos ya tienen su 360° y sus fotos en cada espacio. El baño está cerrado. Los baños por ahora muestran solo el 360°, mientras se repiten sus fotos. La carpa y la cabaña salen en la mañana;
+  - las fotos y **todos los 360°** se hacen en Blender en el PC (no hay plata para créditos). **2026-12-06, 09:00:** ya tienen 360° y fotos en cada espacio Sietecueros, Encenillo, la cabaña Arrayán (6 espacios) y la carpa Mortiño (menos la terraza). Aliso y Romero se están renderizando de nuevo con el plano corregido. El baño de los domos está cerrado, y por ahora muestra solo su 360° mientras se repiten sus fotos;
   - **coherencia (regla 9), resuelto el 2026-12-06:** ya no se promete cúpula transparente. En el Domo Aliso, el dormitorio quedó frente al ventanal, y su render nuevo sale en la mañana. La carpa Mortiño ya tiene fotos por dentro; su terraza espera un arreglo, porque por fuera sale negra;
   - pendiente: los textos del recorrido de la portada de Antesala, que todavía hablan de edificio y unidad.
 - **Hecho el 2026-11-26:**
