@@ -40,6 +40,11 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 **Mediciones**
 - Unos 90 minutos por domo (4 espacios: 360° y 2 fotos cada uno) en el T440p.
 
+**Después de la alarma (Jacobo decidió el 1 y me dejó el 2)**
+- Coherencia: fuera "cúpula transparente" y "el cielo desde la almohada", porque la lona es opaca. El dúplex ahora dice "jacuzzi bajo las estrellas". En inglés también.
+- Domo Aliso y Romero: el dormitorio pasó al lado del deck, frente al ventanal redondo (lo que ya prometía su texto), y el baño (con lavamanos) y el estar quedaron al fondo. Se quitaron sus renders viejos. El render completo de Aliso quedó en cola en `.tmp/trabajo/fotos-domos.sh`, detrás del render de noche, y luego vienen las fotos de Sietecueros.
+- Mortiño terminó a las 05:13. El dormitorio y el baño salieron bien. Desde la terraza, la carpa se ve negra por fuera, así que queda oculta (`SIN_FOTOS`) hasta revisar `amoblar.py`.
+
 **Siguiente sesión**
 - Empezar por: `.tmp/trabajo/noche.log` y `.tmp/trabajo/fotos-domos.log`. Mirar las fotos de Mortiño, Arrayán y las nuevas de los domos. Si las fotos de los baños sirven, quitar `SIN_FOTOS`. Después `gen_frailejon`, build, capturas, commit y push.
 
