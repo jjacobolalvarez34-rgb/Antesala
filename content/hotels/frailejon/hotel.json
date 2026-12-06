@@ -208,6 +208,34 @@
           ],
           "media": [
             {
+              "id": "pano-sietecueros-altillo",
+              "kind": "pano360",
+              "src": "media/fotos/sietecueros/altillo-360.jpg",
+              "alt": "Dormitorio en el altillo en 360° (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 2048,
+              "height": 1024,
+              "yaw": -0.3333
+            },
+            {
+              "id": "foto-sietecueros-altillo-amplia",
+              "kind": "photo",
+              "src": "media/fotos/sietecueros/altillo-amplia.jpg",
+              "alt": "Dormitorio en el altillo: vista general (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            },
+            {
+              "id": "foto-sietecueros-altillo-detalle",
+              "kind": "photo",
+              "src": "media/fotos/sietecueros/altillo-detalle.jpg",
+              "alt": "Dormitorio en el altillo: detalle (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            },
+            {
               "id": "foto-domo-interior",
               "kind": "photo",
               "src": "media/fotos/domo-interior.jpg",
@@ -231,6 +259,34 @@
           ],
           "media": [
             {
+              "id": "pano-sietecueros-sala",
+              "kind": "pano360",
+              "src": "media/fotos/sietecueros/sala-360.jpg",
+              "alt": "Sala con chimenea en 360° (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 2048,
+              "height": 1024,
+              "yaw": 2.2205
+            },
+            {
+              "id": "foto-sietecueros-sala-amplia",
+              "kind": "photo",
+              "src": "media/fotos/sietecueros/sala-amplia.jpg",
+              "alt": "Sala con chimenea: vista general (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            },
+            {
+              "id": "foto-sietecueros-sala-detalle",
+              "kind": "photo",
+              "src": "media/fotos/sietecueros/sala-detalle.jpg",
+              "alt": "Sala con chimenea: detalle (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            },
+            {
               "id": "foto-domo-interior",
               "kind": "photo",
               "src": "media/fotos/domo-interior.jpg",
@@ -253,6 +309,16 @@
           ],
           "media": [
             {
+              "id": "pano-sietecueros-bano",
+              "kind": "pano360",
+              "src": "media/fotos/sietecueros/bano-360.jpg",
+              "alt": "Baño en 360° (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 2048,
+              "height": 1024,
+              "yaw": -2.1786
+            },
+            {
               "id": "foto-domo-bano",
               "kind": "photo",
               "src": "media/fotos/domo-bano.svg",
@@ -274,6 +340,34 @@
             "Sillas de exterior"
           ],
           "media": [
+            {
+              "id": "pano-sietecueros-terraza",
+              "kind": "pano360",
+              "src": "media/fotos/sietecueros/terraza-360.jpg",
+              "alt": "Terraza con jacuzzi en 360° (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 2048,
+              "height": 1024,
+              "yaw": -2.4693
+            },
+            {
+              "id": "foto-sietecueros-terraza-amplia",
+              "kind": "photo",
+              "src": "media/fotos/sietecueros/terraza-amplia.jpg",
+              "alt": "Terraza con jacuzzi: vista general (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            },
+            {
+              "id": "foto-sietecueros-terraza-detalle",
+              "kind": "photo",
+              "src": "media/fotos/sietecueros/terraza-detalle.jpg",
+              "alt": "Terraza con jacuzzi: detalle (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            },
             {
               "id": "foto-domo-jacuzzi-terraza",
               "kind": "photo",
@@ -318,6 +412,34 @@
           ],
           "media": [
             {
+              "id": "pano-encenillo-altillo",
+              "kind": "pano360",
+              "src": "media/fotos/encenillo/altillo-360.jpg",
+              "alt": "Dormitorio en el altillo en 360° (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 2048,
+              "height": 1024,
+              "yaw": -0.3333
+            },
+            {
+              "id": "foto-encenillo-altillo-amplia",
+              "kind": "photo",
+              "src": "media/fotos/encenillo/altillo-amplia.jpg",
+              "alt": "Dormitorio en el altillo: vista general (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            },
+            {
+              "id": "foto-encenillo-altillo-detalle",
+              "kind": "photo",
+              "src": "media/fotos/encenillo/altillo-detalle.jpg",
+              "alt": "Dormitorio en el altillo: detalle (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            },
+            {
               "id": "foto-domo-interior",
               "kind": "photo",
               "src": "media/fotos/domo-interior.jpg",
@@ -341,6 +463,34 @@
           ],
           "media": [
             {
+              "id": "pano-encenillo-sala",
+              "kind": "pano360",
+              "src": "media/fotos/encenillo/sala-360.jpg",
+              "alt": "Sala con chimenea en 360° (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 2048,
+              "height": 1024,
+              "yaw": 2.2205
+            },
+            {
+              "id": "foto-encenillo-sala-amplia",
+              "kind": "photo",
+              "src": "media/fotos/encenillo/sala-amplia.jpg",
+              "alt": "Sala con chimenea: vista general (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            },
+            {
+              "id": "foto-encenillo-sala-detalle",
+              "kind": "photo",
+              "src": "media/fotos/encenillo/sala-detalle.jpg",
+              "alt": "Sala con chimenea: detalle (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            },
+            {
               "id": "foto-domo-interior",
               "kind": "photo",
               "src": "media/fotos/domo-interior.jpg",
@@ -363,6 +513,16 @@
           ],
           "media": [
             {
+              "id": "pano-encenillo-bano",
+              "kind": "pano360",
+              "src": "media/fotos/encenillo/bano-360.jpg",
+              "alt": "Baño en 360° (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 2048,
+              "height": 1024,
+              "yaw": -2.1786
+            },
+            {
               "id": "foto-domo-bano",
               "kind": "photo",
               "src": "media/fotos/domo-bano.svg",
@@ -384,6 +544,34 @@
             "Sillas de exterior"
           ],
           "media": [
+            {
+              "id": "pano-encenillo-terraza",
+              "kind": "pano360",
+              "src": "media/fotos/encenillo/terraza-360.jpg",
+              "alt": "Terraza con jacuzzi en 360° (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 2048,
+              "height": 1024,
+              "yaw": -2.4693
+            },
+            {
+              "id": "foto-encenillo-terraza-amplia",
+              "kind": "photo",
+              "src": "media/fotos/encenillo/terraza-amplia.jpg",
+              "alt": "Terraza con jacuzzi: vista general (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            },
+            {
+              "id": "foto-encenillo-terraza-detalle",
+              "kind": "photo",
+              "src": "media/fotos/encenillo/terraza-detalle.jpg",
+              "alt": "Terraza con jacuzzi: detalle (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            },
             {
               "id": "foto-domo-jacuzzi-terraza",
               "kind": "photo",
@@ -429,6 +617,34 @@
           ],
           "media": [
             {
+              "id": "pano-aliso-dormitorio",
+              "kind": "pano360",
+              "src": "media/fotos/aliso/dormitorio-360.jpg",
+              "alt": "Dormitorio en 360° (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 2048,
+              "height": 1024,
+              "yaw": -0.5212
+            },
+            {
+              "id": "foto-aliso-dormitorio-amplia",
+              "kind": "photo",
+              "src": "media/fotos/aliso/dormitorio-amplia.jpg",
+              "alt": "Dormitorio: vista general (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            },
+            {
+              "id": "foto-aliso-dormitorio-detalle",
+              "kind": "photo",
+              "src": "media/fotos/aliso/dormitorio-detalle.jpg",
+              "alt": "Dormitorio: detalle (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            },
+            {
               "id": "foto-domo-interior",
               "kind": "photo",
               "src": "media/fotos/domo-interior.jpg",
@@ -450,6 +666,34 @@
             "Cafetera"
           ],
           "media": [
+            {
+              "id": "pano-aliso-estar",
+              "kind": "pano360",
+              "src": "media/fotos/aliso/estar-360.jpg",
+              "alt": "Rincón de estar en 360° (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 2048,
+              "height": 1024,
+              "yaw": -0.3609
+            },
+            {
+              "id": "foto-aliso-estar-amplia",
+              "kind": "photo",
+              "src": "media/fotos/aliso/estar-amplia.jpg",
+              "alt": "Rincón de estar: vista general (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            },
+            {
+              "id": "foto-aliso-estar-detalle",
+              "kind": "photo",
+              "src": "media/fotos/aliso/estar-detalle.jpg",
+              "alt": "Rincón de estar: detalle (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            },
             {
               "id": "foto-domo-interior",
               "kind": "photo",
@@ -473,6 +717,16 @@
           ],
           "media": [
             {
+              "id": "pano-aliso-bano",
+              "kind": "pano360",
+              "src": "media/fotos/aliso/bano-360.jpg",
+              "alt": "Baño en 360° (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 2048,
+              "height": 1024,
+              "yaw": 2.7989
+            },
+            {
               "id": "foto-domo-bano",
               "kind": "photo",
               "src": "media/fotos/domo-bano.svg",
@@ -494,6 +748,34 @@
             "Sillas de exterior"
           ],
           "media": [
+            {
+              "id": "pano-aliso-terraza",
+              "kind": "pano360",
+              "src": "media/fotos/aliso/terraza-360.jpg",
+              "alt": "Terraza al embalse en 360° (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 2048,
+              "height": 1024,
+              "yaw": -2.6779
+            },
+            {
+              "id": "foto-aliso-terraza-amplia",
+              "kind": "photo",
+              "src": "media/fotos/aliso/terraza-amplia.jpg",
+              "alt": "Terraza al embalse: vista general (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            },
+            {
+              "id": "foto-aliso-terraza-detalle",
+              "kind": "photo",
+              "src": "media/fotos/aliso/terraza-detalle.jpg",
+              "alt": "Terraza al embalse: detalle (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            },
             {
               "id": "foto-vista-embalse",
               "kind": "photo",
@@ -538,6 +820,34 @@
           ],
           "media": [
             {
+              "id": "pano-romero-dormitorio",
+              "kind": "pano360",
+              "src": "media/fotos/romero/dormitorio-360.jpg",
+              "alt": "Dormitorio en 360° (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 2048,
+              "height": 1024,
+              "yaw": -0.5212
+            },
+            {
+              "id": "foto-romero-dormitorio-amplia",
+              "kind": "photo",
+              "src": "media/fotos/romero/dormitorio-amplia.jpg",
+              "alt": "Dormitorio: vista general (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            },
+            {
+              "id": "foto-romero-dormitorio-detalle",
+              "kind": "photo",
+              "src": "media/fotos/romero/dormitorio-detalle.jpg",
+              "alt": "Dormitorio: detalle (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            },
+            {
               "id": "foto-domo-interior",
               "kind": "photo",
               "src": "media/fotos/domo-interior.jpg",
@@ -559,6 +869,34 @@
             "Cafetera"
           ],
           "media": [
+            {
+              "id": "pano-romero-estar",
+              "kind": "pano360",
+              "src": "media/fotos/romero/estar-360.jpg",
+              "alt": "Rincón de estar en 360° (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 2048,
+              "height": 1024,
+              "yaw": -0.3609
+            },
+            {
+              "id": "foto-romero-estar-amplia",
+              "kind": "photo",
+              "src": "media/fotos/romero/estar-amplia.jpg",
+              "alt": "Rincón de estar: vista general (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            },
+            {
+              "id": "foto-romero-estar-detalle",
+              "kind": "photo",
+              "src": "media/fotos/romero/estar-detalle.jpg",
+              "alt": "Rincón de estar: detalle (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            },
             {
               "id": "foto-domo-interior",
               "kind": "photo",
@@ -582,6 +920,16 @@
           ],
           "media": [
             {
+              "id": "pano-romero-bano",
+              "kind": "pano360",
+              "src": "media/fotos/romero/bano-360.jpg",
+              "alt": "Baño en 360° (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 2048,
+              "height": 1024,
+              "yaw": 2.7989
+            },
+            {
               "id": "foto-domo-bano",
               "kind": "photo",
               "src": "media/fotos/domo-bano.svg",
@@ -603,6 +951,34 @@
             "Sillas de exterior"
           ],
           "media": [
+            {
+              "id": "pano-romero-terraza",
+              "kind": "pano360",
+              "src": "media/fotos/romero/terraza-360.jpg",
+              "alt": "Terraza al embalse en 360° (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 2048,
+              "height": 1024,
+              "yaw": -2.6779
+            },
+            {
+              "id": "foto-romero-terraza-amplia",
+              "kind": "photo",
+              "src": "media/fotos/romero/terraza-amplia.jpg",
+              "alt": "Terraza al embalse: vista general (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            },
+            {
+              "id": "foto-romero-terraza-detalle",
+              "kind": "photo",
+              "src": "media/fotos/romero/terraza-detalle.jpg",
+              "alt": "Terraza al embalse: detalle (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            },
             {
               "id": "foto-vista-embalse",
               "kind": "photo",

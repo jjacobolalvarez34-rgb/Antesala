@@ -1212,35 +1212,44 @@ if FOTOS:
         win = wins[0] if wins and min(math.hypot(wins[0][0] - p[0], wins[0][1] - p[1]) for p in poly) < 3 else None
         best = max(c[2] for c in cand)
         ok = [c for c in cand if c[2] >= min(0.55, best * 0.8)]
+        # fotos en un domo: el plano del espacio es un rectángulo y la cúpula es redonda; una cámara
+        # en la esquina queda por fuera de la lona y solo ve paredes. Solo puntos bajo la cúpula, a la
+        # altura de la cámara y con 30 cm de aire.
+        okf = ok
+        if DOMO and not outdoor:
+            r_cam = math.sqrt(max(0.0, DOMO[2] ** 2 - 1.4 ** 2)) - 0.3
+            okf = [c for c in ok if math.hypot(c[0] - DOMO[0], c[1] - DOMO[1]) < r_cam] or ok
         # 360°: el punto más despejado, cerca del centro
         eye = max(ok, key=lambda c: c[2] - 0.15 * math.hypot(c[0] - cxs, c[1] - cys))
         target = (win[0], win[1], 1.3) if win else (cxs, cys, 1.0)
         # dirección hacia la ventana, en la convención del visor (escena: x = x, z = -y de Blender)
         yaw = math.atan2(-(target[1] - eye[1]), target[0] - eye[0])
         h = 1.15 if outdoor else 1.45  # el 360° (las fotos van a 1,4 m)
-        cam.data.type = 'PANO'
-        try:
-            cam.data.panorama_type = 'EQUIRECTANGULAR'
-        except AttributeError:
-            cam.data.cycles.panorama_type = 'EQUIRECTANGULAR'
-        cam.location = (eye[0], eye[1], h)
-        # el centro de la imagen mira al norte del plano (+Y de Blender, -z de la escena)
-        cam.rotation_euler = (math.radians(90), 0, 0)
-        sc.render.resolution_x, sc.render.resolution_y = PANO_W, PANO_W // 2
-        sc.cycles.samples = max(24, SAMPLES // 2)
-        pano_path = os.path.abspath(f'{OUT}-{sid}-360.jpg')
-        sc.render.filepath = pano_path.replace('-360.jpg', '-360-master.jpg') if PANO_W > PANO_WEB else pano_path
-        bpy.ops.render.render(write_still=True)
-        if PANO_W > PANO_WEB:
-            # la web usa 2048 × 1024: el visor carga una sola imagen para todos los equipos y en el
-            # celular el 360° no puede pasar de ahí (docs/CARGA.md §4). El maestro (8K) se guarda aparte.
-            im = bpy.data.images.load(sc.render.filepath)
-            im.scale(PANO_WEB, PANO_WEB // 2)
-            im.filepath_raw = pano_path
-            im.file_format = 'JPEG'
-            im.save()
-            bpy.data.images.remove(im)
-        log('360', sid)
+        # SOLO_FOTOS=1: repetir solo las fotos; el 360° ya está hecho (el rumbo se calcula igual)
+        if not os.environ.get('SOLO_FOTOS'):
+            cam.data.type = 'PANO'
+            try:
+                cam.data.panorama_type = 'EQUIRECTANGULAR'
+            except AttributeError:
+                cam.data.cycles.panorama_type = 'EQUIRECTANGULAR'
+            cam.location = (eye[0], eye[1], h)
+            # el centro de la imagen mira al norte del plano (+Y de Blender, -z de la escena)
+            cam.rotation_euler = (math.radians(90), 0, 0)
+            sc.render.resolution_x, sc.render.resolution_y = PANO_W, PANO_W // 2
+            sc.cycles.samples = max(24, SAMPLES // 2)
+            pano_path = os.path.abspath(f'{OUT}-{sid}-360.jpg')
+            sc.render.filepath = pano_path.replace('-360.jpg', '-360-master.jpg') if PANO_W > PANO_WEB else pano_path
+            bpy.ops.render.render(write_still=True)
+            if PANO_W > PANO_WEB:
+                # la web usa 2048 × 1024: el visor carga una sola imagen para todos los equipos y en el
+                # celular el 360° no puede pasar de ahí (docs/CARGA.md §4). El maestro (8K) se guarda aparte.
+                im = bpy.data.images.load(sc.render.filepath)
+                im.scale(PANO_WEB, PANO_WEB // 2)
+                im.filepath_raw = pano_path
+                im.file_format = 'JPEG'
+                im.save()
+                bpy.data.images.remove(im)
+            log('360', sid)
         # amplia: desde el punto despejado más lejano a la ventana, mirándola
         def tapado(c, t):
             """Cuántos de tres rayos (centro y ±28°, el ancho del lente de 24 mm) chocan con un muro
@@ -1256,7 +1265,7 @@ if FOTOS:
                         break
             return n
 
-        far = max(ok, key=lambda c: math.hypot(c[0] - target[0], c[1] - target[1]) + c[2] * 0.5 - 2.5 * tapado(c, target))
+        far = max(okf, key=lambda c: math.hypot(c[0] - target[0], c[1] - target[1]) + c[2] * 0.5 - 2.5 * tapado(c, target))
         h_foto = 1.15 if outdoor else 1.4
         look(Vector((far[0], far[1], h_foto)), (target[0], target[1], 1.05), 24, f'{OUT}-{sid}-amplia.jpg', FOTO)
         # detalle: desde cerca de la ventana, mirando hacia adentro, un poco más bajo
@@ -1265,10 +1274,10 @@ if FOTOS:
         if piezas:
             pz = min(piezas, key=lambda f: PIEZAS.index(f['item']))
             obj = (pz['cx'], pz['cy'], ALTO_PIEZA.get(pz['item'], 0.6))
-            near = min(ok, key=lambda c: abs(math.hypot(c[0] - obj[0], c[1] - obj[1]) - 2.0) - c[2] * 0.2)
+            near = min(okf, key=lambda c: abs(math.hypot(c[0] - obj[0], c[1] - obj[1]) - 2.0) - c[2] * 0.2)
         else:
             obj = (cxs, cys, 0.7)
-            near = min(ok, key=lambda c: math.hypot(c[0] - target[0], c[1] - target[1]) - c[2] * 0.3)
+            near = min(okf, key=lambda c: math.hypot(c[0] - target[0], c[1] - target[1]) - c[2] * 0.3)
         look(Vector((near[0], near[1], 1.2 if not outdoor else 1.1)), obj, 28, f'{OUT}-{sid}-detalle.jpg', FOTO, desenfoque=2.2)
         info[sid] = {'yaw': round(yaw, 4), 'eye': [round(eye[0], 3), round(-eye[1], 3)]}
     json.dump(info, open(f'{OUT}-fotos.json', 'w'))

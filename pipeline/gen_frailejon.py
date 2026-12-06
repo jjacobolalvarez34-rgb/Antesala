@@ -379,6 +379,11 @@ def aerial_map(units, pois):
     return '\n'.join(out)
 
 
+# Fotos de Blender que se miraron y no sirven (2026-12-06): en el baño de los domos la cámara queda
+# contra los tabiques y solo se ven paredes. Ese espacio se muestra con su 360°, que sí se entiende.
+SIN_FOTOS = {'sietecueros:bano', 'aliso:bano'}
+
+
 def renders(uid, sid, sname):
     """lo que dejó Blender para el espacio (pipeline/realista/lote_fotos.py): el 360° y las dos fotos
     salen de la misma maqueta, así que van primero; volver a correr este generador no los borra"""
@@ -390,9 +395,10 @@ def renders(uid, sid, sname):
         yaw = YAWS.get(f'{uid}:{sid}', YAWS.get(f"{COPIAS.get(uid, '')}:{sid}", 0))
         out.append({'id': f'pano-{uid}-{sid}', 'kind': 'pano360', 'src': pano, 'alt': f'{sname} en 360° (imagen ilustrativa)',
                     'fidelity': 'ilustrativa', 'width': 2048, 'height': 1024, 'yaw': yaw})
+    base = COPIAS.get(uid, uid)
     for k, label in (('amplia', 'vista general'), ('detalle', 'detalle')):
         src = f'{d}/{sid}-{k}.jpg'
-        if os.path.exists(f'{ROOT}/{src}'):
+        if os.path.exists(f'{ROOT}/{src}') and f'{base}:{sid}' not in SIN_FOTOS:
             out.append({'id': f'foto-{uid}-{sid}-{k}', 'kind': 'photo', 'src': src, 'alt': f'{sname}: {label} (imagen ilustrativa)',
                         'fidelity': 'ilustrativa', 'width': 1600, 'height': 1000})
     return out
