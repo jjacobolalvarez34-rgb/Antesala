@@ -25,6 +25,26 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 
 ---
 
+## 2026-12-06 · Frailejón: el render de noche de los domos
+
+**Hecho**
+- Render de noche en Blender (CPU, 64 muestras, 360° de 2048 × 1024, paisaje real de Poly Haven). Sietecueros (23:43 → 02:00) y Aliso (02:00 → 03:31) terminaron, con 4 espacios cada uno. Encenillo y Romero heredan esos renders. La carpa Mortiño empezó a las 03:32 y después sigue la cabaña Arrayán.
+- Registrados 16 360° en `hotel.json`. Pasan lint, typecheck y build, y las páginas de espacio se revisaron en capturas (390 y 1440).
+- Fotos revisadas en una hoja de contacto. Dormitorios, salas y terrazas se ven bien. Las fotos de los baños de los domos solo mostraban paredes: la cámara quedaba por fuera de la lona, porque el plano es rectangular y la cúpula es redonda. Esas fotos se quitaron (`SIN_FOTOS`) y el baño queda con su 360°.
+- `amoblar.py`: en un domo, las fotos solo se toman bajo la cúpula. Con `SOLO_FOTOS=1` repite las fotos sin el 360°. En cola: `.tmp/trabajo/fotos-domos.sh`, que espera a que termine el render de noche.
+
+**Problemas / bloqueos**
+- Al parar `pnpm start` con TaskStop, el proceso de Next siguió vivo en el puerto 3000 con el build viejo. Hubo que cerrarlo por PID antes de relanzar.
+- Regla 9, a decidir: el altillo dice "cúpula transparente", pero el render muestra lona opaca. En el Aliso, el ventanal redondo da al baño.
+
+**Mediciones**
+- Unos 90 minutos por domo (4 espacios: 360° y 2 fotos cada uno) en el T440p.
+
+**Siguiente sesión**
+- Empezar por: `.tmp/trabajo/noche.log` y `.tmp/trabajo/fotos-domos.log`. Mirar las fotos de Mortiño, Arrayán y las nuevas de los domos. Si las fotos de los baños sirven, quitar `SIN_FOTOS`. Después `gen_frailejon`, build, capturas, commit y push.
+
+---
+
 ## 2026-12-05 · Frailejón: la maqueta en cada espacio y los domos en Blender
 
 **Qué se hizo:** fuera "Ver en modo libre" de la hoja del guiado; la página de cada espacio abre con la maqueta 3D (ese espacio encendido; el plano queda en el interruptor); el botón de la alternativa ocupada ya no dice "Ver la Domo…". Se generaron en Canva 4 fotos (baño del domo, domo de noche, jacuzzi en la terraza, vista al embalse).

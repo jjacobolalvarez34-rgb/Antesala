@@ -155,7 +155,8 @@ Se cobra por tipo de habitación, no por habitación. La página tiene una calcu
 - **Frailejón, 2026-12-05 (Jacobo: "está incompleto"):**
   - la página de cada espacio abre con la maqueta 3D y ese espacio señalado;
   - fuera "Ver en modo libre" de la vista guiada;
-  - las fotos y **todos los 360°** se hacen en Blender en el PC (no hay plata para créditos): la cúpula y el paisaje ya están; falta cerrar el baño de los domos y dejar el render corriendo una noche (10 a 12 horas);
+  - las fotos y **todos los 360°** se hacen en Blender en el PC (no hay plata para créditos). **2026-12-06:** los 4 domos ya tienen su 360° y sus fotos en cada espacio. El baño está cerrado. Los baños por ahora muestran solo el 360°, mientras se repiten sus fotos. La carpa y la cabaña salen en la mañana;
+  - **decisiones abiertas (coherencia, regla 9):** el altillo promete "cúpula transparente", pero la maqueta tiene lona opaca, así que hay que cambiar el texto o la cúpula. En el Domo Aliso, el ventanal redondo da al baño;
   - pendiente: los textos del recorrido de la portada de Antesala, que todavía hablan de edificio y unidad.
 - **Hecho el 2026-11-26:**
   - "Recorrido 3D" pregunta modo guiado o libre, y se cambia entre los dos sin perder el lugar (D-097);
