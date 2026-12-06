@@ -129,7 +129,7 @@
   "categories": [
     {
       "id": "domo-duplex",
-      "feeling": "Para ver el cielo desde la almohada.",
+      "feeling": "Para una escapada en pareja, con jacuzzi bajo las estrellas.",
       "idealFor": "Parejas, aniversarios y escapadas especiales.",
       "name": "Domo dúplex con jacuzzi",
       "tagline": "Dos niveles, chimenea y jacuzzi frente al embalse.",
@@ -200,11 +200,11 @@
           "name": "Dormitorio en el altillo",
           "type": "dormitorio",
           "areaM2": 16.1,
-          "description": "Cama king en el altillo, bajo la cúpula: se ve el cielo desde la almohada.",
+          "description": "Cama king en el altillo, bajo la cúpula, con cobijas de lana para las noches frías.",
           "features": [
             "Cama king",
             "Cobijas de lana",
-            "Cúpula transparente"
+            "Lámparas de noche"
           ],
           "media": [
             {
@@ -302,22 +302,12 @@
           "name": "Baño",
           "type": "bano",
           "areaM2": 6.5,
-          "description": "Ducha caliente con ventana al bosque.",
+          "description": "Ducha caliente y lavamanos sobre mueble de madera.",
           "features": [
             "Ducha",
             "Toallas"
           ],
           "media": [
-            {
-              "id": "pano-sietecueros-bano",
-              "kind": "pano360",
-              "src": "media/fotos/sietecueros/bano-360.jpg",
-              "alt": "Baño en 360° (imagen ilustrativa)",
-              "fidelity": "ilustrativa",
-              "width": 2048,
-              "height": 1024,
-              "yaw": -2.1786
-            },
             {
               "id": "foto-domo-bano",
               "kind": "photo",
@@ -404,11 +394,11 @@
           "name": "Dormitorio en el altillo",
           "type": "dormitorio",
           "areaM2": 16.1,
-          "description": "Cama king en el altillo, bajo la cúpula: se ve el cielo desde la almohada.",
+          "description": "Cama king en el altillo, bajo la cúpula, con cobijas de lana para las noches frías.",
           "features": [
             "Cama king",
             "Cobijas de lana",
-            "Cúpula transparente"
+            "Lámparas de noche"
           ],
           "media": [
             {
@@ -506,22 +496,12 @@
           "name": "Baño",
           "type": "bano",
           "areaM2": 6.5,
-          "description": "Ducha caliente con ventana al bosque.",
+          "description": "Ducha caliente y lavamanos sobre mueble de madera.",
           "features": [
             "Ducha",
             "Toallas"
           ],
           "media": [
-            {
-              "id": "pano-encenillo-bano",
-              "kind": "pano360",
-              "src": "media/fotos/encenillo/bano-360.jpg",
-              "alt": "Baño en 360° (imagen ilustrativa)",
-              "fidelity": "ilustrativa",
-              "width": 2048,
-              "height": 1024,
-              "yaw": -2.1786
-            },
             {
               "id": "foto-domo-bano",
               "kind": "photo",
@@ -617,34 +597,6 @@
           ],
           "media": [
             {
-              "id": "pano-aliso-dormitorio",
-              "kind": "pano360",
-              "src": "media/fotos/aliso/dormitorio-360.jpg",
-              "alt": "Dormitorio en 360° (imagen ilustrativa)",
-              "fidelity": "ilustrativa",
-              "width": 2048,
-              "height": 1024,
-              "yaw": -0.5212
-            },
-            {
-              "id": "foto-aliso-dormitorio-amplia",
-              "kind": "photo",
-              "src": "media/fotos/aliso/dormitorio-amplia.jpg",
-              "alt": "Dormitorio: vista general (imagen ilustrativa)",
-              "fidelity": "ilustrativa",
-              "width": 1600,
-              "height": 1000
-            },
-            {
-              "id": "foto-aliso-dormitorio-detalle",
-              "kind": "photo",
-              "src": "media/fotos/aliso/dormitorio-detalle.jpg",
-              "alt": "Dormitorio: detalle (imagen ilustrativa)",
-              "fidelity": "ilustrativa",
-              "width": 1600,
-              "height": 1000
-            },
-            {
               "id": "foto-domo-interior",
               "kind": "photo",
               "src": "media/fotos/domo-interior.jpg",
@@ -660,40 +612,12 @@
           "name": "Rincón de estar",
           "type": "sala",
           "areaM2": 5.5,
-          "description": "Dos sillas y una mesa junto a la puerta, para el café.",
+          "description": "Dos sillas y una mesa al fondo del domo, para el café.",
           "features": [
             "Sillas de lectura",
             "Cafetera"
           ],
           "media": [
-            {
-              "id": "pano-aliso-estar",
-              "kind": "pano360",
-              "src": "media/fotos/aliso/estar-360.jpg",
-              "alt": "Rincón de estar en 360° (imagen ilustrativa)",
-              "fidelity": "ilustrativa",
-              "width": 2048,
-              "height": 1024,
-              "yaw": -0.3609
-            },
-            {
-              "id": "foto-aliso-estar-amplia",
-              "kind": "photo",
-              "src": "media/fotos/aliso/estar-amplia.jpg",
-              "alt": "Rincón de estar: vista general (imagen ilustrativa)",
-              "fidelity": "ilustrativa",
-              "width": 1600,
-              "height": 1000
-            },
-            {
-              "id": "foto-aliso-estar-detalle",
-              "kind": "photo",
-              "src": "media/fotos/aliso/estar-detalle.jpg",
-              "alt": "Rincón de estar: detalle (imagen ilustrativa)",
-              "fidelity": "ilustrativa",
-              "width": 1600,
-              "height": 1000
-            },
             {
               "id": "foto-domo-interior",
               "kind": "photo",
@@ -717,16 +641,6 @@
           ],
           "media": [
             {
-              "id": "pano-aliso-bano",
-              "kind": "pano360",
-              "src": "media/fotos/aliso/bano-360.jpg",
-              "alt": "Baño en 360° (imagen ilustrativa)",
-              "fidelity": "ilustrativa",
-              "width": 2048,
-              "height": 1024,
-              "yaw": 2.7989
-            },
-            {
               "id": "foto-domo-bano",
               "kind": "photo",
               "src": "media/fotos/domo-bano.svg",
@@ -748,34 +662,6 @@
             "Sillas de exterior"
           ],
           "media": [
-            {
-              "id": "pano-aliso-terraza",
-              "kind": "pano360",
-              "src": "media/fotos/aliso/terraza-360.jpg",
-              "alt": "Terraza al embalse en 360° (imagen ilustrativa)",
-              "fidelity": "ilustrativa",
-              "width": 2048,
-              "height": 1024,
-              "yaw": -2.6779
-            },
-            {
-              "id": "foto-aliso-terraza-amplia",
-              "kind": "photo",
-              "src": "media/fotos/aliso/terraza-amplia.jpg",
-              "alt": "Terraza al embalse: vista general (imagen ilustrativa)",
-              "fidelity": "ilustrativa",
-              "width": 1600,
-              "height": 1000
-            },
-            {
-              "id": "foto-aliso-terraza-detalle",
-              "kind": "photo",
-              "src": "media/fotos/aliso/terraza-detalle.jpg",
-              "alt": "Terraza al embalse: detalle (imagen ilustrativa)",
-              "fidelity": "ilustrativa",
-              "width": 1600,
-              "height": 1000
-            },
             {
               "id": "foto-vista-embalse",
               "kind": "photo",
@@ -820,34 +706,6 @@
           ],
           "media": [
             {
-              "id": "pano-romero-dormitorio",
-              "kind": "pano360",
-              "src": "media/fotos/romero/dormitorio-360.jpg",
-              "alt": "Dormitorio en 360° (imagen ilustrativa)",
-              "fidelity": "ilustrativa",
-              "width": 2048,
-              "height": 1024,
-              "yaw": -0.5212
-            },
-            {
-              "id": "foto-romero-dormitorio-amplia",
-              "kind": "photo",
-              "src": "media/fotos/romero/dormitorio-amplia.jpg",
-              "alt": "Dormitorio: vista general (imagen ilustrativa)",
-              "fidelity": "ilustrativa",
-              "width": 1600,
-              "height": 1000
-            },
-            {
-              "id": "foto-romero-dormitorio-detalle",
-              "kind": "photo",
-              "src": "media/fotos/romero/dormitorio-detalle.jpg",
-              "alt": "Dormitorio: detalle (imagen ilustrativa)",
-              "fidelity": "ilustrativa",
-              "width": 1600,
-              "height": 1000
-            },
-            {
               "id": "foto-domo-interior",
               "kind": "photo",
               "src": "media/fotos/domo-interior.jpg",
@@ -863,40 +721,12 @@
           "name": "Rincón de estar",
           "type": "sala",
           "areaM2": 5.5,
-          "description": "Dos sillas y una mesa junto a la puerta, para el café.",
+          "description": "Dos sillas y una mesa al fondo del domo, para el café.",
           "features": [
             "Sillas de lectura",
             "Cafetera"
           ],
           "media": [
-            {
-              "id": "pano-romero-estar",
-              "kind": "pano360",
-              "src": "media/fotos/romero/estar-360.jpg",
-              "alt": "Rincón de estar en 360° (imagen ilustrativa)",
-              "fidelity": "ilustrativa",
-              "width": 2048,
-              "height": 1024,
-              "yaw": -0.3609
-            },
-            {
-              "id": "foto-romero-estar-amplia",
-              "kind": "photo",
-              "src": "media/fotos/romero/estar-amplia.jpg",
-              "alt": "Rincón de estar: vista general (imagen ilustrativa)",
-              "fidelity": "ilustrativa",
-              "width": 1600,
-              "height": 1000
-            },
-            {
-              "id": "foto-romero-estar-detalle",
-              "kind": "photo",
-              "src": "media/fotos/romero/estar-detalle.jpg",
-              "alt": "Rincón de estar: detalle (imagen ilustrativa)",
-              "fidelity": "ilustrativa",
-              "width": 1600,
-              "height": 1000
-            },
             {
               "id": "foto-domo-interior",
               "kind": "photo",
@@ -920,16 +750,6 @@
           ],
           "media": [
             {
-              "id": "pano-romero-bano",
-              "kind": "pano360",
-              "src": "media/fotos/romero/bano-360.jpg",
-              "alt": "Baño en 360° (imagen ilustrativa)",
-              "fidelity": "ilustrativa",
-              "width": 2048,
-              "height": 1024,
-              "yaw": 2.7989
-            },
-            {
               "id": "foto-domo-bano",
               "kind": "photo",
               "src": "media/fotos/domo-bano.svg",
@@ -951,34 +771,6 @@
             "Sillas de exterior"
           ],
           "media": [
-            {
-              "id": "pano-romero-terraza",
-              "kind": "pano360",
-              "src": "media/fotos/romero/terraza-360.jpg",
-              "alt": "Terraza al embalse en 360° (imagen ilustrativa)",
-              "fidelity": "ilustrativa",
-              "width": 2048,
-              "height": 1024,
-              "yaw": -2.6779
-            },
-            {
-              "id": "foto-romero-terraza-amplia",
-              "kind": "photo",
-              "src": "media/fotos/romero/terraza-amplia.jpg",
-              "alt": "Terraza al embalse: vista general (imagen ilustrativa)",
-              "fidelity": "ilustrativa",
-              "width": 1600,
-              "height": 1000
-            },
-            {
-              "id": "foto-romero-terraza-detalle",
-              "kind": "photo",
-              "src": "media/fotos/romero/terraza-detalle.jpg",
-              "alt": "Terraza al embalse: detalle (imagen ilustrativa)",
-              "fidelity": "ilustrativa",
-              "width": 1600,
-              "height": 1000
-            },
             {
               "id": "foto-vista-embalse",
               "kind": "photo",
@@ -1023,6 +815,34 @@
           ],
           "media": [
             {
+              "id": "pano-mortino-dormitorio",
+              "kind": "pano360",
+              "src": "media/fotos/mortino/dormitorio-360.jpg",
+              "alt": "Dormitorio panorámico en 360° (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 2048,
+              "height": 1024,
+              "yaw": -2.7926
+            },
+            {
+              "id": "foto-mortino-dormitorio-amplia",
+              "kind": "photo",
+              "src": "media/fotos/mortino/dormitorio-amplia.jpg",
+              "alt": "Dormitorio panorámico: vista general (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            },
+            {
+              "id": "foto-mortino-dormitorio-detalle",
+              "kind": "photo",
+              "src": "media/fotos/mortino/dormitorio-detalle.jpg",
+              "alt": "Dormitorio panorámico: detalle (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            },
+            {
               "id": "foto-carpa-interior",
               "kind": "photo",
               "src": "media/fotos/carpa-interior.svg",
@@ -1043,7 +863,27 @@
             "Ducha",
             "Toallas"
           ],
-          "media": []
+          "media": [
+            {
+              "id": "pano-mortino-bano",
+              "kind": "pano360",
+              "src": "media/fotos/mortino/bano-360.jpg",
+              "alt": "Baño en 360° (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 2048,
+              "height": 1024,
+              "yaw": -2.048
+            },
+            {
+              "id": "foto-mortino-bano-detalle",
+              "kind": "photo",
+              "src": "media/fotos/mortino/bano-detalle.jpg",
+              "alt": "Baño: detalle (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            }
+          ]
         },
         {
           "id": "terraza",

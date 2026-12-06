@@ -148,9 +148,9 @@ def domo_duplex(name):
     p.item('bathtub', 240, D + 60, 420, D + 220)
     p.item('armchair', 470, D + 90, 550, D + 170)
     spaces = [
-        ('altillo', 'Dormitorio en el altillo', 'dormitorio', 'Cama king en el altillo, bajo la cúpula: se ve el cielo desde la almohada.', ['Cama king', 'Cobijas de lana', 'Cúpula transparente']),
+        ('altillo', 'Dormitorio en el altillo', 'dormitorio', 'Cama king en el altillo, bajo la cúpula, con cobijas de lana para las noches frías.', ['Cama king', 'Cobijas de lana', 'Lámparas de noche']),
         ('sala', 'Sala con chimenea', 'sala', 'Sofá frente al ventanal y chimenea de leña para las noches frías.', ['Chimenea', 'Sofá', 'Ventanal al embalse']),
-        ('bano', 'Baño', 'bano', 'Ducha caliente con ventana al bosque.', ['Ducha', 'Toallas']),
+        ('bano', 'Baño', 'bano', 'Ducha caliente y lavamanos sobre mueble de madera.', ['Ducha', 'Toallas']),
         ('terraza', 'Terraza con jacuzzi', 'terraza', 'Jacuzzi caliente en la terraza, frente al embalse.', ['Jacuzzi caliente', 'Sillas de exterior']),
     ]
     return p, spaces
@@ -161,27 +161,30 @@ def domo_doble(name):
     R = D / 2
     c = circle(R, R, R)
     p = Plan(f'{name} · plano en centímetros (domo de 6,4 m)', D, D + 220)
-    p.space('dormitorio', clip(c, 0, 0, D, 400))
-    p.space('bano', clip(c, 0, 400, R, D), 'baldosa')
-    p.space('estar', clip(c, R, 400, D, D))
+    # el dormitorio va del lado del deck, frente al ventanal redondo de la cúpula (D-101): el baño y
+    # el rincón de estar quedan al fondo. Antes el ventanal daba al baño (2026-12-06)
+    p.space('dormitorio', clip(c, 0, 240, D, D))
+    p.space('bano', clip(c, 0, 0, R, 240), 'baldosa')
+    p.space('estar', clip(c, R, 0, D, 240))
     p.space('terraza', rect(120, D, 520, D + 220), 'deck')
-    p.wall(0, 395, 325, 405)
-    p.wall(315, 395, 325, 640)
-    p.door(200, 395, 280, 405)
+    p.wall(0, 235, 325, 245)
+    p.wall(315, 0, 325, 245)
+    p.door(200, 235, 280, 245)
     p.roof = 'domo'
-    p.item('bed', 240, 80, 400, 280, 'n')
-    p.item('nightstand', 190, 80, 230, 120)
-    p.item('nightstand', 410, 80, 450, 120)
-    p.item('rug', 220, 280, 420, 380)
-    p.item('shower', 90, 420, 180, 510)
-    p.item('toilet', 200, 560, 240, 610, 's')
-    p.item('armchair', 380, 440, 460, 520)
-    p.item('coffee', 470, 460, 530, 520)
+    p.item('bed', 240, 270, 400, 470, 'n')
+    p.item('nightstand', 190, 270, 230, 310)
+    p.item('nightstand', 410, 270, 450, 310)
+    p.item('rug', 220, 470, 420, 560)
+    p.item('shower', 90, 130, 180, 220)
+    p.item('toilet', 220, 60, 260, 110, 'n')
+    p.item('sink', 250, 150, 310, 215, 'e')
+    p.item('armchair', 380, 120, 460, 200)
+    p.item('coffee', 470, 120, 530, 180)
     p.item('armchair', 190, D + 60, 270, D + 140)
     p.item('armchair', 370, D + 60, 450, D + 140)
     spaces = [
         ('dormitorio', 'Dormitorio', 'dormitorio', 'Cama queen frente al ventanal: se amanece mirando el embalse.', ['Cama queen', 'Ventanal al embalse', 'Calefactor']),
-        ('estar', 'Rincón de estar', 'sala', 'Dos sillas y una mesa junto a la puerta, para el café.', ['Sillas de lectura', 'Cafetera']),
+        ('estar', 'Rincón de estar', 'sala', 'Dos sillas y una mesa al fondo del domo, para el café.', ['Sillas de lectura', 'Cafetera']),
         ('bano', 'Baño', 'bano', 'Ducha caliente.', ['Ducha', 'Toallas']),
         ('terraza', 'Terraza al embalse', 'terraza', 'Deck de madera con la mejor vista al Tominé.', ['Deck de madera', 'Sillas de exterior']),
     ]
@@ -381,7 +384,9 @@ def aerial_map(units, pois):
 
 # Fotos de Blender que se miraron y no sirven (2026-12-06): en el baño de los domos la cámara queda
 # contra los tabiques y solo se ven paredes. Ese espacio se muestra con su 360°, que sí se entiende.
-SIN_FOTOS = {'sietecueros:bano', 'aliso:bano'}
+# Clave 'unidad:espacio' (todas sus fotos) o 'unidad:espacio:tipo' (360, amplia o detalle).
+# Mortiño: desde la terraza la carpa sale negra por fuera (por revisar en amoblar.py).
+SIN_FOTOS = {'sietecueros:bano', 'aliso:bano', 'mortino:bano:amplia', 'mortino:terraza'}
 
 
 def renders(uid, sid, sname):
@@ -390,15 +395,15 @@ def renders(uid, sid, sname):
     d = f'media/fotos/{uid}'
     out = []
     pano = f'{d}/{sid}-360.jpg'
-    if os.path.exists(f'{ROOT}/{pano}'):
+    base = COPIAS.get(uid, uid)
+    if os.path.exists(f'{ROOT}/{pano}') and not ({f'{base}:{sid}', f'{base}:{sid}:360'} & SIN_FOTOS):
         # las copias (mismo plano) usan el rumbo del 360° de la unidad que se renderizó
         yaw = YAWS.get(f'{uid}:{sid}', YAWS.get(f"{COPIAS.get(uid, '')}:{sid}", 0))
         out.append({'id': f'pano-{uid}-{sid}', 'kind': 'pano360', 'src': pano, 'alt': f'{sname} en 360° (imagen ilustrativa)',
                     'fidelity': 'ilustrativa', 'width': 2048, 'height': 1024, 'yaw': yaw})
-    base = COPIAS.get(uid, uid)
     for k, label in (('amplia', 'vista general'), ('detalle', 'detalle')):
         src = f'{d}/{sid}-{k}.jpg'
-        if os.path.exists(f'{ROOT}/{src}') and f'{base}:{sid}' not in SIN_FOTOS:
+        if os.path.exists(f'{ROOT}/{src}') and not ({f'{base}:{sid}', f'{base}:{sid}:{k}'} & SIN_FOTOS):
             out.append({'id': f'foto-{uid}-{sid}-{k}', 'kind': 'photo', 'src': src, 'alt': f'{sname}: {label} (imagen ilustrativa)',
                         'fidelity': 'ilustrativa', 'width': 1600, 'height': 1000})
     return out
@@ -438,7 +443,7 @@ UNITS = [
      'Cerca del restaurante y de la fogata, para ir en familia.', False),
 ]
 CATEGORIES = [
-    {'id': 'domo-duplex', 'feeling': 'Para ver el cielo desde la almohada.', 'idealFor': 'Parejas, aniversarios y escapadas especiales.', 'name': 'Domo dúplex con jacuzzi', 'tagline': 'Dos niveles, chimenea y jacuzzi frente al embalse.', 'highlights': ['Jacuzzi caliente', 'Altillo bajo la cúpula', 'Chimenea']},
+    {'id': 'domo-duplex', 'feeling': 'Para una escapada en pareja, con jacuzzi bajo las estrellas.', 'idealFor': 'Parejas, aniversarios y escapadas especiales.', 'name': 'Domo dúplex con jacuzzi', 'tagline': 'Dos niveles, chimenea y jacuzzi frente al embalse.', 'highlights': ['Jacuzzi caliente', 'Altillo bajo la cúpula', 'Chimenea']},
     {'id': 'domo-doble', 'feeling': 'Para despertar frente al embalse.', 'idealFor': 'Parejas que buscan una escapada tranquila.', 'name': 'Domo doble', 'tagline': 'Un domo para dos, con la vista al Tominé desde la cama.', 'highlights': ['Vista al embalse', 'Deck de madera', 'Calefactor']},
     {'id': 'carpa', 'feeling': 'Para dormir con el páramo alrededor.', 'idealFor': 'Quienes quieren estar cerca de la naturaleza.', 'name': 'Carpa panorámica', 'tagline': 'Lona y ventanales: el páramo alrededor de la cama.', 'highlights': ['Ventanales a tres lados', 'Deck', 'Calefactor']},
     {'id': 'cabana', 'feeling': 'Para la chimenea y la familia junta.', 'idealFor': 'Familias y grupos de hasta cinco personas.', 'name': 'Cabaña familiar', 'tagline': 'Dos alcobas, cocina y chimenea, para ir en familia.', 'highlights': ['Dos alcobas', 'Cocina completa', 'Chimenea']},
