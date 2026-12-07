@@ -1,0 +1,210 @@
+{
+  "slug": "casa-almendro",
+  "name": "Casa Almendro",
+  "tagline": "Su evento, antes del evento.",
+  "city": "Chía, Cundinamarca",
+  "notice": "Proyecto ficticio · imágenes ilustrativas · precios de ejemplo",
+  "whatsapp": "573222736749",
+  "cover": {
+    "src": "media/fachada.jpg",
+    "alt": "Casa Almendro: casa de hacienda encalada con corredor de madera y jardín (imagen ilustrativa)"
+  },
+  "facts": [
+    {
+      "label": "Capacidad",
+      "value": "Hasta 160 en banquete y 250 en cóctel"
+    },
+    {
+      "label": "Salón",
+      "value": "320 m², 6 m de alto"
+    },
+    {
+      "label": "Parqueadero",
+      "value": "60 carros"
+    },
+    {
+      "label": "Afuera",
+      "value": "Corredor, terraza y jardín"
+    }
+  ],
+  "montajes": [
+    {
+      "id": "boda",
+      "name": "Boda",
+      "capacity": "160 invitados en 20 mesas redondas",
+      "priceFrom": 18000000,
+      "includes": [
+        "20 mesas redondas con mantel",
+        "160 sillas tiffany",
+        "Centros de mesa con flores y velas",
+        "Pista de baile de madera",
+        "Mesa principal en la tarima"
+      ],
+      "pano": {
+        "src": "media/360-boda.jpg",
+        "alt": "El salón montado para una boda, en 360° (imagen ilustrativa)"
+      }
+    },
+    {
+      "id": "corporativo",
+      "name": "Corporativo",
+      "capacity": "240 personas en auditorio",
+      "priceFrom": 9500000,
+      "includes": [
+        "240 sillas en auditorio",
+        "Pantalla de 7 × 3,5 m",
+        "Atril y sonido",
+        "Luz neutra"
+      ],
+      "pano": {
+        "src": "media/360-corporativo.jpg",
+        "alt": "El salón montado como auditorio, en 360° (imagen ilustrativa)"
+      }
+    },
+    {
+      "id": "fiesta",
+      "name": "Fiesta",
+      "capacity": "250 personas en cóctel",
+      "priceFrom": 14000000,
+      "includes": [
+        "Pista de baile iluminada",
+        "Luces de colores",
+        "Barra",
+        "Cuatro salas de sillones",
+        "Cabina para DJ"
+      ],
+      "pano": {
+        "src": "media/360-fiesta.jpg",
+        "alt": "El salón montado para una fiesta de noche, en 360° (imagen ilustrativa)"
+      }
+    },
+    {
+      "id": "vacio",
+      "name": "Vacío, de día",
+      "capacity": "320 m² libres para su montaje",
+      "priceFrom": 6000000,
+      "includes": [
+        "El salón con luz natural",
+        "Tarima de 8 × 3 m",
+        "Faroles de hierro",
+        "Acceso al corredor, la terraza y el jardín"
+      ],
+      "pano": {
+        "src": "media/360-vacio.jpg",
+        "alt": "El salón vacío, de día, en 360° (imagen ilustrativa)"
+      }
+    }
+  ],
+  "plan": {
+    "width": 50,
+    "height": 50,
+    "areas": [
+      {
+        "id": "salon",
+        "name": "Salón",
+        "rect": [
+          15,
+          10,
+          20,
+          16
+        ]
+      },
+      {
+        "id": "corredor",
+        "name": "Corredor",
+        "rect": [
+          14.6,
+          26.4,
+          20.8,
+          3.2
+        ]
+      },
+      {
+        "id": "terraza",
+        "name": "Terraza",
+        "rect": [
+          14,
+          29.6,
+          22,
+          7
+        ],
+        "pano": {
+          "src": "media/360-terraza.jpg",
+          "alt": "La terraza de piedra con luces, en 360° (imagen ilustrativa)"
+        }
+      },
+      {
+        "id": "jardin",
+        "name": "Jardín",
+        "rect": [
+          4,
+          36.6,
+          42,
+          13.4
+        ],
+        "pano": {
+          "src": "media/360-jardin.jpg",
+          "alt": "El jardín con los jacarandás y la pérgola, en 360° (imagen ilustrativa)"
+        }
+      }
+    ]
+  },
+  "eventTypes": [
+    "Boda",
+    "Evento corporativo",
+    "Fiesta",
+    "Quince años",
+    "Grado",
+    "Otro"
+  ],
+  "calendar": {
+    "busy": [
+      "2026-12-12",
+      "2026-12-19",
+      "2026-12-24",
+      "2026-12-25",
+      "2027-01-09",
+      "2027-01-15",
+      "2027-01-16",
+      "2027-01-23",
+      "2027-01-29",
+      "2027-01-30",
+      "2027-02-06",
+      "2027-02-13",
+      "2027-02-26",
+      "2027-03-13",
+      "2027-03-27",
+      "2027-04-02",
+      "2027-04-03",
+      "2027-04-07",
+      "2027-04-09",
+      "2027-04-10",
+      "2027-04-16",
+      "2027-04-30",
+      "2027-05-01",
+      "2027-05-07",
+      "2027-05-08",
+      "2027-05-15",
+      "2027-05-19",
+      "2027-05-22",
+      "2027-05-29",
+      "2027-06-03"
+    ],
+    "hold": [
+      "2026-12-18",
+      "2026-12-26",
+      "2027-01-02",
+      "2027-02-05",
+      "2027-02-20",
+      "2027-02-27",
+      "2027-03-05",
+      "2027-03-06",
+      "2027-03-12",
+      "2027-03-20",
+      "2027-03-26",
+      "2027-04-17",
+      "2027-04-24",
+      "2027-06-05"
+    ]
+  }
+}

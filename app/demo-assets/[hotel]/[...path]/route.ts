@@ -1,7 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { listHotelSlugs } from '@/lib/content';
+import { listPlaceSlugs } from '@/lib/content';
 
 /**
  * Sirve los medios livianos de content/hotels/<slug>/{media,plans} durante la
@@ -40,7 +40,7 @@ async function walk(dir: string): Promise<string[]> {
 
 export async function generateStaticParams() {
   const params: { hotel: string; path: string[] }[] = [];
-  for (const hotel of await listHotelSlugs()) {
+  for (const hotel of await listPlaceSlugs()) {
     for (const sub of SERVED_DIRS) {
       const base = path.join(CONTENT, hotel);
       for (const file of await walk(path.join(base, sub))) {

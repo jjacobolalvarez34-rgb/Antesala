@@ -466,10 +466,17 @@ async function loadBundle(slug: string): Promise<HotelBundle> {
   return { hotel, tokens, plans };
 }
 
-/** Slugs de todos los hotels con carpeta en content/hotels. */
-export const listHotelSlugs = cache(async (): Promise<string[]> => {
+/** Todas las carpetas de content/hotels: hoteles y otros lugares, como los salones (salon.json). */
+export const listPlaceSlugs = cache(async (): Promise<string[]> => {
   const entries = await readdir(CONTENT_DIR, { withFileTypes: true });
   return entries.filter((e) => e.isDirectory()).map((e) => e.name);
+});
+
+/** Slugs de los hoteles: las carpetas de content/hotels que tienen hotel.json. */
+export const listHotelSlugs = cache(async (): Promise<string[]> => {
+  const all = await listPlaceSlugs();
+  const ok = await Promise.all(all.map((s) => readFile(path.join(CONTENT_DIR, s, 'hotel.json')).then(() => true, () => false)));
+  return all.filter((_, i) => ok[i]);
 });
 
 /** Tabla de traducción del hotel (`content/hotels/<slug>/i18n/<lang>.json`), o vacía. */

@@ -1,0 +1,237 @@
+"use client";
+
+import { Smartphone } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import * as THREE from "three";
+
+/**
+ * 360° dentro de la página para los salones (2026-12-06). A diferencia de PanoViewer (pantalla
+ * completa), al cambiar de imagen no reinicia la mirada: funde una imagen con la otra desde el
+ * mismo ángulo, para que se vea que es el mismo lugar con otro montaje. Arrastrar gira, rueda o
+ * pellizco acercan y, en el celular, el giroscopio mueve la vista si la persona lo acepta.
+ */
+export function MontajeViewer({ url, alt, file }: { url: string; alt: string; file: string }) {
+  const host = useRef<HTMLDivElement>(null);
+  const api = useRef<{ show: (u: string) => void; gyro: (on: boolean) => void } | null>(null);
+  const [state, setState] = useState<"loading" | "ready" | "error">("loading");
+  const [gyro, setGyro] = useState<"no" | "off" | "on">("no");
+
+  useEffect(() => {
+    const el = host.current;
+    if (!el) return;
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(el.clientWidth, el.clientHeight);
+    el.appendChild(renderer.domElement);
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(80, el.clientWidth / Math.max(1, el.clientHeight), 0.1, 100);
+    const uniforms = {
+      tA: { value: null as THREE.Texture | null },
+      tB: { value: null as THREE.Texture | null },
+      uMix: { value: 1 },
+    };
+    const mat = new THREE.ShaderMaterial({
+      side: THREE.BackSide,
+      depthWrite: false,
+      uniforms,
+      vertexShader: /* glsl */ `
+        varying vec3 vDir;
+        void main() {
+          vDir = position;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }`,
+      fragmentShader: /* glsl */ `
+        uniform sampler2D tA;
+        uniform sampler2D tB;
+        uniform float uMix;
+        varying vec3 vDir;
+        void main() {
+          vec3 d = normalize(vDir);
+          float lon = atan(d.x, -d.z);
+          float lat = asin(clamp(d.y, -1.0, 1.0));
+          vec2 uv = vec2(0.5 + lon / 6.2831853, 0.5 + lat / 3.1415927);
+          gl_FragColor = vec4(mix(texture2D(tA, uv).rgb, texture2D(tB, uv).rgb, uMix), 1.0);
+          #include <colorspace_fragment>
+        }`,
+    });
+    scene.add(new THREE.Mesh(new THREE.SphereGeometry(10, 64, 32), mat));
+
+    const loader = new THREE.TextureLoader();
+    let alive = true;
+    let fadeFrom = 0;
+    let wanted = "";
+    const show = (u: string) => {
+      wanted = u;
+      setState("loading");
+      loader.load(
+        u,
+        (t) => {
+          if (!alive || u !== wanted) return t.dispose();
+          t.colorSpace = THREE.SRGBColorSpace;
+          t.wrapS = THREE.RepeatWrapping;
+          t.minFilter = THREE.LinearFilter;
+          t.generateMipmaps = false;
+          const old = uniforms.tA.value;
+          uniforms.tA.value = uniforms.tB.value ?? t;
+          if (old && old !== uniforms.tA.value) old.dispose();
+          uniforms.tB.value = t;
+          uniforms.uMix.value = 0;
+          fadeFrom = performance.now();
+          setState("ready");
+        },
+        undefined,
+        () => alive && u === wanted && setState("error"),
+      );
+    };
+
+    // mirada: el centro de la imagen mira a la tarima; arranca un poco hacia abajo
+    let lon = -Math.PI / 2;
+    let lat = -0.06;
+    let vLon = 0;
+    let vLat = 0;
+    const portrait = window.innerWidth < window.innerHeight;
+    const FOV_MAX = portrait ? 110 : 95;
+    let fov = portrait ? 95 : 80;
+    let drag: { x: number; y: number } | null = null;
+    const pts = new Map<number, { x: number; y: number }>();
+    let pinch = 0;
+    let giro: { a0: number; lon0: number } | null = null;
+    let giroOn = false;
+    const onDown = (e: PointerEvent) => {
+      el.setPointerCapture(e.pointerId);
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      drag = { x: e.clientX, y: e.clientY };
+      vLon = vLat = 0;
+    };
+    const onMove = (e: PointerEvent) => {
+      if (!pts.has(e.pointerId)) return;
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pts.size === 2) {
+        const [a, b] = [...pts.values()];
+        const d = Math.hypot(a!.x - b!.x, a!.y - b!.y);
+        if (pinch) fov = THREE.MathUtils.clamp(fov * (pinch / d), 40, FOV_MAX);
+        pinch = d;
+        return;
+      }
+      if (!drag) return;
+      const k = (fov / 75) * 0.0058;
+      vLon = -(e.clientX - drag.x) * k;
+      vLat = (e.clientY - drag.y) * k;
+      lon += vLon;
+      lat = THREE.MathUtils.clamp(lat + vLat, -1.35, 1.35);
+      drag = { x: e.clientX, y: e.clientY };
+    };
+    const onUp = (e: PointerEvent) => {
+      pts.delete(e.pointerId);
+      if (pts.size < 2) pinch = 0;
+      if (!pts.size) drag = null;
+    };
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      fov = THREE.MathUtils.clamp(fov + e.deltaY * 0.04, 40, FOV_MAX);
+    };
+    const onOrient = (e: DeviceOrientationEvent) => {
+      if (!giroOn || e.alpha == null || e.beta == null) return;
+      const a = THREE.MathUtils.degToRad(e.alpha);
+      if (!giro) giro = { a0: a, lon0: lon };
+      lon = giro.lon0 - (a - giro.a0);
+      lat = THREE.MathUtils.clamp(THREE.MathUtils.degToRad(e.beta - 90), -1.35, 1.35);
+    };
+    el.addEventListener("pointerdown", onDown);
+    el.addEventListener("pointermove", onMove);
+    el.addEventListener("pointerup", onUp);
+    el.addEventListener("pointercancel", onUp);
+    el.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("deviceorientation", onOrient);
+    const ro = new ResizeObserver(() => {
+      renderer.setSize(el.clientWidth, el.clientHeight);
+      camera.aspect = el.clientWidth / Math.max(1, el.clientHeight);
+      camera.updateProjectionMatrix();
+    });
+    ro.observe(el);
+    const dir = new THREE.Vector3();
+    renderer.setAnimationLoop(() => {
+      if (!drag && !giroOn) {
+        lon += vLon;
+        lat = THREE.MathUtils.clamp(lat + vLat, -1.35, 1.35);
+        vLon *= 0.86;
+        vLat *= 0.86;
+      }
+      if (uniforms.uMix.value < 1) uniforms.uMix.value = Math.min(1, (performance.now() - fadeFrom) / 700);
+      camera.fov += (fov - camera.fov) * 0.2;
+      camera.updateProjectionMatrix();
+      dir.set(Math.cos(lon) * Math.cos(lat), Math.sin(lat), Math.sin(lon) * Math.cos(lat));
+      camera.lookAt(dir);
+      if (uniforms.tB.value) renderer.render(scene, camera);
+    });
+    api.current = {
+      show,
+      gyro: (on) => {
+        giroOn = on;
+        giro = null;
+      },
+    };
+    // el botón del giroscopio solo en pantallas táctiles (se decide después de montar: el servidor no lo sabe)
+    const tGyro = window.setTimeout(() => {
+      if ("DeviceOrientationEvent" in window && matchMedia("(pointer: coarse)").matches) setGyro("off");
+    }, 0);
+    return () => {
+      window.clearTimeout(tGyro);
+      alive = false;
+      renderer.setAnimationLoop(null);
+      ro.disconnect();
+      window.removeEventListener("deviceorientation", onOrient);
+      el.removeEventListener("pointerdown", onDown);
+      el.removeEventListener("pointermove", onMove);
+      el.removeEventListener("pointerup", onUp);
+      el.removeEventListener("pointercancel", onUp);
+      el.removeEventListener("wheel", onWheel);
+      uniforms.tA.value?.dispose();
+      uniforms.tB.value?.dispose();
+      renderer.dispose();
+      renderer.domElement.remove();
+      api.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    api.current?.show(url);
+  }, [url]);
+
+  const toggleGyro = async () => {
+    const next = gyro !== "on";
+    const D = DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> };
+    if (next && typeof D.requestPermission === "function") {
+      const ok = await D.requestPermission().catch(() => "denied");
+      if (ok !== "granted") return;
+    }
+    api.current?.gyro(next);
+    setGyro(next ? "on" : "off");
+  };
+
+  return (
+    <div className="relative h-full w-full touch-none select-none overflow-hidden bg-[#1c1b19]">
+      <div ref={host} className="absolute inset-0 cursor-grab active:cursor-grabbing" role="img" aria-label={alt} />
+      {state === "loading" ? (
+        <div className="pointer-events-none absolute inset-x-0 top-3 flex justify-center">
+          <span className="rounded-full bg-black/45 px-3 py-1 text-xs text-white/90">Cargando el 360°…</span>
+        </div>
+      ) : null}
+      {state === "error" ? (
+        <div className="absolute inset-0 flex items-center justify-center bg-[#d9d3c7] p-6 text-center text-sm text-[#1c1b19]/70">
+          Imagen pendiente: {file}
+        </div>
+      ) : null}
+      {gyro !== "no" ? (
+        <button
+          type="button"
+          onClick={toggleGyro}
+          className="absolute bottom-3 right-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-black/55 px-4 text-xs text-white backdrop-blur"
+        >
+          <Smartphone className="h-4 w-4" aria-hidden />
+          {gyro === "on" ? "Mover con el dedo" : "Mover con el teléfono"}
+        </button>
+      ) : null}
+    </div>
+  );
+}
