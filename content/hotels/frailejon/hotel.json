@@ -316,7 +316,16 @@
               "fidelity": "ilustrativa",
               "width": 2048,
               "height": 1024,
-              "yaw": 0
+              "yaw": -2.1786
+            },
+            {
+              "id": "foto-sietecueros-bano-detalle",
+              "kind": "photo",
+              "src": "media/fotos/sietecueros/bano-detalle.jpg",
+              "alt": "Baño: detalle (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
             }
           ]
         },
@@ -503,6 +512,15 @@
               "width": 2048,
               "height": 1024,
               "yaw": 0
+            },
+            {
+              "id": "foto-encenillo-bano-detalle",
+              "kind": "photo",
+              "src": "media/fotos/encenillo/bano-detalle.jpg",
+              "alt": "Baño: detalle (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
             }
           ]
         },
@@ -581,6 +599,34 @@
           ],
           "media": [
             {
+              "id": "pano-aliso-dormitorio",
+              "kind": "pano360",
+              "src": "media/fotos/aliso/dormitorio-360.jpg",
+              "alt": "Dormitorio en 360° (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 2048,
+              "height": 1024,
+              "yaw": 2.7318
+            },
+            {
+              "id": "foto-aliso-dormitorio-amplia",
+              "kind": "photo",
+              "src": "media/fotos/aliso/dormitorio-amplia.jpg",
+              "alt": "Dormitorio: vista general (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            },
+            {
+              "id": "foto-aliso-dormitorio-detalle",
+              "kind": "photo",
+              "src": "media/fotos/aliso/dormitorio-detalle.jpg",
+              "alt": "Dormitorio: detalle (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            },
+            {
               "id": "foto-domo-interior",
               "kind": "photo",
               "src": "media/fotos/domo-interior.jpg",
@@ -602,6 +648,25 @@
             "Cafetera"
           ],
           "media": [
+            {
+              "id": "pano-aliso-estar",
+              "kind": "pano360",
+              "src": "media/fotos/aliso/estar-360.jpg",
+              "alt": "Rincón de estar en 360° (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 2048,
+              "height": 1024,
+              "yaw": 0.3609
+            },
+            {
+              "id": "foto-aliso-estar-detalle",
+              "kind": "photo",
+              "src": "media/fotos/aliso/estar-detalle.jpg",
+              "alt": "Rincón de estar: detalle (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            },
             {
               "id": "foto-domo-interior",
               "kind": "photo",
@@ -625,10 +690,10 @@
           ],
           "media": [
             {
-              "id": "foto-domo-bano",
+              "id": "foto-aliso-bano-detalle",
               "kind": "photo",
-              "src": "media/fotos/domo-bano.svg",
-              "alt": "Baño de un domo (imagen ilustrativa)",
+              "src": "media/fotos/aliso/bano-detalle.jpg",
+              "alt": "Baño: detalle (imagen ilustrativa)",
               "fidelity": "ilustrativa",
               "width": 1600,
               "height": 1000
@@ -647,10 +712,29 @@
           ],
           "media": [
             {
-              "id": "foto-vista-embalse",
+              "id": "pano-aliso-terraza",
+              "kind": "pano360",
+              "src": "media/fotos/aliso/terraza-360.jpg",
+              "alt": "Terraza al embalse en 360° (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 2048,
+              "height": 1024,
+              "yaw": -2.6779
+            },
+            {
+              "id": "foto-aliso-terraza-amplia",
               "kind": "photo",
-              "src": "media/fotos/vista-embalse.svg",
-              "alt": "La vista al embalse de Tominé desde un domo (imagen ilustrativa)",
+              "src": "media/fotos/aliso/terraza-amplia.jpg",
+              "alt": "Terraza al embalse: vista general (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            },
+            {
+              "id": "foto-aliso-terraza-detalle",
+              "kind": "photo",
+              "src": "media/fotos/aliso/terraza-detalle.jpg",
+              "alt": "Terraza al embalse: detalle (imagen ilustrativa)",
               "fidelity": "ilustrativa",
               "width": 1600,
               "height": 1000
@@ -690,6 +774,34 @@
           ],
           "media": [
             {
+              "id": "pano-romero-dormitorio",
+              "kind": "pano360",
+              "src": "media/fotos/romero/dormitorio-360.jpg",
+              "alt": "Dormitorio en 360° (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 2048,
+              "height": 1024,
+              "yaw": 2.7318
+            },
+            {
+              "id": "foto-romero-dormitorio-amplia",
+              "kind": "photo",
+              "src": "media/fotos/romero/dormitorio-amplia.jpg",
+              "alt": "Dormitorio: vista general (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            },
+            {
+              "id": "foto-romero-dormitorio-detalle",
+              "kind": "photo",
+              "src": "media/fotos/romero/dormitorio-detalle.jpg",
+              "alt": "Dormitorio: detalle (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            },
+            {
               "id": "foto-domo-interior",
               "kind": "photo",
               "src": "media/fotos/domo-interior.jpg",
@@ -711,6 +823,25 @@
             "Cafetera"
           ],
           "media": [
+            {
+              "id": "pano-romero-estar",
+              "kind": "pano360",
+              "src": "media/fotos/romero/estar-360.jpg",
+              "alt": "Rincón de estar en 360° (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 2048,
+              "height": 1024,
+              "yaw": 0.3609
+            },
+            {
+              "id": "foto-romero-estar-detalle",
+              "kind": "photo",
+              "src": "media/fotos/romero/estar-detalle.jpg",
+              "alt": "Rincón de estar: detalle (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            },
             {
               "id": "foto-domo-interior",
               "kind": "photo",
@@ -734,10 +865,10 @@
           ],
           "media": [
             {
-              "id": "foto-domo-bano",
+              "id": "foto-romero-bano-detalle",
               "kind": "photo",
-              "src": "media/fotos/domo-bano.svg",
-              "alt": "Baño de un domo (imagen ilustrativa)",
+              "src": "media/fotos/romero/bano-detalle.jpg",
+              "alt": "Baño: detalle (imagen ilustrativa)",
               "fidelity": "ilustrativa",
               "width": 1600,
               "height": 1000
@@ -756,10 +887,29 @@
           ],
           "media": [
             {
-              "id": "foto-vista-embalse",
+              "id": "pano-romero-terraza",
+              "kind": "pano360",
+              "src": "media/fotos/romero/terraza-360.jpg",
+              "alt": "Terraza al embalse en 360° (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 2048,
+              "height": 1024,
+              "yaw": -2.6779
+            },
+            {
+              "id": "foto-romero-terraza-amplia",
               "kind": "photo",
-              "src": "media/fotos/vista-embalse.svg",
-              "alt": "La vista al embalse de Tominé desde un domo (imagen ilustrativa)",
+              "src": "media/fotos/romero/terraza-amplia.jpg",
+              "alt": "Terraza al embalse: vista general (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            },
+            {
+              "id": "foto-romero-terraza-detalle",
+              "kind": "photo",
+              "src": "media/fotos/romero/terraza-detalle.jpg",
+              "alt": "Terraza al embalse: detalle (imagen ilustrativa)",
               "fidelity": "ilustrativa",
               "width": 1600,
               "height": 1000

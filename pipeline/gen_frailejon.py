@@ -382,11 +382,11 @@ def aerial_map(units, pois):
     return '\n'.join(out)
 
 
-# Fotos de Blender que se miraron y no sirven (2026-12-06): en el baño de los domos la cámara queda
-# contra los tabiques y solo se ven paredes. Ese espacio se muestra con su 360°, que sí se entiende.
+# Fotos de Blender que se miraron y no sirven (2026-12-07): en los espacios chicos de los domos la
+# cámara queda contra los tabiques o la lona y solo se ven paredes; el espacio se muestra con lo demás.
 # Clave 'unidad:espacio' (todas sus fotos) o 'unidad:espacio:tipo' (360, amplia o detalle).
 # Mortiño: desde la terraza la carpa sale negra por fuera (por revisar en amoblar.py).
-SIN_FOTOS = {'sietecueros:bano:amplia', 'sietecueros:bano:detalle', 'aliso:bano:amplia', 'aliso:bano:detalle',
+SIN_FOTOS = {'sietecueros:bano:amplia', 'aliso:bano:amplia', 'aliso:bano:360', 'aliso:estar:amplia',
              'mortino:bano:amplia', 'mortino:terraza'}
 
 
