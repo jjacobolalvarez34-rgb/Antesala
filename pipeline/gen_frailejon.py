@@ -387,7 +387,7 @@ def aerial_map(units, pois):
 # Clave 'unidad:espacio' (todas sus fotos) o 'unidad:espacio:tipo' (360, amplia o detalle).
 # Mortiño: desde la terraza la carpa sale negra por fuera (por revisar en amoblar.py).
 SIN_FOTOS = {'sietecueros:bano:amplia', 'aliso:bano:amplia', 'aliso:bano:360', 'aliso:estar:amplia',
-             'mortino:bano:amplia', 'mortino:terraza'}
+             'mortino:bano:amplia'}
 
 
 def con_renders(rend, fotos):

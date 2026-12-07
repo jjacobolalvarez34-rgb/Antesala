@@ -1020,7 +1020,36 @@
             "Deck de madera",
             "Sillas de exterior"
           ],
-          "media": []
+          "media": [
+            {
+              "id": "pano-mortino-terraza",
+              "kind": "pano360",
+              "src": "media/fotos/mortino/terraza-360.jpg",
+              "alt": "Deck en 360° (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 2048,
+              "height": 1024,
+              "yaw": 0
+            },
+            {
+              "id": "foto-mortino-terraza-amplia",
+              "kind": "photo",
+              "src": "media/fotos/mortino/terraza-amplia.jpg",
+              "alt": "Deck: vista general (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            },
+            {
+              "id": "foto-mortino-terraza-detalle",
+              "kind": "photo",
+              "src": "media/fotos/mortino/terraza-detalle.jpg",
+              "alt": "Deck: detalle (imagen ilustrativa)",
+              "fidelity": "ilustrativa",
+              "width": 1600,
+              "height": 1000
+            }
+          ]
         }
       ]
     },
