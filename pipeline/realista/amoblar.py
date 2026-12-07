@@ -1221,6 +1221,22 @@ if FOTOS:
             okf = [c for c in ok if math.hypot(c[0] - DOMO[0], c[1] - DOMO[1]) < r_cam] or ok
         # 360°: el punto más despejado, cerca del centro
         eye = max(ok, key=lambda c: c[2] - 0.15 * math.hypot(c[0] - cxs, c[1] - cys))
+        # exteriores: relleno suave desde el lado de la cámara, como el rebote de un fotógrafo. Con
+        # el sol detrás, la cara de la carpa que se ve desde la terraza quedaba negra (2026-12-06)
+        relleno = None
+        if outdoor:
+            bx, by = (min(xs_w) + max(xs_w)) / 2, (min(ys_w) + max(ys_w)) / 2
+            d = Vector((bx - eye[0], by - eye[1], 0))
+            if d.length > 0.01:
+                d.normalize()
+                d.z = -math.tan(math.radians(35))
+                ld_r = bpy.data.lights.new('relleno-exterior', 'SUN')
+                ld_r.energy = 2.5
+                ld_r.angle = math.radians(20)
+                ld_r.color = srgb('#fff1de')
+                relleno = bpy.data.objects.new('relleno-exterior', ld_r)
+                relleno.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+                sc.collection.objects.link(relleno)
         target = (win[0], win[1], 1.3) if win else (cxs, cys, 1.0)
         # dirección hacia la ventana, en la convención del visor (escena: x = x, z = -y de Blender)
         yaw = math.atan2(-(target[1] - eye[1]), target[0] - eye[0])
@@ -1280,6 +1296,8 @@ if FOTOS:
             near = min(okf, key=lambda c: math.hypot(c[0] - target[0], c[1] - target[1]) - c[2] * 0.3)
         look(Vector((near[0], near[1], 1.2 if not outdoor else 1.1)), obj, 28, f'{OUT}-{sid}-detalle.jpg', FOTO, desenfoque=2.2)
         info[sid] = {'yaw': round(yaw, 4), 'eye': [round(eye[0], 3), round(-eye[1], 3)]}
+        if relleno:
+            bpy.data.objects.remove(relleno, do_unlink=True)
     json.dump(info, open(f'{OUT}-fotos.json', 'w'))
     bpy.data.objects.remove(techo, do_unlink=True)
     for lo in luces:
