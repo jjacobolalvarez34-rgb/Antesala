@@ -35,22 +35,22 @@ export interface RecorridoData {
 
 const STEPS = [
   {
-    t: 'EL EDIFICIO',
-    lead: 'Todo el hotel, de un vistazo.',
-    sees: 'El hotel entero, en 3D, con sus zonas comunes.',
+    t: 'EL LUGAR',
+    lead: 'Todo el lugar, de un vistazo.',
+    sees: 'El lugar entero, en 3D, con sus zonas comunes.',
     solves: 'Que se entienda el lugar antes de la primera foto.',
   },
   {
-    t: 'SU PISO',
+    t: 'LA ZONA',
     lead: (d: RecorridoData) => `El ${d.levelName.toLowerCase()} se separa del resto.`,
-    sees: 'En qué piso queda y qué hay en él.',
-    solves: 'Los pisos altos y la vista se ven, y se pueden vender.',
+    sees: 'En qué piso o zona queda y qué hay alrededor.',
+    solves: 'La vista y la mejor ubicación se ven, y se pueden vender.',
   },
   {
-    t: 'LA UNIDAD EXACTA',
-    lead: (d: RecorridoData) => `La ${d.unitName.replace(/^\D+/, '')}, no "una suite cualquiera".`,
-    sees: 'Cuál es su unidad, dónde queda y hacia dónde mira.',
-    solves: 'La unidad exacta puede llevar un valor extra.',
+    t: 'SU ESPACIO EXACTO',
+    lead: (d: RecorridoData) => `La ${d.unitName.replace(/^\D+/, '')}, no "una cualquiera".`,
+    sees: 'Cuál es el suyo (habitación, domo, apartamento o salón), dónde queda y hacia dónde mira.',
+    solves: 'Escoger el espacio exacto puede llevar un valor extra.',
   },
   {
     t: 'EL PLANO',
@@ -67,11 +67,11 @@ const STEPS = [
   {
     t: 'LA RESERVA',
     lead: 'Directo a su motor o a su WhatsApp.',
-    sees: 'La unidad que eligió, con su precio claro.',
-    solves: 'La reserva entra por su canal, sin comisión de intermediarios.',
+    sees: 'Lo que eligió, con su precio claro.',
+    solves: 'La reserva o la separación entra por su canal, sin comisión de intermediarios.',
   },
 ];
-const RAIL = ['Edificio', 'Piso', 'Unidad', 'Plano', 'Espacio', 'Reserva'];
+const RAIL = ['Lugar', 'Zona', 'Elección', 'Plano', 'Espacio', 'Reserva'];
 
 declare global {
   interface Window {
@@ -203,7 +203,7 @@ export function Recorrido({ data, onReserve, onPlanPick }: { data: RecorridoData
             <div className={s.paper} style={{ ['--r' as string]: (data.plan.width / data.plan.height).toFixed(3) }}>
               <div className={s.paperHead}>
                 <b>{data.unitName.toUpperCase()}</b>
-                <span>{data.area} · plano de la unidad</span>
+                <span>{data.area} · plano</span>
               </div>
               <PlanSvg geometry={data.plan} spaces={data.planSpaces} title={`Plano de ${data.unitName}`} onPick={setPicked} />
               {picked ? (
