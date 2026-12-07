@@ -25,6 +25,31 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 
 ---
 
+## 2026-12-07 · Frailejón completo y el salón Casa Almendro
+
+**Hecho**
+- Frailejón completo. Los 7 alojamientos tienen 360° y fotos de Blender, 23 360° en total.
+  - Aliso y Romero se renderizaron con el plano nuevo: la cama mira al ventanal.
+  - Sietecueros tiene fotos nuevas con la cámara bajo la cúpula.
+  - La terraza de la carpa Mortiño ya no sale negra: `amoblar.py` pone un relleno suave desde la cámara en los exteriores.
+  - Las imágenes que igual salen contra la pared quedan en `SIN_FOTOS`.
+- Portada de Antesala: el recorrido habla de lugar, zona y "su espacio exacto (habitación, domo, apartamento o salón)", no de edificio ni de unidad.
+- Salón Casa Almendro (D-107) en `/s/casa-almendro`:
+  - portada con la etiqueta de proyecto ficticio y datos rápidos;
+  - 360° por montaje que no pierde el ángulo, con giroscopio en el celular;
+  - terraza y jardín desde un plano;
+  - calendario de 6 meses y "Consultar mi fecha" por WhatsApp.
+- Imágenes del salón en Blender (`pipeline/salon/salon.py`). La primera versión, con árboles de esferas y muros lisos, se veía de juguete (Jacobo). Se rehízo como casa de hacienda: corredor de columnas, teja de barro, alero con canes y zócalo, con texturas, jacarandás, arbustos, muebles y cielo CC0 de Poly Haven (`pipeline/salon/bajar.py`).
+
+**Problemas / bloqueos**
+- En los espacios chicos de los domos algunas tomas siguen saliendo contra la pared o la lona. Se ocultan, no se fuerzan.
+- Casa Almendro está solo en español.
+
+**Siguiente sesión**
+- Empezar por: abrir `/s/casa-almendro` y Frailejón en un celular real. Después, lo que sigue del plan de demos (preventa sobre Cénit, lotes y mejoras para todas).
+
+---
+
 ## 2026-12-06 · Frailejón: el render de noche de los domos
 
 **Hecho**

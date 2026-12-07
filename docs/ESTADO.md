@@ -152,6 +152,8 @@ Se cobra por tipo de habitación, no por habitación. La página tiene una calcu
 
 ## 6. Qué está en curso
 
+- **2026-12-07:** Frailejón quedó completo: los 7 alojamientos con su 360° y sus fotos de Blender. Hay una demo nueva para el nicho de eventos, el **salón Casa Almendro** (`/s/casa-almendro`): el mismo salón montado para boda, corporativo, fiesta y vacío en 360° sin perder el ángulo, terraza y jardín, calendario y consulta por WhatsApp. Está en español; falta revisarlo en un celular real. Siguen, en orden: preventa sobre Cénit, lotes y mejoras para todas (TAREAS, "Plan de demos nuevas").
+
 - **Frailejón, 2026-12-05 (Jacobo: "está incompleto"):**
   - la página de cada espacio abre con la maqueta 3D y ese espacio señalado;
   - fuera "Ver en modo libre" de la vista guiada;
