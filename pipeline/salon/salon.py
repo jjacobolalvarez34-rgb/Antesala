@@ -267,9 +267,9 @@ for fx, fy in FAROLES:
     for k in range(6):
         a = k * math.pi / 3
         pieza('esfera', M['foco'], fx + 0.4 * math.cos(a), fy + 0.4 * math.sin(a), 4.28, 0.09, 0.09, 0.12)
-    luz('POINT', (fx, fy, 4.0), 0 if NOCHE else 420, tam=0.5)
+    luz('POINT', (fx, fy, 4.0), 0 if NOCHE else 300, tam=0.5)
 if not NOCHE:  # relleno suave del cielo raso blanco (el rebote que la luz de las ventanas no alcanza)
-    luz('AREA', (0, 0, H - 0.6), 2600, '#fff0dc', 14.0)
+    luz('AREA', (0, 0, H - 0.6), 700, '#fff0dc', 14.0)
 # afuera: el suelo es el del cielo (pasto real del HDRI) y recibe las sombras
 suelo = caja(M['pasto'], -150, -150, -0.07, 150, 150, -0.06)
 suelo.is_shadow_catcher = True
@@ -363,7 +363,7 @@ elif MONTAJE == 'corporativo':
     for k in range(4):  # parlantes
         caja(M['negro'], X - 0.6, (-1) ** k * 4.6 - 0.2, 0.6 + (k // 2) * 2.8, X - 0.2, (-1) ** k * 4.6 + 0.2, 1.4 + (k // 2) * 2.8)
     for fx in (-6, 0, 6):
-        luz('AREA', (fx, 0, H - 0.5), 900, '#eef3ff', 4.0)
+        luz('AREA', (fx, 0, H - 0.5), 500, '#eef3ff', 4.0)
 elif MONTAJE == 'fiesta':
     colores = ['#ff2d7a', '#2dd4ff', '#ffb02d', '#8a5cff']
     for i in range(6):
@@ -372,7 +372,7 @@ elif MONTAJE == 'fiesta':
             caja(mat(f'pista-{i}-{j}', '#111111', 0.2, emit=c, fuerza=1.2), 1 + i, -4 + j, 0, 2 - 0.03 + i, -3 - 0.03 + j, 0.02)
     for k, (sx, sy) in enumerate([(-6, -4), (-6, 4), (0, -4), (0, 4), (6, -4), (6, 4)]):
         tgt = Vector((4, 0, 0)) - Vector((sx, sy, H - 0.6))
-        luz('SPOT', (sx, sy, H - 0.6), 900, colores[k % 4], 0.1, tgt.to_track_quat('-Z', 'Y').to_euler(), math.radians(30))
+        luz('SPOT', (sx, sy, H - 0.6), 2600, colores[k % 4], 0.1, tgt.to_track_quat('-Z', 'Y').to_euler(), math.radians(34))
     for x in (-6.5, -2.5):
         for s in (-1, 1):
             sala(x, s * 5.8)
