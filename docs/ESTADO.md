@@ -22,7 +22,7 @@ Antesala es una plataforma B2B que deja al cliente final recorrer un edificio an
 
 ## 2. La página de Antesala (la del producto)
 
-**Posicionamiento (D-106, 2026-12-05):** "Su lugar, antes de llegar." La visita antes de llegar para cualquier lugar que se vende o se reserva; la sección "Para quién" muestra hoteles y glampings (con las dos demos), proyectos en preventa y salones de eventos (con botón a WhatsApp). Sin la palabra "inmersiva".
+**Posicionamiento (D-106, 2026-12-05):** "Su lugar, antes de llegar." La visita antes de llegar para cualquier lugar que se vende o se reserva; la sección "Para quién" muestra hoteles y glampings (con las dos demos), proyectos en preventa (con botón a WhatsApp) y salones de eventos (con botón a Casa Almendro y a WhatsApp). Sin la palabra "inmersiva".
 
 Es la página principal (`/`). Le habla de "usted" al dueño del hotel. Tiene la identidad de Antesala: azul noche, marfil y champán; tipografías Cinzel, Cormorant y Jost; logo de la "ranura de luz".
 
@@ -39,11 +39,12 @@ Es la página principal (`/`). Le habla de "usted" al dueño del hotel. Tiene la
    - 05 Cada espacio: mosaico con dormitorio, baño, sala, balcón y cocina.
    - 06 La reserva: tarjeta con tarifa base, extra por piso alto y botón (en la demo abre un aviso de "esto es una demo").
    - Cada paso dice "El huésped ve" y "Su hotel resuelve".
-4. **Demos: "Pruébelo usted".** Cuatro tarjetas:
-   - **Niebla Alta** (hotel ficticio): su planta del piso 5 con habitaciones libres y ocupadas.
-   - **Akuare** (edificio real de Suba, en venta): su fachada dibujada con los apartamentos vendidos rayados.
-   - **Frailejón (glamping):** 4 refugios en un valle de páramo, con el mapa real del terreno en la tarjeta.
-   - **"Su hotel aquí"**, que lleva a cotizar.
+4. **Demos: "Pruébelo usted".** Tres demos a todo el ancho (foto a un lado, texto al otro, alternando) y una tarjeta para cotizar:
+   - **Niebla Alta** (apartahotel ficticio, Bogotá): su fachada y, al pasar el mouse, la sala de una suite.
+   - **Frailejón** (glamping ficticio, Tominé): la foto aérea del terreno y, al pasar, un domo.
+   - **Casa Almendro** (salón de eventos ficticio, Chía; desde 2026-12-09): la fachada de la hacienda y, al pasar, el salón montado para boda.
+   - **"Su lugar aquí"**, que lleva a cotizar.
+   (Akuare y Cénit ya no se muestran.)
 5. **Para su hotel: "Lo que una galería no alcanza a explicar".** Tres beneficios (más reserva directa, categorías que se entienden, la unidad exacta), el bloque "¿Su hotel no tiene página web? Se la hacemos" y una calculadora de comisión ahorrada.
 6. **Cómo trabajamos: "De su edificio a su recorrido".** Cinco pasos: diagnóstico, captura, producción, revisión y publicación, mantenimiento. También la lista de lo que necesitamos del hotel.
 7. **Precios.** Ver la sección 5.
@@ -152,6 +153,7 @@ Se cobra por tipo de habitación, no por habitación. La página tiene una calcu
 
 ## 6. Qué está en curso
 
+- **2026-12-09:** Casa Almendro ya está en la página principal: tercera demo en "Pruébelo usted" y botón en la tarjeta "Salones y eventos".
 - **2026-12-07:** Frailejón quedó completo: los 7 alojamientos con su 360° y sus fotos de Blender. Hay una demo nueva para el nicho de eventos, el **salón Casa Almendro** (`/s/casa-almendro`): el mismo salón montado para boda, corporativo, fiesta y vacío en 360° sin perder el ángulo, terraza y jardín, calendario y consulta por WhatsApp. Está en español; falta revisarlo en un celular real. Siguen, en orden: preventa sobre Cénit, lotes y mejoras para todas (TAREAS, "Plan de demos nuevas").
 
 - **Frailejón, 2026-12-05 (Jacobo: "está incompleto"):**

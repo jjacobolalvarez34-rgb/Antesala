@@ -14,6 +14,7 @@ import type { RecorridoData } from '@/components/producto/Recorrido';
 import { SavingsCalculator } from '@/components/producto/SavingsCalculator';
 import { ANTESALA } from '@/lib/antesala';
 import { getHotelBundle } from '@/lib/content';
+import { getSalon } from '@/lib/salon';
 import { findLevel, formatArea, formatCOP, sortedLevels, unitPrice } from '@/lib/hotel';
 import { routes } from '@/lib/routes';
 
@@ -32,7 +33,7 @@ const frameOf = (pts?: [number, number][]) => {
 };
 
 /** la misma nota bajo las demos y en el pie (antes decían cosas distintas) */
-const DEMOS_NOTE = 'Niebla Alta y Frailejón son ficticios. Imágenes ilustrativas.';
+const DEMOS_NOTE = 'Niebla Alta, Frailejón y Casa Almendro son ficticios. Imágenes ilustrativas.';
 
 const photo = (key: string, w: 960 | 1600 = 960) => `/demo/${key}-${w}.webp`;
 
@@ -107,12 +108,14 @@ const FAQ = [
   },
 ];
 
-const DEMO_ORDER = ['niebla', 'frailejon'];
+const DEMO_ORDER = ['niebla', 'frailejon', 'casa-almendro'];
+const SALON_HREF = routes.salon('casa-almendro');
 
 export default async function Home() {
   const niebla = await getHotelBundle(ANTESALA.demoSlug);
   // Akuare (edificio real) no se muestra: no hay permiso del edificio (2026-11-28). La ruta sigue, sin enlazar
   const frailejon = await getHotelBundle('frailejon');
+  const almendro = await getSalon('casa-almendro');
 
   // la unidad del recorrido: la suite con balcón del piso 5 de Niebla Alta
   let recorrido: RecorridoData | null = null;
@@ -211,6 +214,20 @@ export default async function Home() {
           href: routes.hotel('frailejon'),
         }
       : null,
+    almendro
+      ? {
+          key: 'casa-almendro',
+          // la fachada de la hacienda y, al pasar, el salón montado para boda (sacado de su propio 360°)
+          img: photo('casa-almendro-fachada'),
+          imgHover: photo('casa-almendro-boda'),
+          imgAlt: 'Casa Almendro: hacienda de teja con corredor y jardín en Chía (imagen ilustrativa)',
+          art: null,
+          badge: 'Salón de eventos · Chía',
+          name: almendro.name,
+          text: 'Una hacienda para bodas, eventos de empresa y fiestas: se ve el salón montado de cada forma, el plano con la terraza y el jardín, y las fechas libres.',
+          href: SALON_HREF,
+        }
+      : null,
   ]
     .filter((d) => d !== null)
     // los ficticios primero (del más chico al más grande) y Akuare, que es de prueba, al final
@@ -265,6 +282,9 @@ export default async function Home() {
                 <h3>Salones y eventos</h3>
                 <p>Que quien organiza vea el salón montado antes de visitarlo.</p>
                 <div className={s.forWhoActs}>
+                  <Link className={`${s.btn} ${s.solid}`} href={SALON_HREF} target="_blank" rel="noopener">
+                    Casa Almendro <span className={s.arr}>→</span>
+                  </Link>
                   <a
                     className={s.btn}
                     href={`https://wa.me/${ANTESALA.whatsapp}?text=${encodeURIComponent('Hola, me interesa Antesala para un salón de eventos.')}`}
@@ -286,11 +306,11 @@ export default async function Home() {
             <div className={`${s.secHead} ${s.reveal}`}>
               <div className={s.kicker}>Demos</div>
               <h2>Pruébelo usted.</h2>
-              <p className={s.lead}>Entre a los hoteles de ejemplo como lo haría su huésped.</p>
+              <p className={s.lead}>Entre a los lugares de ejemplo como lo haría su cliente.</p>
             </div>
             <div className={`${s.demoCards} ${s.reveal}`}>
               {demos.map((d) => [
-                <article key={d.key} className={`${s.dcard} ${d.key === 'niebla' || d.key === 'frailejon' ? s.featured : ''} ${d.key === 'frailejon' ? s.featuredAlt : ''}`}>
+                <article key={d.key} className={`${s.dcard} ${d.key === 'niebla' || d.key === 'frailejon' || d.key === 'casa-almendro' ? s.featured : ''} ${d.key === 'frailejon' ? s.featuredAlt : ''}`}>
                   <div className={s.ph}>
                     {d.img ? <img src={d.img} alt={d.imgAlt} width={960} height={600} loading="lazy" /> : d.art}
                     {'imgHover' in d && d.imgHover ? (

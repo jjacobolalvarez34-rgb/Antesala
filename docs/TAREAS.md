@@ -449,6 +449,7 @@ Orden de Jacobo, porque los tokens no alcanzan para todo:
    - mejoras para todas (instrucción 4: entrada satelital, La zona, puntos de vista, chat), primero en Frailejón;
    - lista de revisión final del plan.
    - [ ] Casa Almendro: versión en inglés, revisarla en un celular real y, si gusta, más montajes (quince años, grado)
+   - [x] (2026-12-09) Casa Almendro en la página principal: tercera demo en "Pruébelo usted" (fachada; al pasar, el salón montado para boda) y botón en "Salones y eventos"
    Adaptaciones a las reglas: cada proyecto es una carpeta de contenido (regla 1), los assets pesados van a R2 (regla 6), y las animaciones siguen D-067.
 
 ### Frailejón incompleto (Jacobo, 2026-12-05, urgente)

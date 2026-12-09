@@ -11,4 +11,6 @@ export const routes = {
   piso: (h: string, level: string) => `/h/${h}/piso/${level}` as Route,
   unidad: (h: string, unit: string) => `/h/${h}/unidad/${unit}` as Route,
   espacio: (h: string, unit: string, space: string) => `/h/${h}/unidad/${unit}/${space}` as Route,
+  /** salones de eventos (D-107): página propia, sin recorrido por pisos */
+  salon: (sl: string) => `/s/${sl}` as Route,
 };
