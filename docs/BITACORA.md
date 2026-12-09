@@ -25,6 +25,29 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 
 ---
 
+## 2026-12-09 (3) · La Pradera: loteo y primeras pruebas del aéreo en Blender
+
+**Hecho**
+- Nombre del proyecto de lotes: **La Pradera · Lotes campestres en Sopó** (Jacobo: "Guayacán suena raro, algo más sencillo"). Ficticio.
+- Loteo: `pipeline/gen_pradera.mjs` → `content/hotels/pradera/lotes.json` y el plano (`media/plano-loteo.svg/.png`): 24 lotes de 1.334 a 2.088 m², una U de vías con portería, un lago, casa club con piscina y un sendero al pie de la montaña. 12 vendidos, 3 separados y 9 disponibles.
+- Escena de Blender del aéreo (`pipeline/lotes/lotes.py`) con assets CC0 de Poly Haven (`pipeline/lotes/bajar.py`). Se renderiza con la misma geometría de `lotes.json`, así que los polígonos de la página caen exactos sobre la imagen (`aereo.json`).
+- Tres pruebas en baja (900 px, 16 muestras) y sus arreglos:
+  - el lago quedaba tapado por la zona verde;
+  - las vías a la misma altura salían con sombras negras en los cruces;
+  - la montaña subía sin límite: ahora es una cuchilla de unos 250 m con manchas de pino y potreros;
+  - se agregó un sol de media mañana, el pasto quedó más verde y se bajó el dron.
+- La bruma con caja de volumen se veía bien, pero tardó 27 min en la prueba: se cambió por bruma en los materiales (según la distancia a la cámara). Falta verla.
+- Cénit: Jacobo preguntó por el guiado y el libre. Se quitaron con D-105, y el botón "Recorrer el apartamento" quedó en TAREAS para después de La Pradera.
+
+**Problemas / bloqueos**
+- El render usa los 4 núcleos y 2 GB, y trabó el PC de Jacobo. Los renders van **de noche** y con prioridad baja: `bash pipeline/lotes/noche.sh` (prueba 4 y aéreo final de 2400 px, 64 muestras).
+- La prueba 3 todavía se ve de juego: no hay cielo (la montaña llena la parte de arriba) y el pasto es muy parejo. Ya están ajustados en el script (mirada más arriba, manchas de saturación), sin probar.
+
+**Siguiente sesión**
+- Empezar por: mirar `.tmp/trabajo/pradera-prueba4.jpg` y `pradera-aereo.jpg` de la noche. Si se ven bien, seguir con las fotos a la altura de los ojos y la página `/l/pradera` (fase B).
+
+---
+
 ## 2026-12-09 (2) · Casa Almendro en inglés y la preventa de Cénit
 
 **Hecho**

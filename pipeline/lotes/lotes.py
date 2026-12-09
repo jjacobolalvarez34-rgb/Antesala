@@ -108,6 +108,7 @@ def textura(name, carpeta, metros, tinte=None, mezcla=0.0, variacion=0.0, rough=
         mr.inputs['To Max'].default_value = 1 + variacion
         nt.links.new(n2.outputs['Fac'], mr.inputs['Value'])
         nt.links.new(mr.outputs['Result'], hs.inputs['Value'])
+        nt.links.new(mr.outputs['Result'], hs.inputs['Saturation'])
         nt.links.new(col, hs.inputs['Color'])
         col = hs.outputs['Color']
     nt.links.new(col, b.inputs['Base Color'])
@@ -135,17 +136,18 @@ def mat(name, hexc, rough=0.6, metal=0.0, transm=0.0, ior=1.45):
 
 
 M = {
-    'potrero': textura('potrero', 'aerial_grass_rock', 9.0, '#9aa35a', 0.25, 0.22),
-    'lote': textura('lote', 'leafy_grass', 3.2, '#6f9a3c', 0.18, 0.12),
-    'comun': textura('comun', 'leafy_grass', 3.2, '#5f9035', 0.25, 0.08),
-    'bosque': textura('bosque', 'forest_ground_04', 5.0, '#3d4a26', -0.35, 0.15),
-    'grava': textura('grava', 'gravel_road', 4.0, '#bdb6a6', 0.2),
+    'potrero': textura('potrero', 'aerial_grass_rock', 9.0, '#6f9440', 0.45, 0.3),
+    'monte': textura('monte', 'aerial_grass_rock', 12.0, '#5c7f36', 0.5, 0.3),
+    'lote': textura('lote', 'leafy_grass', 3.2, '#5f9a2e', 0.5, 0.1),
+    'comun': textura('comun', 'leafy_grass', 3.2, '#4f8a2a', 0.45, 0.12),
+    'bosque': textura('bosque', 'forest_ground_04', 5.0, '#2f4226', 0.55, 0.15),
+    'grava': textura('grava', 'gravel_road', 4.0, '#a7a395', 0.45),
     'tierra': textura('tierra', 'forest_ground_04', 2.0, '#8a6a48', 0.3),
     'madera': textura('madera', 'weathered_planks', 3.0, '#7a5a3e', 0.35),
     'muro': textura('muro', 'castle_brick_02_white', 3.0, '#efe9df', 0.4),
     'cerca': mat('cerca', '#f1eee6', 0.7),
     'techo': mat('techo', '#3c3f40', 0.55),
-    'agua': mat('agua', '#2e4a4c', 0.04, transm=0.0),
+    'agua': mat('agua', '#22393a', 0.03, transm=0.0),
     'piscina': mat('piscina', '#3aa7c4', 0.05),
     'vidrio': mat('vidrio', '#9fb4bb', 0.05, metal=0.6),
 }
@@ -223,6 +225,8 @@ def modelo(nombre, loc, rz=0.0, s=1.0):
                 c.objects.unlink(o)
             col.objects.link(o)
         _modelos[nombre] = col
+        zs = [(o.matrix_world @ Vector(c)).z for o in col.objects if o.type == 'MESH' for c in o.bound_box]
+        print(f'modelo {nombre}: alto {max(zs) - min(zs):.1f} m' if zs else f'modelo {nombre}: sin malla')
     e = bpy.data.objects.new(nombre, None)
     e.instance_type = 'COLLECTION'
     e.instance_collection = _modelos[nombre]
@@ -246,7 +250,33 @@ tc = nt.nodes.new('ShaderNodeTexCoord')
 nt.links.new(tc.outputs['Generated'], mp.inputs['Vector'])
 nt.links.new(mp.outputs['Vector'], env.inputs['Vector'])
 nt.links.new(env.outputs['Color'], nt.nodes['Background'].inputs['Color'])
-nt.nodes['Background'].inputs['Strength'].default_value = 1.0
+nt.nodes['Background'].inputs['Strength'].default_value = float(os.environ.get('CIELO', '0.7'))
+# sol de media mañana desde el oriente: sombras largas hacia el noroccidente, dan relieve
+sol = bpy.data.objects.new('sol', bpy.data.lights.new('sol', 'SUN'))
+sol.data.energy = float(os.environ.get('LUZ', '3.2'))
+sol.data.angle = math.radians(1.2)
+sol.data.color = (1.0, 0.94, 0.84)
+sol.rotation_euler = (math.radians(90 - float(os.environ.get('ALTURA_SOL', '34'))), 0, math.radians(float(os.environ.get('AZIMUT', '72'))))
+sc.collection.objects.link(sol)
+
+# bruma de la sabana: una caja de volumen grande; lo lejano se aclara y se azula (perspectiva aérea)
+niebla = float(os.environ.get('NIEBLA', '0'))
+if niebla > 0:
+    bpy.ops.mesh.primitive_cube_add(size=1)
+    caja_v = bpy.context.active_object
+    caja_v.name = 'bruma'
+    caja_v.scale = (5000, 5000, 1400)
+    caja_v.location = (0, -300, 690)
+    mv = bpy.data.materials.new('bruma')
+    mv.use_nodes = True
+    vn = mv.node_tree
+    vn.nodes.remove(vn.nodes['Principled BSDF'])
+    vs = vn.nodes.new('ShaderNodeVolumeScatter')
+    vs.inputs['Color'].default_value = (0.82, 0.88, 0.95, 1)
+    vs.inputs['Density'].default_value = niebla
+    vs.inputs['Anisotropy'].default_value = 0.35
+    vn.links.new(vs.outputs['Volume'], vn.nodes['Material Output'].inputs['Volume'])
+    caja_v.data.materials.append(mv)
 
 # ------------------------------------------------------------------ terreno: sabana y montaña al norte
 B = DATA['site']['boundary']
@@ -264,23 +294,33 @@ def altura(x, y):
     d = norte(x) - y
     n = noise.noise(Vector((x / 180, y / 180, 0.3)))
     if d > 0:
-        return (d ** 1.18) * 0.62 * (1 + 0.35 * n) + 18 * noise.noise(Vector((x / 70, y / 70, 1.7))) * min(1, d / 60)
+        # sube rápido al pie y se aplana en una cuchilla de ~250 m, con lomos y cañadas
+        cresta = 250 + 70 * noise.noise(Vector((x / 420, 2.1, 0.5)))
+        return cresta * (1 - math.exp(-d / 420)) * (1 + 0.18 * n) + 22 * noise.noise(Vector((x / 90, y / 90, 1.7))) * min(1, d / 60)
     fuera = x < -4 or x > 484 or y > 324
-    return (2.5 * n + 1.2 * noise.noise(Vector((x / 40, y / 40, 4.0)))) * (1 if fuera else 0) if fuera else 0.0
+    return (2.5 * n + 1.2 * noise.noise(Vector((x / 40, y / 40, 4.0)))) if fuera else 0.0
+
+
+def es_bosque(x, y):
+    """Manchas de bosque en la montaña (más arriba, más bosque); entre ellas, potreros."""
+    d = norte(x) - y
+    return d > 10 and noise.noise(Vector((x / 170, y / 170, 9.1))) + d / 900 > 0.02
 
 
 PASO = 6
 XS = range(-760, 1240, PASO)
-YS = range(-620, 760, PASO)
+YS = range(-1500, 760, PASO)
 verts = [P(x, y, altura(x, y)) for y in YS for x in XS]
 nx = len(XS)
 caras = [[j * nx + i, j * nx + i + 1, (j + 1) * nx + i + 1, (j + 1) * nx + i] for j in range(len(YS) - 1) for i in range(nx - 1)]
 suelo = malla('terreno', verts, caras, M['potrero'])
 suelo.data.materials.append(M['bosque'])
+suelo.data.materials.append(M['monte'])
 for f in suelo.data.polygons:
     f.use_smooth = True
-    if f.center.z > 4:
-        f.material_index = 1
+    x, y = f.center.x + 240, 160 - f.center.y
+    if norte(x) - y > 4:  # bajo los pinos también monte: con otro color se notan los escalones de la malla
+        f.material_index = 2
 
 # ------------------------------------------------------------------ el proyecto
 Z = 0.03
@@ -288,12 +328,16 @@ inner = [(100, 64), (380, 64), (380, 196), (100, 196)]
 poligono('zona-verde', inner, 0.01, M['comun'])
 for l in DATA['lots']:
     poligono(l['code'], l['polygon'], Z, M['lote'])
-for r in DATA['roads']:
-    franja(f"via-{r['id']}", r['points'], DATA['site']['roadWidth'], Z + 0.02, M['grava'])
+# cada vía a su altura: si dos caras coinciden, Cycles las sombrea en negro donde se cruzan
+for i, r in enumerate(DATA['roads']):
+    franja(f"via-{r['id']}", r['points'], DATA['site']['roadWidth'], Z + 0.02 + 0.006 * i, M['grava'])
 for x, y in DATA['turnarounds']:
-    disco('retorno', x, y, 10, Z + 0.02, M['grava'])
+    disco('retorno', x, y, 10, Z + 0.012, M['grava'])
 franja('sendero', DATA['trail'], 2.2, 0.0, M['tierra']).location.z = 0.2
-lago = poligono('lago', DATA['lake'], -0.25, M['agua'])
+# el lago va encima de la zona verde (si queda debajo, la zona verde lo tapa), con una orilla de tierra
+lx, ly = 240, 132
+poligono('orilla', [(lx + (x - lx) * 1.07, ly + (y - ly) * 1.1) for x, y in DATA['lake']], 0.02, M['tierra'])
+lago = poligono('lago', DATA['lake'], 0.035, M['agua'])
 borde = [(x, y) for x, y in DATA['lake']]
 for i, (x, y) in enumerate(borde):  # juncos y arbustos en la orilla
     if i % 2 == 0:
@@ -349,28 +393,28 @@ for r in DATA['roads'][1:]:
         x, y = x1 + (x2 - x1) * t, y1 + (y2 - y1) * t
         dx, dy = (y2 - y1) / largo * 6.5, -(x2 - x1) / largo * 6.5
         for s in (1, -1):
-            modelo('tree_small_02', P(x + s * dx, y + s * dy), random.random() * 6, 0.55 + random.random() * 0.15)
+            modelo('tree_small_02', P(x + s * dx, y + s * dy), random.random() * 6, 0.9 + random.random() * 0.2)
 for l in DATA['lots']:
     if l.get('nativeTree'):
-        modelo(random.choice(['island_tree_01', 'island_tree_03', 'jacaranda_tree']), P(*l['nativeTree']), random.random() * 6, 0.75)
+        modelo(random.choice(['island_tree_01', 'island_tree_03', 'jacaranda_tree']), P(*l['nativeTree']), random.random() * 6, 1.1)
 
-# bosque de pinos en la montaña y cercas vivas de árboles en la sabana
+# bosque de pinos en las manchas de la montaña y cercas vivas de árboles en la sabana
 pinos = ['pine_tree_01', 'fir_tree_01']
-for _ in range(int(os.environ.get('PINOS', '2600'))):
+for _ in range(int(os.environ.get('PINOS', '22000'))):
     x = random.uniform(-700, 1180)
-    y = random.uniform(-560, 40)
-    if norte(x) - y < 6:
+    y = random.uniform(-1400, 40)
+    if not es_bosque(x, y):
         continue
-    modelo(random.choice(pinos), P(x, y, altura(x, y) - 0.3), random.random() * 6, 0.8 + random.random() * 0.5)
+    modelo(random.choice(pinos), P(x, y, altura(x, y) - 0.3), random.random() * 6, 1.1 + random.random() * 0.6)
 for fila_y in (330, 420, 520):  # cercas vivas al sur
-    for x in range(-600, 1100, 11):
-        if random.random() < 0.75:
-            xx = x + random.uniform(-3, 3)
-            modelo(random.choice(['island_tree_01', 'island_tree_03', 'tree_small_02']), P(xx, fila_y + random.uniform(-2, 2), altura(xx, fila_y)), random.random() * 6, 0.8 + random.random() * 0.5)
+    for x in range(-600, 1100, 7):
+        if random.random() < 0.8:
+            xx = x + random.uniform(-2, 2)
+            modelo(random.choice(['island_tree_01', 'island_tree_03', 'pine_tree_01']), P(xx, fila_y + random.uniform(-2, 2), altura(xx, fila_y)), random.random() * 6, 1.4 + random.random() * 0.6)
 for fila_x in (-30, -140, 520, 640):  # y a los lados
-    for y in range(40, 700, 12):
-        if random.random() < 0.7:
-            modelo(random.choice(['island_tree_01', 'tree_small_02']), P(fila_x + random.uniform(-3, 3), y, altura(fila_x, y)), random.random() * 6, 0.8 + random.random() * 0.4)
+    for y in range(40, 700, 8):
+        if random.random() < 0.75:
+            modelo(random.choice(['island_tree_01', 'island_tree_03', 'pine_tree_01']), P(fila_x + random.uniform(-2, 2), y, altura(fila_x, y)), random.random() * 6, 1.4 + random.random() * 0.6)
 for _ in range(160):  # arbustos y rocas sueltas en la zona verde y la sabana
     x, y = random.uniform(-200, 680), random.uniform(260, 600)
     modelo(random.choice(['shrub_01', 'shrub_02', 'shrub_04', 'boulder_01']), P(x, y, altura(x, y)), random.random() * 6, 1.0)
@@ -379,14 +423,59 @@ for _ in range(40):
     if math.hypot((x - 240) / 64, (y - 132) / 38) > 1.1:
         modelo(random.choice(['shrub_01', 'shrub_02', 'island_tree_01']), P(x, y), random.random() * 6, 0.9)
 
+# ------------------------------------------------------------------ perspectiva aérea
+# Lo lejano se aclara y se azula. En el sombreado de cada material (también el de los árboles), según la
+# distancia a la cámara: igual que una caja de volumen, pero sin multiplicar el tiempo de render.
+BRUMA = float(os.environ.get('BRUMA', '0.00055'))
+BRUMA_COLOR = srgb('#c9d3da')
+BRUMA_LUZ = float(os.environ.get('BRUMA_LUZ', '1.5'))
+
+
+def brumar(m):
+    if not m.node_tree:
+        return
+    nt = m.node_tree
+    outs = [n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL']
+    if not outs or not outs[0].inputs['Surface'].links:
+        return
+    out = outs[0]
+    src = out.inputs['Surface'].links[0].from_socket
+    cd = nt.nodes.new('ShaderNodeCameraData')
+    k = nt.nodes.new('ShaderNodeMath')
+    k.operation = 'MULTIPLY'
+    k.inputs[1].default_value = -BRUMA
+    nt.links.new(cd.outputs['View Distance'], k.inputs[0])
+    ex = nt.nodes.new('ShaderNodeMath')
+    ex.operation = 'EXPONENT'
+    nt.links.new(k.outputs[0], ex.inputs[0])
+    inv = nt.nodes.new('ShaderNodeMath')
+    inv.operation = 'SUBTRACT'
+    inv.inputs[0].default_value = 1.0
+    nt.links.new(ex.outputs[0], inv.inputs[1])
+    em = nt.nodes.new('ShaderNodeEmission')
+    em.inputs['Color'].default_value = (*BRUMA_COLOR, 1)
+    em.inputs['Strength'].default_value = BRUMA_LUZ
+    mx = nt.nodes.new('ShaderNodeMixShader')
+    nt.links.new(inv.outputs[0], mx.inputs['Fac'])
+    nt.links.new(src, mx.inputs[1])
+    nt.links.new(em.outputs[0], mx.inputs[2])
+    nt.links.new(mx.outputs[0], out.inputs['Surface'])
+
+
+if BRUMA > 0:
+    for m_ in list(bpy.data.materials):
+        if m_.name != 'bruma':
+            brumar(m_)
+
 # ------------------------------------------------------------------ cámara de dron
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam'))
 sc.collection.objects.link(cam)
 sc.camera = cam
-cam.data.lens = float(os.environ.get('LENTE', '40'))
+cam.data.lens = float(os.environ.get('LENTE', '26'))
 cam.data.clip_end = 6000
-cam.location = P(240, 560, 470)
-mira = P(240, 150, 0)
+# dron bajo desde el sur: el loteo completo adelante, la montaña y el cielo al fondo
+cam.location = P(240, float(os.environ.get('CAM_Y', '560')), float(os.environ.get('CAM_Z', '210')))
+mira = P(240, float(os.environ.get('MIRA_Y', '95')), 20)
 cam.rotation_euler = (mira - cam.location).to_track_quat('-Z', 'Y').to_euler()
 sc.render.resolution_x, sc.render.resolution_y = ANCHO, ANCHO * 2 // 3
 

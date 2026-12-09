@@ -448,7 +448,12 @@ Orden de Jacobo, porque los tokens no alcanzan para todo:
      - [ ] imágenes de Cénit (hoy recuadros con el nombre): interiores de las 3 tipologías (`estudio-*`, `dos-alcobas-*`, `penthouse-*`) y las 4 vistas (`vista-{cerros,ciudad}-{baja,alta}.jpg`) en `content/hotels/cenit/media/`; propuesta: en Blender, como Frailejón (gratis y coherente con los planos)
      - [ ] una fachada realista de la torre (Blender con HDRI, como el salón) para la portada y una tarjeta en "Pruébelo usted"
      - [ ] Cénit en inglés
-   - [ ] lotes fase A y B (instrucción 2; falta el nombre, "Arrayán" choca con la cabaña de Frailejón: propuesta "Guayacán"); plan en la bitácora del 2026-12-09
+     - [ ] **Recorrer el apartamento** (Jacobo, 2026-12-09: "¿aún está el guiado y el libre?"; se quitaron con D-105): botón en la ficha de cada apartamento con guiado y libre. Va después de La Pradera y necesita primero los interiores de las 3 tipologías en Blender
+   - [ ] lotes **La Pradera · Lotes campestres en Sopó** (`content/hotels/pradera/`; plan en la bitácora del 2026-12-09)
+     - [x] (2026-12-09) loteo: 24 lotes, `lotes.json` y plano (`pipeline/gen_pradera.mjs`); assets CC0 de Poly Haven (`pipeline/lotes/bajar.py`)
+     - [ ] escena de Blender del aéreo (`pipeline/lotes/lotes.py`): prueba en baja, ajustar realismo, render final de noche (3000×2000, escribe `aereo.json`)
+     - [ ] fotos a la altura de los ojos (montaña, lago, interior) y amenidades, en Blender
+     - [ ] fase B: página `/l/pradera` (mapa con polígonos, ficha, puntos de vista, WhatsApp); después "Imagine su casa" e inglés
    - mejoras para todas (instrucción 4: entrada satelital, La zona, puntos de vista, chat), primero en Frailejón;
    - lista de revisión final del plan.
    - [x] (2026-12-09) Casa Almendro en inglés: `/en/s/casa-almendro`, con selector ES · EN
