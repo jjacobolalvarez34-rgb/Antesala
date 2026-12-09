@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" width="480" height="320">
+  <rect width="480" height="320" fill="#b9d3a0"/>
+  <polygon points="0,34 120,24 240,30 360,22 480,36 480,320 0,320" fill="#cfe3b8"/>
+  <polyline points="8,40.3 46.7,38.6 85.3,33.5 124,29.8 162.7,33.9 201.3,36.3 240,36 278.7,33.5 317.3,33.1 356,29.9 394.7,31.6 433.3,37.3 472,43.6" fill="none" stroke="#a9855a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline id="via-entrada" points="240,320 240,252" fill="none" stroke="#9a9a96" stroke-width="8" stroke-linecap="square"/>
+  <polyline id="via-u-sur" points="96,252 384,252" fill="none" stroke="#9a9a96" stroke-width="8" stroke-linecap="square"/>
+  <polyline id="via-u-occidente" points="96,252 96,62" fill="none" stroke="#9a9a96" stroke-width="8" stroke-linecap="square"/>
+  <polyline id="via-u-oriente" points="384,252 384,62" fill="none" stroke="#9a9a96" stroke-width="8" stroke-linecap="square"/>
+  <circle cx="96" cy="58" r="10" fill="#9a9a96"/>
+  <circle cx="384" cy="58" r="10" fill="#9a9a96"/>
+  <polygon id="lago" points="300,132 297.7,139.3 290.6,145.5 282.3,150.7 273.6,155.4 263.1,158.6 251.3,159.5 240,158.8 229.1,158.6 216.3,159.3 202.2,158.3 191.1,153.7 187.3,146.1 189.4,138.4 192,132 192.4,126 193.3,119.5 197.9,113.3 206.2,108.5 216.2,104.6 227.2,101 240,98.8 253.1,100.1 263.2,105.2 269.5,111.4 275.6,116.2 284.6,120.1 294.7,125.1" fill="#7fb2c9"/>
+  <rect id="club" x="100" y="198" width="46" height="46" fill="#c4dcae"/>
+  <rect x="104" y="204" width="24" height="14" fill="#d8cdb8"/>
+  <rect x="110" y="224" width="16" height="7" fill="#6fb6d6"/>
+  <rect id="porteria" x="246" y="300" width="6" height="5" fill="#d8cdb8"/>
+  <polygon id="M1-01" points="92,56 92,82 22,82 22,50" fill="#dcebc9" stroke="#ffffff" stroke-width="1.2"/>
+  <polygon id="M1-02" points="92,82 92,106 28,106 28,82" fill="#dcebc9" stroke="#ffffff" stroke-width="1.2"/>
+  <polygon id="M1-03" points="92,106 92,129 32,129 32,106" fill="#dcebc9" stroke="#ffffff" stroke-width="1.2"/>
+  <polygon id="M1-04" points="92,129 92,152 34,152 34,129" fill="#dcebc9" stroke="#ffffff" stroke-width="1.2"/>
+  <polygon id="M1-05" points="92,152 92,176 36,176 36,152" fill="#dcebc9" stroke="#ffffff" stroke-width="1.2"/>
+  <polygon id="M1-06" points="92,176 92,200 34,200 34,176" fill="#dcebc9" stroke="#ffffff" stroke-width="1.2"/>
+  <polygon id="M1-07" points="92,200 92,224 30,224 30,200" fill="#dcebc9" stroke="#ffffff" stroke-width="1.2"/>
+  <polygon id="M1-08" points="92,224 92,248 26,248 26,224" fill="#dcebc9" stroke="#ffffff" stroke-width="1.2"/>
+  <polygon id="M3-01" points="388,56 460,48 460,81 388,81" fill="#dcebc9" stroke="#ffffff" stroke-width="1.2"/>
+  <polygon id="M3-02" points="388,81 454,81 454,106 388,106" fill="#dcebc9" stroke="#ffffff" stroke-width="1.2"/>
+  <polygon id="M3-03" points="388,106 450,106 450,130 388,130" fill="#dcebc9" stroke="#ffffff" stroke-width="1.2"/>
+  <polygon id="M3-04" points="388,130 448,130 448,153 388,153" fill="#dcebc9" stroke="#ffffff" stroke-width="1.2"/>
+  <polygon id="M3-05" points="388,153 446,153 446,176 388,176" fill="#dcebc9" stroke="#ffffff" stroke-width="1.2"/>
+  <polygon id="M3-06" points="388,176 448,176 448,200 388,200" fill="#dcebc9" stroke="#ffffff" stroke-width="1.2"/>
+  <polygon id="M3-07" points="388,200 452,200 452,224 388,224" fill="#dcebc9" stroke="#ffffff" stroke-width="1.2"/>
+  <polygon id="M3-08" points="388,224 456,224 456,248 388,248" fill="#dcebc9" stroke="#ffffff" stroke-width="1.2"/>
+  <polygon id="M2-01" points="150,248 178,248 178,198 150,198" fill="#dcebc9" stroke="#ffffff" stroke-width="1.2"/>
+  <polygon id="M2-02" points="178,248 207,248 207,198 178,198" fill="#dcebc9" stroke="#ffffff" stroke-width="1.2"/>
+  <polygon id="M2-03" points="207,248 236,248 236,198 207,198" fill="#dcebc9" stroke="#ffffff" stroke-width="1.2"/>
+  <polygon id="M2-04" points="236,248 264,248 264,198 236,198" fill="#dcebc9" stroke="#ffffff" stroke-width="1.2"/>
+  <polygon id="M2-05" points="264,248 292,248 292,198 264,198" fill="#dcebc9" stroke="#ffffff" stroke-width="1.2"/>
+  <polygon id="M2-06" points="292,248 321,248 321,198 292,198" fill="#dcebc9" stroke="#ffffff" stroke-width="1.2"/>
+  <polygon id="M2-07" points="321,248 350,248 350,198 321,198" fill="#dcebc9" stroke="#ffffff" stroke-width="1.2"/>
+  <polygon id="M2-08" points="350,248 380,248 380,198 350,198" fill="#dcebc9" stroke="#ffffff" stroke-width="1.2"/>
+  <text x="57" y="69.5" font-family="Arial, sans-serif" font-size="6" text-anchor="middle" fill="#2f4a24">M1-01</text>
+  <text x="60" y="96" font-family="Arial, sans-serif" font-size="6" text-anchor="middle" fill="#2f4a24">M1-02</text>
+  <text x="62" y="119.5" font-family="Arial, sans-serif" font-size="6" text-anchor="middle" fill="#2f4a24">M1-03</text>
+  <text x="63" y="142.5" font-family="Arial, sans-serif" font-size="6" text-anchor="middle" fill="#2f4a24">M1-04</text>
+  <text x="64" y="166" font-family="Arial, sans-serif" font-size="6" text-anchor="middle" fill="#2f4a24">M1-05</text>
+  <text x="63" y="190" font-family="Arial, sans-serif" font-size="6" text-anchor="middle" fill="#2f4a24">M1-06</text>
+  <text x="61" y="214" font-family="Arial, sans-serif" font-size="6" text-anchor="middle" fill="#2f4a24">M1-07</text>
+  <text x="59" y="238" font-family="Arial, sans-serif" font-size="6" text-anchor="middle" fill="#2f4a24">M1-08</text>
+  <text x="424" y="68.5" font-family="Arial, sans-serif" font-size="6" text-anchor="middle" fill="#2f4a24">M3-01</text>
+  <text x="421" y="95.5" font-family="Arial, sans-serif" font-size="6" text-anchor="middle" fill="#2f4a24">M3-02</text>
+  <text x="419" y="120" font-family="Arial, sans-serif" font-size="6" text-anchor="middle" fill="#2f4a24">M3-03</text>
+  <text x="418" y="143.5" font-family="Arial, sans-serif" font-size="6" text-anchor="middle" fill="#2f4a24">M3-04</text>
+  <text x="417" y="166.5" font-family="Arial, sans-serif" font-size="6" text-anchor="middle" fill="#2f4a24">M3-05</text>
+  <text x="418" y="190" font-family="Arial, sans-serif" font-size="6" text-anchor="middle" fill="#2f4a24">M3-06</text>
+  <text x="420" y="214" font-family="Arial, sans-serif" font-size="6" text-anchor="middle" fill="#2f4a24">M3-07</text>
+  <text x="422" y="238" font-family="Arial, sans-serif" font-size="6" text-anchor="middle" fill="#2f4a24">M3-08</text>
+  <text x="164" y="225" font-family="Arial, sans-serif" font-size="6" text-anchor="middle" fill="#2f4a24">M2-01</text>
+  <text x="192.5" y="225" font-family="Arial, sans-serif" font-size="6" text-anchor="middle" fill="#2f4a24">M2-02</text>
+  <text x="221.5" y="225" font-family="Arial, sans-serif" font-size="6" text-anchor="middle" fill="#2f4a24">M2-03</text>
+  <text x="250" y="225" font-family="Arial, sans-serif" font-size="6" text-anchor="middle" fill="#2f4a24">M2-04</text>
+  <text x="278" y="225" font-family="Arial, sans-serif" font-size="6" text-anchor="middle" fill="#2f4a24">M2-05</text>
+  <text x="306.5" y="225" font-family="Arial, sans-serif" font-size="6" text-anchor="middle" fill="#2f4a24">M2-06</text>
+  <text x="335.5" y="225" font-family="Arial, sans-serif" font-size="6" text-anchor="middle" fill="#2f4a24">M2-07</text>
+  <text x="365" y="225" font-family="Arial, sans-serif" font-size="6" text-anchor="middle" fill="#2f4a24">M2-08</text>
+</svg>

@@ -1,0 +1,418 @@
+"""
+La Pradera · lotes campestres en Sopó (proyecto ficticio, 2026-12-09): la escena de Blender sale del
+mismo content/hotels/pradera/lotes.json que la página, así los lotes del render y los de la página
+coinciden exactos (regla 9). Texturas, árboles y cielo CC0 de Poly Haven (pipeline/lotes/bajar.py).
+
+    blender -b -P pipeline/lotes/lotes.py -- aereo <salida.jpg> [muestras] [ancho]
+
+Además de la imagen escribe content/hotels/pradera/aereo.json: dónde cae cada lote en la imagen
+(píxeles), para dibujar los polígonos encima sin ajustar a mano.
+Plano: metros, x al oriente, y al sur. Blender: X = x - 240, Y = 160 - y (norte = +Y), Z arriba.
+"""
+import json
+import math
+import os
+import random
+import sys
+
+import bpy
+from bpy_extras.object_utils import world_to_camera_view
+from mathutils import Vector, noise
+
+argv = sys.argv[sys.argv.index('--') + 1:]
+VISTA = argv[0]
+OUT = os.path.abspath(argv[1])
+SAMPLES = int(argv[2]) if len(argv) > 2 else 64
+ANCHO = int(argv[3]) if len(argv) > 3 else 3000
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+DATA = json.load(open(os.path.join(ROOT, 'content/hotels/pradera/lotes.json'), encoding='utf8'))
+PH = 'D:/Herramientas/assets-polyhaven'
+TEX = f'{PH}/tex'
+MOD = f'{PH}/mod'
+random.seed(4)
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+sc = bpy.context.scene
+sc.render.engine = 'CYCLES'
+sc.cycles.device = 'CPU'
+sc.cycles.samples = SAMPLES
+sc.cycles.use_denoising = True
+sc.cycles.max_bounces = 6
+sc.view_settings.view_transform = 'AgX'
+sc.view_settings.look = 'AgX - Medium High Contrast'
+
+
+def P(x, y, z=0.0):
+    return Vector((x - 240.0, 160.0 - y, z))
+
+
+def srgb(h):
+    h = h.lstrip('#')
+    c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    return tuple(x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c)
+
+
+# ------------------------------------------------------------------ materiales
+def _img(nt, carpeta, nombre, color, vec):
+    t = nt.nodes.new('ShaderNodeTexImage')
+    t.image = bpy.data.images.load(f'{TEX}/{carpeta}/{nombre}.jpg', check_existing=True)
+    if not color:
+        t.image.colorspace_settings.name = 'Non-Color'
+    nt.links.new(vec, t.inputs['Vector'])
+    return t
+
+
+def textura(name, carpeta, metros, tinte=None, mezcla=0.0, variacion=0.0, rough=None):
+    """Textura CC0 proyectada desde arriba en metros del mundo. `variacion` mancha el color a gran
+    escala (pasto más seco o más verde) para que no se note la repetición desde el aire."""
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    b = nt.nodes['Principled BSDF']
+    geo = nt.nodes.new('ShaderNodeNewGeometry')
+    mp = nt.nodes.new('ShaderNodeMapping')
+    mp.inputs['Scale'].default_value = (1 / metros,) * 3
+    nt.links.new(geo.outputs['Position'], mp.inputs['Vector'])
+    # dos escalas mezcladas con ruido: rompe la repetición
+    mp2 = nt.nodes.new('ShaderNodeMapping')
+    mp2.inputs['Scale'].default_value = (1 / (metros * 2.7),) * 3
+    mp2.inputs['Rotation'].default_value[2] = 0.7
+    nt.links.new(geo.outputs['Position'], mp2.inputs['Vector'])
+    d1 = _img(nt, carpeta, 'diff', True, mp.outputs['Vector'])
+    d2 = _img(nt, carpeta, 'diff', True, mp2.outputs['Vector'])
+    nz = nt.nodes.new('ShaderNodeTexNoise')
+    nz.inputs['Scale'].default_value = 0.02
+    nt.links.new(geo.outputs['Position'], nz.inputs['Vector'])
+    mx = nt.nodes.new('ShaderNodeMix')
+    mx.data_type = 'RGBA'
+    nt.links.new(nz.outputs['Fac'], mx.inputs['Factor'])
+    nt.links.new(d1.outputs['Color'], mx.inputs['A'])
+    nt.links.new(d2.outputs['Color'], mx.inputs['B'])
+    col = mx.outputs['Result']
+    if tinte:
+        t = nt.nodes.new('ShaderNodeMix')
+        t.data_type = 'RGBA'
+        t.blend_type = 'MULTIPLY' if mezcla < 0 else 'MIX'
+        t.inputs['Factor'].default_value = abs(mezcla)
+        nt.links.new(col, t.inputs['A'])
+        t.inputs['B'].default_value = (*srgb(tinte), 1)
+        col = t.outputs['Result']
+    if variacion:
+        n2 = nt.nodes.new('ShaderNodeTexNoise')
+        n2.inputs['Scale'].default_value = 0.006
+        n2.inputs['Detail'].default_value = 4
+        nt.links.new(geo.outputs['Position'], n2.inputs['Vector'])
+        hs = nt.nodes.new('ShaderNodeHueSaturation')
+        mr = nt.nodes.new('ShaderNodeMapRange')
+        mr.inputs['To Min'].default_value = 1 - variacion
+        mr.inputs['To Max'].default_value = 1 + variacion
+        nt.links.new(n2.outputs['Fac'], mr.inputs['Value'])
+        nt.links.new(mr.outputs['Result'], hs.inputs['Value'])
+        nt.links.new(col, hs.inputs['Color'])
+        col = hs.outputs['Color']
+    nt.links.new(col, b.inputs['Base Color'])
+    if os.path.exists(f'{TEX}/{carpeta}/rough.jpg') and rough is None:
+        nt.links.new(_img(nt, carpeta, 'rough', False, mp.outputs['Vector']).outputs['Color'], b.inputs['Roughness'])
+    else:
+        b.inputs['Roughness'].default_value = rough or 0.9
+    if os.path.exists(f'{TEX}/{carpeta}/nor.jpg'):
+        nm = nt.nodes.new('ShaderNodeNormalMap')
+        nt.links.new(_img(nt, carpeta, 'nor', False, mp.outputs['Vector']).outputs['Color'], nm.inputs['Color'])
+        nt.links.new(nm.outputs['Normal'], b.inputs['Normal'])
+    return m
+
+
+def mat(name, hexc, rough=0.6, metal=0.0, transm=0.0, ior=1.45):
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    b = m.node_tree.nodes['Principled BSDF']
+    b.inputs['Base Color'].default_value = (*srgb(hexc), 1)
+    b.inputs['Roughness'].default_value = rough
+    b.inputs['Metallic'].default_value = metal
+    b.inputs['Transmission Weight'].default_value = transm
+    b.inputs['IOR'].default_value = ior
+    return m
+
+
+M = {
+    'potrero': textura('potrero', 'aerial_grass_rock', 9.0, '#9aa35a', 0.25, 0.22),
+    'lote': textura('lote', 'leafy_grass', 3.2, '#6f9a3c', 0.18, 0.12),
+    'comun': textura('comun', 'leafy_grass', 3.2, '#5f9035', 0.25, 0.08),
+    'bosque': textura('bosque', 'forest_ground_04', 5.0, '#3d4a26', -0.35, 0.15),
+    'grava': textura('grava', 'gravel_road', 4.0, '#bdb6a6', 0.2),
+    'tierra': textura('tierra', 'forest_ground_04', 2.0, '#8a6a48', 0.3),
+    'madera': textura('madera', 'weathered_planks', 3.0, '#7a5a3e', 0.35),
+    'muro': textura('muro', 'castle_brick_02_white', 3.0, '#efe9df', 0.4),
+    'cerca': mat('cerca', '#f1eee6', 0.7),
+    'techo': mat('techo', '#3c3f40', 0.55),
+    'agua': mat('agua', '#2e4a4c', 0.04, transm=0.0),
+    'piscina': mat('piscina', '#3aa7c4', 0.05),
+    'vidrio': mat('vidrio', '#9fb4bb', 0.05, metal=0.6),
+}
+
+
+# ------------------------------------------------------------------ geometría
+def malla(nombre, verts, caras, m):
+    me = bpy.data.meshes.new(nombre)
+    me.from_pydata(verts, [], caras)
+    me.update()
+    o = bpy.data.objects.new(nombre, me)
+    o.data.materials.append(m)
+    sc.collection.objects.link(o)
+    return o
+
+
+def poligono(nombre, pts, z, m):
+    return malla(nombre, [P(x, y, z) for x, y in pts], [list(range(len(pts)))], m)
+
+
+def franja(nombre, pts, ancho, z, m):
+    """Una vía o un sendero: franja de `ancho` metros a lo largo de la polilínea."""
+    verts, caras = [], []
+    for i, (x, y) in enumerate(pts):
+        a = Vector(pts[max(i - 1, 0)])
+        b = Vector(pts[min(i + 1, len(pts) - 1)])
+        d = (b - a).normalized()
+        n = Vector((-d.y, d.x)) * ancho / 2
+        verts += [P(x + n.x, y + n.y, z), P(x - n.x, y - n.y, z)]
+        if i:
+            k = 2 * i
+            caras.append([k - 2, k - 1, k + 1, k])
+    return malla(nombre, verts, caras, m)
+
+
+def disco(nombre, cx, cy, r, z, m):
+    pts = [(cx + r * math.cos(a / 24 * math.tau), cy + r * math.sin(a / 24 * math.tau)) for a in range(24)]
+    return poligono(nombre, pts, z, m)
+
+
+_cubo = None
+
+
+def caja(m, x0, y0, z0, x1, y1, z1, rz=0.0):
+    """Caja en coordenadas de Blender."""
+    global _cubo
+    if _cubo is None:
+        bpy.ops.mesh.primitive_cube_add(size=1)
+        o = bpy.context.active_object
+        _cubo = o.data
+        _cubo.materials.append(None)
+        bpy.data.objects.remove(o, do_unlink=True)
+    o = bpy.data.objects.new('caja', _cubo)
+    o.location = ((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)
+    o.scale = (abs(x1 - x0), abs(y1 - y0), abs(z1 - z0))
+    o.rotation_euler = (0, 0, rz)
+    sc.collection.objects.link(o)
+    o.material_slots[0].link = 'OBJECT'
+    o.material_slots[0].material = m
+    return o
+
+
+_modelos = {}
+
+
+def modelo(nombre, loc, rz=0.0, s=1.0):
+    if not os.path.exists(f'{MOD}/{nombre}/{nombre}.gltf'):
+        return None
+    if nombre not in _modelos:
+        antes = set(bpy.data.objects)
+        bpy.ops.import_scene.gltf(filepath=f'{MOD}/{nombre}/{nombre}.gltf')
+        col = bpy.data.collections.new(f'mod-{nombre}')
+        for o in set(bpy.data.objects) - antes:
+            for c in list(o.users_collection):
+                c.objects.unlink(o)
+            col.objects.link(o)
+        _modelos[nombre] = col
+    e = bpy.data.objects.new(nombre, None)
+    e.instance_type = 'COLLECTION'
+    e.instance_collection = _modelos[nombre]
+    e.location = loc
+    e.rotation_euler = (0, 0, rz)
+    e.scale = (s, s, s)
+    sc.collection.objects.link(e)
+    return e
+
+
+# ------------------------------------------------------------------ cielo de la mañana con neblina
+w = bpy.data.worlds.new('cielo')
+sc.world = w
+w.use_nodes = True
+nt = w.node_tree
+env = nt.nodes.new('ShaderNodeTexEnvironment')
+env.image = bpy.data.images.load(f'{PH}/hdri/kloofendal_misty_morning_puresky_4k.hdr')
+mp = nt.nodes.new('ShaderNodeMapping')
+mp.inputs['Rotation'].default_value[2] = math.radians(float(os.environ.get('SOL', '200')))
+tc = nt.nodes.new('ShaderNodeTexCoord')
+nt.links.new(tc.outputs['Generated'], mp.inputs['Vector'])
+nt.links.new(mp.outputs['Vector'], env.inputs['Vector'])
+nt.links.new(env.outputs['Color'], nt.nodes['Background'].inputs['Color'])
+nt.nodes['Background'].inputs['Strength'].default_value = 1.0
+
+# ------------------------------------------------------------------ terreno: sabana y montaña al norte
+B = DATA['site']['boundary']
+
+
+def norte(x):
+    for (x1, y1), (x2, y2) in zip(B[:4], B[1:5]):
+        if x1 <= x <= x2:
+            return y1 + (y2 - y1) * (x - x1) / (x2 - x1)
+    return B[0][1] if x < 0 else B[4][1]
+
+
+def altura(x, y):
+    """La montaña sube al norte del lindero; afuera del proyecto, la sabana ondula un poco."""
+    d = norte(x) - y
+    n = noise.noise(Vector((x / 180, y / 180, 0.3)))
+    if d > 0:
+        return (d ** 1.18) * 0.62 * (1 + 0.35 * n) + 18 * noise.noise(Vector((x / 70, y / 70, 1.7))) * min(1, d / 60)
+    fuera = x < -4 or x > 484 or y > 324
+    return (2.5 * n + 1.2 * noise.noise(Vector((x / 40, y / 40, 4.0)))) * (1 if fuera else 0) if fuera else 0.0
+
+
+PASO = 6
+XS = range(-760, 1240, PASO)
+YS = range(-620, 760, PASO)
+verts = [P(x, y, altura(x, y)) for y in YS for x in XS]
+nx = len(XS)
+caras = [[j * nx + i, j * nx + i + 1, (j + 1) * nx + i + 1, (j + 1) * nx + i] for j in range(len(YS) - 1) for i in range(nx - 1)]
+suelo = malla('terreno', verts, caras, M['potrero'])
+suelo.data.materials.append(M['bosque'])
+for f in suelo.data.polygons:
+    f.use_smooth = True
+    if f.center.z > 4:
+        f.material_index = 1
+
+# ------------------------------------------------------------------ el proyecto
+Z = 0.03
+inner = [(100, 64), (380, 64), (380, 196), (100, 196)]
+poligono('zona-verde', inner, 0.01, M['comun'])
+for l in DATA['lots']:
+    poligono(l['code'], l['polygon'], Z, M['lote'])
+for r in DATA['roads']:
+    franja(f"via-{r['id']}", r['points'], DATA['site']['roadWidth'], Z + 0.02, M['grava'])
+for x, y in DATA['turnarounds']:
+    disco('retorno', x, y, 10, Z + 0.02, M['grava'])
+franja('sendero', DATA['trail'], 2.2, 0.0, M['tierra']).location.z = 0.2
+lago = poligono('lago', DATA['lake'], -0.25, M['agua'])
+borde = [(x, y) for x, y in DATA['lake']]
+for i, (x, y) in enumerate(borde):  # juncos y arbustos en la orilla
+    if i % 2 == 0:
+        modelo('grass_medium_01' if i % 4 else 'shrub_03', P(x, y, 0), random.random() * 6, 1.6)
+
+# casa club con piscina y deck
+cx0, cy0, cw, ch = DATA['club']['house']
+a, b = P(cx0, cy0 + ch), P(cx0 + cw, cy0)
+caja(M['muro'], a.x, a.y, 0, b.x, b.y, 3.6)
+caja(M['vidrio'], a.x + 1, a.y - 0.05, 0.4, b.x - 6, a.y + 0.05, 3.0)
+caja(M['techo'], a.x - 1.2, a.y - 1.2, 3.6, b.x + 1.2, b.y + 1.2, 3.95)
+caja(M['madera'], b.x - 5.5, a.y - 0.1, 0, b.x, b.y, 3.62)  # volumen de madera
+px0, py0, pw, phh = DATA['club']['pool']
+pa, pb = P(px0, py0 + phh), P(px0 + pw, py0)
+caja(M['madera'], pa.x - 3, pa.y - 3, 0, pb.x + 3, pb.y + 3, 0.12)
+caja(M['piscina'], pa.x, pa.y, 0, pb.x, pb.y, 0.14)
+# portería con talanquera
+gx, gy, gw, gh = DATA['gate']
+ga, gb = P(gx, gy + gh), P(gx + gw, gy)
+caja(M['muro'], ga.x, ga.y, 0, gb.x, gb.y, 2.8)
+caja(M['techo'], ga.x - 0.8, ga.y - 0.8, 2.8, gb.x + 0.8, gb.y + 0.8, 3.05)
+e = P(240, 302)
+caja(M['cerca'], e.x - 4, e.y - 0.08, 1.0, e.x + 3, e.y + 0.08, 1.12)
+
+# cercas blancas de madera en los linderos de los lotes (sin repetir los bordes compartidos)
+vistos = set()
+postes = []
+for l in DATA['lots']:
+    pts = l['polygon']
+    for (x1, y1), (x2, y2) in zip(pts, pts[1:] + pts[:1]):
+        k = tuple(sorted([(round(x1), round(y1)), (round(x2), round(y2))]))
+        if k in vistos:
+            continue
+        vistos.add(k)
+        a, b = P(x1, y1), P(x2, y2)
+        largo = (b - a).length
+        ang = math.atan2(b.y - a.y, b.x - a.x)
+        mid = (a + b) / 2
+        for zr in (0.55, 1.05):  # dos travesaños
+            o = caja(M['cerca'], -largo / 2, -0.03, zr - 0.04, largo / 2, 0.03, zr + 0.04, ang)
+            o.location = (mid.x, mid.y, zr)
+        n = max(1, int(largo / 3.2))
+        for i in range(n + 1):
+            p = a.lerp(b, i / n)
+            postes.append(caja(M['cerca'], p.x - 0.06, p.y - 0.06, 0, p.x + 0.06, p.y + 0.06, 1.2))
+
+# árboles jóvenes a lado y lado de la U, y el árbol nativo de cada lote que lo tiene
+for r in DATA['roads'][1:]:
+    (x1, y1), (x2, y2) = r['points']
+    largo = math.hypot(x2 - x1, y2 - y1)
+    for i in range(int(largo / 16)):
+        t = (i + 0.5) * 16 / largo
+        x, y = x1 + (x2 - x1) * t, y1 + (y2 - y1) * t
+        dx, dy = (y2 - y1) / largo * 6.5, -(x2 - x1) / largo * 6.5
+        for s in (1, -1):
+            modelo('tree_small_02', P(x + s * dx, y + s * dy), random.random() * 6, 0.55 + random.random() * 0.15)
+for l in DATA['lots']:
+    if l.get('nativeTree'):
+        modelo(random.choice(['island_tree_01', 'island_tree_03', 'jacaranda_tree']), P(*l['nativeTree']), random.random() * 6, 0.75)
+
+# bosque de pinos en la montaña y cercas vivas de árboles en la sabana
+pinos = ['pine_tree_01', 'fir_tree_01']
+for _ in range(int(os.environ.get('PINOS', '2600'))):
+    x = random.uniform(-700, 1180)
+    y = random.uniform(-560, 40)
+    if norte(x) - y < 6:
+        continue
+    modelo(random.choice(pinos), P(x, y, altura(x, y) - 0.3), random.random() * 6, 0.8 + random.random() * 0.5)
+for fila_y in (330, 420, 520):  # cercas vivas al sur
+    for x in range(-600, 1100, 11):
+        if random.random() < 0.75:
+            xx = x + random.uniform(-3, 3)
+            modelo(random.choice(['island_tree_01', 'island_tree_03', 'tree_small_02']), P(xx, fila_y + random.uniform(-2, 2), altura(xx, fila_y)), random.random() * 6, 0.8 + random.random() * 0.5)
+for fila_x in (-30, -140, 520, 640):  # y a los lados
+    for y in range(40, 700, 12):
+        if random.random() < 0.7:
+            modelo(random.choice(['island_tree_01', 'tree_small_02']), P(fila_x + random.uniform(-3, 3), y, altura(fila_x, y)), random.random() * 6, 0.8 + random.random() * 0.4)
+for _ in range(160):  # arbustos y rocas sueltas en la zona verde y la sabana
+    x, y = random.uniform(-200, 680), random.uniform(260, 600)
+    modelo(random.choice(['shrub_01', 'shrub_02', 'shrub_04', 'boulder_01']), P(x, y, altura(x, y)), random.random() * 6, 1.0)
+for _ in range(40):
+    x, y = random.uniform(104, 376), random.uniform(68, 192)
+    if math.hypot((x - 240) / 64, (y - 132) / 38) > 1.1:
+        modelo(random.choice(['shrub_01', 'shrub_02', 'island_tree_01']), P(x, y), random.random() * 6, 0.9)
+
+# ------------------------------------------------------------------ cámara de dron
+cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam'))
+sc.collection.objects.link(cam)
+sc.camera = cam
+cam.data.lens = float(os.environ.get('LENTE', '40'))
+cam.data.clip_end = 6000
+cam.location = P(240, 560, 470)
+mira = P(240, 150, 0)
+cam.rotation_euler = (mira - cam.location).to_track_quat('-Z', 'Y').to_euler()
+sc.render.resolution_x, sc.render.resolution_y = ANCHO, ANCHO * 2 // 3
+
+# dónde cae cada lote en la imagen (píxeles): la página dibuja ahí los polígonos
+W_, H_ = sc.render.resolution_x, sc.render.resolution_y
+bpy.context.view_layer.update()
+
+
+def px(x, y, z=Z):
+    v = world_to_camera_view(sc, cam, P(x, y, z))
+    return [round(v.x * W_, 1), round((1 - v.y) * H_, 1)]
+
+
+aereo = {
+    'image': 'media/aereo.jpg',
+    'width': W_,
+    'height': H_,
+    'lots': {l['code']: [px(x, y) for x, y in l['polygon']] for l in DATA['lots']},
+    'amenities': {a['id']: px(*a['at']) for a in DATA['amenities']},
+}
+if VISTA == 'aereo':
+    with open(os.path.join(ROOT, 'content/hotels/pradera/aereo.json'), 'w', encoding='utf8') as f:
+        json.dump(aereo, f, ensure_ascii=False, indent=1)
+
+sc.render.image_settings.file_format = 'JPEG'
+sc.render.image_settings.quality = 90
+sc.render.filepath = OUT
+bpy.ops.render.render(write_still=True)
+print('listo', OUT)
