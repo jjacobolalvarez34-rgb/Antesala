@@ -5,7 +5,9 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
 import { ProyectoView } from '@/components/proyecto/ProyectoView';
+import { loadGuided } from '@/lib/guided';
 import { mediaUrl } from '@/lib/media';
+import { routes } from '@/lib/routes';
 import { getProyecto, listProyectoSlugs } from '@/lib/proyecto';
 
 /** Proyecto sobre planos (preventa, D-109): la torre, el piso, el apartamento y separarlo. */
@@ -26,5 +28,7 @@ export async function ProyectoPage(slug: string) {
   const srcs = new Set([...Object.values(p.tipos).flatMap((t) => t.interiors.map((i) => i.src)), ...p.units.map((u) => u.viewImage)]);
   const urls: Record<string, string> = {};
   for (const s of srcs) if (existsSync(path.join(process.cwd(), 'content', 'hotels', slug, s))) urls[s] = mediaUrl(slug, s);
-  return <ProyectoView p={p} urls={urls} />;
+  // el recorrido guiado de la torre, si el lugar lo tiene (Jacobo, 2026-12-09: lo necesita ya)
+  const guiada = (await loadGuided(slug)) ? routes.guiada(slug) : undefined;
+  return <ProyectoView p={p} urls={urls} guiada={guiada} />;
 }

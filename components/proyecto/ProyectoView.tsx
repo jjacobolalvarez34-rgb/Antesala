@@ -1,6 +1,8 @@
 'use client';
 
-import { MessageCircle, X } from 'lucide-react';
+import Link from 'next/link';
+import type { Route } from 'next';
+import { MessageCircle, Move3d, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
 import type { Proyecto, ProyectoUnit } from '@/lib/proyecto';
@@ -20,7 +22,7 @@ const PRICE_CAPS = [
  * un piso con sus apartamentos por estado, y la ficha de cada uno con su plano, su vista, la cuota
  * inicial y "Separar" por WhatsApp. Hasta 3 apartamentos se comparan en una tabla.
  */
-export function ProyectoView({ p, urls }: { p: Proyecto; urls: Record<string, string> }) {
+export function ProyectoView({ p, urls, guiada }: { p: Proyecto; urls: Record<string, string>; guiada?: Route }) {
   const groups = useMemo(() => [...new Set(Object.values(p.tipos).map((t) => t.group))], [p]);
   const [group, setGroup] = useState<string | null>(null);
   const [cap, setCap] = useState(0);
@@ -75,7 +77,16 @@ export function ProyectoView({ p, urls }: { p: Proyecto; urls: Record<string, st
             </dl>
             <p className="mt-3 text-sm text-[#f4f1ea]/70">{p.delivery}</p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <a href="#torre" className="inline-flex min-h-12 items-center rounded-full bg-[#f4f1ea] px-6 text-sm font-medium tracking-wide text-[#1c1b19]">
+              {/* primero la experiencia: recorrer la torre (vista guiada) */}
+              {guiada ? (
+                <Link href={guiada} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#e3c48f] px-6 text-sm font-semibold tracking-wide text-[#1c1b19]">
+                  <Move3d className="h-4 w-4" aria-hidden /> Recorrer la torre
+                </Link>
+              ) : null}
+              <a
+                href="#torre"
+                className={guiada ? 'inline-flex min-h-12 items-center rounded-full border border-[#f4f1ea]/50 px-6 text-sm font-medium tracking-wide' : 'inline-flex min-h-12 items-center rounded-full bg-[#f4f1ea] px-6 text-sm font-medium tracking-wide text-[#1c1b19]'}
+              >
                 Escoger mi apartamento
               </a>
               <a
