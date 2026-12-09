@@ -24,7 +24,7 @@ Antesala es una plataforma B2B que deja al cliente final recorrer un edificio an
 
 **Posicionamiento (D-106, 2026-12-05):** "Su lugar, antes de llegar." La visita antes de llegar para cualquier lugar que se vende o se reserva; la sección "Para quién" muestra hoteles y glampings (con las dos demos), proyectos en preventa (con botón a WhatsApp) y salones de eventos (con botón a Casa Almendro y a WhatsApp). Sin la palabra "inmersiva".
 
-Es la página principal (`/`). Le habla de "usted" al dueño del hotel. Tiene la identidad de Antesala: azul noche, marfil y champán; tipografías Cinzel, Cormorant y Jost; logo de la "ranura de luz".
+Es la página principal (`/`). Le habla de "usted" al dueño del hotel. Tiene la identidad de Antesala: azul noche, marfil y champán; tipografías Bodoni Moda (titulares y frases, desde 2026-12-09, D-108) y Jost; Cinzel solo en el logo; logo de la "ranura de luz".
 
 **Orden de las secciones, de arriba hacia abajo:**
 
@@ -47,7 +47,7 @@ Es la página principal (`/`). Le habla de "usted" al dueño del hotel. Tiene la
    (Akuare y Cénit ya no se muestran.)
 5. **Para su hotel: "Lo que una galería no alcanza a explicar".** Tres beneficios (más reserva directa, categorías que se entienden, la unidad exacta), el bloque "¿Su hotel no tiene página web? Se la hacemos" y una calculadora de comisión ahorrada.
 6. **Cómo trabajamos: "De su edificio a su recorrido".** Cinco pasos: diagnóstico, captura, producción, revisión y publicación, mantenimiento. También la lista de lo que necesitamos del hotel.
-7. **Precios.** Ver la sección 5.
+7. **Precios.** Una pestaña por nicho (hoteles y glampings, preventa, salones), cada una con un ejemplo: total, mensualidad, cómo se suma y qué incluye (D-108). Debajo, la calculadora y el piloto fundador. Valores en la sección 5.
 8. **Mamut Herd: "Hecho por Mamut Herd".** Quién lo hace (Jacobo López, Bogotá).
 9. **Preguntas frecuentes.**
 10. **Cotización.** Formulario sin servidor que arma el mensaje y lo abre en WhatsApp o en el correo, o lo copia.
@@ -126,6 +126,8 @@ Cada hotel es una carpeta de contenido. Un hotel nuevo no requiere código nuevo
 | Extra: 360° con captura en sitio | | $100.000 por espacio |
 | Extra: imagen fotorrealista adicional | | $250.000 |
 | **Piloto fundador** (3 cupos) | La web dice "súper descuento de fundador en lo que elija", sin cifra ni meses sin mensualidad (Jacobo, 2026-12-02, como se había acordado); se conversa con cada uno | (no se publica) |
+
+**Ejemplos por nicho en la página (D-108, 2026-12-09; por confirmar con Jacobo):** hotel o glamping con 4 tipos estándar $2.200.000; proyecto en preventa con edificio 3D y 3 apartamentos fotorrealistas desde $6.600.000; salón fotorrealista con 4 montajes en 360° $2.600.000. Todos + $150.000 al mes.
 
 Se cobra por tipo de habitación, no por habitación. La página tiene una calculadora (pago inicial y mensualidad; "Cotizar" lleva a ella). Pago 50 % al aprobar y 50 % al entregar.
 

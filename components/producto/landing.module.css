@@ -1,6 +1,6 @@
 /*
  * Página de Antesala (D-063), portada desde el boceto (antesala-preview.zip).
- * Identidad D-062: azul noche, marfil, champán; Cinzel, Cormorant, Jost; esquinas de 2 px.
+ * Identidad D-062: azul noche, marfil, champán; Bodoni Moda (D-108), Jost y Cinzel solo en el logo; esquinas de 2 px.
  */
 .root {
   --noche: #111b33;
@@ -15,8 +15,8 @@
   --txt-3: rgb(241 238 231 / 0.5);
   --line: rgb(210 184 140 / 0.28);
   --line-2: rgb(210 184 140 / 0.14);
-  --f-title: var(--font-cinzel), 'Trajan Pro', Georgia, serif;
-  --f-it: var(--font-cormorant), Garamond, Georgia, serif;
+  --f-title: var(--font-bodoni), 'Bodoni 72', Didot, Georgia, serif;
+  --f-it: var(--font-bodoni), 'Bodoni 72', Didot, Georgia, serif;
   --f-body: var(--font-jost), 'Futura', system-ui, sans-serif;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
@@ -2335,4 +2335,170 @@
 }
 .planAsk .planAskNo:hover {
   background: color-mix(in oklab, #1c2236 8%, transparent);
+}
+
+/* Precios por nicho (2026-12-09): pestañas y un ejemplo con su total */
+.niches {
+  margin-top: 40px;
+}
+.nicheTabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 1px solid var(--line);
+}
+.nicheTabs button {
+  flex: none;
+  min-height: 46px;
+  padding: 0 16px;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  color: var(--txt-2);
+  font: 500 12px/1 var(--f-body);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+}
+.nicheTabs button:hover {
+  color: var(--txt);
+}
+.nicheTabs .nicheOn {
+  color: var(--champ);
+  border-bottom-color: var(--champ);
+}
+.nichePanel {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 16px;
+  margin-top: 22px;
+  animation: nicheIn 0.45s var(--ease);
+}
+@keyframes nicheIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.nicheMain,
+.nicheSide {
+  border: 1px solid var(--line);
+  background: var(--noche);
+  padding: 28px 26px;
+  border-radius: 2px;
+}
+.nicheMain {
+  border-color: var(--champ);
+  background: var(--noche-2);
+}
+.nicheEx {
+  font: 500 11px/1 var(--f-body);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--champ);
+}
+.nicheMain h3 {
+  margin: 12px 0 0;
+  font-size: 20px;
+  line-height: 1.3;
+}
+.nicheTotal {
+  margin: 22px 0 0;
+  font: 500 44px/1 var(--f-title);
+  color: var(--luz);
+}
+.nicheTotal small {
+  font: italic 20px/1 var(--f-it);
+  color: var(--txt-2);
+}
+.nicheTotal span {
+  display: inline-block;
+  margin-left: 10px;
+  font: italic 19px/1 var(--f-it);
+  color: var(--txt-2);
+}
+.nicheMonthly {
+  margin: 10px 0 26px;
+  font: 500 18px/1.3 var(--f-title);
+  color: var(--champ);
+}
+.nicheMonthly span {
+  font: italic 17px/1.3 var(--f-it);
+  color: var(--txt-2);
+}
+.nicheSum {
+  margin: 0;
+  border-top: 1px solid var(--line-2);
+}
+.nicheSum div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line-2);
+  font-size: 14.5px;
+}
+.nicheSum dt {
+  color: var(--txt-2);
+}
+.nicheSum dd {
+  margin: 0;
+  color: var(--txt);
+  white-space: nowrap;
+  text-align: right;
+}
+.nicheSide {
+  display: flex;
+  flex-direction: column;
+}
+.nicheSide h4 {
+  margin: 0 0 8px;
+  font: 500 11px/1 var(--f-body);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--champ);
+}
+.nicheSide ul {
+  list-style: none;
+  margin: 0 0 24px;
+  padding: 0;
+  font-size: 14.5px;
+  color: var(--txt-2);
+}
+.nicheSide li {
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line-2);
+}
+.nicheSide .btn {
+  margin-top: 24px;
+  align-self: flex-start;
+}
+@media (max-width: 760px) {
+  .nichePanel {
+    grid-template-columns: 1fr;
+  }
+  .nicheMain,
+  .nicheSide {
+    padding: 24px 20px;
+  }
+  .nicheTotal {
+    font-size: 36px;
+  }
+  /* las tres pestañas a la vista, sin desplazar: tres columnas y el texto en dos líneas */
+  .nicheTabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    overflow: visible;
+  }
+  .nicheTabs button {
+    min-height: 54px;
+    padding: 6px 6px 8px;
+    font-size: 11px;
+    line-height: 1.35;
+    letter-spacing: 0.08em;
+  }
 }

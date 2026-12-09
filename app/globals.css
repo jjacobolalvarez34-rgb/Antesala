@@ -444,7 +444,7 @@ html:has(.marca-antesala) {
   --hotel-ink: #111b33;
   --hotel-accent: #957c55;
   --hotel-accent-on-dark: #d2b88c;
-  --font-display-hotel: var(--font-cinzel);
+  --font-display-hotel: var(--font-bodoni);
   --font-text: var(--font-jost);
 
   --background: #f1eee7;
@@ -463,15 +463,15 @@ html:has(.marca-antesala) {
 
   font-family: var(--font-jost), ui-sans-serif, system-ui, sans-serif;
 }
-/* Cinzel: logo y titulares, siempre en mayúsculas */
+/* Bodoni Moda (D-108): titulares, siempre en mayúsculas; el logo sigue en Cinzel */
 .marca-antesala .font-display {
   text-transform: uppercase;
   letter-spacing: 0.05em;
   font-weight: 500;
 }
-/* Cormorant Garamond itálica: frases de acompañamiento */
+/* Bodoni Moda itálica: frases de acompañamiento */
 .marca-antesala .frase {
-  font-family: var(--font-cormorant), Georgia, serif;
+  font-family: var(--font-bodoni), Georgia, serif;
   font-style: italic;
   font-weight: 400;
 }

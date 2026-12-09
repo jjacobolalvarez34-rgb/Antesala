@@ -25,7 +25,7 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 
 ---
 
-## 2026-12-09 · Casa Almendro en la página principal
+## 2026-12-09 · Casa Almendro en la página principal, precios por nicho y fuente nueva
 
 **Hecho**
 - Tercera demo en "Pruébelo usted" (`app/page.tsx`): la fachada y, al pasar el mouse, el salón montado para boda. Esa foto se sacó del propio 360° con una proyección plana (`.tmp/trabajo/rectilinea.cjs`, FOV 100°), así que es el mismo salón que se ve adentro (regla 9). Las fotos van en `public/demo/casa-almendro-*-960.webp`.
@@ -34,8 +34,11 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 - Textos: "Entre a los lugares de ejemplo como lo haría su cliente." y la nota de ficticios incluye a Casa Almendro.
 - Lint, typecheck, build y capturas a 390 y 1440: bien.
 
+- Precios por nicho (D-108): una pestaña por nicho con un ejemplo (total, mensualidad, cómo se suma, qué incluye y "si quiere más"). Fuera los tres pasos. En el celular, las tres pestañas van en tres columnas.
+- Fuente (D-108): titulares y frases en Bodoni Moda (antes Cinzel y Cormorant); Cinzel solo en el logo. Se quitó Cormorant de `lib/fonts.ts`.
+
 **Siguiente sesión**
-- Empezar por: lo que queda de Casa Almendro (inglés, celular real) o la preventa sobre Cénit (TAREAS, "Plan de demos nuevas").
+- Empezar por: lo que queda de Casa Almendro (inglés, celular real) o la preventa sobre Cénit (TAREAS, "Plan de demos nuevas"). Mirar si los ejemplos de precios por nicho convencen a Jacobo.
 
 ---
 

@@ -6,8 +6,8 @@ import { AntesalaLogo } from '@/components/brand/AntesalaLogo';
 import { PlanSvg } from '@/components/plan/PlanSvg';
 import { Intro, INTRO_PREPAINT } from '@/components/producto/Intro';
 import { TEMA_PREPAINT } from '@/components/producto/tema';
+import { PreciosPorNicho } from '@/components/producto/PreciosPorNicho';
 import { PriceCalculator } from '@/components/producto/PriceCalculator';
-import { cop, PRICING } from '@/lib/pricing';
 import { Nav, QuoteForm, RecorridoConAviso, ReplayIntro } from '@/components/producto/Interactivos';
 import s from '@/components/producto/landing.module.css';
 import type { RecorridoData } from '@/components/producto/Recorrido';
@@ -49,34 +49,6 @@ function MamutMark({ className }: { className?: string }) {
   );
 }
 
-/** Modelo por piezas (D-103, 2026-12-02): una base y cada tipo de espacio al nivel que se elija. */
-const BASE_ITEMS = [
-  'Su página con la identidad de su lugar',
-  'Ficha de cada espacio con fotos, plano y precio',
-  'Botón de reserva directa: su motor de reservas o WhatsApp',
-  'Analítica: visitas, espacios más vistos y clics en Reservar',
-  'Español e inglés',
-  'La mensualidad cubre hosting, analítica y cambios de precios o fotos',
-];
-const ROOM_TIERS = [
-  {
-    name: 'Estándar',
-    price: PRICING.standard,
-    items: ['Maqueta 3D sencilla del espacio', 'Plano con los metros', 'Fotos reales'],
-    ideal: 'espacios que ya existen y se ven bien en foto.',
-  },
-  {
-    name: 'Hiperrealista',
-    price: PRICING.hyper,
-    items: ['Modelo 3D detallado del espacio, recorrible', '4 imágenes fotorrealistas', 'Plano con los metros'],
-    ideal: 'suites, espacios nuevos y proyectos en construcción o preventa.',
-  },
-];
-const EXTRAS = [
-  ['El edificio o el terreno en 3D', `desde ${cop(PRICING.building)}`],
-  ['360° de un espacio, con captura en sitio', `${cop(PRICING.pano)} por espacio`],
-  ['Imagen fotorrealista adicional', cop(PRICING.extraImage)],
-];
 const FOUNDER_MSG = 'Hola, quiero ser hotel fundador de Antesala. Mi hotel es: ';
 
 const FAQ = [
@@ -456,79 +428,18 @@ export default async function Home() {
           <div className={s.wrap}>
             <div className={`${s.secHead} ${s.reveal}`}>
               <div className={s.kicker}>Precios</div>
-              <h2>Pague solo lo que su lugar necesita.</h2>
-              <p className={s.lead}>Una base para su página, y cada tipo de espacio al nivel que usted elija.</p>
+              <h2>Lo que cuesta, según su lugar.</h2>
+              <p className={s.lead}>Un pago para armarlo y una mensualidad para mantenerlo. Escoja su tipo de lugar.</p>
             </div>
 
-            <div className={`${s.pzStep} ${s.reveal}`}>
-              <div className={s.stepHead}>
-                <span className={s.stepN}>Paso 1</span>
-                <h3>La base</h3>
-                <span className={s.stepTag}>Siempre incluida</span>
-              </div>
-              <div className={s.baseCard}>
-                <ul>
-                  {BASE_ITEMS.map((i) => (
-                    <li key={i}>{i}</li>
-                  ))}
-                </ul>
-                <div className={s.amt}>
-                  <div>
-                    Una vez<b>{cop(PRICING.base)}</b>
-                  </div>
-                  <div>
-                    Al mes<b>{cop(PRICING.monthly)}</b>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className={`${s.pzStep} ${s.reveal}`}>
-              <div className={s.stepHead}>
-                <span className={s.stepN}>Paso 2</span>
-                <h3>Sus espacios, por tipo</h3>
-              </div>
-              <p className={s.stepNote}>
-                Se cobra por tipo de espacio (habitación, domo, apartamento o salón), no por cada uno. Si tiene 20 habitaciones iguales, es un solo tipo.
-              </p>
-              <div className={s.tiers}>
-                {ROOM_TIERS.map((t) => (
-                  <div key={t.name} className={s.pcard}>
-                    <h3>{t.name}</h3>
-                    <p className={s.tierPrice}>
-                      {cop(t.price)} <span>por tipo</span>
-                    </p>
-                    <ul>
-                      {t.items.map((i) => (
-                        <li key={i}>{i}</li>
-                      ))}
-                    </ul>
-                    <p className={s.for}>Ideal para: {t.ideal}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className={`${s.pzStep} ${s.reveal}`}>
-              <div className={s.stepHead}>
-                <span className={s.stepN}>Paso 3</span>
-                <h3>Extras</h3>
-                <span className={s.stepTag}>Opcionales</span>
-              </div>
-              <dl className={s.extras}>
-                {EXTRAS.map(([k, v]) => (
-                  <div key={k}>
-                    <dt>{k}</dt>
-                    <dd>{v}</dd>
-                  </div>
-                ))}
-              </dl>
+            <div className={s.reveal}>
+              <PreciosPorNicho />
             </div>
 
             <div className={`${s.calcRow} ${s.reveal}`}>
               <div className={s.founder}>
                 <span className={s.starTag}>Piloto fundador</span>
-                <h3>Buscamos los primeros 3 hoteles.</h3>
+                <h3>Buscamos los primeros 3 lugares.</h3>
                 <ul>
                   <li>Un súper descuento de fundador en lo que elija</li>
                   <li>A cambio, lo mostramos como caso y compartimos los resultados</li>
@@ -547,7 +458,7 @@ export default async function Home() {
 
             <ul className={`${s.conditions} ${s.reveal}`}>
               <li>Pago 50 % al aprobar la propuesta y 50 % al entregar.</li>
-              <li>El plazo de entrega depende del número de tipos de habitación y se acuerda en la propuesta.</li>
+              <li>El plazo de entrega depende del número de tipos de espacio y se acuerda en la propuesta.</li>
               <li>Valores en pesos colombianos.</li>
             </ul>
           </div>

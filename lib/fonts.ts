@@ -1,4 +1,4 @@
-import { Cinzel, Cormorant_Garamond, Inter, Instrument_Serif, Italiana, Jost, Manrope } from 'next/font/google';
+import { Bodoni_Moda, Cinzel, Inter, Instrument_Serif, Italiana, Jost, Manrope } from 'next/font/google';
 
 import type { DisplayFont, TextFont } from './types';
 
@@ -23,8 +23,8 @@ export const inter = Inter({
 });
 
 /**
- * Identidad de Antesala (D-062): Cinzel para el logo y los titulares en
- * mayúsculas, Cormorant Garamond itálica para las frases y Jost para el texto.
+ * Identidad de Antesala (D-062, D-108): Cinzel solo para el logo; titulares y frases en Bodoni Moda
+ * (más abajo) y Jost para el texto.
  * Solo se usan en las páginas de Antesala, no en las de los hoteles.
  */
 export const cinzel = Cinzel({
@@ -34,14 +34,16 @@ export const cinzel = Cinzel({
   display: 'swap',
 });
 
-export const cormorant = Cormorant_Garamond({
+/**
+ * Titulares y frases de Antesala (2026-12-09, D-108): Bodoni Moda, fina y de alto contraste, en vez
+ * de Cinzel (titulares) y Cormorant (frases), que se ven en demasiadas páginas. Cinzel queda solo en el logo.
+ */
+export const bodoni = Bodoni_Moda({
   subsets: ['latin'],
   weight: ['400', '500'],
-  style: ['italic'],
-  variable: '--font-cormorant',
+  style: ['normal', 'italic'],
+  variable: '--font-bodoni',
   display: 'swap',
-  // sin precarga: se precargaban seis familias en cada página y competían con lo que se ve primero
-  preload: false,
 });
 
 export const jost = Jost({
@@ -73,7 +75,7 @@ export const manrope = Manrope({
   preload: false,
 });
 
-export const fontVariables = `${instrumentSerif.variable} ${inter.variable} ${cinzel.variable} ${cormorant.variable} ${jost.variable} ${italiana.variable} ${manrope.variable}`;
+export const fontVariables = `${instrumentSerif.variable} ${inter.variable} ${cinzel.variable} ${bodoni.variable} ${jost.variable} ${italiana.variable} ${manrope.variable}`;
 
 export const displayFontVar: Record<DisplayFont, string> = {
   'Instrument Serif': 'var(--font-instrument-serif)',
