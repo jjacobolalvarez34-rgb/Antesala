@@ -240,6 +240,9 @@ export default async function Home() {
                 <h3>Proyectos en preventa</h3>
                 <p>Que el comprador recorra el apartamento antes de que exista y separe el suyo.</p>
                 <div className={s.forWhoActs}>
+                  <Link className={`${s.btn} ${s.solid}`} href={routes.proyecto('cenit')} target="_blank" rel="noopener">
+                    Cénit <span className={s.arr}>→</span>
+                  </Link>
                   <a
                     className={s.btn}
                     href={`https://wa.me/${ANTESALA.whatsapp}?text=${encodeURIComponent('Hola, me interesa Antesala para un proyecto inmobiliario.')}`}

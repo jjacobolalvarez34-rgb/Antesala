@@ -13,4 +13,6 @@ export const routes = {
   espacio: (h: string, unit: string, space: string) => `/h/${h}/unidad/${unit}/${space}` as Route,
   /** salones de eventos (D-107): página propia, sin recorrido por pisos */
   salon: (sl: string) => `/s/${sl}` as Route,
+  /** proyectos sobre planos (preventa, D-109) */
+  proyecto: (pr: string) => `/p/${pr}` as Route,
 };

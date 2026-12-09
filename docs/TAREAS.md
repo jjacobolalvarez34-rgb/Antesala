@@ -444,11 +444,15 @@ Orden de Jacobo, porque los tokens no alcanzan para todo:
    - imágenes que falten: recuadro gris con el nombre; celular primero (390 px).
    Propuesta: los 360° del salón en Blender (gratis y el mismo salón exacto en los 4 montajes); Skybox AI pide plan pago para uso comercial.
 3. [ ] Después, en este orden:
-   - preventa sobre Cénit (instrucción 1; Cénit vuelve del archivo);
-   - lotes fase A y B (instrucción 2; falta el nombre, "Arrayán" choca con la cabaña de Frailejón: propuesta "Guayacán");
+   - [x] (2026-12-09, D-109) preventa sobre Cénit en `/p/cenit`: torre por pisos con estados, filtros, planta, ficha con plano, calculadora de cuota inicial, "Separar" por WhatsApp y comparar hasta 3; botón en "Proyectos en preventa" de la portada
+     - [ ] imágenes de Cénit (hoy recuadros con el nombre): interiores de las 3 tipologías (`estudio-*`, `dos-alcobas-*`, `penthouse-*`) y las 4 vistas (`vista-{cerros,ciudad}-{baja,alta}.jpg`) en `content/hotels/cenit/media/`; propuesta: en Blender, como Frailejón (gratis y coherente con los planos)
+     - [ ] una fachada realista de la torre (Blender con HDRI, como el salón) para la portada y una tarjeta en "Pruébelo usted"
+     - [ ] Cénit en inglés
+   - [ ] lotes fase A y B (instrucción 2; falta el nombre, "Arrayán" choca con la cabaña de Frailejón: propuesta "Guayacán"); plan en la bitácora del 2026-12-09
    - mejoras para todas (instrucción 4: entrada satelital, La zona, puntos de vista, chat), primero en Frailejón;
    - lista de revisión final del plan.
-   - [ ] Casa Almendro: versión en inglés, revisarla en un celular real y, si gusta, más montajes (quince años, grado)
+   - [x] (2026-12-09) Casa Almendro en inglés: `/en/s/casa-almendro`, con selector ES · EN
+   - [ ] Casa Almendro: revisarla en un celular real y, si gusta, más montajes (quince años, grado)
    - [x] (2026-12-09, D-108) Precios por nicho en pestañas (hoteles y glampings, preventa, salones), con un ejemplo cada una; titulares y frases en Bodoni Moda
    - [ ] Que Jacobo confirme los ejemplos de precios por nicho (sobre todo el salón: fotorrealista + $100.000 por montaje en 360°)
    - [x] (2026-12-09) Casa Almendro en la página principal: tercera demo en "Pruébelo usted" (fachada; al pasar, el salón montado para boda) y botón en "Salones y eventos"

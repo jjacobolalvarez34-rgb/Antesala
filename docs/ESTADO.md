@@ -22,7 +22,7 @@ Antesala es una plataforma B2B que deja al cliente final recorrer un edificio an
 
 ## 2. La página de Antesala (la del producto)
 
-**Posicionamiento (D-106, 2026-12-05):** "Su lugar, antes de llegar." La visita antes de llegar para cualquier lugar que se vende o se reserva; la sección "Para quién" muestra hoteles y glampings (con las dos demos), proyectos en preventa (con botón a WhatsApp) y salones de eventos (con botón a Casa Almendro y a WhatsApp). Sin la palabra "inmersiva".
+**Posicionamiento (D-106, 2026-12-05):** "Su lugar, antes de llegar." La visita antes de llegar para cualquier lugar que se vende o se reserva; la sección "Para quién" muestra hoteles y glampings (con las dos demos), proyectos en preventa (con botón a Cénit y a WhatsApp) y salones de eventos (con botón a Casa Almendro y a WhatsApp). Sin la palabra "inmersiva".
 
 Es la página principal (`/`). Le habla de "usted" al dueño del hotel. Tiene la identidad de Antesala: azul noche, marfil y champán; tipografías Bodoni Moda (titulares y frases, desde 2026-12-09, D-108) y Jost; Cinzel solo en el logo; logo de la "ranura de luz".
 
@@ -155,6 +155,7 @@ Se cobra por tipo de habitación, no por habitación. La página tiene una calcu
 
 ## 6. Qué está en curso
 
+- **2026-12-09 (2):** Casa Almendro en inglés (`/en/s/casa-almendro`). Hay una demo nueva para constructoras, la **preventa de Cénit** (`/p/cenit`, D-109): 48 apartamentos sobre planos con su estado (disponible, separado o vendido), filtros, planta del piso, ficha con plano, vista, calculadora de cuota inicial, "Separar" por WhatsApp y comparar. Faltan sus imágenes de interiores y vistas (por ahora, recuadros con el nombre) y una fachada realista. Lo siguiente es lotes: falta escoger el nombre (propuesta "Guayacán").
 - **2026-12-09:** Casa Almendro ya está en la página principal: tercera demo en "Pruébelo usted" y botón en la tarjeta "Salones y eventos".
 - **2026-12-07:** Frailejón quedó completo: los 7 alojamientos con su 360° y sus fotos de Blender. Hay una demo nueva para el nicho de eventos, el **salón Casa Almendro** (`/s/casa-almendro`): el mismo salón montado para boda, corporativo, fiesta y vacío en 360° sin perder el ángulo, terraza y jardín, calendario y consulta por WhatsApp. Está en español; falta revisarlo en un celular real. Siguen, en orden: preventa sobre Cénit, lotes y mejoras para todas (TAREAS, "Plan de demos nuevas").
 

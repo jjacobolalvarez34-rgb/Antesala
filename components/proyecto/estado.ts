@@ -1,0 +1,28 @@
+import type { Proyecto, ProyectoUnit, UnitStatus } from '@/lib/proyecto';
+
+/** Colores y nombres de cada estado (siempre con texto, nunca solo color). */
+export const STATUS: Record<UnitStatus, { label: string; fill: string; ink: string; dot: string }> = {
+  disponible: { label: 'Disponible', fill: '#d6e7cc', ink: '#1f3d17', dot: '#3f7a4a' },
+  separado: { label: 'Separado', fill: '#f2dcae', ink: '#5a4210', dot: '#b7832a' },
+  vendido: { label: 'Vendido', fill: '#dcd7cd', ink: '#6b665c', dot: '#9a958b' },
+};
+
+export const cop = (n: number) => '$' + n.toLocaleString('es-CO');
+export const millones = (n: number) => `$${(n / 1e6).toLocaleString('es-CO', { maximumFractionDigits: 1 })} millones`;
+export const m2 = (n: number) => `${n.toLocaleString('es-CO', { maximumFractionDigits: 1 })} m²`;
+
+/** Marco (x, y, ancho, fondo) que encierra los recintos de un apartamento. */
+export function bbox(rects: [number, number, number, number][]) {
+  const x0 = Math.min(...rects.map((r) => r[0]));
+  const y0 = Math.min(...rects.map((r) => r[1]));
+  const x1 = Math.max(...rects.map((r) => r[0] + r[2]));
+  const y1 = Math.max(...rects.map((r) => r[1] + r[3]));
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+}
+
+export const unitName = (p: Proyecto, u: ProyectoUnit) => `${p.tipos[u.tipo]!.name} ${u.id}`;
+
+export const waSeparar = (p: Proyecto, u: ProyectoUnit) =>
+  `https://wa.me/${p.whatsapp}?text=${encodeURIComponent(
+    `Hola, quiero información para separar el apartamento ${u.id} de ${p.name} (${p.tipos[u.tipo]!.name}, piso ${u.floor}).`,
+  )}`;

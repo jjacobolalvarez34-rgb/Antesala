@@ -25,6 +25,29 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 
 ---
 
+## 2026-12-09 (2) · Casa Almendro en inglés y la preventa de Cénit
+
+**Hecho**
+- Casa Almendro en inglés: `/en/s/casa-almendro`. `getSalon(slug, lang)` traduce con `content/hotels/casa-almendro/i18n/en.json` y la interfaz con `t()` (`lib/i18n-en.ts`). Tiene un selector ES · EN en la franja de arriba. La página vive en `app/_demo/salon.tsx` y la comparten las dos rutas.
+- Preventa de Cénit (D-109): `/p/cenit`. Datos de `pipeline/gen_cenit_preventa.mjs` → `content/hotels/cenit/proyecto.json`: 48 apartamentos (apartaestudio, 2 alcobas, 2 alcobas + vestier, penthouse en los pisos 14 y 15), +0,8 % por piso, 22 vendidos, 7 separados y 19 disponibles (los pisos bajos se vendieron primero). Torre por pisos, filtros, planta, ficha con plano esquemático por recintos, calculadora (cuota inicial 10–50 %, 6–36 meses), "Separar" por WhatsApp con el mensaje armado y comparar hasta 3.
+- Botón "Cénit" en la tarjeta "Proyectos en preventa" de la portada (`routes.proyecto`).
+- En el plano, el borde de foco del navegador salía gigante dentro del SVG (lo escala el viewBox): se cambió por un realce propio. Lo mismo en el plano del salón.
+
+**Problemas / bloqueos**
+- El render viejo de la fachada de Cénit se ve de juguete: no se usa. La portada es la torre dibujada como plano. Faltan las imágenes de interiores y vistas (se ven como recuadro con su nombre).
+
+**Plan de lotes (instrucción 2), para empezar la próxima sesión**
+- Nombre: falta decidirlo ("Arrayán" ya es la cabaña de Frailejón; propuesta "Guayacán"). Sopó, proyecto ficticio.
+- Cambio frente al plan original: las imágenes salen de Blender, no de IA (no hay plata para créditos). Como el render aéreo sale de la misma geometría que el plano, los polígonos calzan exactos y **no hace falta la página `/editar`** para ajustar vértices.
+- Sesión 1, fase A: `pipeline/gen_lotes.mjs` → `lotes.json` (24 lotes en 3 manzanas, vía de entrada con portería, vía en U, casa club con piscina, sendero contra la montaña, lago con zona verde; 1.000–2.200 m², frente 22–40 m; $190.000/m² interior y $230.000/m² con vista; 50 % vendido, 12 % separado, 38 % disponible; nombre corto por vista) y `plano-loteo.svg` con id por lote. Escena de Blender con el terreno, cercas, vías, lago, casa club, árboles y HDRI de Poly Haven; el aéreo se renderiza de noche.
+- Sesión 2, fase B: `/l/<slug>` con el aéreo y los polígonos encima por estado, zoom por manzana, ficha (nombre, código, estado, precio, área, frente, fondo, vista, etiquetas, chips de la manzana), "El lote" con 2 o 3 puntos que abren la foto desde ahí (renders de Blender: montaña, lago, interior) y un minimapa, y "Preguntar por este lote" por WhatsApp.
+- Sesión 3: "Imagine su casa" primero en planta 2D (arrastrar, estilo, 1 o 2 plantas, frente y fondo, piscina, girar, % de ocupación y aviso de retiro de 5 m); el 3D después si el tiempo da. Amenidades con foto (portería, casa club, sendero, lago) e inglés.
+
+**Siguiente sesión**
+- Empezar por: el nombre del proyecto de lotes y la fase A. Antes, mirar `/p/cenit` en un celular real.
+
+---
+
 ## 2026-12-09 · Casa Almendro en la página principal, precios por nicho y fuente nueva
 
 **Hecho**
