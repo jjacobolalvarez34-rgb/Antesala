@@ -4,6 +4,7 @@ import { cache } from 'react';
 import { z } from 'zod';
 
 import { listPlaceSlugs } from './content';
+import { translateDeep, type Lang } from './i18n';
 
 /**
  * Salones de eventos (demo Casa Almendro, 2026-12-06): un lugar nuevo es una carpeta en
@@ -66,10 +67,16 @@ export const listSalonSlugs = cache(async (): Promise<string[]> => {
   return all.filter((_, i) => ok[i]);
 });
 
-export const getSalon = cache(async (slug: string): Promise<Salon | null> => {
+/** Carga un salón; en inglés, sus textos se traducen con `i18n/en.json` de su carpeta (D-094). */
+export const getSalon = cache(async (slug: string, lang: Lang = 'es'): Promise<Salon | null> => {
   if (!(await listSalonSlugs()).includes(slug)) return null;
   const raw: unknown = JSON.parse(await readFile(path.join(DIR, slug, 'salon.json'), 'utf8'));
   const r = salonSchema.safeParse(raw);
   if (!r.success) throw new Error(`content/hotels/${slug}/salon.json no es válido:\n${z.prettifyError(r.error)}`);
-  return r.data;
+  if (lang === 'es') return r.data;
+  const table = await readFile(path.join(DIR, slug, 'i18n', `${lang}.json`), 'utf8').then(
+    (t) => JSON.parse(t) as Record<string, string>,
+    () => ({}),
+  );
+  return translateDeep(r.data, table);
 });

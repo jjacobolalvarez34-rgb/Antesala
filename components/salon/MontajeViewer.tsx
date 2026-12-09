@@ -4,13 +4,15 @@ import { Smartphone } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 
+import { t, type Lang } from "@/lib/i18n";
+
 /**
  * 360° dentro de la página para los salones (2026-12-06). A diferencia de PanoViewer (pantalla
  * completa), al cambiar de imagen no reinicia la mirada: funde una imagen con la otra desde el
  * mismo ángulo, para que se vea que es el mismo lugar con otro montaje. Arrastrar gira, rueda o
  * pellizco acercan y, en el celular, el giroscopio mueve la vista si la persona lo acepta.
  */
-export function MontajeViewer({ url, alt, file }: { url: string; alt: string; file: string }) {
+export function MontajeViewer({ url, alt, file, lang = "es" }: { url: string; alt: string; file: string; lang?: Lang }) {
   const host = useRef<HTMLDivElement>(null);
   const api = useRef<{ show: (u: string) => void; gyro: (on: boolean) => void } | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
@@ -214,12 +216,12 @@ export function MontajeViewer({ url, alt, file }: { url: string; alt: string; fi
       <div ref={host} className="absolute inset-0 cursor-grab active:cursor-grabbing" role="img" aria-label={alt} />
       {state === "loading" ? (
         <div className="pointer-events-none absolute inset-x-0 top-3 flex justify-center">
-          <span className="rounded-full bg-black/45 px-3 py-1 text-xs text-white/90">Cargando el 360°…</span>
+          <span className="rounded-full bg-black/45 px-3 py-1 text-xs text-white/90">{t(lang, "Cargando el 360°…")}</span>
         </div>
       ) : null}
       {state === "error" ? (
         <div className="absolute inset-0 flex items-center justify-center bg-[#d9d3c7] p-6 text-center text-sm text-[#1c1b19]/70">
-          Imagen pendiente: {file}
+          {t(lang, "Imagen pendiente: {file}", { file })}
         </div>
       ) : null}
       {gyro !== "no" ? (
@@ -229,7 +231,7 @@ export function MontajeViewer({ url, alt, file }: { url: string; alt: string; fi
           className="absolute bottom-3 right-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-black/55 px-4 text-xs text-white backdrop-blur"
         >
           <Smartphone className="h-4 w-4" aria-hidden />
-          {gyro === "on" ? "Mover con el dedo" : "Mover con el teléfono"}
+          {t(lang, gyro === "on" ? "Mover con el dedo" : "Mover con el teléfono")}
         </button>
       ) : null}
     </div>
