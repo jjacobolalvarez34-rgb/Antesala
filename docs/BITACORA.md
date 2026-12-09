@@ -40,7 +40,7 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 - Cénit: Jacobo preguntó por el guiado y el libre. Se quitaron con D-105, y el botón "Recorrer el apartamento" quedó en TAREAS para después de La Pradera.
 
 **Problemas / bloqueos**
-- El render usa los 4 núcleos y 2 GB, y trabó el PC de Jacobo. Los renders van **de noche** y con prioridad baja: `bash pipeline/lotes/noche.sh` (prueba 4 y aéreo final de 2400 px, 64 muestras).
+- El render usa los 4 núcleos y 2 GB, y trabó el PC de Jacobo. Los renders van **de noche** y con prioridad alta (Jacobo duerme): `bash pipeline/lotes/noche.sh` (prueba 4 y aéreo final de 2400 px, 64 muestras).
 - La prueba 3 todavía se ve de juego: no hay cielo (la montaña llena la parte de arriba) y el pasto es muy parejo. Ya están ajustados en el script (mirada más arriba, manchas de saturación), sin probar.
 
 **Siguiente sesión**
