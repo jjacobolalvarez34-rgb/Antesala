@@ -19,9 +19,12 @@ Lo de Claude (noche del 09 al 10; detalle en la bitácora):
 - [x] La Pradera: letra y ficha propias (Fraunces, Hanken Grotesk, DM Mono; plano del lote con medidas y vía; botones rectangulares)
 - [x] La Pradera en el celular: el mapa cubre la pantalla, arrastrar vertical baja la página, al escoger un lote el mapa se acerca y la ficha ocupa ~60 %
 - [x] La Pradera sin mapa: todos los lotes en tarjetas y las vistas en grande (o en 360° si existen, `views[].pano`)
-- [ ] La Pradera "desde arriba": renders cenitales `lotes.py -- arriba-v` y `arriba-h` (~30 min cada uno; el botón aparece solo cuando existen)
-- [ ] La Pradera: 360° de cada vista (`PANO=1 lotes.py -- vistas`, equirectangular)
-- [ ] La Pradera: mapa satelital de "la zona" con Mapbox (gratis hasta 50.000 cargas al mes y permite uso comercial con atribución; Jacobo crea la cuenta y el token). Esri y MapTiler gratis no permiten uso comercial; EOX 2016 sí, pero a 10 m por píxel solo sirve para la vista regional
+- [x] La Pradera "desde arriba": renders cenitales `lotes.py -- arriba-v` y `arriba-h` (~20 min y ~12 min)
+- [x] La Pradera: 360° de cada vista (`PANO=1 lotes.py -- vistas`, 2048×1024, ~25 min las 4)
+- [x] La Pradera: "la zona" con la imagen satelital de Mapbox (estática, cerca/región, lugares con minutos en carro; D-115)
+- [x] La Pradera: aéreo fotorrealista con IA (Nano Banana Pro, 2 créditos), revisado contra los lotes
+- [ ] Jacobo: poner `NEXT_PUBLIC_MAPBOX_TOKEN` en Vercel (Settings → Environment Variables) y volver a desplegar; restringir el token por URL en Mapbox
+- [ ] Probar Kaggle (GPU T4 gratis, ~30 h/semana) para renders más realistas de La Pradera: pasto en 3D, varias especies de árbol, cielo HDRI (Jacobo verifica el celular en Kaggle)
 - [x] Portada: el 360° y una foto lado a lado; el que tiene el mouse encima se abre (antes eran el 360° y cuatro fotos)
 - [x] Cénit: rehornear las plantas con el sol alto (`pipeline/realista/noche_cenit.sh`), después de La Pradera
 - [x] Frailejón con diseño propio: tema "atardecer" (D-113)

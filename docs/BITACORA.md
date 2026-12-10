@@ -25,6 +25,26 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 
 ---
 
+## 2026-12-10 · Mediodía · La Pradera lista: aéreo fotográfico, la zona, desde arriba y 360°
+
+**Hecho**
+- `/l/pradera` con "La zona": imagen satelital de Mapbox con el círculo de la zona aproximada (al occidente de Sopó, en la sabana) y 8 lugares numerados con minutos en carro; botones Cerca y Región, y al tocar un lugar se encuadran la zona y ese lugar. Sin token, la lista sola.
+- Aéreo fotorrealista: el render de Blender pasado por Nano Banana Pro (Higgsfield, 2 créditos). Los lotes siguen cayendo encima; la casita que inventó la IA se tapó con césped. Recortes de amenidades, tarjeta de la portada y vista previa al compartir, rehechos (`RETOQUE=0 node pipeline/lotes/recortes.mjs`).
+- Blender: "desde arriba" vertical y horizontal y los 360° de las 4 vistas (una cadena, 11:36 a 12:37). El botón Perspectiva · Desde arriba ya aparece.
+- Higgsfield por el CLI (`higgsfield`), cuenta gratis: quedan 6 créditos. Kaggle revisado: T4 ×2 gratis, ~30 h/semana, sesiones de 12 h, pide verificar el celular.
+- Capturas a 390×844 y 1440×900 (entrada, desde arriba, vistas 360°, la zona cerca y región), revisadas. Lint, typecheck y build sin errores.
+
+**Decisiones**
+- D-115: la zona con la imagen estática de Mapbox; el aéreo con IA, revisado contra los lotes.
+
+**Problemas / bloqueos**
+- Mapbox GL JS: las teselas satelitales responden 429 con la cuenta sin tarjeta; se cambió a la imagen estática y se quitó `mapbox-gl`.
+- GPT Image 2.6 no está en el plan gratis de Higgsfield. El segundo intento con Nano Banana para quitar la casita no la quitó (2 créditos perdidos); se tapó a mano.
+- En Vercel falta `NEXT_PUBLIC_MAPBOX_TOKEN`: hasta que Jacobo lo ponga, la página publicada muestra la lista de lugares sin la imagen.
+
+**Siguiente sesión**
+- Empezar por: confirmar que Jacobo puso el token en Vercel y ver "La zona" en el sitio en vivo; si verificó Kaggle, armar el notebook con Blender y la escena realista de La Pradera.
+
 ## 2026-12-10 · Mañana · La Pradera se recorre desde el aire
 
 **Hecho**
