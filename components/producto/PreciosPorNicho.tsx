@@ -132,8 +132,8 @@ export function PreciosPorNicho() {
               </div>
             ))}
           </dl>
-          <a className={`${s.btn} ${s.solid}`} href="#calculadora">
-            Calcular el mío <span className={s.arr}>→</span>
+          <a className={`${s.btn} ${s.solid}`} href="#cotizar">
+            Pedir mi precio <span className={s.arr}>→</span>
           </a>
         </div>
       </div>

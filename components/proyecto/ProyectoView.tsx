@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import type { Route } from 'next';
-import { Box, MessageCircle, Move3d, Orbit, X } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { Box, ChevronDown, MessageCircle, Move3d, Orbit, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import type { Proyecto, ProyectoUnit } from '@/lib/proyecto';
 import { temaDe, temaVars } from '@/lib/proyecto-tema';
@@ -64,14 +64,14 @@ export function ProyectoView({ p, urls, plans, guiada }: { p: Proyecto; urls: Re
       <div className="border-b border-[color:var(--p-line)] px-4 py-2 text-center text-[11px] tracking-wide text-[color:var(--p-muted)]">{p.notice}</div>
 
       {/* portada: la torre de vidrio, cada ventana es una unidad */}
-      <section className="relative overflow-hidden">
+      <section className="relative flex min-h-[calc(100svh-34px)] flex-col overflow-hidden">
         <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_80%_at_75%_10%,var(--p-bg2),transparent_60%)]" />
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 opacity-[0.07] [mask-image:linear-gradient(to_bottom,black,transparent_85%)]"
           style={{ backgroundImage: 'linear-gradient(var(--p-accent) 1px, transparent 1px), linear-gradient(90deg, var(--p-accent) 1px, transparent 1px)', backgroundSize: '56px 56px' }}
         />
-        <div className="relative mx-auto grid max-w-6xl gap-4 px-5 pb-14 pt-10 md:grid-cols-[1.15fr_1fr] md:items-center md:gap-10 md:pb-20 md:pt-16">
+        <div className="relative mx-auto grid w-full max-w-6xl flex-1 gap-4 px-5 pb-6 pt-10 md:grid-cols-[1.15fr_1fr] md:items-center md:gap-10 md:pt-12">
           <div className="proy-entra">
             <p className={EYEBROW}>
               {p.city} · {p.area}
@@ -110,13 +110,23 @@ export function ProyectoView({ p, urls, plans, guiada }: { p: Proyecto; urls: Re
           </div>
           <TorreVidrio p={p} floor={floor} onFloor={goFloor} />
         </div>
+        {/* sin cortes secos: un aviso que invita a bajar y lleva, deslizando, a los pisos */}
+        <button
+          type="button"
+          onClick={() => document.getElementById('torre')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+          className="proy-entra relative mx-auto mb-5 flex min-h-11 flex-col items-center gap-1 px-4 text-[11px] uppercase tracking-[0.24em] text-[color:var(--p-muted)] transition-colors [animation-delay:700ms] hover:text-[color:var(--p-ink)]"
+        >
+          Mire cada piso
+          <ChevronDown className="proy-baja h-5 w-5" aria-hidden />
+        </button>
+        <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-[color:var(--p-bg)]" />
       </section>
 
       {/* cómo es por dentro: un tipo por tarjeta, con su 3D y su 360° */}
       <Tipos p={p} urls={urls} plans={plans} onOpen={(u, tab) => setOpen({ u, tab })} />
 
       {/* la torre y el piso */}
-      <section id="torre" className="mx-auto max-w-6xl scroll-mt-4 px-5 pt-16 md:pt-24">
+      <Revela id="torre" className="mx-auto max-w-6xl scroll-mt-4 px-5 pt-16 md:pt-24">
         <p className={EYEBROW}>Disponibilidad</p>
         <h2 className="mt-2 font-display text-4xl md:text-5xl">Escoja su piso y su {N.one}</h2>
         <p className="mt-2 text-sm text-[color:var(--p-muted)]">Toque un piso para ver su planta. Lo vendido ya no se puede abrir.</p>
@@ -159,7 +169,7 @@ export function ProyectoView({ p, urls, plans, guiada }: { p: Proyecto; urls: Re
           <Planta p={p} floor={floor} matches={matches} onOpen={(u) => setOpen({ u })} compare={compare} />
         </div>
         <Leyenda />
-      </section>
+      </Revela>
 
       <footer className="mx-auto mt-16 max-w-6xl border-t border-[color:var(--p-line)] px-5 py-8 text-center text-xs text-[color:var(--p-muted)]">
         {p.notice}. Con tecnología de Antesala.
@@ -238,9 +248,14 @@ function TorreVidrio({ p, floor, onFloor }: { p: Proyecto; floor: number; onFloo
     return `Piso ${f.n} · ${libres ? `${libres} disponible${libres > 1 ? 's' : ''}` : 'vendido'}`;
   })();
   const yOf = (k: number) => H - (k + 1) * fh;
+  // la etiqueta del piso flota junto a él (Jacobo, 2026-12-09: "abajo no la ven si apuntan a los pisos de arriba")
+  const VB = { x: -34, y: -40, w: W + D + 70, h: H + 70 };
+  const kShown = floors.findIndex((f) => f.n === shown);
+  const tagTop = kShown < 0 ? 0 : ((yOf(kShown) - VB.y) / VB.h) * 100;
+  const tagLeft = ((W / 2 - VB.x) / VB.w) * 100;
   return (
-    <figure className="proy-entra relative mx-auto w-full max-w-[420px] [animation-delay:120ms]">
-      <svg viewBox={`-34 -40 ${W + D + 70} ${H + 70}`} className="h-auto w-full" role="group" aria-label={`La torre de ${p.name}: ${n} pisos. Toque un piso para verlo.`}>
+    <figure className="proy-entra relative mx-auto w-full max-w-[min(420px,52svh)] [animation-delay:120ms]">
+      <svg viewBox={`${VB.x} ${VB.y} ${VB.w} ${VB.h}`} className="h-auto w-full" role="group" aria-label={`La torre de ${p.name}: ${n} pisos. Toque un piso para verlo.`}>
         <defs>
           <linearGradient id="pv-frente" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stopColor="var(--p-glassHi)" />
@@ -334,9 +349,18 @@ function TorreVidrio({ p, floor, onFloor }: { p: Proyecto; floor: number; onFloo
           <text x={W + D + 6} y={H - rise / 2}>±0,0</text>
         </g>
       </svg>
-      <figcaption className="mt-1 text-center text-xs text-[color:var(--p-muted)]" aria-live="polite">
-        <span className="tabular-nums text-[color:var(--p-ink)]">{info}</span>
-        <span className="mx-2 opacity-50">·</span>
+      {/* aparece como humo junto al piso señalado, y se va y vuelve en cada piso nuevo */}
+      {info ? (
+        <span
+          key={shown}
+          aria-live="polite"
+          className="proy-humo pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-full border border-[color:var(--p-line)] bg-[color:var(--p-bg)]/75 px-3.5 py-1.5 text-xs tabular-nums text-[color:var(--p-ink)] shadow-[0_10px_30px_-10px_rgb(0_0_0/0.8)] backdrop-blur-md"
+          style={{ top: `${tagTop}%`, left: `${tagLeft}%` }}
+        >
+          {info}
+        </span>
+      ) : null}
+      <figcaption className="mt-1 text-center text-xs text-[color:var(--p-muted)]">
         <span className="inline-flex items-center gap-1.5">
           <i className="inline-block h-2 w-3 rounded-[1px] bg-[color:var(--p-light)]" /> encendida, disponible
         </span>
@@ -360,7 +384,7 @@ function Tipos({
   const N = unitNoun(p);
   const tipos = Object.entries(p.tipos);
   return (
-    <section id="por-dentro" className="mx-auto max-w-6xl scroll-mt-4 px-5 pt-6">
+    <Revela id="por-dentro" className="mx-auto max-w-6xl scroll-mt-4 px-5 pt-10">
       <p className={EYEBROW}>Por dentro</p>
       <h2 className="mt-2 font-display text-4xl md:text-5xl">Así es cada {N.one}</h2>
       <div className="mt-6 grid gap-4 md:grid-cols-2">
@@ -420,6 +444,32 @@ function Tipos({
           );
         })}
       </div>
+    </Revela>
+  );
+}
+
+/** Una sección que entra suave (sube y aparece) cuando llega a la pantalla: sin cortes secos entre partes. */
+function Revela({ id, className, children }: { id?: string; className?: string; children: ReactNode }) {
+  const ref = useRef<HTMLElement>(null);
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e?.isIntersecting) {
+          setOn(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: '0px 0px -10% 0px' },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <section ref={ref} id={id} data-on={on ? '' : undefined} className={`proy-revela ${className ?? ''}`}>
+      {children}
     </section>
   );
 }

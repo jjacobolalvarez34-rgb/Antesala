@@ -14,6 +14,7 @@ import type { RecorridoData } from '@/components/producto/Recorrido';
 import { SavingsCalculator } from '@/components/producto/SavingsCalculator';
 import { ANTESALA } from '@/lib/antesala';
 import { getHotelBundle } from '@/lib/content';
+import { getProyecto } from '@/lib/proyecto';
 import { getSalon } from '@/lib/salon';
 import { findLevel, formatArea, formatCOP, sortedLevels, unitPrice } from '@/lib/hotel';
 import { routes } from '@/lib/routes';
@@ -90,6 +91,7 @@ export default async function Home() {
   const almendro = await getSalon('casa-almendro');
   // Cénit volvió a las demos (2026-12-09): habitaciones de hotel para invertir, con recorrido guiado
   const cenit = await getHotelBundle('cenit');
+  const cenitP = await getProyecto('cenit');
 
   // la unidad del recorrido: la suite con balcón del piso 5 de Niebla Alta
   let recorrido: RecorridoData | null = null;
@@ -123,12 +125,76 @@ export default async function Home() {
           href: routes.espacio(hotel.slug, unit.id, sp.id),
           outdoor: sp.type === 'balcon' || sp.type === 'terraza',
         })),
+        // el dormitorio va en 360° (el mismo de la demo) y los demás espacios en foto, al lado
+        pano: { src: '/demo/suite-dormitorio-360.jpg', label: 'Dormitorio' },
         photos: [
-          { key: 'suite-dormitorio', label: 'Dormitorio', src: photo('suite-dormitorio') },
           { key: 'suite-bano', label: 'Baño', src: photo('suite-bano') },
           { key: 'suite-sala', label: 'Sala', src: photo('suite-sala') },
           { key: 'suite-balcon', label: 'Balcón', src: photo('suite-balcon') },
           { key: 'suite-cocina', label: 'Cocina', src: photo('suite-cocina') },
+        ],
+        // la reserva en cada tipo de lugar, con los datos de cada demo (regla 9)
+        reservas: [
+          {
+            id: 'hotel',
+            tab: 'Hotel',
+            kicker: `${hotel.name} · hotel ficticio`,
+            title: unit.name,
+            sub: `${level.name} · vista a los cerros`,
+            rows: [
+              ['Tarifa base', formatCOP(unit.basePriceCOP ?? price)],
+              ['Piso alto con vista', `+ ${formatCOP(unit.viewPremiumCOP ?? 0)}`],
+            ],
+            totalLabel: 'Por noche',
+            total: formatCOP(price),
+            cta: 'Reservar en la demo',
+            href: routes.unidad(hotel.slug, unit.id),
+            note: 'Va a su motor de reservas o a su WhatsApp, sin intermediarios.',
+          },
+          ...(cenitP
+            ? (() => {
+                const u = [...cenitP.units].filter((x) => x.status === 'disponible').sort((a, b) => a.priceCOP - b.priceCOP)[0];
+                if (!u) return [];
+                return [
+                  {
+                    id: 'preventa',
+                    tab: 'Preventa',
+                    kicker: `${cenitP.name} · proyecto ficticio`,
+                    title: `${cenitP.tipos[u.tipo]!.name} ${u.id}`,
+                    sub: `Piso ${u.floor} · vista ${u.view.toLowerCase()}`,
+                    rows: [
+                      ['Área', formatArea(u.areaM2)],
+                      ['Cuota inicial (30 %)', formatCOP(Math.round(u.priceCOP * 0.3))],
+                    ] as [string, string][],
+                    totalLabel: 'Precio de venta',
+                    total: formatCOP(u.priceCOP),
+                    cta: 'Separar en la demo',
+                    href: routes.proyecto('cenit'),
+                    note: 'La separación llega a la sala de ventas por WhatsApp.',
+                  },
+                ];
+              })()
+            : []),
+          ...(almendro?.montajes[0]
+            ? [
+                {
+                  id: 'salon',
+                  tab: 'Salón',
+                  kicker: `${almendro.name} · salón ficticio`,
+                  title: `Montaje de ${almendro.montajes[0].name.toLowerCase()}`,
+                  sub: almendro.montajes[0].capacity,
+                  rows: [
+                    ['Incluye', `${almendro.montajes[0].includes.length} elementos del montaje`],
+                    ['Fecha', 'Se escoge en el calendario'],
+                  ] as [string, string][],
+                  totalLabel: 'Desde',
+                  total: formatCOP(almendro.montajes[0].priceFrom),
+                  cta: 'Consultar la fecha en la demo',
+                  href: SALON_HREF,
+                  note: 'La consulta llega con fecha e invitados a su WhatsApp.',
+                },
+              ]
+            : []),
         ],
       };
     }
@@ -199,8 +265,9 @@ export default async function Home() {
           badge: 'Preventa · habitaciones de hotel · Bogotá',
           name: cenit.hotel.name,
           text: `${cenit.hotel.units.length} habitaciones de hotel para invertir en una torre de quince pisos: se recorre la torre, se escoge el piso y la unidad, y se separa.`,
-          href: routes.hotel('cenit'),
-          second: { label: 'Escoger unidad', href: routes.proyecto('cenit') },
+          // un solo Cénit (D-111): se entra a la preventa; el recorrido guiado al lado
+          href: routes.proyecto('cenit'),
+          second: { label: 'Recorrer la torre', href: routes.guiada('cenit') },
         }
       : null,
     almendro
@@ -340,7 +407,7 @@ export default async function Home() {
                     <li>Armamos su recorrido 3D.</li>
                     <li>Lo revisa y sale publicado.</li>
                   </ol>
-                  <a className={s.btn} href="#calculadora">
+                  <a className={s.btn} href="#cotizar">
                     Cotizar <span className={s.arr}>→</span>
                   </a>
                 </div>
@@ -580,7 +647,7 @@ export default async function Home() {
               <a href="#recorrido">Recorrido</a>
               <a href="#precios">Precios</a>
               <a href="#demos">Demos</a>
-              <a href="#calculadora">Cotizar</a>
+              <a href="#cotizar">Cotizar</a>
               <a href="#mamut">{ANTESALA.brandOwner}</a>
               <ReplayIntro />
             </nav>

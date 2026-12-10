@@ -449,6 +449,7 @@ export const EN: Record<string, string> = {
   'Demo · hotel ficticio': 'Demo · fictional hotel',
   'Demo · proyecto ficticio': 'Demo · fictional project',
   'Elige tu': 'Choose your',
+  'Todas las': 'All',
   'Toca un piso': 'Tap a floor',
   'Toca una habitación': 'Tap a room',
   'Toca aquí': 'Tap here',

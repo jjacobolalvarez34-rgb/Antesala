@@ -69,6 +69,7 @@ export async function PisoPage({ params }: DemoProps<{ hotel: string; nivel: str
       <FloorSheet
         hidden={terrain}
         offer={hotel.offer}
+        unitWords={hotel.unitNoun}
         slug={hotel.slug}
         level={level}
         total={levels.length}

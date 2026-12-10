@@ -69,7 +69,7 @@ export function Ficha({
   return (
     <div className="fixed inset-0 z-40" style={style} role="dialog" aria-modal="true" aria-label={`${unitNoun(p).One} ${u.id}`}>
       <button type="button" aria-label="Cerrar" onClick={onClose} className="absolute inset-0 bg-black/60 backdrop-blur-sm animate-in fade-in" />
-      <div className="absolute inset-x-0 bottom-0 max-h-[92dvh] overflow-y-auto rounded-t-2xl border-t border-[color:var(--p-line)] bg-[color:var(--p-bg2)] text-[color:var(--p-ink)] shadow-2xl animate-in slide-in-from-bottom duration-300 md:inset-y-0 md:left-auto md:right-0 md:max-h-none md:w-[520px] md:rounded-none md:border-l md:border-t-0 md:slide-in-from-right">
+      <div className="absolute inset-x-0 bottom-0 max-h-[92dvh] overflow-y-auto rounded-t-2xl border-t border-[color:var(--p-line)] bg-[color:var(--p-bg2)] text-[color:var(--p-ink)] shadow-2xl animate-in slide-in-from-bottom duration-300 md:inset-y-0 md:left-auto md:right-0 md:max-h-none md:w-[520px] md:rounded-none md:border-l md:border-t-0 md:slide-in-from-right [scrollbar-color:var(--p-line)_transparent] [scrollbar-width:thin]">
         <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-[color:var(--p-line)] bg-[color:var(--p-bg2)]/90 px-5 pb-3 pt-4 backdrop-blur-lg">
           <div>
             <p className="text-[11px] uppercase tracking-[0.18em] text-[color:var(--p-accent)]">
@@ -95,7 +95,7 @@ export function Ficha({
             <span className={`ml-2 text-xs ${MUTED}`}>precio de ejemplo</span>
           </p>
 
-          <div className="mt-4 flex gap-1 overflow-x-auto border-b border-[color:var(--p-line)]" role="tablist" aria-label="Ver la ficha">
+          <div className="mt-4 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-[color:var(--p-line)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Ver la ficha">
             {tabs.map((t) => (
               <button
                 key={t}

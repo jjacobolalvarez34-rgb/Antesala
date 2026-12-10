@@ -24,7 +24,10 @@ export function FloorSheet({
   offer = 'noche',
   hidden = false,
   levels = [],
+  unitWords,
 }: {
+  /** "unidad / unidades" si el lugar no vende habitaciones (hotel.unitNoun) */
+  unitWords?: { one: string; many: string };
   /** todos los pisos, para "Cambiar de piso" (con el piso aislado no se ve el edificio) */
   levels?: Pick<Level, 'id' | 'name' | 'order'>[];
   /** el glamping usa su propio panel (TerrainOverlay) */
@@ -124,7 +127,7 @@ export function FloorSheet({
       <div className="scrollbar-none overflow-y-auto px-5 pb-4">
         {units.length ? (
           <p className="text-sm text-bone/80">
-            {pluralize(units.length, tr('habitación'), tr('habitaciones'))}
+            {pluralize(units.length, tr(unitWords?.one ?? 'habitación'), tr(unitWords?.many ?? 'habitaciones'))}
             {free.length < units.length ? ` · ${pluralize(free.length, offerTexts(offer, lang).free, offerTexts(offer, lang).freePlural)}` : null}
             {from !== undefined ? (
               <>

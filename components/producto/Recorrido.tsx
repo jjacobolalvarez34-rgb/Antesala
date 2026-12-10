@@ -2,6 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element -- fotos estáticas livianas en public/demo */
 import type { Route } from 'next';
+import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { PlanSvg, type PlanSpaceMeta } from '@/components/plan/PlanSvg';
@@ -11,6 +12,24 @@ import s from './landing.module.css';
 import { useModo } from './modo';
 import { PlanoLigero } from './PlanoLigero';
 import type { StageApi } from './stage3d';
+
+// el 360° de la escena "Cada espacio" se baja solo al llegar a ella (three.js no va en la carga inicial)
+const Visor360 = dynamic(() => import('@/components/salon/MontajeViewer').then((m) => m.MontajeViewer), { ssr: false });
+
+/** Un ejemplo de reserva por tipo de lugar (escena 6): hotel, preventa o salón. */
+export interface ReservaEjemplo {
+  id: string;
+  tab: string;
+  kicker: string;
+  title: string;
+  sub: string;
+  rows: [string, string][];
+  totalLabel: string;
+  total: string;
+  cta: string;
+  href: string;
+  note: string;
+}
 
 export interface RecorridoData {
   hotelName: string;
@@ -31,6 +50,10 @@ export interface RecorridoData {
   plan: PlanGeometry;
   planSpaces: PlanSpaceMeta[];
   photos: { key: string; label: string; src: string }[];
+  /** un espacio en 360°, al lado de las fotos (Jacobo, 2026-12-09: "demuestra el 360") */
+  pano?: { src: string; label: string };
+  /** la reserva en cada tipo de lugar (Jacobo, 2026-12-09: "más general, por todos los nichos") */
+  reservas: ReservaEjemplo[];
 }
 
 const STEPS = [
@@ -66,7 +89,7 @@ const STEPS = [
   },
   {
     t: 'LA RESERVA',
-    lead: 'Directo a su motor o a su WhatsApp.',
+    lead: 'Reserva, separación o consulta, directo a su canal.',
     sees: 'Lo que eligió, con su precio claro.',
     solves: 'La reserva o la separación entra por su canal, sin comisión de intermediarios.',
   },
@@ -238,8 +261,15 @@ export function Recorrido({ data, onReserve, onPlanPick }: { data: RecorridoData
           <div className={`${s.layer} ${step === 5 ? s.layerOn : ''}`} aria-hidden={step !== 5}>
             {/* mosaico: todos los espacios de la unidad a la vez, entran uno tras otro */}
             <ul className={s.mosaic} aria-label={`Espacios de la ${data.unitName}`}>
+              {data.pano ? (
+                <li className={s.tile} style={{ ['--i' as string]: 0 }}>
+                  {/* se monta desde la escena anterior, para que ya esté listo al llegar */}
+                  {step >= 4 ? <PanoTile pano={data.pano} /> : null}
+                  <span>{data.pano.label} · 360°</span>
+                </li>
+              ) : null}
               {data.photos.map((p, k) => (
-                <li key={p.key} className={s.tile} style={{ ['--i' as string]: k }}>
+                <li key={p.key} className={s.tile} style={{ ['--i' as string]: k + (data.pano ? 1 : 0) }}>
                   <img src={p.src} alt={`${p.label} (imagen ilustrativa)`} width={960} height={720} loading="lazy" />
                   <span>{p.label}</span>
                 </li>
@@ -249,33 +279,7 @@ export function Recorrido({ data, onReserve, onPlanPick }: { data: RecorridoData
           </div>
 
           <div className={`${s.layer} ${step === 6 ? s.layerOn : ''}`} aria-hidden={step !== 6}>
-            <div className={s.book}>
-              <div className={s.kicker}>{data.hotelName} · hotel ficticio</div>
-              <h3 style={{ marginTop: 18 }}>{data.unitName.toUpperCase()}</h3>
-              <div className={s.it} style={{ fontSize: 19 }}>
-                {data.levelName} · {data.view}
-              </div>
-              <div style={{ marginTop: 16 }}>
-                <div className={s.row}>
-                  <span className={s.muted}>Tarifa base</span>
-                  <span>{data.basePrice}</span>
-                </div>
-                <div className={s.row} style={{ borderBottom: 0 }}>
-                  <span className={s.muted}>Piso alto con vista</span>
-                  <span>+ {data.premium}</span>
-                </div>
-              </div>
-              <div className={s.total}>
-                <span className={s.muted}>Por noche</span>
-                <b>{data.total}</b>
-              </div>
-              <button type="button" className={`${s.btn} ${s.solid}`} style={{ width: '100%', justifyContent: 'center' }} onClick={onReserve}>
-                Pruébelo en la demo <span className={s.arr}>↓</span>
-              </button>
-              <p className={s.tiny} style={{ margin: '14px 0 0' }}>
-                Va a su motor de reservas o a su WhatsApp. Sin intermediarios.
-              </p>
-            </div>
+            <Reserva items={data.reservas} active={step === 6} onReserve={onReserve} />
           </div>
         </div>
 
@@ -339,5 +343,78 @@ export function Recorrido({ data, onReserve, onPlanPick }: { data: RecorridoData
         <div style={{ height: '30vh' }} />
       </div>
     </section>
+  );
+}
+
+/** El 360° de un espacio dentro del mosaico: se arrastra ahí mismo y tiene pantalla completa. */
+function PanoTile({ pano }: { pano: { src: string; label: string } }) {
+  return (
+    <div className={s.tilePano}>
+      <Visor360 url={pano.src} alt={`${pano.label} en 360° (imagen ilustrativa)`} file={pano.src} />
+    </div>
+  );
+}
+
+/**
+ * La reserva en cada tipo de lugar: hotel (por noche), preventa (separar) y salón (consultar la fecha).
+ * Cambia sola cada pocos segundos mientras la escena está abierta; tocar una pestaña la deja fija.
+ */
+function Reserva({ items, active, onReserve }: { items: ReservaEjemplo[]; active: boolean; onReserve: () => void }) {
+  const [i, setI] = useState(0);
+  const [fixed, setFixed] = useState(false);
+  useEffect(() => {
+    if (!active || fixed || items.length < 2) return;
+    const t = window.setInterval(() => setI((k) => (k + 1) % items.length), 4200);
+    return () => window.clearInterval(t);
+  }, [active, fixed, items.length]);
+  const r = items[i];
+  if (!r) return null;
+  return (
+    <div className={s.book}>
+      <div className={s.bookTabs} role="tablist" aria-label="Tipo de lugar">
+        {items.map((x, k) => (
+          <button
+            key={x.id}
+            type="button"
+            role="tab"
+            aria-selected={k === i}
+            onClick={() => {
+              setI(k);
+              setFixed(true);
+            }}
+          >
+            {x.tab}
+          </button>
+        ))}
+      </div>
+      <div key={r.id} className={s.bookBody}>
+        <div className={s.kicker}>{r.kicker}</div>
+        <h3 style={{ marginTop: 16 }}>{r.title.toUpperCase()}</h3>
+        <div className={s.it} style={{ fontSize: 19 }}>
+          {r.sub}
+        </div>
+        <div style={{ marginTop: 14 }}>
+          {r.rows.map(([k, v], n) => (
+            <div key={k} className={s.row} style={n === r.rows.length - 1 ? { borderBottom: 0 } : undefined}>
+              <span className={s.muted}>{k}</span>
+              <span>{v}</span>
+            </div>
+          ))}
+        </div>
+        <div className={s.total}>
+          <span className={s.muted}>{r.totalLabel}</span>
+          <b>{r.total}</b>
+        </div>
+        <a className={`${s.btn} ${s.solid}`} style={{ width: '100%', justifyContent: 'center' }} href={r.href} target="_blank" rel="noopener">
+          {r.cta} <span className={s.arr}>→</span>
+        </a>
+        <p className={s.tiny} style={{ margin: '14px 0 0' }}>
+          {r.note}{' '}
+          <button type="button" onClick={onReserve} className={s.bookMore}>
+            Ver todas las demos
+          </button>
+        </p>
+      </div>
+    </div>
   );
 }

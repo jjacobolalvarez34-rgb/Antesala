@@ -25,6 +25,20 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 
 ---
 
+## 2026-12-09 (6) · Ajustes de Cénit y de la portada
+
+**Hecho**
+- Preventa: la etiqueta del piso aparece junto al piso señalado (entra como humo); "Mire cada piso" al pie de la portada baja deslizando a los pisos; la portada ocupa la pantalla sin cortar la torre y las secciones entran suaves; las pestañas de la ficha ya no muestran la barra con flechas (era la barra de desplazamiento de Windows, no algo de accesibilidad).
+- Visor del hotel en venta: "4 unidades" y "Todas las unidades" en vez de habitaciones.
+- Portada de Antesala: en "Cada espacio" el dormitorio va en 360° (el mismo de la demo, arrastrable y con pantalla completa) al lado de las fotos; "La reserva" alterna hotel, preventa y salón con los datos de cada demo; "Calcular el mío" pasó a "Pedir mi precio" y lleva a la cotización (Jacobo prefiere dar él el precio).
+- Sombra en las plantas 3D de Cénit (unidades de atrás oscuras): venía del sol a 42° del horneado. `amoblar.py` ahora usa sol casi vertical y más cielo en las plantas. Falta volver a hornear: `bash pipeline/realista/noche_cenit.sh` de noche (necesita `pnpm build` y `pnpm start` corriendo).
+
+**Siguiente sesión**
+- Empezar por: revisar las plantas rehorneadas de Cénit; sacar el stash del rediseño de la portada (va a chocar con `app/page.tsx`, `Recorrido.tsx` y `landing.module.css`).
+- Pendiente de decidir: el panel para que el cliente marque vendidas y disponibles (ver TAREAS).
+
+---
+
 ## 2026-12-09 (5) · Cénit en una sola página, noche de vidrio, 3D y 360°
 
 **Hecho**

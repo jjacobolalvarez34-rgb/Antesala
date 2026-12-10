@@ -688,3 +688,35 @@ body:has([data-guided-view]) [data-hotel-header] {
   stroke: var(--p-accent) !important;
   stroke-width: 0.14;
 }
+
+/* preventa: secciones que entran al llegar y la flecha que invita a bajar */
+.proy-revela {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 900ms ease,
+    transform 900ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.proy-revela[data-on] {
+  opacity: 1;
+  transform: none;
+}
+@keyframes proy-baja {
+  0%, 100% { transform: translateY(0); opacity: 0.6; }
+  50% { transform: translateY(5px); opacity: 1; }
+}
+.proy-baja {
+  animation: proy-baja 1.8s ease-in-out infinite;
+}
+html:has(.proy-revela) {
+  scroll-behavior: smooth;
+}
+
+/* la etiqueta del piso en la torre: entra como humo (de borroso y transparente a nítida) */
+@keyframes proy-humo {
+  from { opacity: 0; filter: blur(8px); margin-top: 6px; }
+  to { opacity: 1; filter: blur(0); margin-top: -4px; }
+}
+.proy-humo {
+  animation: proy-humo 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}

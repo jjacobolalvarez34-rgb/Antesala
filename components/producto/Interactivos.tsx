@@ -152,7 +152,7 @@ export function Nav() {
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <TemaToggle />
         <ModoToggle />
-        <a className={`${s.btn} ${s.solid} ${s.navCta}`} href="#calculadora" style={{ minHeight: 40, padding: '0 16px' }}>
+        <a className={`${s.btn} ${s.solid} ${s.navCta}`} href="#cotizar" style={{ minHeight: 40, padding: '0 16px' }}>
           Cotizar
         </a>
       </div>

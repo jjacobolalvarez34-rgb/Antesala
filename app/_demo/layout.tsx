@@ -254,7 +254,7 @@ export async function HotelLayout({ children, params }: DemoLayoutProps, lang: L
             engine: hotel.contact.bookingUrl,
             hotelName: tokens.brand.name,
           }}
-          listLabel={hotel.site.kind === 'terreno' ? t(lang, 'Los alojamientos') : undefined}
+          listLabel={hotel.site.kind === 'terreno' ? t(lang, 'Los alojamientos') : hotel.unitNoun ? `${t(lang, 'Todas las')} ${t(lang, hotel.unitNoun.many)}` : undefined}
           libre={hotel.site.libre !== false}
           upper={tokens.look?.title === 'mayusculas'}
           offer={hotel.offer}

@@ -941,6 +941,13 @@ if adentro:
     phi = math.atan2(-dx, dy)
     sun.rotation_euler = (math.radians(58), 0, phi)
     log('sol por la ventana principal: adentro', adentro, 'rumbo', round(math.degrees(phi)))
+elif PLANTA:
+    # planta de un piso entero (2026-12-09, Jacobo: "la sombra de los de atrás"): con el sol a 42° los muros
+    # del pasillo dejaban en sombra las unidades del fondo. Sol casi vertical, de borde suave, y más cielo
+    sun.rotation_euler = (math.radians(14), 0, math.radians(30))
+    sun.data.energy = 4.0
+    sun.data.angle = math.radians(6)
+    bg.inputs['Strength'].default_value = 1.4
 else:
     sun.rotation_euler = (math.radians(48), 0, math.radians(30))
 sc.collection.objects.link(sun)

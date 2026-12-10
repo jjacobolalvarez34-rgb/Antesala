@@ -449,6 +449,8 @@ Orden de Jacobo, porque los tokens no alcanzan para todo:
      - [ ] una fachada realista de la torre (Blender con HDRI, como el salón) para la portada (la tarjeta en "Pruébelo usted" ya está desde el 2026-12-09, con la foto de noche)
      - [x] (2026-12-09, D-110) Cénit para inversión en `/h/cenit` y `/p/cenit` con los mismos datos; hotel en `/h/cenit-hotel`
      - [x] (2026-12-09) 360° de Casa Almendro con pantalla completa y manito de arrastrar
+     - [ ] volver a hornear las plantas 3D de Cénit con el sol alto: `bash pipeline/realista/noche_cenit.sh` (de noche, con build y servidor corriendo)
+     - [ ] **Panel de inventario** (Jacobo, 2026-12-09: "¿ellos dónde modificarían cuáles están y cuáles no?"): página privada por enlace, como el panel de analítica (`/p/<slug>/panel?k=…`), donde la sala de ventas marca cada unidad disponible, separada o vendida y cambia precios; se guarda en Supabase y la página pública lo lee al cargar. Hoy se cambia en proyecto.json
      - [ ] sacar y revisar el stash "demos y portada (sin revisar)" (rediseño de la portada, Frailejón, comparador, carrusel, planos con medidas)
      - [ ] Frailejón: rehacer en Blender los interiores de la Carpa Mortiño y la Cabaña Arrayán (hoy parecen habitaciones de hotel)
      - [ ] Cénit en inglés
