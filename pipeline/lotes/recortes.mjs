@@ -21,7 +21,11 @@ const vineta = Buffer.from(
     `<stop offset="55%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity="0.42"/>` +
     `</radialGradient></defs><rect width="100%" height="100%" fill="url(#v)"/></svg>`,
 );
-const retocada = await sharp(CRUDO)
+// RETOQUE=0: la foto ya viene terminada (p. ej. la versión fotorrealista hecha con IA sobre el
+// aéreo ya retocado, 2026-12-10); solo se ajusta al tamaño de aereo.json
+const retocada = process.env.RETOQUE === '0'
+  ? await sharp(CRUDO).resize(W, H).jpeg({ quality: 86, mozjpeg: true }).toBuffer()
+  : await sharp(CRUDO)
   .resize(W, H)
   .recomb([
     [1.02, 0, 0],
