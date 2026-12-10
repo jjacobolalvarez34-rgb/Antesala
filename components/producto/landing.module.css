@@ -892,7 +892,7 @@
 .demoCards > .featuredAlt {
   flex-direction: row-reverse;
 }
-/* "Su hotel aquí" a todo el ancho, debajo de las dos demos (Cénit salió de las demos, 2026-12-05) */
+/* "Su hotel aquí" a todo el ancho, debajo de las demos (Cénit volvió, 2026-12-09) */
 .demoCards > .yours {
   grid-column: 1 / -1;
 }
@@ -1220,6 +1220,15 @@
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+}
+/* dos botones por tarjeta, del mismo ancho y alineados abajo en las tres (2026-12-09) */
+.forWhoActs > * {
+  flex: 1 1 0;
+  justify-content: center;
+  white-space: nowrap;
+}
+.forWho h3 {
+  min-height: 1.3em;
 }
 @media (max-width: 900px) {
   .forWho {

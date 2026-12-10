@@ -33,7 +33,7 @@ const frameOf = (pts?: [number, number][]) => {
 };
 
 /** la misma nota bajo las demos y en el pie (antes decían cosas distintas) */
-const DEMOS_NOTE = 'Niebla Alta, Frailejón y Casa Almendro son ficticios. Imágenes ilustrativas.';
+const DEMOS_NOTE = 'Niebla Alta, Cénit, Frailejón y Casa Almendro son ficticios. Imágenes ilustrativas.';
 
 const photo = (key: string, w: 960 | 1600 = 960) => `/demo/${key}-${w}.webp`;
 
@@ -80,7 +80,7 @@ const FAQ = [
   },
 ];
 
-const DEMO_ORDER = ['niebla', 'frailejon', 'casa-almendro'];
+const DEMO_ORDER = ['niebla', 'cenit', 'frailejon', 'casa-almendro'];
 const SALON_HREF = routes.salon('casa-almendro');
 
 export default async function Home() {
@@ -88,6 +88,8 @@ export default async function Home() {
   // Akuare (edificio real) no se muestra: no hay permiso del edificio (2026-11-28). La ruta sigue, sin enlazar
   const frailejon = await getHotelBundle('frailejon');
   const almendro = await getSalon('casa-almendro');
+  // Cénit volvió a las demos (2026-12-09): habitaciones de hotel para invertir, con recorrido guiado
+  const cenit = await getHotelBundle('cenit');
 
   // la unidad del recorrido: la suite con balcón del piso 5 de Niebla Alta
   let recorrido: RecorridoData | null = null;
@@ -186,6 +188,21 @@ export default async function Home() {
           href: routes.hotel('frailejon'),
         }
       : null,
+    cenit
+      ? {
+          key: 'cenit',
+          // la torre de noche y, al pasar, una suite por dentro
+          img: photo('cenit-noche'),
+          imgHover: photo('cenit-habitacion'),
+          imgAlt: 'Cénit: torre de quince pisos iluminada de noche en Bogotá (imagen ilustrativa)',
+          art: null,
+          badge: 'Preventa · habitaciones de hotel · Bogotá',
+          name: cenit.hotel.name,
+          text: `${cenit.hotel.units.length} habitaciones de hotel para invertir en una torre de quince pisos: se recorre la torre, se escoge el piso y la unidad, y se separa.`,
+          href: routes.hotel('cenit'),
+          second: { label: 'Escoger unidad', href: routes.proyecto('cenit') },
+        }
+      : null,
     almendro
       ? {
           key: 'casa-almendro',
@@ -238,23 +255,15 @@ export default async function Home() {
               </article>
               <article>
                 <h3>Proyectos en preventa</h3>
-                <p>Que el comprador recorra el apartamento antes de que exista y separe el suyo.</p>
+                <p>Que el comprador recorra la torre antes de que exista y separe su unidad.</p>
                 <div className={s.forWhoActs}>
                   {/* el recorrido guiado de la torre (2026-12-09) */}
                   <Link className={`${s.btn} ${s.solid}`} href={routes.guiada('cenit')} target="_blank" rel="noopener">
                     Recorrer Cénit <span className={s.arr}>→</span>
                   </Link>
                   <Link className={s.btn} href={routes.proyecto('cenit')} target="_blank" rel="noopener">
-                    Escoger apartamento <span className={s.arr}>→</span>
+                    Escoger unidad <span className={s.arr}>→</span>
                   </Link>
-                  <a
-                    className={s.btn}
-                    href={`https://wa.me/${ANTESALA.whatsapp}?text=${encodeURIComponent('Hola, me interesa Antesala para un proyecto inmobiliario.')}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Escríbanos <span className={s.arr}>→</span>
-                  </a>
                 </div>
               </article>
               <article>
@@ -288,8 +297,8 @@ export default async function Home() {
               <p className={s.lead}>Entre a los lugares de ejemplo como lo haría su cliente.</p>
             </div>
             <div className={`${s.demoCards} ${s.reveal}`}>
-              {demos.map((d) => [
-                <article key={d.key} className={`${s.dcard} ${d.key === 'niebla' || d.key === 'frailejon' || d.key === 'casa-almendro' ? s.featured : ''} ${d.key === 'frailejon' ? s.featuredAlt : ''}`}>
+              {demos.map((d, i) => [
+                <article key={d.key} className={`${s.dcard} ${s.featured} ${i % 2 ? s.featuredAlt : ''}`}>
                   <div className={s.ph}>
                     {d.img ? <img src={d.img} alt={d.imgAlt} width={960} height={600} loading="lazy" /> : d.art}
                     {'imgHover' in d && d.imgHover ? (
@@ -302,9 +311,16 @@ export default async function Home() {
                     <h3 style={{ marginTop: 10 }}>{d.name}</h3>
                     <p>{d.text}</p>
                     {/* la demo en otra pestaña: la página de Antesala queda abierta (Jacobo, 2026-11-15) */}
-                    <Link className={`${s.btn} ${s.solid}`} href={d.href} target="_blank" rel="noopener">
-                      Entrar <span className={s.arr}>→</span>
-                    </Link>
+                    <div className={s.forWhoActs}>
+                      <Link className={`${s.btn} ${s.solid}`} href={d.href} target="_blank" rel="noopener">
+                        Entrar <span className={s.arr}>→</span>
+                      </Link>
+                      {'second' in d && d.second ? (
+                        <Link className={s.btn} href={d.second.href} target="_blank" rel="noopener">
+                          {d.second.label} <span className={s.arr}>→</span>
+                        </Link>
+                      ) : null}
+                    </div>
                   </div>
                 </article>,
               ])}
