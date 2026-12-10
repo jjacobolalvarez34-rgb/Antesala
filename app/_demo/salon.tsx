@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { SalonView } from '@/components/salon/SalonView';
 import type { Lang } from '@/lib/i18n';
 import { mediaUrl } from '@/lib/media';
+import { shareMeta } from '@/lib/og';
 import { getSalon, listSalonSlugs } from '@/lib/salon';
 
 /** Salón de eventos (2026-12-06), en español (/s/...) y en inglés (/en/s/..., 2026-12-09). */
@@ -14,7 +15,8 @@ export async function salonStaticParams() {
 export async function salonMetadata(slug: string, lang: Lang): Promise<Metadata> {
   const salon = await getSalon(slug, lang);
   if (!salon) return {};
-  return { title: `${salon.name} · ${salon.city}`, description: salon.tagline, robots: { index: false } };
+  const title = `${salon.name} · ${salon.city}`;
+  return { title, description: salon.tagline, robots: { index: false }, ...shareMeta(slug, title, salon.tagline, lang) };
 }
 
 /** Portada, el salón en 360° por montaje, afuera, y consultar la fecha. */

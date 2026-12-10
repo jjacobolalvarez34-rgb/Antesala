@@ -9,6 +9,7 @@ import { getHotelBundle } from '@/lib/content';
 import { loadGuided } from '@/lib/guided';
 import { mediaUrl } from '@/lib/media';
 import { routes } from '@/lib/routes';
+import { shareMeta } from '@/lib/og';
 import { getProyecto, listProyectoSlugs } from '@/lib/proyecto';
 import type { PlanGeometry } from '@/lib/types';
 
@@ -20,7 +21,9 @@ export async function proyectoStaticParams() {
 export async function proyectoMetadata(slug: string): Promise<Metadata> {
   const p = await getProyecto(slug);
   if (!p) return {};
-  return { title: `${p.name} · ${p.tagline}`, description: `${p.tagline} en ${p.city}. ${p.notice}.`, robots: { index: false } };
+  const title = `${p.name} · ${p.tagline}`;
+  const description = `${p.tagline} en ${p.city}. Recorra la torre, mire cada unidad en 3D y en 360° y sepárela. ${p.notice}.`;
+  return { title, description, robots: { index: false }, ...shareMeta(slug, title, description) };
 }
 
 export async function ProyectoPage(slug: string) {

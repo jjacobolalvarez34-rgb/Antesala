@@ -19,6 +19,7 @@ import { SceneRegister } from '@/components/scene/SceneHost';
 import { getHotelBundle, listHotelSlugs } from '@/lib/content';
 import { loadGuided } from '@/lib/guided';
 import { findCategory, findLevel, offerOf, priceFrom, sortedLevels, unitPrice, freeAlternative } from '@/lib/hotel';
+import { shareMeta } from '@/lib/og';
 import { mediaUrl } from '@/lib/media';
 import { tokensToStyle } from '@/lib/tokens';
 
@@ -32,12 +33,14 @@ export async function generateMetadata({ params }: DemoLayoutProps, lang: Lang =
   const bundle = await getHotelBundle((await params).hotel, lang);
   if (!bundle) return {};
   const { hotel, tokens } = bundle;
+  const description = hotel.intro ?? tokens.brand.tagline;
   return {
+    ...shareMeta((await params).hotel, `${hotel.name} · ${hotel.city}`, description, lang),
     title: {
       default: `${hotel.name} · ${hotel.city}`,
       template: `%s · ${hotel.name}`,
     },
-    description: hotel.intro ?? tokens.brand.tagline,
+    description,
     robots: hotel.isDemo ? { index: false } : undefined,
   };
 }

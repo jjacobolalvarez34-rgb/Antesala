@@ -17,12 +17,17 @@ import { getHotelBundle } from '@/lib/content';
 import { getProyecto } from '@/lib/proyecto';
 import { getSalon } from '@/lib/salon';
 import { findLevel, formatArea, formatCOP, sortedLevels, unitPrice } from '@/lib/hotel';
+import { shareMeta } from '@/lib/og';
 import { routes } from '@/lib/routes';
 
+const TITLE = 'Antesala · Su lugar, antes de llegar';
+const DESCRIPTION =
+  'La visita antes de llegar: una página donde sus clientes conocen su lugar por dentro, escogen su espacio y reservan o separan directo. Hoteles, glampings, proyectos en preventa y salones en Colombia.';
+
 export const metadata: Metadata = {
-  title: 'Antesala · Su lugar, antes de llegar',
-  description:
-    'La visita antes de llegar: una página donde sus clientes conocen su lugar por dentro, escogen su espacio y reservan o separan directo. Hoteles, glampings, proyectos en preventa y salones en Colombia.',
+  title: TITLE,
+  description: DESCRIPTION,
+  ...shareMeta('antesala', TITLE, 'Sus clientes conocen su lugar por dentro, escogen su espacio y reservan o separan directo. Mire las demos: hotel, glamping, preventa y salón.'),
 };
 
 export const viewport: Viewport = { themeColor: '#111B33' };
