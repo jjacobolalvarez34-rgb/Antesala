@@ -25,6 +25,23 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 
 ---
 
+## 2026-12-10 · Tarde · Mapa de La Pradera con animaciones y Cénit con su foto principal
+
+**Hecho**
+- Mapa de lotes (computador): el panel de la derecha se esconde y vuelve con una pestaña; la ficha se amplía con el 360° de la vista del lote ahí mismo; los controles del mapa se corren con el ancho del panel (`--panel`/`--hoja`)
+- Animaciones (se ven con movimiento reducido, D-067): fundido con acercamiento al cambiar perspectiva ↔ desde arriba; "en el mapa" sube despacio (no el salto del navegador), acerca la cámara al lote y lo hace brillar con lo demás oscuro ~3,6 s
+- Celular: manito que va y viene en el mapa; la pista sale cuando el mapa entra en pantalla
+- Cénit: la foto realista de noche con el parque reemplaza `fachada-noche.jpg` (mismo encuadre, 14 pisos + lobby) y queda como foto principal debajo de la portada (`cover` opcional en `proyecto.json`)
+
+**Problemas / bloqueos**
+- La Pradera "desde arriba" se ve de juguete; Mapbox sigue sin clave en Vercel (Jacobo); Higgsfield: 2 créditos sin gastar
+
+**Siguiente sesión**
+- Empezar por: la revisión del celular (TAREAS, "Sesión de la noche del 2026-12-10"), Niebla Alta primero: el panel del espacio tapa la pantalla
+- Después: el lote por dentro (360° con casa de ejemplo, Blender + Kaggle) y "desde arriba" más real
+
+---
+
 ## 2026-12-10 · Mediodía · La Pradera lista: aéreo fotográfico, la zona, desde arriba y 360°
 
 **Hecho**

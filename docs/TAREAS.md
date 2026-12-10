@@ -4,6 +4,27 @@ Lista viva. Claude Code marca `[x]` al terminar y agrega las tareas nuevas que a
 
 Leyenda: `[ ]` pendiente · `[x]` hecha · `[~]` en curso · `[-]` descartada (con motivo)
 
+## Sesión de la noche del 2026-12-10: el celular (Jacobo: "la interfaz en celular es nuestro mayor problema")
+
+Revisar cada demo a 390 y 412 px (Samsung A51), con el dedo, y anotar aquí lo que estorbe antes de arreglar:
+- [ ] Niebla Alta, unidad y espacio (`/h/niebla-alta/unidad/402/bano`): el panel de abajo (espacios, 360°/maqueta, galería y Reservar) tapa casi toda la pantalla y no deja ver el espacio. Que arranque bajito (solo el nombre y las pestañas) y se suba con el dedo; la galería, al subirlo
+- [ ] Cénit: revisar si pasa lo mismo (ficha de la unidad en `/p/cenit` y la guiada `/h/cenit/guiada`)
+- [ ] Frailejón y Akuare: la misma revisión
+- [ ] Gestos que no se adivinan: donde se pueda arrastrar o deslizar, una manito o una pista que se vaya al primer toque (como en el 360° y el mapa de La Pradera)
+- [ ] Todo lo tocable de al menos 44 px; nada tapado por la barra de Reservar ni por el indicador de Next
+- [x] La Pradera: manito que va y viene en el mapa del celular; la pista sale cuando el mapa entra en pantalla
+
+La Pradera, lo que falta (Jacobo, 2026-12-10):
+- [ ] Ver el lote por dentro: 360° parado en el lote, a la altura de los ojos, con una casa de ejemplo puesta ahí (Blender; los renders en Kaggle), y una toma de lado. Se abre desde la ficha
+- [ ] "Desde arriba" se ve de juguete: render más real (pasto, árboles y orillas del lago con assets de Poly Haven) o pasada con IA revisada contra los polígonos
+- [x] Panel de la derecha escondible en el computador; ficha en grande con el 360° de su vista ahí mismo
+- [x] Animaciones: fundido al cambiar de perspectiva a desde arriba; "en el mapa" sube despacio, acerca y hace brillar el lote con lo demás oscuro
+- [x] Mapbox: la zona ya está hecha; solo falta la clave en Vercel (abajo, lo de Jacobo)
+
+Cénit:
+- [x] La foto realista de noche (con el parque) como foto principal debajo de la portada (`proyecto.json` → `cover`)
+- [ ] Edificios más fieles a esa foto (fachada, entorno, interiores) con renders en Kaggle
+
 ## Envío a 111 personas (2026-12-10)
 
 Lo de Claude (noche del 09 al 10; detalle en la bitácora):
@@ -24,7 +45,8 @@ Lo de Claude (noche del 09 al 10; detalle en la bitácora):
 - [x] La Pradera: "la zona" con la imagen satelital de Mapbox (estática, cerca/región, lugares con minutos en carro; D-115)
 - [x] La Pradera: aéreo fotorrealista con IA (Nano Banana Pro, 2 créditos), revisado contra los lotes
 - [ ] Jacobo: poner `NEXT_PUBLIC_MAPBOX_TOKEN` en Vercel (Settings → Environment Variables) y volver a desplegar; restringir el token por URL en Mapbox
-- [ ] Probar Kaggle (GPU T4 gratis, ~30 h/semana): token en ~/.kaggle/access_token, dataset privado jacobolopez34/antesala-pradera y kernel de prueba antesala-render-prueba (en cola el 2026-12-10); después, la escena realista de La Pradera y los interiores y vistas de Cénit
+- [x] Probar Kaggle (GPU T4 gratis, ~30 h/semana): token en ~/.kaggle/access_token, dataset privado jacobolopez34/antesala-pradera y kernel antesala-render-prueba. Funcionó: aéreo 1800 px en ~10 min y 360° 4096 px en ~2 min (salida en `.tmp/trabajo/kaggle/salida/`). Más real necesita mejores assets en la escena, no más GPU
+- [ ] Kaggle en serio: una sola corrida grande con todo (la sesión no se alarga; cada envío vuelve a la cola)
 - [x] Portada: el 360° y una foto lado a lado; el que tiene el mouse encima se abre (antes eran el 360° y cuatro fotos)
 - [x] Cénit: rehornear las plantas con el sol alto (`pipeline/realista/noche_cenit.sh`), después de La Pradera
 - [x] Frailejón con diseño propio: tema "atardecer" (D-113)
