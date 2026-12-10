@@ -25,6 +25,23 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 
 ---
 
+## 2026-12-09 (4) · Cénit para inversión, demos de la portada y 360° del salón
+
+**Hecho**
+- Cénit (D-110): habitaciones de hotel para invertir en `/h/cenit` y `/p/cenit` con los mismos datos (52 unidades, 24 vendidas, desde $345.000.000); el hotel quedó en `/h/cenit-hotel`. Recorrido guiado en `/h/cenit/guiada`.
+- Portada: Cénit volvió a "Pruébelo usted" (Entrar y Escoger unidad); las demos alternan la foto por posición. "Para quién": dos botones del mismo ancho por tarjeta, alineados abajo.
+- Casa Almendro: el 360° de los montajes tiene pantalla completa (la del navegador o, en iPhone, la caja a toda la ventana) y una manito que va y viene con "Arrastre para mirar alrededor" hasta el primer toque.
+- Visor en venta o arriendo: sin consulta de fechas, "Unidades" en el menú, "Elige tu unidad" y "Demo · proyecto ficticio".
+
+**Problemas / bloqueos**
+- Un deploy falló: los componentes de cliente de la preventa importaban `unitNoun` de `lib/proyecto.ts`, que usa `node:fs`. Se movió a `lib/unit-noun.ts`. Nada de cliente puede importar de `lib/proyecto.ts` salvo tipos.
+- Sigue guardado sin revisar el stash "demos y portada (sin revisar)" (rediseño de la portada, Frailejón, comparador, carrusel, planos con medidas); `app/page.tsx` va a chocar con lo de hoy.
+
+**Siguiente sesión**
+- Empezar por: sacar el stash, resolver `app/page.tsx`, compilar y revisar con capturas a 390 y 1440. Después Cénit en inglés y La Pradera (renders de la noche).
+
+---
+
 ## 2026-12-09 (3) · La Pradera: loteo y primeras pruebas del aéreo en Blender
 
 **Hecho**

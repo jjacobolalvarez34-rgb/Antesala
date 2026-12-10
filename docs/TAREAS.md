@@ -446,7 +446,11 @@ Orden de Jacobo, porque los tokens no alcanzan para todo:
 3. [ ] Después, en este orden:
    - [x] (2026-12-09, D-109) preventa sobre Cénit en `/p/cenit`: torre por pisos con estados, filtros, planta, ficha con plano, calculadora de cuota inicial, "Separar" por WhatsApp y comparar hasta 3; botón en "Proyectos en preventa" de la portada
      - [ ] imágenes de Cénit (hoy recuadros con el nombre): interiores de las 3 tipologías (`estudio-*`, `dos-alcobas-*`, `penthouse-*`) y las 4 vistas (`vista-{cerros,ciudad}-{baja,alta}.jpg`) en `content/hotels/cenit/media/`; propuesta: en Blender, como Frailejón (gratis y coherente con los planos)
-     - [ ] una fachada realista de la torre (Blender con HDRI, como el salón) para la portada y una tarjeta en "Pruébelo usted"
+     - [ ] una fachada realista de la torre (Blender con HDRI, como el salón) para la portada (la tarjeta en "Pruébelo usted" ya está desde el 2026-12-09, con la foto de noche)
+     - [x] (2026-12-09, D-110) Cénit para inversión en `/h/cenit` y `/p/cenit` con los mismos datos; hotel en `/h/cenit-hotel`
+     - [x] (2026-12-09) 360° de Casa Almendro con pantalla completa y manito de arrastrar
+     - [ ] sacar y revisar el stash "demos y portada (sin revisar)" (rediseño de la portada, Frailejón, comparador, carrusel, planos con medidas)
+     - [ ] Frailejón: rehacer en Blender los interiores de la Carpa Mortiño y la Cabaña Arrayán (hoy parecen habitaciones de hotel)
      - [ ] Cénit en inglés
      - [ ] **Recorrer el apartamento** (Jacobo, 2026-12-09: "¿aún está el guiado y el libre?"; se quitaron con D-105): botón en la ficha de cada apartamento con guiado y libre. Va después de La Pradera y necesita primero los interiores de las 3 tipologías en Blender
    - [ ] lotes **La Pradera · Lotes campestres en Sopó** (`content/hotels/pradera/`; plan en la bitácora del 2026-12-09)
