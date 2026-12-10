@@ -46,7 +46,7 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 - La causa de la memoria de La Pradera: los pinos de Poly Haven (pine_tree_01 pesa 937 MB) llevaban la escena a 25,7 millones de vértices. Con árboles livianos la prueba salió en 13 min; la primera quedó con demasiada bruma.
 
 **Siguiente sesión**
-- Empezar por: ver la última prueba de La Pradera (`.tmp/trabajo/pradera-prueba8.jpg`); si se ve bien, el aéreo final (`PINOS=9000 BRUMA=… blender -b -P pipeline/lotes/lotes.py -- aereo <ruta>/media/aereo.jpg 64 2400`) y la página la toma sola. Antes: ~~ver `.tmp/trabajo/pradera-prueba6.jpg` y el plan de la noche (`.tmp/trabajo/plan-noche-2026-12-09.md`), que tiene lo que falta en orden: página `/l/pradera`, revisión a 390 px, rehorneado de Cénit, Frailejón con diseño propio.
+- Empezar por: ver la última prueba de La Pradera (`.tmp/trabajo/pradera-prueba8.jpg`); si se ve bien, el aéreo final (`PINOS=9000 BRUMA=… blender -b -P pipeline/lotes/lotes.py -- aereo <ruta>/media/aereo.jpg 64 2400`) y la página la toma sola. El plan de la noche quedó en `.tmp/trabajo/plan-noche-2026-12-09.md`.
 
 ---
 
