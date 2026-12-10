@@ -1,6 +1,6 @@
 "use client";
 
-import { Smartphone } from "lucide-react";
+import { Hand, Maximize2, Minimize2, Smartphone } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 
@@ -14,6 +14,11 @@ import { t, type Lang } from "@/lib/i18n";
  */
 export function MontajeViewer({ url, alt, file, lang = "es" }: { url: string; alt: string; file: string; lang?: Lang }) {
   const host = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  // la manito que indica que se puede mover: se va con el primer toque (Jacobo, 2026-12-09)
+  const [hint, setHint] = useState(true);
+  // pantalla completa: la del navegador si existe; si no (iPhone), la caja ocupa toda la ventana
+  const [full, setFull] = useState<"no" | "api" | "css">("no");
   const api = useRef<{ show: (u: string) => void; gyro: (on: boolean) => void } | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
   const [gyro, setGyro] = useState<"no" | "off" | "on">("no");
@@ -104,6 +109,7 @@ export function MontajeViewer({ url, alt, file, lang = "es" }: { url: string; al
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
       drag = { x: e.clientX, y: e.clientY };
       vLon = vLat = 0;
+      setHint(false);
     };
     const onMove = (e: PointerEvent) => {
       if (!pts.has(e.pointerId)) return;
@@ -200,6 +206,32 @@ export function MontajeViewer({ url, alt, file, lang = "es" }: { url: string; al
     api.current?.show(url);
   }, [url]);
 
+  useEffect(() => {
+    const onChange = () => setFull(document.fullscreenElement ? "api" : "no");
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setFull((f) => (f === "css" ? "no" : f));
+    document.addEventListener("fullscreenchange", onChange);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("fullscreenchange", onChange);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, []);
+
+  const toggleFull = async () => {
+    if (full === "api") return void document.exitFullscreen().catch(() => {});
+    if (full === "css") return setFull("no");
+    const el = box.current;
+    if (el?.requestFullscreen && document.fullscreenEnabled) {
+      try {
+        await el.requestFullscreen();
+        return;
+      } catch {
+        /* sigue con la de respaldo */
+      }
+    }
+    setFull("css");
+  };
+
   const toggleGyro = async () => {
     const next = gyro !== "on";
     const D = DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> };
@@ -212,7 +244,10 @@ export function MontajeViewer({ url, alt, file, lang = "es" }: { url: string; al
   };
 
   return (
-    <div className="relative h-full w-full touch-none select-none overflow-hidden bg-[#1c1b19]">
+    <div
+      ref={box}
+      className={`touch-none select-none overflow-hidden bg-[#1c1b19] ${full === "css" ? "fixed inset-0 z-[100]" : "relative h-full w-full"}`}
+    >
       <div ref={host} className="absolute inset-0 cursor-grab active:cursor-grabbing" role="img" aria-label={alt} />
       {state === "loading" ? (
         <div className="pointer-events-none absolute inset-x-0 top-3 flex justify-center">
@@ -224,6 +259,23 @@ export function MontajeViewer({ url, alt, file, lang = "es" }: { url: string; al
           {t(lang, "Imagen pendiente: {file}", { file })}
         </div>
       ) : null}
+      {hint && state === "ready" ? (
+        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3">
+          <span className="montaje-manito flex h-16 w-16 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-sm">
+            <Hand className="h-8 w-8" aria-hidden />
+          </span>
+          <span className="rounded-full bg-black/45 px-3 py-1 text-xs text-white/95">{t(lang, "Arrastre para mirar alrededor")}</span>
+        </div>
+      ) : null}
+      <button
+        type="button"
+        onClick={toggleFull}
+        aria-label={t(lang, full === "no" ? "Pantalla completa" : "Salir de pantalla completa")}
+        title={t(lang, full === "no" ? "Pantalla completa" : "Salir de pantalla completa")}
+        className="absolute right-3 top-3 inline-flex h-11 w-11 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur"
+      >
+        {full === "no" ? <Maximize2 className="h-5 w-5" aria-hidden /> : <Minimize2 className="h-5 w-5" aria-hidden />}
+      </button>
       {gyro !== "no" ? (
         <button
           type="button"

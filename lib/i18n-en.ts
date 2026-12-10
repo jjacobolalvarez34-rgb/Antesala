@@ -493,4 +493,5 @@ export const EN: Record<string, string> = {
   'Cargando el 360°…': 'Loading the 360°…',
   'Mover con el dedo': 'Move with your finger',
   'Mover con el teléfono': 'Move with your phone',
+  'Arrastre para mirar alrededor': 'Drag to look around',
 };

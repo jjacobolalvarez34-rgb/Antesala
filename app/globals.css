@@ -658,3 +658,12 @@ body:has([data-guided-view]) [data-hotel-header] {
 }
 .girar-cel { animation: girar-cel 2.6s cubic-bezier(0.65, 0, 0.35, 1) infinite; transform-origin: 50% 50%; }
 .girar-flecha { animation: girar-flecha 2.6s cubic-bezier(0.65, 0, 0.35, 1) infinite; transform-origin: 50% 50%; }
+
+/* la manito del 360° de los salones: va y viene para decir que se puede arrastrar (2026-12-09) */
+@keyframes montaje-manito {
+  0%, 100% { transform: translateX(-26px) rotate(-8deg); }
+  50% { transform: translateX(26px) rotate(8deg); }
+}
+.montaje-manito {
+  animation: montaje-manito 1.8s ease-in-out infinite;
+}
