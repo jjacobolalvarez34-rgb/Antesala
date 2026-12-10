@@ -151,11 +151,14 @@ def mat(name, hexc, rough=0.6, metal=0.0, transm=0.0, ior=1.45):
     return m
 
 
+# REAL=1 (Jacobo, 2026-12-10: "desde arriba se ve de juguete"): menos tinte plano y más manchas de color en
+# el pasto, cercas vivas al fondo de los lotes, más árboles en la zona verde y orilla del lago con matas.
+REAL = os.environ.get('REAL') == '1'
 M = {
-    'potrero': textura('potrero', 'aerial_grass_rock', 9.0, '#6f9440', 0.45, 0.3),
+    'potrero': textura('potrero', 'aerial_grass_rock', 9.0, '#55802e', 0.32, 0.38) if REAL else textura('potrero', 'aerial_grass_rock', 9.0, '#6f9440', 0.45, 0.3),
     'monte': textura('monte', 'aerial_grass_rock', 12.0, '#5c7f36', 0.5, 0.3),
-    'lote': textura('lote', 'leafy_grass', 3.2, '#5f9a2e', 0.5, 0.1),
-    'comun': textura('comun', 'leafy_grass', 3.2, '#4f8a2a', 0.45, 0.12),
+    'lote': textura('lote', 'aerial_grass_rock', 6.0, '#5f8c34', 0.34, 0.25) if REAL else textura('lote', 'leafy_grass', 3.2, '#5f9a2e', 0.5, 0.1),
+    'comun': textura('comun', 'aerial_grass_rock', 8.0, '#527f2c', 0.34, 0.32) if REAL else textura('comun', 'leafy_grass', 3.2, '#4f8a2a', 0.45, 0.12),
     'bosque': textura('bosque', 'forest_ground_04', 5.0, '#2f4226', 0.55, 0.15),
     'grava': textura('grava', 'gravel_road', 4.0, '#a7a395', 0.45),
     'tierra': textura('tierra', 'forest_ground_04', 2.0, '#8a6a48', 0.3),
@@ -448,6 +451,40 @@ for _ in range(40):
     x, y = random.uniform(104, 376), random.uniform(68, 192)
     if math.hypot((x - 240) / 64, (y - 132) / 38) > 1.1:
         modelo(random.choice(['shrub_01', 'shrub_02', 'island_tree_01']), P(x, y), random.random() * 6, 0.9)
+
+if REAL:
+    # zona verde: árboles en grupos (no regados uno por uno), como crecen en un potrero
+    for _ in range(14):
+        gx, gy = random.uniform(112, 368), random.uniform(72, 188)
+        if math.hypot((gx - 240) / 70, (gy - 132) / 44) < 1.15:
+            continue
+        for _ in range(random.randint(3, 7)):
+            x, y = gx + random.gauss(0, 5), gy + random.gauss(0, 5)
+            modelo(random.choice(['island_tree_01', 'island_tree_03', 'shrub_02']), P(x, y), random.random() * 6, random.choice([3.2, 1.0, 1.4]))
+    # orilla del lago: matas, juncos y piedras en cada punto, en dos anillos
+    for k, (x, y) in enumerate(DATA['lake']):
+        for f_ in (1.02, 1.08):
+            xx, yy = lx + (x - lx) * f_, ly + (y - ly) * f_
+            modelo(random.choice(['grass_medium_01', 'grass_medium_02', 'shrub_03', 'shrub_01']), P(xx, yy, 0), random.random() * 6, 2.2)
+        if k % 5 == 0:
+            modelo('boulder_01', P(x, y, 0), random.random() * 6, 0.8)
+    # cerca viva al fondo de cada lote (el lado más lejos de la vía): arbustos y algún árbol
+    segs_v = [(Vector(a), Vector(b)) for r in DATA['roads'] for a, b in zip(r['points'], r['points'][1:])]
+
+    def a_via(p):
+        return min((a + (b - a) * max(0.0, min(1.0, (p - a).dot(b - a) / (b - a).length_squared)) - p).length for a, b in segs_v)
+
+    for l in DATA['lots']:
+        pts = [Vector(p) for p in l['polygon']]
+        lados = list(zip(pts, pts[1:] + pts[:1]))
+        a, b = max(lados, key=lambda s_: a_via((s_[0] + s_[1]) / 2))
+        n = max(2, int((b - a).length / 2.6))
+        for i in range(n + 1):
+            q = a.lerp(b, i / n)
+            if random.random() < 0.12:
+                modelo('island_tree_01', P(q.x, q.y), random.random() * 6, 2.6 + random.random())
+            else:  # desde 900 m un arbusto de medio metro no se ve: matas de 2,5 a 3 m
+                modelo(random.choice(['island_tree_03', 'shrub_02']), P(q.x, q.y), random.random() * 6, 1.0 + random.random() * 0.3)
 
 # ------------------------------------------------------------------ perspectiva aérea
 # Lo lejano se aclara y se azula. En el sombreado de cada material (también el de los árboles), según la
