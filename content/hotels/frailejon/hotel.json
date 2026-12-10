@@ -28,24 +28,6 @@
         "fidelity": "ilustrativa",
         "width": 1376,
         "height": 768
-      },
-      {
-        "id": "foto-domo-exterior-noche",
-        "kind": "photo",
-        "src": "media/fotos/domo-exterior-noche.svg",
-        "alt": "Un domo de Frailejón encendido, de noche (imagen ilustrativa)",
-        "fidelity": "ilustrativa",
-        "width": 1600,
-        "height": 1000
-      },
-      {
-        "id": "foto-vista-embalse",
-        "kind": "photo",
-        "src": "media/fotos/vista-embalse.svg",
-        "alt": "La vista al embalse de Tominé desde un domo (imagen ilustrativa)",
-        "fidelity": "ilustrativa",
-        "width": 1600,
-        "height": 1000
       }
     ],
     "pois": [
@@ -55,21 +37,11 @@
         "levelId": "terreno",
         "description": "Desayuno de campo incluido y cocina de la región en la noche.",
         "position": [
-          0.0,
-          2.0,
-          43.0
+          0,
+          2,
+          43
         ],
-        "media": [
-          {
-            "id": "foto-restaurante",
-            "kind": "photo",
-            "src": "media/fotos/restaurante.svg",
-            "alt": "El restaurante (imagen ilustrativa)",
-            "fidelity": "ilustrativa",
-            "width": 1600,
-            "height": 1000
-          }
-        ]
+        "media": []
       },
       {
         "id": "fogata",
@@ -77,21 +49,11 @@
         "levelId": "terreno",
         "description": "Fogata cada noche, con cobijas y chocolate caliente.",
         "position": [
-          6.0,
-          2.0,
-          10.0
+          6,
+          2,
+          10
         ],
-        "media": [
-          {
-            "id": "foto-fogata",
-            "kind": "photo",
-            "src": "media/fotos/fogata.svg",
-            "alt": "La fogata de la noche (imagen ilustrativa)",
-            "fidelity": "ilustrativa",
-            "width": 1600,
-            "height": 1000
-          }
-        ]
+        "media": []
       },
       {
         "id": "mirador",
@@ -99,21 +61,11 @@
         "levelId": "terreno",
         "description": "Mirador sobre el embalse, al final del sendero alto.",
         "position": [
-          -54.0,
-          2.0,
-          -40.0
+          -54,
+          2,
+          -40
         ],
-        "media": [
-          {
-            "id": "foto-mirador",
-            "kind": "photo",
-            "src": "media/fotos/mirador.svg",
-            "alt": "El mirador sobre el embalse (imagen ilustrativa)",
-            "fidelity": "ilustrativa",
-            "width": 1600,
-            "height": 1000
-          }
-        ]
+        "media": []
       }
     ]
   },
@@ -333,7 +285,7 @@
           "id": "terraza",
           "name": "Terraza con jacuzzi",
           "type": "terraza",
-          "areaM2": 15.0,
+          "areaM2": 15,
           "description": "Jacuzzi caliente en la terraza, frente al embalse.",
           "features": [
             "Jacuzzi caliente",
@@ -528,7 +480,7 @@
           "id": "terraza",
           "name": "Terraza con jacuzzi",
           "type": "terraza",
-          "areaM2": 15.0,
+          "areaM2": 15,
           "description": "Jacuzzi caliente en la terraza, frente al embalse.",
           "features": [
             "Jacuzzi caliente",
@@ -940,7 +892,7 @@
           "id": "dormitorio",
           "name": "Dormitorio panorámico",
           "type": "dormitorio",
-          "areaM2": 28.0,
+          "areaM2": 28,
           "description": "Lona con ventanales a tres lados: el páramo y el embalse alrededor de la cama.",
           "features": [
             "Cama queen",

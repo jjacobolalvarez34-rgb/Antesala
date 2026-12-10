@@ -534,11 +534,14 @@ export async function EntradaPage({ params }: DemoProps<{ hotel: string }>, lang
                   return (
                     <li key={p.id}>
                       <figure>
-                        <div className="relative overflow-hidden rounded-[var(--hotel-r-card,3px)] bg-secondary">
-                          <NivelImg premium={ph.premium} base={ph.base} className="aspect-[4/5] w-full object-cover" />
-                          {ph.any ? <FidelityBadge fidelity={ph.any.fidelity} className="absolute top-3 left-3" /> : null}
-                        </div>
-                        <figcaption className="mt-5">
+                        {/* sin foto, solo el texto (regla 2): un recuadro vacío se ve sin terminar */}
+                        {ph.any ? (
+                          <div className="relative overflow-hidden rounded-[var(--hotel-r-card,3px)] bg-secondary">
+                            <NivelImg premium={ph.premium} base={ph.base} className="aspect-[4/5] w-full object-cover" />
+                            <FidelityBadge fidelity={ph.any.fidelity} className="absolute top-3 left-3" />
+                          </div>
+                        ) : null}
+                        <figcaption className={ph.any ? 'mt-5' : 'border-t border-border pt-5'}>
                           <span className="flex items-baseline justify-between gap-4">
                             <span className="font-display text-[1.75rem] leading-none">{p.name}</span>
                             {p.levelId ? <span className="text-xs text-muted-foreground">{findLevel(hotel, p.levelId)?.name}</span> : null}

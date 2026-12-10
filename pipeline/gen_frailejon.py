@@ -417,6 +417,12 @@ def renders(uid, sid, sname):
     return out
 
 
+def solo_fotos(media):
+    """Solo las fotos que ya existen: en la página, un recuadro de 'imagen en preparación' se ve sin terminar
+    (2026-12-10, antes del envío a 111 personas). Lo que no tiene foto se muestra con su texto (regla 2)."""
+    return [m for m in media if not m['src'].endswith('.svg')]
+
+
 def photo(name):
     os.makedirs(f'{ROOT}/media/fotos', exist_ok=True)
     jpg = f'media/fotos/{name}.jpg'
@@ -554,7 +560,7 @@ def main():
     for pid, pname, pts, desc, foto in POIS:
         cx, cy = center(pts)
         pois.append({'id': pid, 'name': pname, 'levelId': 'terreno', 'description': desc,
-                     'position': [round((cx - MAP_W / 2) / 100, 1), 2.0, round((cy - MAP_H / 2) / 100, 1)], 'media': [photo(foto)]})
+                     'position': [round((cx - MAP_W / 2) / 100, 1), 2.0, round((cy - MAP_H / 2) / 100, 1)], 'media': solo_fotos([photo(foto)])})
 
     # vista guiada del terreno: la foto aérea es el "piso" único; cada unidad, su contorno en la foto
     aereo = photo('aereo-terreno')['src']
@@ -592,7 +598,7 @@ def main():
     })
     site = base.setdefault('site', {})
     site['pois'] = pois
-    site['exterior'] = [photo(n) for n in ('aereo-terreno', 'domo-exterior-dia', 'domo-exterior-noche', 'vista-embalse')]
+    site['exterior'] = [photo('aereo-terreno')] + solo_fotos([photo(n) for n in ('domo-exterior-dia', 'domo-exterior-noche', 'vista-embalse')])
     # con los domos en 3D (cúpula geodésica), el modo libre vuelve; el guiado sigue siendo el principal
     site.pop('libre', None)
     open(hotel_path, 'w', encoding='utf-8', newline='\n').write(json.dumps(base, ensure_ascii=False, indent=2) + '\n')
