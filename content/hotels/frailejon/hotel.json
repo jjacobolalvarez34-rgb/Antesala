@@ -167,7 +167,11 @@
               "fidelity": "ilustrativa",
               "width": 2048,
               "height": 1024,
-              "yaw": -0.3333
+              "yaw": -0.3333,
+              "eye": [
+                -0.34,
+                -3.3
+              ]
             },
             {
               "id": "foto-sietecueros-altillo-amplia",
@@ -218,7 +222,11 @@
               "fidelity": "ilustrativa",
               "width": 2048,
               "height": 1024,
-              "yaw": 2.2205
+              "yaw": 2.2205,
+              "eye": [
+                0.88,
+                -0.34
+              ]
             },
             {
               "id": "foto-sietecueros-sala-amplia",
@@ -268,7 +276,11 @@
               "fidelity": "ilustrativa",
               "width": 2048,
               "height": 1024,
-              "yaw": -2.1786
+              "yaw": -2.1786,
+              "eye": [
+                -2.24,
+                -2.82
+              ]
             },
             {
               "id": "foto-sietecueros-bano-detalle",
@@ -300,7 +312,11 @@
               "fidelity": "ilustrativa",
               "width": 2048,
               "height": 1024,
-              "yaw": -2.4693
+              "yaw": -2.4693,
+              "eye": [
+                0.98,
+                4.58
+              ]
             },
             {
               "id": "foto-sietecueros-terraza-amplia",
@@ -362,7 +378,11 @@
               "fidelity": "ilustrativa",
               "width": 2048,
               "height": 1024,
-              "yaw": -0.3333
+              "yaw": -0.3333,
+              "eye": [
+                -0.34,
+                -3.3
+              ]
             },
             {
               "id": "foto-encenillo-altillo-amplia",
@@ -413,7 +433,11 @@
               "fidelity": "ilustrativa",
               "width": 2048,
               "height": 1024,
-              "yaw": 2.2205
+              "yaw": 2.2205,
+              "eye": [
+                0.88,
+                -0.34
+              ]
             },
             {
               "id": "foto-encenillo-sala-amplia",
@@ -463,7 +487,11 @@
               "fidelity": "ilustrativa",
               "width": 2048,
               "height": 1024,
-              "yaw": 0
+              "yaw": 0,
+              "eye": [
+                -2.24,
+                -2.82
+              ]
             },
             {
               "id": "foto-encenillo-bano-detalle",
@@ -495,7 +523,11 @@
               "fidelity": "ilustrativa",
               "width": 2048,
               "height": 1024,
-              "yaw": -2.4693
+              "yaw": -2.4693,
+              "eye": [
+                0.98,
+                4.58
+              ]
             },
             {
               "id": "foto-encenillo-terraza-amplia",
@@ -558,7 +590,11 @@
               "fidelity": "ilustrativa",
               "width": 2048,
               "height": 1024,
-              "yaw": 2.7318
+              "yaw": 2.7318,
+              "eye": [
+                1.84,
+                -0.3
+              ]
             },
             {
               "id": "foto-aliso-dormitorio-amplia",
@@ -608,7 +644,11 @@
               "fidelity": "ilustrativa",
               "width": 2048,
               "height": 1024,
-              "yaw": 0.3609
+              "yaw": 0.3609,
+              "eye": [
+                0.72,
+                -3.58
+              ]
             },
             {
               "id": "foto-aliso-estar-detalle",
@@ -671,7 +711,11 @@
               "fidelity": "ilustrativa",
               "width": 2048,
               "height": 1024,
-              "yaw": -2.6779
+              "yaw": -2.6779,
+              "eye": [
+                0.04,
+                3.22
+              ]
             },
             {
               "id": "foto-aliso-terraza-amplia",
@@ -733,7 +777,11 @@
               "fidelity": "ilustrativa",
               "width": 2048,
               "height": 1024,
-              "yaw": 2.7318
+              "yaw": 2.7318,
+              "eye": [
+                1.84,
+                -0.3
+              ]
             },
             {
               "id": "foto-romero-dormitorio-amplia",
@@ -783,7 +831,11 @@
               "fidelity": "ilustrativa",
               "width": 2048,
               "height": 1024,
-              "yaw": 0.3609
+              "yaw": 0.3609,
+              "eye": [
+                0.72,
+                -3.58
+              ]
             },
             {
               "id": "foto-romero-estar-detalle",
@@ -846,7 +898,11 @@
               "fidelity": "ilustrativa",
               "width": 2048,
               "height": 1024,
-              "yaw": -2.6779
+              "yaw": -2.6779,
+              "eye": [
+                0.04,
+                3.22
+              ]
             },
             {
               "id": "foto-romero-terraza-amplia",
@@ -908,7 +964,11 @@
               "fidelity": "ilustrativa",
               "width": 2048,
               "height": 1024,
-              "yaw": -2.7926
+              "yaw": -2.7926,
+              "eye": [
+                0.91,
+                -0.65
+              ]
             },
             {
               "id": "foto-mortino-dormitorio-amplia",
@@ -949,7 +1009,11 @@
               "fidelity": "ilustrativa",
               "width": 2048,
               "height": 1024,
-              "yaw": -2.048
+              "yaw": -2.048,
+              "eye": [
+                -1.01,
+                1.03
+              ]
             },
             {
               "id": "foto-mortino-bano-detalle",
@@ -981,7 +1045,11 @@
               "fidelity": "ilustrativa",
               "width": 2048,
               "height": 1024,
-              "yaw": 0
+              "yaw": 0,
+              "eye": [
+                0.0,
+                3.54
+              ]
             },
             {
               "id": "foto-mortino-terraza-amplia",
@@ -1043,7 +1111,11 @@
               "fidelity": "ilustrativa",
               "width": 2048,
               "height": 1024,
-              "yaw": -0.6697
+              "yaw": -0.6697,
+              "eye": [
+                -1.93,
+                -3.08
+              ]
             },
             {
               "id": "foto-arrayan-alcoba-amplia",
@@ -1084,7 +1156,11 @@
               "fidelity": "ilustrativa",
               "width": 2048,
               "height": 1024,
-              "yaw": -2.4489
+              "yaw": -2.4489,
+              "eye": [
+                3.78,
+                -2.12
+              ]
             },
             {
               "id": "foto-arrayan-alcoba-2-amplia",
@@ -1126,7 +1202,11 @@
               "fidelity": "ilustrativa",
               "width": 2048,
               "height": 1024,
-              "yaw": 0.8748
+              "yaw": 0.8748,
+              "eye": [
+                0.23,
+                -0.51
+              ]
             },
             {
               "id": "foto-arrayan-sala-amplia",
@@ -1168,7 +1248,11 @@
               "fidelity": "ilustrativa",
               "width": 2048,
               "height": 1024,
-              "yaw": 1.6232
+              "yaw": 1.6232,
+              "eye": [
+                3.28,
+                -0.51
+              ]
             },
             {
               "id": "foto-arrayan-cocina-amplia",
@@ -1209,7 +1293,11 @@
               "fidelity": "ilustrativa",
               "width": 2048,
               "height": 1024,
-              "yaw": -1.6301
+              "yaw": -1.6301,
+              "eye": [
+                0.5,
+                -3.24
+              ]
             },
             {
               "id": "foto-arrayan-bano-amplia",
@@ -1250,7 +1338,11 @@
               "fidelity": "ilustrativa",
               "width": 2048,
               "height": 1024,
-              "yaw": -2.7809
+              "yaw": -2.7809,
+              "eye": [
+                -0.08,
+                3.8
+              ]
             },
             {
               "id": "foto-arrayan-porche-amplia",

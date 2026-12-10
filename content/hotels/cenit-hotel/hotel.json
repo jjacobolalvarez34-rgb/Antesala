@@ -331,7 +331,11 @@
               "src": "media/fotos/deluxe-izq/habitacion-360.jpg",
               "width": 2048,
               "height": 1024,
-              "yaw": 1.692
+              "yaw": 1.692,
+              "eye": [
+                -2.34,
+                -0.33
+              ]
             },
             {
               "id": "foto-301-habitacion-amplia",
@@ -372,7 +376,11 @@
               "src": "media/fotos/deluxe-izq/vestier-360.jpg",
               "width": 2048,
               "height": 1024,
-              "yaw": 1.6075
+              "yaw": 1.6075,
+              "eye": [
+                0.15,
+                -1.46
+              ]
             },
             {
               "id": "foto-301-vestier-amplia",
@@ -414,7 +422,11 @@
               "src": "media/fotos/deluxe-izq/bano-360.jpg",
               "width": 2048,
               "height": 1024,
-              "yaw": 1.5181
+              "yaw": 1.5181,
+              "eye": [
+                2.51,
+                -0.98
+              ]
             },
             {
               "id": "foto-301-bano-amplia",
@@ -490,7 +502,11 @@
               "src": "media/fotos/deluxe-der/habitacion-360.jpg",
               "width": 2048,
               "height": 1024,
-              "yaw": 1.4496
+              "yaw": 1.4496,
+              "eye": [
+                2.34,
+                -0.33
+              ]
             },
             {
               "id": "foto-302-habitacion-amplia",
@@ -531,7 +547,11 @@
               "src": "media/fotos/deluxe-der/vestier-360.jpg",
               "width": 2048,
               "height": 1024,
-              "yaw": 1.5097
+              "yaw": 1.5097,
+              "eye": [
+                -0.25,
+                -1.46
+              ]
             },
             {
               "id": "foto-302-vestier-amplia",
@@ -573,7 +593,11 @@
               "src": "media/fotos/deluxe-der/bano-360.jpg",
               "width": 2048,
               "height": 1024,
-              "yaw": 1.6351
+              "yaw": 1.6351,
+              "eye": [
+                -2.46,
+                -1.1
+              ]
             },
             {
               "id": "foto-302-bano-amplia",
@@ -647,7 +671,11 @@
               "src": "media/fotos/superior-der/habitacion-360.jpg",
               "width": 2048,
               "height": 1024,
-              "yaw": -1.3609
+              "yaw": -1.3609,
+              "eye": [
+                0.81,
+                -0.09
+              ]
             },
             {
               "id": "foto-303-habitacion-amplia",
@@ -688,7 +716,11 @@
               "src": "media/fotos/superior-der/bano-360.jpg",
               "width": 2048,
               "height": 1024,
-              "yaw": 2.3562
+              "yaw": 2.3562,
+              "eye": [
+                -1.23,
+                1.23
+              ]
             },
             {
               "id": "foto-303-bano-amplia",
@@ -763,7 +795,11 @@
               "src": "media/fotos/superior-izq/habitacion-360.jpg",
               "width": 2048,
               "height": 1024,
-              "yaw": -1.7579
+              "yaw": -1.7579,
+              "eye": [
+                -0.87,
+                -0.09
+              ]
             },
             {
               "id": "foto-304-habitacion-amplia",
@@ -804,7 +840,11 @@
               "src": "media/fotos/superior-izq/bano-360.jpg",
               "width": 2048,
               "height": 1024,
-              "yaw": 0.7438
+              "yaw": 0.7438,
+              "eye": [
+                1.2,
+                1.23
+              ]
             },
             {
               "id": "foto-304-bano-amplia",

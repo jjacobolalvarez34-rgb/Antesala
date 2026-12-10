@@ -91,7 +91,9 @@ for t in sys.argv[1:]:
                 media.insert(0, pano)
             # la copia web es de 2048 × 1024 aunque el maestro sea de 8K (docs/CARGA.md §4)
             pw = int(os.environ.get('PANO_WEB', '2048'))
-            pano.update({'src': files['360'], 'width': pw, 'height': pw // 2, 'yaw': info[sid]['yaw']})
+            pano.update({'src': files['360'], 'width': pw, 'height': pw // 2, 'yaw': info[sid]['yaw'], 'eye': info[sid]['eye']})
+            # los botones de espacio en espacio salen del punto exacto (lib/content.ts); los guardados eran para el SVG
+            pano.pop('hotspots', None)
         # las fotos grises de marcador (media/units/*.svg) se van; entran la amplia y la de detalle
         media[:] = [m for m in media if not (m['kind'] == 'photo' and m['src'].startswith('media/units/') and m['src'].endswith('.svg'))]
         for k, label in (('amplia', 'vista general'), ('detalle', 'detalle')):

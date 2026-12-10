@@ -5,7 +5,7 @@ import { z } from 'zod';
 
 import { facadesOf, windowsOn } from './building';
 import { translateDeep, type Lang } from './i18n';
-import { parsePlan, polygonAreaM2 } from './plan';
+import { parsePlan, polygonAreaM2, polygonLabelPoint } from './plan';
 import type { Hotel, HotelTokens, PlanGeometry } from './types';
 
 /**
@@ -43,6 +43,7 @@ const media = z.object({
   height: z.number().int().positive().optional(),
   hotspots: z.array(panoHotspot).optional(),
   yaw: z.number().optional(),
+  eye: z.tuple([z.number(), z.number()]).optional(),
   tier: z.enum(['premium']).optional(),
 });
 
@@ -466,7 +467,35 @@ async function loadBundle(slug: string): Promise<HotelBundle> {
   }
 
   if (problems.length) fail(slug, problems);
+  hotspotsDesdeElPlano(hotel, plans);
   return { hotel, tokens, plans };
+}
+
+/**
+ * Botones de espacio en espacio en los 360° que no los traen (Jacobo, 2026-12-10: "que estén en todos").
+ * Niebla Alta los trae en hotel.json; Frailejón y Cénit no. Se calculan del plano igual que en
+ * pipeline/panos.mjs: rumbo = atan2(dz, dx) desde donde está la cámara (`eye` si el render lo dejó, si no
+ * el centro del espacio) hasta el centro de cada otro espacio de la unidad.
+ */
+function hotspotsDesdeElPlano(hotel: Hotel, plans: Record<string, PlanGeometry>) {
+  for (const u of hotel.units) {
+    if (!('spaces' in u) || !u.spaces) continue;
+    const geo = plans[u.plan];
+    if (!geo) continue;
+    const centro = new Map(geo.spaces.map((s) => [s.id, polygonLabelPoint(s.points)]));
+    for (const s of u.spaces) {
+      for (const m of s.media) {
+        if (m.kind !== 'pano360' || m.hotspots?.length) continue;
+        // eye: metros desde el centro del plano → centímetros del SVG
+        const aqui = m.eye ? ([m.eye[0] * 100 + geo.width / 2, m.eye[1] * 100 + geo.height / 2] as [number, number]) : centro.get(s.id);
+        if (!aqui) continue;
+        m.hotspots = u.spaces.flatMap((o) => {
+          const c = o.id !== s.id ? centro.get(o.id) : undefined;
+          return c ? [{ id: `a-${o.id}`, yaw: Math.atan2(c[1] - aqui[1], c[0] - aqui[0]), pitch: -0.12, label: o.name, target: o.id }] : [];
+        });
+      }
+    }
+  }
 }
 
 /** Todas las carpetas de content/hotels: hoteles y otros lugares, como los salones (salon.json). */

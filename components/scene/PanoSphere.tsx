@@ -4,6 +4,8 @@ import gsap from 'gsap';
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import * as THREE from 'three';
 
+import { panoGiro } from '@/lib/pano';
+
 /**
  * Panorama 360° dentro de la misma escena (bloque 4, D-036): una esfera con
  * la imagen equirectangular alrededor del punto de vista del espacio. Se
@@ -94,5 +96,6 @@ export function PanoSphere({
     });
   }, [visible, texture, material, reduced]);
 
-  return <mesh geometry={geometry} material={material} position={position} renderOrder={10} raycast={() => null} />;
+  // los 360° renderizados tienen el norte al centro: se giran para que coincidan con el plano (lib/pano.ts)
+  return <mesh geometry={geometry} material={material} position={position} rotation={[0, panoGiro(url), 0]} renderOrder={10} raycast={() => null} />;
 }

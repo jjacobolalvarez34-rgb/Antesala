@@ -1247,6 +1247,13 @@ if FOTOS:
         target = (win[0], win[1], 1.3) if win else (cxs, cys, 1.0)
         # dirección hacia la ventana, en la convención del visor (escena: x = x, z = -y de Blender)
         yaw = math.atan2(-(target[1] - eye[1]), target[0] - eye[0])
+        # SOLO_OJOS=1: solo dónde va la cámara del 360° y hacia dónde mira, sin renderizar (para
+        # apuntar los botones de espacio en espacio sin esperar los renders; 2026-12-10)
+        if os.environ.get('SOLO_OJOS'):
+            info[sid] = {'yaw': round(yaw, 4), 'eye': [round(eye[0], 3), round(-eye[1], 3)]}
+            if relleno:
+                bpy.data.objects.remove(relleno, do_unlink=True)
+            continue
         h = 1.15 if outdoor else 1.45  # el 360° (las fotos van a 1,4 m)
         # SOLO_FOTOS=1: repetir solo las fotos; el 360° ya está hecho (el rumbo se calcula igual)
         if not os.environ.get('SOLO_FOTOS'):

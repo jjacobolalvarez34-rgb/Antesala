@@ -384,28 +384,9 @@
               "width": 2048,
               "height": 1024,
               "yaw": 2.3289,
-              "hotspots": [
-                {
-                  "id": "a-sala",
-                  "yaw": 0,
-                  "pitch": -0.12,
-                  "label": "Sala",
-                  "target": "sala"
-                },
-                {
-                  "id": "a-cocina",
-                  "yaw": 0.838,
-                  "pitch": -0.12,
-                  "label": "Cocineta y comedor",
-                  "target": "cocina"
-                },
-                {
-                  "id": "a-bano",
-                  "yaw": 1.7532,
-                  "pitch": -0.12,
-                  "label": "Baño",
-                  "target": "bano"
-                }
+              "eye": [
+                -0.37,
+                -0.94
               ]
             },
             {
@@ -469,28 +450,9 @@
               "width": 2048,
               "height": 1024,
               "yaw": -2.3836,
-              "hotspots": [
-                {
-                  "id": "a-descanso",
-                  "yaw": 3.1416,
-                  "pitch": -0.12,
-                  "label": "Zona de descanso",
-                  "target": "descanso"
-                },
-                {
-                  "id": "a-cocina",
-                  "yaw": 1.7295,
-                  "pitch": -0.12,
-                  "label": "Cocineta y comedor",
-                  "target": "cocina"
-                },
-                {
-                  "id": "a-bano",
-                  "yaw": 2.4524,
-                  "pitch": -0.12,
-                  "label": "Baño",
-                  "target": "bano"
-                }
+              "eye": [
+                0.48,
+                -0.94
               ]
             },
             {
@@ -555,28 +517,9 @@
               "width": 2048,
               "height": 1024,
               "yaw": -3.0712,
-              "hotspots": [
-                {
-                  "id": "a-descanso",
-                  "yaw": -2.3036,
-                  "pitch": -0.12,
-                  "label": "Zona de descanso",
-                  "target": "descanso"
-                },
-                {
-                  "id": "a-sala",
-                  "yaw": -1.4121,
-                  "pitch": -0.12,
-                  "label": "Sala",
-                  "target": "sala"
-                },
-                {
-                  "id": "a-bano",
-                  "yaw": 3.1141,
-                  "pitch": -0.12,
-                  "label": "Baño",
-                  "target": "bano"
-                }
+              "eye": [
+                1.48,
+                1.9
               ]
             },
             {
@@ -639,28 +582,9 @@
               "width": 2048,
               "height": 1024,
               "yaw": -2.8402,
-              "hotspots": [
-                {
-                  "id": "a-descanso",
-                  "yaw": -1.3884,
-                  "pitch": -0.12,
-                  "label": "Zona de descanso",
-                  "target": "descanso"
-                },
-                {
-                  "id": "a-sala",
-                  "yaw": -0.6892,
-                  "pitch": -0.12,
-                  "label": "Sala",
-                  "target": "sala"
-                },
-                {
-                  "id": "a-cocina",
-                  "yaw": -0.0275,
-                  "pitch": -0.12,
-                  "label": "Cocineta y comedor",
-                  "target": "cocina"
-                }
+              "eye": [
+                -1.81,
+                1.9
               ]
             },
             {
@@ -755,28 +679,9 @@
               "width": 2048,
               "height": 1024,
               "yaw": 2.3289,
-              "hotspots": [
-                {
-                  "id": "a-sala",
-                  "yaw": 0,
-                  "pitch": -0.12,
-                  "label": "Sala",
-                  "target": "sala"
-                },
-                {
-                  "id": "a-cocina",
-                  "yaw": 0.838,
-                  "pitch": -0.12,
-                  "label": "Cocineta y comedor",
-                  "target": "cocina"
-                },
-                {
-                  "id": "a-bano",
-                  "yaw": 1.7532,
-                  "pitch": -0.12,
-                  "label": "Baño",
-                  "target": "bano"
-                }
+              "eye": [
+                -0.37,
+                -0.94
               ]
             },
             {
@@ -840,28 +745,9 @@
               "width": 2048,
               "height": 1024,
               "yaw": -2.3836,
-              "hotspots": [
-                {
-                  "id": "a-descanso",
-                  "yaw": 3.1416,
-                  "pitch": -0.12,
-                  "label": "Zona de descanso",
-                  "target": "descanso"
-                },
-                {
-                  "id": "a-cocina",
-                  "yaw": 1.7295,
-                  "pitch": -0.12,
-                  "label": "Cocineta y comedor",
-                  "target": "cocina"
-                },
-                {
-                  "id": "a-bano",
-                  "yaw": 2.4524,
-                  "pitch": -0.12,
-                  "label": "Baño",
-                  "target": "bano"
-                }
+              "eye": [
+                0.48,
+                -0.94
               ]
             },
             {
@@ -926,28 +812,9 @@
               "width": 2048,
               "height": 1024,
               "yaw": -3.0712,
-              "hotspots": [
-                {
-                  "id": "a-descanso",
-                  "yaw": -2.3036,
-                  "pitch": -0.12,
-                  "label": "Zona de descanso",
-                  "target": "descanso"
-                },
-                {
-                  "id": "a-sala",
-                  "yaw": -1.4121,
-                  "pitch": -0.12,
-                  "label": "Sala",
-                  "target": "sala"
-                },
-                {
-                  "id": "a-bano",
-                  "yaw": 3.1141,
-                  "pitch": -0.12,
-                  "label": "Baño",
-                  "target": "bano"
-                }
+              "eye": [
+                1.48,
+                1.9
               ]
             },
             {
@@ -1010,28 +877,9 @@
               "width": 2048,
               "height": 1024,
               "yaw": -2.8402,
-              "hotspots": [
-                {
-                  "id": "a-descanso",
-                  "yaw": -1.3884,
-                  "pitch": -0.12,
-                  "label": "Zona de descanso",
-                  "target": "descanso"
-                },
-                {
-                  "id": "a-sala",
-                  "yaw": -0.6892,
-                  "pitch": -0.12,
-                  "label": "Sala",
-                  "target": "sala"
-                },
-                {
-                  "id": "a-cocina",
-                  "yaw": -0.0275,
-                  "pitch": -0.12,
-                  "label": "Cocineta y comedor",
-                  "target": "cocina"
-                }
+              "eye": [
+                -1.81,
+                1.9
               ]
             },
             {
@@ -1128,35 +976,9 @@
               "width": 2048,
               "height": 1024,
               "yaw": -1.0679,
-              "hotspots": [
-                {
-                  "id": "a-balcon",
-                  "yaw": -1.8423,
-                  "pitch": -0.12,
-                  "label": "Balcón",
-                  "target": "balcon"
-                },
-                {
-                  "id": "a-cocina",
-                  "yaw": 1.5708,
-                  "pitch": -0.12,
-                  "label": "Cocina",
-                  "target": "cocina"
-                },
-                {
-                  "id": "a-dormitorio",
-                  "yaw": -3.1328,
-                  "pitch": -0.12,
-                  "label": "Dormitorio",
-                  "target": "dormitorio"
-                },
-                {
-                  "id": "a-bano",
-                  "yaw": 2.7062,
-                  "pitch": -0.12,
-                  "label": "Baño",
-                  "target": "bano"
-                }
+              "eye": [
+                0.99,
+                1.72
               ]
             },
             {
@@ -1218,35 +1040,9 @@
               "width": 2048,
               "height": 1024,
               "yaw": 0.2012,
-              "hotspots": [
-                {
-                  "id": "a-sala",
-                  "yaw": 1.2993,
-                  "pitch": -0.12,
-                  "label": "Sala y comedor",
-                  "target": "sala"
-                },
-                {
-                  "id": "a-cocina",
-                  "yaw": 1.4386,
-                  "pitch": -0.12,
-                  "label": "Cocina",
-                  "target": "cocina"
-                },
-                {
-                  "id": "a-dormitorio",
-                  "yaw": 2.6981,
-                  "pitch": -0.12,
-                  "label": "Dormitorio",
-                  "target": "dormitorio"
-                },
-                {
-                  "id": "a-bano",
-                  "yaw": 2.3537,
-                  "pitch": -0.12,
-                  "label": "Baño",
-                  "target": "bano"
-                }
+              "eye": [
+                1.26,
+                -2.39
               ]
             },
             {
@@ -1310,35 +1106,9 @@
               "width": 2048,
               "height": 1024,
               "yaw": 0.1885,
-              "hotspots": [
-                {
-                  "id": "a-sala",
-                  "yaw": -1.5708,
-                  "pitch": -0.12,
-                  "label": "Sala y comedor",
-                  "target": "sala"
-                },
-                {
-                  "id": "a-balcon",
-                  "yaw": -1.703,
-                  "pitch": -0.12,
-                  "label": "Balcón",
-                  "target": "balcon"
-                },
-                {
-                  "id": "a-dormitorio",
-                  "yaw": -2.6975,
-                  "pitch": -0.12,
-                  "label": "Dormitorio",
-                  "target": "dormitorio"
-                },
-                {
-                  "id": "a-bano",
-                  "yaw": 3.1372,
-                  "pitch": -0.12,
-                  "label": "Baño",
-                  "target": "bano"
-                }
+              "eye": [
+                2.71,
+                2.08
               ]
             },
             {
@@ -1402,35 +1172,9 @@
               "width": 2048,
               "height": 1024,
               "yaw": -1.9736,
-              "hotspots": [
-                {
-                  "id": "a-sala",
-                  "yaw": 0.0088,
-                  "pitch": -0.12,
-                  "label": "Sala y comedor",
-                  "target": "sala"
-                },
-                {
-                  "id": "a-balcon",
-                  "yaw": -0.4434,
-                  "pitch": -0.12,
-                  "label": "Balcón",
-                  "target": "balcon"
-                },
-                {
-                  "id": "a-cocina",
-                  "yaw": 0.4441,
-                  "pitch": -0.12,
-                  "label": "Cocina",
-                  "target": "cocina"
-                },
-                {
-                  "id": "a-bano",
-                  "yaw": 1.5983,
-                  "pitch": -0.12,
-                  "label": "Baño",
-                  "target": "bano"
-                }
+              "eye": [
+                -1.12,
+                0.04
               ]
             },
             {
@@ -1493,35 +1237,9 @@
               "width": 2048,
               "height": 1024,
               "yaw": 2.9156,
-              "hotspots": [
-                {
-                  "id": "a-sala",
-                  "yaw": -0.4354,
-                  "pitch": -0.12,
-                  "label": "Sala y comedor",
-                  "target": "sala"
-                },
-                {
-                  "id": "a-balcon",
-                  "yaw": -0.7879,
-                  "pitch": -0.12,
-                  "label": "Balcón",
-                  "target": "balcon"
-                },
-                {
-                  "id": "a-cocina",
-                  "yaw": -0.0043,
-                  "pitch": -0.12,
-                  "label": "Cocina",
-                  "target": "cocina"
-                },
-                {
-                  "id": "a-dormitorio",
-                  "yaw": -1.5433,
-                  "pitch": -0.12,
-                  "label": "Dormitorio",
-                  "target": "dormitorio"
-                }
+              "eye": [
+                -2.44,
+                2.2
               ]
             },
             {
@@ -1618,35 +1336,9 @@
               "width": 2048,
               "height": 1024,
               "yaw": -1.0679,
-              "hotspots": [
-                {
-                  "id": "a-balcon",
-                  "yaw": -1.8423,
-                  "pitch": -0.12,
-                  "label": "Balcón",
-                  "target": "balcon"
-                },
-                {
-                  "id": "a-cocina",
-                  "yaw": 1.5708,
-                  "pitch": -0.12,
-                  "label": "Cocina",
-                  "target": "cocina"
-                },
-                {
-                  "id": "a-dormitorio",
-                  "yaw": -3.1328,
-                  "pitch": -0.12,
-                  "label": "Dormitorio",
-                  "target": "dormitorio"
-                },
-                {
-                  "id": "a-bano",
-                  "yaw": 2.7062,
-                  "pitch": -0.12,
-                  "label": "Baño",
-                  "target": "bano"
-                }
+              "eye": [
+                0.99,
+                1.72
               ]
             },
             {
@@ -1708,35 +1400,9 @@
               "width": 2048,
               "height": 1024,
               "yaw": 0.2012,
-              "hotspots": [
-                {
-                  "id": "a-sala",
-                  "yaw": 1.2993,
-                  "pitch": -0.12,
-                  "label": "Sala y comedor",
-                  "target": "sala"
-                },
-                {
-                  "id": "a-cocina",
-                  "yaw": 1.4386,
-                  "pitch": -0.12,
-                  "label": "Cocina",
-                  "target": "cocina"
-                },
-                {
-                  "id": "a-dormitorio",
-                  "yaw": 2.6981,
-                  "pitch": -0.12,
-                  "label": "Dormitorio",
-                  "target": "dormitorio"
-                },
-                {
-                  "id": "a-bano",
-                  "yaw": 2.3537,
-                  "pitch": -0.12,
-                  "label": "Baño",
-                  "target": "bano"
-                }
+              "eye": [
+                1.26,
+                -2.39
               ]
             },
             {
@@ -1800,35 +1466,9 @@
               "width": 2048,
               "height": 1024,
               "yaw": 0.1885,
-              "hotspots": [
-                {
-                  "id": "a-sala",
-                  "yaw": -1.5708,
-                  "pitch": -0.12,
-                  "label": "Sala y comedor",
-                  "target": "sala"
-                },
-                {
-                  "id": "a-balcon",
-                  "yaw": -1.703,
-                  "pitch": -0.12,
-                  "label": "Balcón",
-                  "target": "balcon"
-                },
-                {
-                  "id": "a-dormitorio",
-                  "yaw": -2.6975,
-                  "pitch": -0.12,
-                  "label": "Dormitorio",
-                  "target": "dormitorio"
-                },
-                {
-                  "id": "a-bano",
-                  "yaw": 3.1372,
-                  "pitch": -0.12,
-                  "label": "Baño",
-                  "target": "bano"
-                }
+              "eye": [
+                2.71,
+                2.08
               ]
             },
             {
@@ -1892,35 +1532,9 @@
               "width": 2048,
               "height": 1024,
               "yaw": -1.9736,
-              "hotspots": [
-                {
-                  "id": "a-sala",
-                  "yaw": 0.0088,
-                  "pitch": -0.12,
-                  "label": "Sala y comedor",
-                  "target": "sala"
-                },
-                {
-                  "id": "a-balcon",
-                  "yaw": -0.4434,
-                  "pitch": -0.12,
-                  "label": "Balcón",
-                  "target": "balcon"
-                },
-                {
-                  "id": "a-cocina",
-                  "yaw": 0.4441,
-                  "pitch": -0.12,
-                  "label": "Cocina",
-                  "target": "cocina"
-                },
-                {
-                  "id": "a-bano",
-                  "yaw": 1.5983,
-                  "pitch": -0.12,
-                  "label": "Baño",
-                  "target": "bano"
-                }
+              "eye": [
+                -1.12,
+                0.04
               ]
             },
             {
@@ -1983,35 +1597,9 @@
               "width": 2048,
               "height": 1024,
               "yaw": 2.9156,
-              "hotspots": [
-                {
-                  "id": "a-sala",
-                  "yaw": -0.4354,
-                  "pitch": -0.12,
-                  "label": "Sala y comedor",
-                  "target": "sala"
-                },
-                {
-                  "id": "a-balcon",
-                  "yaw": -0.7879,
-                  "pitch": -0.12,
-                  "label": "Balcón",
-                  "target": "balcon"
-                },
-                {
-                  "id": "a-cocina",
-                  "yaw": -0.0043,
-                  "pitch": -0.12,
-                  "label": "Cocina",
-                  "target": "cocina"
-                },
-                {
-                  "id": "a-dormitorio",
-                  "yaw": -1.5433,
-                  "pitch": -0.12,
-                  "label": "Dormitorio",
-                  "target": "dormitorio"
-                }
+              "eye": [
+                -2.44,
+                2.2
               ]
             },
             {
@@ -2116,35 +1704,9 @@
               "width": 2048,
               "height": 1024,
               "yaw": 0.2465,
-              "hotspots": [
-                {
-                  "id": "a-sala",
-                  "yaw": 0.7854,
-                  "pitch": -0.12,
-                  "label": "Sala y comedor",
-                  "target": "sala"
-                },
-                {
-                  "id": "a-cocina",
-                  "yaw": 1.1144,
-                  "pitch": -0.12,
-                  "label": "Cocina",
-                  "target": "cocina"
-                },
-                {
-                  "id": "a-dormitorio",
-                  "yaw": 2.3834,
-                  "pitch": -0.12,
-                  "label": "Dormitorio principal",
-                  "target": "dormitorio"
-                },
-                {
-                  "id": "a-bano",
-                  "yaw": 2.0374,
-                  "pitch": -0.12,
-                  "label": "Baño",
-                  "target": "bano"
-                }
+              "eye": [
+                0.04,
+                -3.59
               ]
             },
             {
@@ -2209,35 +1771,9 @@
               "width": 2048,
               "height": 1024,
               "yaw": -1.7125,
-              "hotspots": [
-                {
-                  "id": "a-terraza",
-                  "yaw": -2.3562,
-                  "pitch": -0.12,
-                  "label": "Terraza",
-                  "target": "terraza"
-                },
-                {
-                  "id": "a-cocina",
-                  "yaw": 1.5708,
-                  "pitch": -0.12,
-                  "label": "Cocina",
-                  "target": "cocina"
-                },
-                {
-                  "id": "a-dormitorio",
-                  "yaw": -3.1042,
-                  "pitch": -0.12,
-                  "label": "Dormitorio principal",
-                  "target": "dormitorio"
-                },
-                {
-                  "id": "a-bano",
-                  "yaw": 2.6839,
-                  "pitch": -0.12,
-                  "label": "Baño",
-                  "target": "bano"
-                }
+              "eye": [
+                0.87,
+                1.02
               ]
             },
             {
@@ -2302,35 +1838,9 @@
               "width": 2048,
               "height": 1024,
               "yaw": -0.1614,
-              "hotspots": [
-                {
-                  "id": "a-terraza",
-                  "yaw": -2.0271,
-                  "pitch": -0.12,
-                  "label": "Terraza",
-                  "target": "terraza"
-                },
-                {
-                  "id": "a-sala",
-                  "yaw": -1.5708,
-                  "pitch": -0.12,
-                  "label": "Sala y comedor",
-                  "target": "sala"
-                },
-                {
-                  "id": "a-dormitorio",
-                  "yaw": -2.6297,
-                  "pitch": -0.12,
-                  "label": "Dormitorio principal",
-                  "target": "dormitorio"
-                },
-                {
-                  "id": "a-bano",
-                  "yaw": -3.1157,
-                  "pitch": -0.12,
-                  "label": "Baño",
-                  "target": "bano"
-                }
+              "eye": [
+                2.48,
+                3.54
               ]
             },
             {
@@ -2394,35 +1904,9 @@
               "width": 2048,
               "height": 1024,
               "yaw": -0.9282,
-              "hotspots": [
-                {
-                  "id": "a-terraza",
-                  "yaw": -0.7582,
-                  "pitch": -0.12,
-                  "label": "Terraza",
-                  "target": "terraza"
-                },
-                {
-                  "id": "a-sala",
-                  "yaw": 0.0374,
-                  "pitch": -0.12,
-                  "label": "Sala y comedor",
-                  "target": "sala"
-                },
-                {
-                  "id": "a-cocina",
-                  "yaw": 0.5119,
-                  "pitch": -0.12,
-                  "label": "Cocina",
-                  "target": "cocina"
-                },
-                {
-                  "id": "a-bano",
-                  "yaw": 1.5918,
-                  "pitch": -0.12,
-                  "label": "Baño",
-                  "target": "bano"
-                }
+              "eye": [
+                -1.75,
+                0.18
               ]
             },
             {
@@ -2486,35 +1970,9 @@
               "width": 2048,
               "height": 1024,
               "yaw": -2.946,
-              "hotspots": [
-                {
-                  "id": "a-terraza",
-                  "yaw": -1.1042,
-                  "pitch": -0.12,
-                  "label": "Terraza",
-                  "target": "terraza"
-                },
-                {
-                  "id": "a-sala",
-                  "yaw": -0.4577,
-                  "pitch": -0.12,
-                  "label": "Sala y comedor",
-                  "target": "sala"
-                },
-                {
-                  "id": "a-cocina",
-                  "yaw": 0.0259,
-                  "pitch": -0.12,
-                  "label": "Cocina",
-                  "target": "cocina"
-                },
-                {
-                  "id": "a-dormitorio",
-                  "yaw": -1.5498,
-                  "pitch": -0.12,
-                  "label": "Dormitorio principal",
-                  "target": "dormitorio"
-                }
+              "eye": [
+                -3.31,
+                3.06
               ]
             },
             {
