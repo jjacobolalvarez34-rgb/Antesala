@@ -1,11 +1,14 @@
 import type { Proyecto, ProyectoUnit, UnitStatus } from '@/lib/proyecto';
 import { unitNoun } from '@/lib/unit-noun';
 
-/** Colores y nombres de cada estado (siempre con texto, nunca solo color). */
+/**
+ * Nombre y color de cada estado (siempre con texto, nunca solo color). Los colores salen del tema
+ * de la página (--p-free, --p-reserved, --p-sold de lib/proyecto-tema.ts): van en style, no en atributos.
+ */
 export const STATUS: Record<UnitStatus, { label: string; fill: string; ink: string; dot: string }> = {
-  disponible: { label: 'Disponible', fill: '#d6e7cc', ink: '#1f3d17', dot: '#3f7a4a' },
-  separado: { label: 'Separado', fill: '#f2dcae', ink: '#5a4210', dot: '#b7832a' },
-  vendido: { label: 'Vendido', fill: '#dcd7cd', ink: '#6b665c', dot: '#9a958b' },
+  disponible: { label: 'Disponible', fill: 'color-mix(in srgb, var(--p-free) 24%, transparent)', ink: 'var(--p-free)', dot: 'var(--p-free)' },
+  separado: { label: 'Separado', fill: 'color-mix(in srgb, var(--p-reserved) 24%, transparent)', ink: 'var(--p-reserved)', dot: 'var(--p-reserved)' },
+  vendido: { label: 'Vendido', fill: 'color-mix(in srgb, var(--p-sold) 30%, transparent)', ink: 'var(--p-muted)', dot: 'var(--p-sold)' },
 };
 
 export const cop = (n: number) => '$' + n.toLocaleString('es-CO');

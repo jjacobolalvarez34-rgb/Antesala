@@ -97,6 +97,7 @@ for (const raw of hotel.units) {
     priceCOP: Math.round((BASE[u.categoryId] * (1 + PER_FLOOR * (floor - 3))) / 1e5) * 1e5,
     rects: [[m(x0), m(y0), m(x1 - x0), m(y1 - y0)]],
     rooms,
+    variant,
     status: 'disponible',
   });
 }
@@ -117,6 +118,28 @@ const tipos = {
   deluxe: { name: 'Suite Deluxe', group: 'Suite Deluxe', alcobas: 1, banos: 1, interiors: interiorsOf('deluxe') },
   superior: { name: 'Habitación Superior', group: 'Habitación Superior', alcobas: 1, banos: 1, interiors: interiorsOf('superior') },
 };
+
+// variantes de planta: el mismo plano, la misma maqueta y los mismos 360° que el hotel (regla 9)
+const variants = {};
+for (const raw of hotel.units) {
+  const u = resolved(raw);
+  const key = u.plan.split('/').pop().replace('.svg', '');
+  if (variants[key]) continue;
+  variants[key] = {
+    plan: u.plan,
+    model: u.realista,
+    spaces: u.spaces.map((s) => {
+      const pano = s.media.find((x) => x.kind === 'pano360');
+      return {
+        id: s.id,
+        name: s.name,
+        type: s.type,
+        photos: s.media.filter((x) => x.kind === 'photo').map((x) => x.src),
+        ...(pano ? { pano: { src: pano.src, yaw: pano.yaw ?? 0 } } : {}),
+      };
+    }),
+  };
+}
 
 // núcleo y pasillo, del plano del piso tipo
 const floor3 = polys(readFileSync(`${DIR}/plans/piso-3.svg`, 'utf8'));
@@ -143,6 +166,7 @@ const proyecto = {
   ],
   plan: { core: rectOf('nucleo'), corridors: { std: [rectOf('pasillo')], ph: [rectOf('pasillo')] } },
   tipos,
+  variants,
   units,
 };
 writeFileSync(`${DIR}/proyecto.json`, JSON.stringify(proyecto, null, 2) + '\n');
@@ -151,6 +175,8 @@ writeFileSync(`${DIR}/proyecto.json`, JSON.stringify(proyecto, null, 2) + '\n');
 hotel.offer = 'venta';
 hotel.name = 'Cénit';
 hotel.unitNoun = { one: 'unidad', many: 'unidades' };
+// un solo Cénit (D-111): /h/cenit lleva a la preventa; el guiado sigue en /h/cenit/guiada
+hotel.home = '/p/cenit';
 hotel.demoNote = 'Proyecto ficticio · imágenes ilustrativas · precios de ejemplo';
 hotel.intro =
   'Una torre de quince pisos junto al Parque de la 93, para invertir en una habitación de hotel. Cincuenta y dos unidades en esquina, operadas por el hotel: usted compra, el hotel la renta por noches y usted recibe su parte. Spa en el segundo piso y bar en la terraza.';

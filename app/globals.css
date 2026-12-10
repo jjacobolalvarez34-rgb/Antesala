@@ -667,3 +667,24 @@ body:has([data-guided-view]) [data-hotel-header] {
 .montaje-manito {
   animation: montaje-manito 1.8s ease-in-out infinite;
 }
+
+/* preventa, "noche de vidrio" (D-111): entrada suave, el reflejo que cruza la torre y la unidad al pasar */
+@keyframes proy-entra {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+.proy-entra {
+  animation: proy-entra 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes proy-reflejo {
+  0% { transform: skewX(-18deg) translateX(0); }
+  55%, 100% { transform: skewX(-18deg) translateX(330px); }
+}
+.proy-reflejo {
+  animation: proy-reflejo 7s ease-in-out 1.6s infinite;
+}
+.proy-unidad:hover .proy-borde,
+.proy-unidad:focus-visible .proy-borde {
+  stroke: var(--p-accent) !important;
+  stroke-width: 0.14;
+}

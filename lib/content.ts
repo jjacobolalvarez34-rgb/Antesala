@@ -183,6 +183,8 @@ const hotelSchema = z.object({
   demoNote: z.string().min(1).optional(),
   offer: z.enum(['noche', 'mes', 'venta']).optional(),
   unitNoun: z.object({ one: z.string(), many: z.string() }).optional(),
+  /** la portada del lugar vive en otra ruta (Cénit: /p/cenit); /h/<slug> lleva allá */
+  home: z.string().regex(/^\/[a-z0-9/-]+$/).optional(),
   info: z
     .object({
       address: z.string().optional(),

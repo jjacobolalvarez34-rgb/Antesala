@@ -25,6 +25,27 @@ const proyectoSchema = z.object({
   delivery: z.string(),
   /** cómo se llama cada unidad en la página (por defecto, apartamento) */
   unit: z.object({ one: z.string(), many: z.string() }).optional(),
+  /** colores de la página (se mezclan con TEMA_PROYECTO de lib/proyecto-tema.ts) */
+  theme: z.record(z.string(), z.string()).optional(),
+  /** cada variante de planta (p. ej. deluxe-izq): su plano, su maqueta 3D y sus espacios con fotos y 360° */
+  variants: z
+    .record(
+      z.string(),
+      z.object({
+        plan: z.string().optional(),
+        model: z.string().optional(),
+        spaces: z.array(
+          z.object({
+            id: z.string(),
+            name: z.string(),
+            type: z.string(),
+            photos: z.array(z.string()),
+            pano: z.object({ src: z.string(), yaw: z.number() }).optional(),
+          }),
+        ),
+      }),
+    )
+    .optional(),
   building: z.object({ width: z.number(), depth: z.number(), floors: z.number().int(), floorHeightM: z.number() }),
   floors: z.array(z.object({ n: z.number().int(), name: z.string(), common: z.boolean() })),
   plan: z.object({ core: rect, corridors: z.object({ std: z.array(rect), ph: z.array(rect) }) }),
@@ -54,6 +75,8 @@ const proyectoSchema = z.object({
       status,
       rects: z.array(rect).min(1),
       rooms: z.array(z.object({ name: z.string(), rect, areaM2: z.number() })),
+      /** su variante de planta (clave de variants) */
+      variant: z.string().optional(),
     }),
   ),
 });
@@ -79,6 +102,7 @@ export const getProyecto = cache(async (slug: string): Promise<Proyecto | null> 
   // coherencia (regla 9): cada apartamento en un piso de vivienda y con una tipología que exista
   for (const u of p.units) {
     if (!p.tipos[u.tipo]) throw new Error(`${slug}: el apartamento ${u.id} usa la tipología "${u.tipo}", que no existe`);
+    if (u.variant && !p.variants?.[u.variant]) throw new Error(`${slug}: el apartamento ${u.id} usa la variante "${u.variant}", que no existe`);
     if (!p.floors.some((f) => f.n === u.floor && !f.common)) throw new Error(`${slug}: el apartamento ${u.id} está en el piso ${u.floor}, que no es de vivienda`);
   }
   return p;

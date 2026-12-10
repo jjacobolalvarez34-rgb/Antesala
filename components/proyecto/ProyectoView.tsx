@@ -2,14 +2,16 @@
 
 import Link from 'next/link';
 import type { Route } from 'next';
-import { MessageCircle, Move3d, X } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { Box, MessageCircle, Move3d, Orbit, X } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 
 import type { Proyecto, ProyectoUnit } from '@/lib/proyecto';
+import { temaDe, temaVars } from '@/lib/proyecto-tema';
+import type { PlanGeometry } from '@/lib/types';
 import { unitNoun } from '@/lib/unit-noun';
 
 import { cop, m2, millones, STATUS, waSeparar } from './estado';
-import { Ficha } from './Ficha';
+import { Ficha, type FichaTab } from './Ficha';
 
 const PRICE_CAPS = [
   { label: 'Cualquier precio', max: Infinity },
@@ -18,20 +20,28 @@ const PRICE_CAPS = [
   { label: 'Hasta $800 millones', max: 800e6 },
 ];
 
+/** clases que se repiten: vidrio ahumado, botón principal y botón de vidrio */
+const PANEL = 'rounded-2xl border border-[color:var(--p-line)] bg-[color:var(--p-panel)] backdrop-blur-md';
+const BTN_MAIN = 'inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[color:var(--p-cta)] px-6 text-sm font-medium tracking-wide text-[color:var(--p-ctaInk)] transition-transform hover:-translate-y-px';
+const BTN_GLASS = 'inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[color:var(--p-line)] bg-[color:var(--p-panel)] px-6 text-sm font-medium tracking-wide backdrop-blur-md transition-colors hover:border-[color:var(--p-accent)]';
+const EYEBROW = 'text-[11px] uppercase tracking-[0.22em] text-[color:var(--p-muted)]';
+
 /**
- * Proyecto sobre planos (preventa, D-109). Se entra como comprador: la torre con lo que queda,
- * un piso con sus apartamentos por estado, y la ficha de cada uno con su plano, su vista, la cuota
- * inicial y "Separar" por WhatsApp. Hasta 3 apartamentos se comparan en una tabla.
+ * Proyecto sobre planos (preventa, D-109; diseño "noche de vidrio", D-111). Se entra como comprador:
+ * la torre de vidrio con cada unidad como una ventana (encendida si está disponible), cómo es por dentro
+ * (fotos, 3D y 360°), un piso con sus unidades por estado y la ficha de cada una con su plano, su vista,
+ * la cuota inicial y "Separar" por WhatsApp. Hasta 3 se comparan en una tabla.
  */
-export function ProyectoView({ p, urls, guiada }: { p: Proyecto; urls: Record<string, string>; guiada?: Route }) {
+export function ProyectoView({ p, urls, plans, guiada }: { p: Proyecto; urls: Record<string, string>; plans: Record<string, PlanGeometry>; guiada?: Route }) {
   const N = unitNoun(p);
+  const tema = useMemo(() => temaVars(temaDe(p)), [p]);
   const groups = useMemo(() => [...new Set(Object.values(p.tipos).map((t) => t.group))], [p]);
   const [group, setGroup] = useState<string | null>(null);
   const [cap, setCap] = useState(0);
   const [onlyFree, setOnlyFree] = useState(false);
   const firstFree = p.units.find((u) => u.status === 'disponible')?.floor ?? p.units[0]!.floor;
   const [floor, setFloor] = useState(firstFree);
-  const [open, setOpen] = useState<ProyectoUnit | null>(null);
+  const [open, setOpen] = useState<{ u: ProyectoUnit; tab?: FichaTab } | null>(null);
   const [compare, setCompare] = useState<string[]>([]);
   const [showCompare, setShowCompare] = useState(false);
 
@@ -44,80 +54,81 @@ export function ProyectoView({ p, urls, guiada }: { p: Proyecto; urls: Record<st
   const toggleCompare = (id: string) =>
     setCompare((c) => (c.includes(id) ? c.filter((x) => x !== id) : c.length >= 3 ? [...c.slice(1), id] : [...c, id]));
   const waVentas = `https://wa.me/${p.whatsapp}?text=${encodeURIComponent(`Hola, quiero información del proyecto ${p.name}.`)}`;
+  const goFloor = (n: number) => {
+    setFloor(n);
+    window.setTimeout(() => document.getElementById(window.innerWidth < 768 ? 'planta' : 'torre')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 40);
+  };
 
   return (
-    <main className="min-h-dvh bg-[#f4f1ea] pb-24 text-[#1c1b19] md:pb-0">
-      <div className="bg-[#1c1b19] px-4 py-2 text-center text-[11px] tracking-wide text-[#f4f1ea]/85">{p.notice}</div>
+    <main style={tema} className="min-h-dvh bg-[color:var(--p-bg)] pb-24 text-[color:var(--p-ink)] md:pb-0">
+      <div className="border-b border-[color:var(--p-line)] px-4 py-2 text-center text-[11px] tracking-wide text-[color:var(--p-muted)]">{p.notice}</div>
 
-      {/* portada: la torre dibujada, como un plano (el proyecto todavía es eso) */}
-      <section className="relative overflow-hidden bg-[#16233b] text-[#f4f1ea]">
+      {/* portada: la torre de vidrio, cada ventana es una unidad */}
+      <section className="relative overflow-hidden">
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_80%_at_75%_10%,var(--p-bg2),transparent_60%)]" />
         <div
           aria-hidden
-          className="absolute inset-0 opacity-[0.13]"
-          style={{ backgroundImage: 'linear-gradient(#9fb6d9 1px, transparent 1px), linear-gradient(90deg, #9fb6d9 1px, transparent 1px)', backgroundSize: '28px 28px' }}
+          className="pointer-events-none absolute inset-0 opacity-[0.07] [mask-image:linear-gradient(to_bottom,black,transparent_85%)]"
+          style={{ backgroundImage: 'linear-gradient(var(--p-accent) 1px, transparent 1px), linear-gradient(90deg, var(--p-accent) 1px, transparent 1px)', backgroundSize: '56px 56px' }}
         />
-        <div className="relative mx-auto grid max-w-5xl gap-6 px-5 pb-10 pt-10 md:grid-cols-[1.2fr_1fr] md:items-end md:pt-16">
-          <div>
-            <p className="text-xs uppercase tracking-[0.2em] text-[#f4f1ea]/70">
+        <div className="relative mx-auto grid max-w-6xl gap-4 px-5 pb-14 pt-10 md:grid-cols-[1.15fr_1fr] md:items-center md:gap-10 md:pb-20 md:pt-16">
+          <div className="proy-entra">
+            <p className={EYEBROW}>
               {p.city} · {p.area}
             </p>
-            <h1 className="mt-2 font-display text-6xl leading-none md:text-8xl">{p.name}</h1>
-            <p className="mt-2 text-xl text-[#f4f1ea]/90">{p.tagline}</p>
-            <dl className="mt-6 flex gap-8">
-              <div>
-                <dt className="text-[11px] uppercase tracking-[0.16em] text-[#f4f1ea]/60">{N.Many}</dt>
-                <dd className="font-display text-4xl">{total}</dd>
-              </div>
-              <div>
-                <dt className="text-[11px] uppercase tracking-[0.16em] text-[#f4f1ea]/60">Disponibles</dt>
-                <dd className="font-display text-4xl text-[#bfe0ae]">{free}</dd>
-              </div>
-              <div>
-                <dt className="text-[11px] uppercase tracking-[0.16em] text-[#f4f1ea]/60">Desde</dt>
-                <dd className="whitespace-nowrap font-display text-4xl">${Math.round(fromPrice / 1e6)} M</dd>
-              </div>
+            <h1 className="mt-3 font-display text-[4.25rem] leading-[0.9] tracking-tight md:text-[7.5rem]">{p.name}</h1>
+            <p className="mt-4 max-w-md text-lg text-[color:var(--p-ink)]/85 md:text-xl">{p.tagline}</p>
+            <dl className="mt-8 grid max-w-md grid-cols-3 divide-x divide-[color:var(--p-line)] border-y border-[color:var(--p-line)]">
+              {[
+                [N.Many, String(total), undefined],
+                ['Disponibles', String(free), 'var(--p-free)'],
+                ['Desde', `$${Math.round(fromPrice / 1e6)} M`, undefined],
+              ].map(([k, v, c]) => (
+                <div key={k} className="px-3 py-3 first:pl-0">
+                  <dt className={EYEBROW}>{k}</dt>
+                  <dd className="mt-1 whitespace-nowrap font-display text-3xl tabular-nums md:text-4xl" style={c ? { color: c } : undefined}>
+                    {v}
+                  </dd>
+                </div>
+              ))}
             </dl>
-            <p className="mt-3 text-sm text-[#f4f1ea]/70">{p.delivery}</p>
-            <div className="mt-6 flex flex-wrap gap-3">
+            <p className="mt-3 text-sm text-[color:var(--p-muted)]">{p.delivery}</p>
+            <div className="mt-7 flex flex-wrap gap-3">
               {/* primero la experiencia: recorrer la torre (vista guiada) */}
               {guiada ? (
-                <Link href={guiada} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#e3c48f] px-6 text-sm font-semibold tracking-wide text-[#1c1b19]">
+                <Link href={guiada} className={BTN_MAIN}>
                   <Move3d className="h-4 w-4" aria-hidden /> Recorrer la torre
                 </Link>
               ) : null}
-              <a
-                href="#torre"
-                className={guiada ? 'inline-flex min-h-12 items-center rounded-full border border-[#f4f1ea]/50 px-6 text-sm font-medium tracking-wide' : 'inline-flex min-h-12 items-center rounded-full bg-[#f4f1ea] px-6 text-sm font-medium tracking-wide text-[#1c1b19]'}
-              >
+              <a href="#torre" className={guiada ? BTN_GLASS : BTN_MAIN}>
                 Escoger mi {N.one}
               </a>
-              <a
-                href={waVentas}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-12 items-center gap-2 rounded-full border border-[#f4f1ea]/50 px-6 text-sm font-medium tracking-wide"
-              >
-                <MessageCircle className="h-4 w-4" aria-hidden /> Hablar con la sala de ventas
-              </a>
             </div>
+            <a href={waVentas} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm text-[color:var(--p-muted)] underline-offset-4 hover:text-[color:var(--p-ink)] hover:underline">
+              <MessageCircle className="h-4 w-4" aria-hidden /> Hablar con la sala de ventas
+            </a>
           </div>
-          <TorreDibujo p={p} />
+          <TorreVidrio p={p} floor={floor} onFloor={goFloor} />
         </div>
       </section>
 
-      {/* la torre y el piso */}
-      <section id="torre" className="mx-auto max-w-5xl scroll-mt-2 px-5 pt-12">
-        <h2 className="font-display text-3xl md:text-4xl">Escoja su piso y su {N.one}</h2>
-        <p className="mt-2 text-sm text-black/65">Toque un piso de la torre para ver su planta. Lo vendido ya no se puede abrir.</p>
+      {/* cómo es por dentro: un tipo por tarjeta, con su 3D y su 360° */}
+      <Tipos p={p} urls={urls} plans={plans} onOpen={(u, tab) => setOpen({ u, tab })} />
 
-        <div className="mt-5 flex flex-wrap items-center gap-2" role="group" aria-label="Filtros">
+      {/* la torre y el piso */}
+      <section id="torre" className="mx-auto max-w-6xl scroll-mt-4 px-5 pt-16 md:pt-24">
+        <p className={EYEBROW}>Disponibilidad</p>
+        <h2 className="mt-2 font-display text-4xl md:text-5xl">Escoja su piso y su {N.one}</h2>
+        <p className="mt-2 text-sm text-[color:var(--p-muted)]">Toque un piso para ver su planta. Lo vendido ya no se puede abrir.</p>
+
+        <div className="mt-6 flex flex-wrap items-center gap-2" role="group" aria-label="Filtros">
           {[null, ...groups].map((g) => (
             <button
               key={g ?? 'todas'}
               type="button"
               aria-pressed={group === g}
               onClick={() => setGroup(g)}
-              className={`min-h-11 rounded-full border px-4 text-sm ${group === g ? 'border-[#1c1b19] bg-[#1c1b19] text-[#f4f1ea]' : 'border-[#d9d3c7] bg-white/60'}`}
+              className={`min-h-11 rounded-full border px-4 text-sm transition-colors ${group === g ? 'border-[color:var(--p-cta)] bg-[color:var(--p-cta)] text-[color:var(--p-ctaInk)]' : 'border-[color:var(--p-line)] bg-[color:var(--p-panel)] hover:border-[color:var(--p-accent)]'}`}
             >
               {g ?? 'Todas'}
             </button>
@@ -126,7 +137,7 @@ export function ProyectoView({ p, urls, guiada }: { p: Proyecto; urls: Record<st
             value={cap}
             onChange={(e) => setCap(Number(e.target.value))}
             aria-label="Rango de precio"
-            className="min-h-11 rounded-full border border-[#d9d3c7] bg-white/60 px-4 text-sm"
+            className="min-h-11 rounded-full border border-[color:var(--p-line)] bg-[color:var(--p-bg2)] px-4 text-sm"
           >
             {PRICE_CAPS.map((c, i) => (
               <option key={c.label} value={i}>
@@ -134,47 +145,51 @@ export function ProyectoView({ p, urls, guiada }: { p: Proyecto; urls: Record<st
               </option>
             ))}
           </select>
-          <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-[#d9d3c7] bg-white/60 px-4 text-sm">
-            <input type="checkbox" checked={onlyFree} onChange={(e) => setOnlyFree(e.target.checked)} className="h-4 w-4 accent-[#3f7a4a]" />
-            Ver solo disponibles
+          <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-[color:var(--p-line)] bg-[color:var(--p-panel)] px-4 text-sm">
+            <input type="checkbox" checked={onlyFree} onChange={(e) => setOnlyFree(e.target.checked)} className="h-4 w-4 accent-[color:var(--p-free)]" />
+            Solo disponibles
           </label>
         </div>
-        <p className="mt-2 text-xs text-black/55" aria-live="polite">
+        <p className="mt-2 text-xs text-[color:var(--p-muted)]" aria-live="polite">
           {shown === total ? `${total} ${N.many}` : `${shown} de ${total} ${N.many} con estos filtros`}
         </p>
 
-        <div className="mt-5 grid gap-6 md:grid-cols-[300px_1fr] md:items-start">
+        <div className="mt-6 grid gap-6 md:grid-cols-[300px_1fr] md:items-start">
           <Torre p={p} floor={floor} onFloor={setFloor} matches={matches} />
-          <Planta p={p} floor={floor} matches={matches} onOpen={setOpen} compare={compare} />
+          <Planta p={p} floor={floor} matches={matches} onOpen={(u) => setOpen({ u })} compare={compare} />
         </div>
         <Leyenda />
       </section>
 
-      <footer className="mx-auto max-w-5xl px-5 pb-10 pt-12 text-center text-xs text-black/50">{p.notice}. Con tecnología de Antesala.</footer>
+      <footer className="mx-auto mt-16 max-w-6xl border-t border-[color:var(--p-line)] px-5 py-8 text-center text-xs text-[color:var(--p-muted)]">
+        {p.notice}. Con tecnología de Antesala.
+      </footer>
 
       {/* siempre a la mano (regla 4): sala de ventas y, si hay, la comparación */}
-      <div className="fixed inset-x-0 bottom-0 z-30 flex gap-2 border-t border-[#d9d3c7] bg-[#f4f1ea]/95 px-4 py-3 backdrop-blur md:inset-x-auto md:bottom-5 md:right-5 md:rounded-full md:border md:px-2 md:py-2 md:shadow-lg">
+      <div className="fixed inset-x-0 bottom-0 z-30 flex gap-2 border-t border-[color:var(--p-line)] bg-[color:var(--p-bg)]/85 px-4 py-3 backdrop-blur-lg md:inset-x-auto md:bottom-5 md:right-5 md:rounded-full md:border md:px-2 md:py-2 md:shadow-[0_20px_50px_-20px_rgb(0_0_0/0.8)]">
         {compare.length ? (
-          <button
-            type="button"
-            onClick={() => setShowCompare(true)}
-            className="inline-flex min-h-12 flex-1 items-center justify-center rounded-full border border-[#1c1b19] px-5 text-sm font-medium md:flex-none"
-          >
+          <button type="button" onClick={() => setShowCompare(true)} className={`${BTN_GLASS} flex-1 md:flex-none`}>
             Comparar ({compare.length})
           </button>
         ) : null}
-        <a
-          href={waVentas}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[#1c1b19] px-5 text-sm font-medium text-[#f4f1ea] md:flex-none"
-        >
+        <a href={waVentas} target="_blank" rel="noopener noreferrer" className={`${BTN_MAIN} flex-1 md:flex-none`}>
           <MessageCircle className="h-4 w-4" aria-hidden /> Sala de ventas
         </a>
       </div>
 
       {open ? (
-        <Ficha p={p} u={open} urls={urls} comparing={compare.includes(open.id)} onCompare={() => toggleCompare(open.id)} onClose={() => setOpen(null)} />
+        <Ficha
+          key={open.u.id}
+          p={p}
+          u={open.u}
+          urls={urls}
+          plan={open.u.variant ? plans[open.u.variant] : undefined}
+          initialTab={open.tab}
+          style={tema}
+          comparing={compare.includes(open.u.id)}
+          onCompare={() => toggleCompare(open.u.id)}
+          onClose={() => setOpen(null)}
+        />
       ) : null}
       {showCompare ? (
         <Comparar
@@ -183,7 +198,7 @@ export function ProyectoView({ p, urls, guiada }: { p: Proyecto; urls: Record<st
           onRemove={(id) => setCompare((c) => c.filter((x) => x !== id))}
           onOpen={(u) => {
             setShowCompare(false);
-            setOpen(u);
+            setOpen({ u });
           }}
           onClose={() => setShowCompare(false)}
         />
@@ -192,47 +207,235 @@ export function ProyectoView({ p, urls, guiada }: { p: Proyecto; urls: Record<st
   );
 }
 
-/** La torre de la portada, en líneas de plano (decorativa). */
-function TorreDibujo({ p }: { p: Proyecto }) {
-  const n = p.building.floors;
-  const fh = 18;
-  const w = 120;
-  const h = n * fh;
+/**
+ * La torre de la portada, de vidrio y en volumen (frente y costado). Cada ventana del frente es una
+ * unidad: encendida si está disponible, ámbar si está separada y oscura si se vendió. Al entrar, los
+ * pisos se encienden de abajo hacia arriba y un reflejo cruza el vidrio. Tocar un piso lo abre abajo.
+ */
+function TorreVidrio({ p, floor, onFloor }: { p: Proyecto; floor: number; onFloor: (n: number) => void }) {
+  const [on, setOn] = useState(false);
+  const [hover, setHover] = useState<number | null>(null);
+  useEffect(() => {
+    const t = window.setTimeout(() => setOn(true), 150);
+    return () => window.clearTimeout(t);
+  }, []);
+  const floors = [...p.floors].sort((a, b) => a.n - b.n);
+  const n = floors.length;
+  const W = 150;
+  const fh = 20;
+  const H = n * fh;
+  // el costado, en escorzo: más angosto y subiendo hacia la derecha
+  const D = 46;
+  const rise = 16;
+  const side = `matrix(${D / 60} ${-rise / 60} 0 1 ${W} 0)`;
+  const shown = hover ?? floor;
+  const info = (() => {
+    const us = p.units.filter((u) => u.floor === shown);
+    const f = floors.find((x) => x.n === shown);
+    if (!f) return '';
+    if (f.common) return `Piso ${f.n} · ${f.name}`;
+    const libres = us.filter((u) => u.status === 'disponible').length;
+    return `Piso ${f.n} · ${libres ? `${libres} disponible${libres > 1 ? 's' : ''}` : 'vendido'}`;
+  })();
+  const yOf = (k: number) => H - (k + 1) * fh;
   return (
-    <svg viewBox={`-40 -24 ${w + 80} ${h + 44}`} className="mx-auto h-64 w-auto md:h-80" aria-hidden>
-      <g fill="none" stroke="#cfe0f7" strokeWidth={1}>
-        <rect x={0} y={0} width={w} height={h} strokeWidth={1.6} />
-        {Array.from({ length: n - 1 }, (_, i) => (
-          <line key={i} x1={0} x2={w} y1={(i + 1) * fh} y2={(i + 1) * fh} strokeOpacity={0.6} />
-        ))}
-        {[30, 60, 90].map((x) => (
-          <line key={x} x1={x} x2={x} y1={0} y2={h - 2 * fh} strokeOpacity={0.35} />
-        ))}
-        <rect x={44} y={h - fh + 4} width={32} height={fh - 4} strokeOpacity={0.8} />
-        <line x1={-36} x2={w + 36} y1={h} y2={h} strokeWidth={1.4} />
-        <path d={`M ${w * 0.25} 0 V -10 H ${w * 0.75} V 0`} strokeOpacity={0.7} />
-      </g>
-      <g fill="#cfe0f7" fontSize={7} fontFamily="ui-monospace, monospace" opacity={0.8}>
-        <text x={w + 8} y={4}>+{(n * p.building.floorHeightM).toFixed(1)} m</text>
-        <text x={w + 8} y={h}>±0,0</text>
-        <text x={0} y={h + 16}>{p.building.width.toLocaleString('es-CO')} m</text>
-      </g>
-    </svg>
+    <figure className="proy-entra relative mx-auto w-full max-w-[420px] [animation-delay:120ms]">
+      <svg viewBox={`-34 -40 ${W + D + 70} ${H + 70}`} className="h-auto w-full" role="group" aria-label={`La torre de ${p.name}: ${n} pisos. Toque un piso para verlo.`}>
+        <defs>
+          <linearGradient id="pv-frente" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="var(--p-glassHi)" />
+            <stop offset="1" stopColor="var(--p-glass)" />
+          </linearGradient>
+          <linearGradient id="pv-reflejo" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor="#fff" stopOpacity="0" />
+            <stop offset="0.5" stopColor="#fff" stopOpacity="0.16" />
+            <stop offset="1" stopColor="#fff" stopOpacity="0" />
+          </linearGradient>
+          <clipPath id="pv-clip">
+            <rect x={0} y={0} width={W} height={H} />
+          </clipPath>
+        </defs>
+        {/* sombra en el piso */}
+        <ellipse cx={W / 2 + D / 2} cy={H + 6} rx={W * 0.8} ry={9} fill="#000" opacity={0.45} />
+        {/* costado */}
+        <g transform={side}>
+          <rect x={0} y={0} width={60} height={H} fill="var(--p-glass)" stroke="var(--p-ink)" strokeOpacity={0.55} strokeWidth={1} />
+          {floors.map((f, k) => (
+            <g key={f.n}>
+              <line x1={0} x2={60} y1={yOf(k)} y2={yOf(k)} stroke="var(--p-ink)" strokeOpacity={0.18} strokeWidth={0.8} />
+              {[0, 1, 2].map((i) => (
+                <rect key={i} x={4 + i * 19} y={yOf(k) + 3} width={15} height={fh - 6} fill="var(--p-bg)" opacity={0.55} />
+              ))}
+            </g>
+          ))}
+        </g>
+        {/* frente */}
+        <rect x={0} y={0} width={W} height={H} fill="url(#pv-frente)" />
+        {floors.map((f, k) => {
+          const y = yOf(k);
+          const us = p.units.filter((u) => u.floor === f.n);
+          const bays = f.common ? 1 : Math.max(us.length, 1);
+          const bw = (W - 8) / bays;
+          const active = f.n === shown;
+          return (
+            <g
+              key={f.n}
+              role="button"
+              tabIndex={0}
+              aria-label={f.common ? `Piso ${f.n}, ${f.name}` : `Piso ${f.n}`}
+              onClick={() => onFloor(f.n)}
+              onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && onFloor(f.n)}
+              onPointerEnter={() => setHover(f.n)}
+              onPointerLeave={() => setHover((h) => (h === f.n ? null : h))}
+              onFocus={() => setHover(f.n)}
+              onBlur={() => setHover(null)}
+              className="cursor-pointer outline-none"
+            >
+              <rect x={0} y={y} width={W} height={fh} fill="transparent" />
+              {Array.from({ length: bays }, (_, i) => {
+                const u = us[i];
+                const lit = f.common || u?.status === 'disponible';
+                const color = f.common ? 'var(--p-light)' : u?.status === 'separado' ? 'var(--p-reserved)' : lit ? 'var(--p-light)' : 'var(--p-bg)';
+                return (
+                  <rect
+                    key={i}
+                    x={4 + i * bw + 2}
+                    y={y + 3}
+                    width={bw - 4}
+                    height={fh - 6}
+                    style={{
+                      fill: color,
+                      opacity: on ? (lit || u?.status === 'separado' ? (f.common ? 0.55 : 0.85) : 0.5) : 0.08,
+                      transition: `opacity 700ms ease ${k * 70 + i * 25}ms`,
+                    }}
+                  />
+                );
+              })}
+              <line x1={0} x2={W} y1={y} y2={y} stroke="var(--p-ink)" strokeOpacity={0.35} strokeWidth={0.8} />
+              {active ? <rect x={-1.5} y={y - 0.5} width={W + 3} height={fh + 1} fill="none" stroke="var(--p-accent)" strokeWidth={1.6} /> : null}
+            </g>
+          );
+        })}
+        {/* el reflejo que cruza el vidrio */}
+        <g clipPath="url(#pv-clip)" pointerEvents="none">
+          <rect className="proy-reflejo" x={-80} y={-20} width={70} height={H + 40} fill="url(#pv-reflejo)" transform="skewX(-18)" />
+        </g>
+        <rect x={0} y={0} width={W} height={H} fill="none" stroke="var(--p-ink)" strokeWidth={1.4} pointerEvents="none" />
+        {/* remate: pérgola de la terraza */}
+        <g stroke="var(--p-ink)" strokeOpacity={0.7} strokeWidth={1} pointerEvents="none">
+          <line x1={W * 0.18} x2={W * 0.82} y1={-12} y2={-12} />
+          {Array.from({ length: 9 }, (_, i) => (
+            <line key={i} x1={W * 0.18 + (i * W * 0.64) / 8} x2={W * 0.18 + (i * W * 0.64) / 8} y1={-12} y2={0} />
+          ))}
+        </g>
+        <line x1={-30} x2={W + D + 30} y1={H} y2={H} stroke="var(--p-ink)" strokeOpacity={0.5} strokeWidth={1} />
+        <g fill="var(--p-muted)" fontSize={8} fontFamily="ui-monospace, monospace" pointerEvents="none">
+          <text x={W + D + 6} y={-rise + 8}>+{(p.building.floors * p.building.floorHeightM).toFixed(1)} m</text>
+          <text x={W + D + 6} y={H - rise / 2}>±0,0</text>
+        </g>
+      </svg>
+      <figcaption className="mt-1 text-center text-xs text-[color:var(--p-muted)]" aria-live="polite">
+        <span className="tabular-nums text-[color:var(--p-ink)]">{info}</span>
+        <span className="mx-2 opacity-50">·</span>
+        <span className="inline-flex items-center gap-1.5">
+          <i className="inline-block h-2 w-3 rounded-[1px] bg-[color:var(--p-light)]" /> encendida, disponible
+        </span>
+      </figcaption>
+    </figure>
   );
 }
 
-/** La torre por pisos: cada apartamento es una celda del color de su estado. */
+/** Cómo es por dentro: una tarjeta por tipo, con la foto, el área, desde cuánto y sus 3D y 360°. */
+function Tipos({
+  p,
+  urls,
+  plans,
+  onOpen,
+}: {
+  p: Proyecto;
+  urls: Record<string, string>;
+  plans: Record<string, PlanGeometry>;
+  onOpen: (u: ProyectoUnit, tab: FichaTab) => void;
+}) {
+  const N = unitNoun(p);
+  const tipos = Object.entries(p.tipos);
+  return (
+    <section id="por-dentro" className="mx-auto max-w-6xl scroll-mt-4 px-5 pt-6">
+      <p className={EYEBROW}>Por dentro</p>
+      <h2 className="mt-2 font-display text-4xl md:text-5xl">Así es cada {N.one}</h2>
+      <div className="mt-6 grid gap-4 md:grid-cols-2">
+        {tipos.map(([id, t]) => {
+          const us = p.units.filter((u) => u.tipo === id);
+          const libres = us.filter((u) => u.status === 'disponible');
+          // la que se abre: la disponible más económica (si no queda ninguna, la primera)
+          const best = [...libres].sort((a, b) => a.priceCOP - b.priceCOP)[0] ?? us[0];
+          if (!best) return null;
+          const v = best.variant ? p.variants?.[best.variant] : undefined;
+          const has3d = !!(v?.model && urls[v.model] && best.variant && plans[best.variant]);
+          const has360 = !!v?.spaces.some((s) => s.pano && urls[s.pano.src]);
+          const cover = t.interiors[0];
+          const areas = us.map((u) => u.areaM2);
+          return (
+            <article key={id} className={`${PANEL} group overflow-hidden`}>
+              <button type="button" onClick={() => onOpen(best, 'Por dentro')} className="relative block w-full overflow-hidden text-left" aria-label={`Ver ${t.name} por dentro`}>
+                {cover && urls[cover.src] ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={urls[cover.src]} alt={`${cover.label} · ${t.name} (imagen ilustrativa)`} className="aspect-[16/10] w-full object-cover transition-transform duration-[1600ms] ease-out group-hover:scale-[1.04]" loading="lazy" />
+                ) : (
+                  <div className="flex aspect-[16/10] items-center justify-center bg-[color:var(--p-bg2)] text-xs text-[color:var(--p-muted)]">Imagen en preparación</div>
+                )}
+                <span aria-hidden className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[color:var(--p-bg)]/80 to-transparent" />
+                <span className="absolute bottom-3 left-4 text-[11px] uppercase tracking-[0.2em] text-[color:var(--p-ink)]/90">
+                  {libres.length ? `${libres.length} disponible${libres.length > 1 ? 's' : ''}` : 'Agotado'}
+                </span>
+              </button>
+              <div className="p-5">
+                <div className="flex items-baseline justify-between gap-3">
+                  <h3 className="font-display text-3xl">{t.name}</h3>
+                  <p className="whitespace-nowrap text-sm text-[color:var(--p-muted)]">
+                    desde <b className="font-display text-xl font-normal text-[color:var(--p-ink)]">{millones(Math.min(...(libres.length ? libres : us).map((u) => u.priceCOP))).replace(' millones', ' M')}</b>
+                  </p>
+                </div>
+                <p className="mt-1 text-sm text-[color:var(--p-muted)]">
+                  {m2(Math.min(...areas))}
+                  {Math.max(...areas) > Math.min(...areas) ? ` a ${m2(Math.max(...areas))}` : ''} · {t.alcobas} alcoba{t.alcobas > 1 ? 's' : ''} · {t.banos} baño{t.banos > 1 ? 's' : ''}
+                </p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {has3d ? (
+                    <button type="button" onClick={() => onOpen(best, '3D')} className={`${BTN_GLASS} min-h-11 px-4`}>
+                      <Box className="h-4 w-4" aria-hidden /> Ver en 3D
+                    </button>
+                  ) : null}
+                  {has360 ? (
+                    <button type="button" onClick={() => onOpen(best, 'Por dentro')} className={`${BTN_GLASS} min-h-11 px-4`}>
+                      <Orbit className="h-4 w-4" aria-hidden /> Ver en 360°
+                    </button>
+                  ) : null}
+                  <button type="button" onClick={() => onOpen(best, 'Plano')} className={`${BTN_GLASS} min-h-11 px-4`}>
+                    Plano
+                  </button>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+/** La torre por pisos: cada unidad es una celda del color de su estado. */
 function Torre({ p, floor, onFloor, matches }: { p: Proyecto; floor: number; onFloor: (n: number) => void; matches: (u: ProyectoUnit) => boolean }) {
   const floors = [...p.floors].sort((a, b) => b.n - a.n);
   return (
-    <div className="rounded-2xl border border-[#d9d3c7] bg-white/50 p-3" role="group" aria-label="Pisos de la torre">
+    <div className={`${PANEL} p-3`} role="group" aria-label="Pisos de la torre">
       {floors.map((f) => {
         const us = p.units.filter((u) => u.floor === f.n);
         const freeHere = us.filter((u) => u.status === 'disponible').length;
         const on = f.n === floor;
         if (f.common)
           return (
-            <div key={f.n} className="flex min-h-9 items-center gap-2 border-t border-[#d9d3c7]/70 px-1 text-[11px] text-black/45">
+            <div key={f.n} className="flex min-h-9 items-center gap-2 border-t border-[color:var(--p-line)] px-1 text-[11px] text-[color:var(--p-muted)]">
               <span className="w-6 text-right tabular-nums">{f.n}</span>
               <span className="truncate">{f.name}</span>
             </div>
@@ -247,7 +450,7 @@ function Torre({ p, floor, onFloor, matches }: { p: Proyecto; floor: number; onF
             }}
             aria-pressed={on}
             aria-label={`Piso ${f.n}: ${freeHere} disponibles de ${us.length}`}
-            className={`flex min-h-9 w-full items-center gap-2 rounded-md px-1 py-1 text-left ${on ? 'bg-[#1c1b19] text-[#f4f1ea]' : 'hover:bg-black/5'}`}
+            className={`flex min-h-9 w-full items-center gap-2 rounded-md px-1 py-1 text-left transition-colors ${on ? 'bg-[color:var(--p-cta)] text-[color:var(--p-ctaInk)]' : 'hover:bg-white/5'}`}
           >
             <span className="w-6 text-right text-xs tabular-nums">{f.n}</span>
             <span className="flex flex-1 gap-1">
@@ -259,7 +462,7 @@ function Torre({ p, floor, onFloor, matches }: { p: Proyecto; floor: number; onF
                 />
               ))}
             </span>
-            <span className={`w-16 text-right text-[11px] ${on ? 'text-[#f4f1ea]/80' : 'text-black/50'}`}>{freeHere ? `${freeHere} libre${freeHere > 1 ? 's' : ''}` : 'vendido'}</span>
+            <span className={`w-16 text-right text-[11px] ${on ? 'opacity-70' : 'text-[color:var(--p-muted)]'}`}>{freeHere ? `${freeHere} libre${freeHere > 1 ? 's' : ''}` : 'vendido'}</span>
           </button>
         );
       })}
@@ -267,7 +470,7 @@ function Torre({ p, floor, onFloor, matches }: { p: Proyecto; floor: number; onF
   );
 }
 
-/** La planta del piso escogido: los apartamentos por estado, el punto fijo y el norte. */
+/** La planta del piso escogido: las unidades por estado, el punto fijo y el norte. */
 function Planta({
   p,
   floor,
@@ -287,13 +490,13 @@ function Planta({
   const [cx, cy, cw, ch] = p.plan.core;
   return (
     <div id="planta" className="scroll-mt-4">
-      <h3 className="font-display text-2xl">Piso {floor}</h3>
-      <svg viewBox={`-1 -1.6 ${W + 2} ${H + 2.6}`} className="mt-2 w-full rounded-2xl bg-white" role="group" aria-label={`Planta del piso ${floor}`}>
+      <h3 className="font-display text-3xl">Piso {floor}</h3>
+      <svg viewBox={`-1 -1.6 ${W + 2} ${H + 2.6}`} className={`${PANEL} mt-3 w-full`} role="group" aria-label={`Planta del piso ${floor}`}>
         {(ph ? p.plan.corridors.ph : p.plan.corridors.std).map((r, i) => (
-          <rect key={i} x={r[0]} y={r[1]} width={r[2]} height={r[3]} fill="#efebe3" />
+          <rect key={i} x={r[0]} y={r[1]} width={r[2]} height={r[3]} style={{ fill: 'var(--p-bg2)' }} />
         ))}
-        <rect x={cx} y={cy} width={cw} height={ch} fill="#d9d3c7" />
-        <text x={cx + cw / 2} y={cy + ch / 2 + 0.14} textAnchor="middle" fontSize={0.42} fill="#6b665c">
+        <rect x={cx} y={cy} width={cw} height={ch} style={{ fill: 'var(--p-glass)' }} />
+        <text x={cx + cw / 2} y={cy + ch / 2 + 0.14} textAnchor="middle" fontSize={0.42} style={{ fill: 'var(--p-muted)' }}>
           Ascensores
         </text>
         {us.map((u) => {
@@ -310,47 +513,47 @@ function Planta({
               aria-label={`${unitNoun(p).One} ${u.id}, ${p.tipos[u.tipo]!.name}, ${m2(u.areaM2)}, ${st.label}${canOpen ? `, ${cop(u.priceCOP)}` : ''}`}
               onClick={canOpen ? () => onOpen(u) : undefined}
               onKeyDown={canOpen ? (e) => (e.key === 'Enter' || e.key === ' ') && onOpen(u) : undefined}
-              className={canOpen ? 'cursor-pointer outline-none [&:focus-visible>rect]:stroke-[#7d5f3b] [&:focus-visible>rect]:[stroke-width:0.25]' : undefined}
+              className={canOpen ? 'proy-unidad cursor-pointer outline-none' : undefined}
               opacity={ok ? 1 : 0.28}
             >
               {u.rects.map((r, i) => (
-                <rect key={i} x={r[0]} y={r[1]} width={r[2]} height={r[3]} fill={st.fill} />
+                <rect key={i} x={r[0]} y={r[1]} width={r[2]} height={r[3]} style={{ fill: st.fill }} />
               ))}
               {u.rects.map((r, i) => (
-                <rect key={`s${i}`} x={r[0]} y={r[1]} width={r[2]} height={r[3]} fill="none" stroke="#1c1b19" strokeWidth={0.08} />
+                <rect key={`s${i}`} className="proy-borde" x={r[0]} y={r[1]} width={r[2]} height={r[3]} fill="none" strokeWidth={0.06} style={{ stroke: st.dot }} />
               ))}
-              <text x={label.x} y={label.y - 0.35} textAnchor="middle" fontSize={0.62} fontWeight={600} fill={st.ink}>
+              <text x={label.x} y={label.y - 0.35} textAnchor="middle" fontSize={0.62} fontWeight={600} style={{ fill: 'var(--p-ink)' }}>
                 {u.id}
                 {compare.includes(u.id) ? ' ✓' : ''}
               </text>
-              <text x={label.x} y={label.y + 0.35} textAnchor="middle" fontSize={0.42} fill={st.ink}>
+              <text x={label.x} y={label.y + 0.35} textAnchor="middle" fontSize={0.42} style={{ fill: 'var(--p-muted)' }}>
                 {p.tipos[u.tipo]!.name}
               </text>
-              <text x={label.x} y={label.y + 0.95} textAnchor="middle" fontSize={0.42} fill={st.ink}>
+              <text x={label.x} y={label.y + 0.95} textAnchor="middle" fontSize={0.42} style={{ fill: st.ink }}>
                 {u.status === 'vendido' ? 'Vendido' : `${m2(u.areaM2)} · ${millones(u.priceCOP).replace(' millones', ' M')}`}
               </text>
             </g>
           );
         })}
-        <rect x={0} y={0} width={W} height={H} fill="none" stroke="#1c1b19" strokeWidth={0.18} />
-        <g transform={`translate(${W + 0.45} -0.9)`} fill="#1c1b19">
+        <rect x={0} y={0} width={W} height={H} fill="none" strokeWidth={0.12} style={{ stroke: 'var(--p-ink)' }} />
+        <g transform={`translate(${W + 0.45} -0.9)`} style={{ fill: 'var(--p-ink)' }}>
           <path d="M 0 -0.5 L 0.28 0.3 L 0 0.15 L -0.28 0.3 Z" />
           <text y={0.85} textAnchor="middle" fontSize={0.45}>
             N
           </text>
         </g>
-        <text x={W / 2} y={-0.55} textAnchor="middle" fontSize={0.4} fill="#6b665c">
+        <text x={W / 2} y={-0.55} textAnchor="middle" fontSize={0.4} style={{ fill: 'var(--p-muted)' }}>
           Norte · Cerros al oriente (derecha)
         </text>
       </svg>
-      <p className="mt-2 text-xs text-black/55">Toque uno para ver su ficha.</p>
+      <p className="mt-2 text-xs text-[color:var(--p-muted)]">Toque una para ver su ficha.</p>
     </div>
   );
 }
 
 function Leyenda() {
   return (
-    <div className="mt-4 flex flex-wrap gap-4 text-xs text-black/65">
+    <div className="mt-4 flex flex-wrap gap-4 text-xs text-[color:var(--p-muted)]">
       {Object.values(STATUS).map((s) => (
         <span key={s.label} className="flex items-center gap-1.5">
           <i className="h-3 w-3 rounded-sm" style={{ background: s.fill, outline: `1px solid ${s.dot}` }} />
@@ -361,7 +564,7 @@ function Leyenda() {
   );
 }
 
-/** Hasta 3 apartamentos lado a lado. */
+/** Hasta 3 unidades lado a lado. */
 function Comparar({
   p,
   ids,
@@ -377,7 +580,7 @@ function Comparar({
 }) {
   const us = ids.map((id) => p.units.find((u) => u.id === id)!).filter(Boolean);
   const rows: [string, (u: ProyectoUnit) => string][] = [
-    ['Tipología', (u) => p.tipos[u.tipo]!.name],
+    ['Tipo', (u) => p.tipos[u.tipo]!.name],
     ['Piso', (u) => String(u.floor)],
     ['Área construida', (u) => m2(u.areaM2)],
     ['Alcobas', (u) => String(p.tipos[u.tipo]!.alcobas)],
@@ -390,11 +593,11 @@ function Comparar({
   ];
   return (
     <div className="fixed inset-0 z-40 flex items-end justify-center md:items-center" role="dialog" aria-modal="true" aria-label="Comparar">
-      <button type="button" aria-label="Cerrar" onClick={onClose} className="absolute inset-0 bg-black/40" />
-      <div className="relative max-h-[90dvh] w-full max-w-3xl overflow-auto rounded-t-2xl bg-[#f4f1ea] p-5 text-[#1c1b19] animate-in slide-in-from-bottom md:rounded-2xl">
+      <button type="button" aria-label="Cerrar" onClick={onClose} className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
+      <div className="relative max-h-[90dvh] w-full max-w-3xl overflow-auto rounded-t-2xl border border-[color:var(--p-line)] bg-[color:var(--p-bg2)] p-5 animate-in slide-in-from-bottom md:rounded-2xl">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-3xl">Comparar</h2>
-          <button type="button" onClick={onClose} aria-label="Cerrar" className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-black/5">
+          <button type="button" onClick={onClose} aria-label="Cerrar" className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-white/5">
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -405,10 +608,10 @@ function Comparar({
                 <th className="w-28" />
                 {us.map((u) => (
                   <th key={u.id} className="px-2 pb-2 text-left align-bottom">
-                    <button type="button" onClick={() => onOpen(u)} className="font-display text-2xl underline decoration-[#7d5f3b]/40 underline-offset-4">
+                    <button type="button" onClick={() => onOpen(u)} className="font-display text-2xl underline decoration-[color:var(--p-accent)]/50 underline-offset-4">
                       {u.id}
                     </button>
-                    <button type="button" onClick={() => onRemove(u.id)} className="ml-1 text-xs text-black/45 underline">
+                    <button type="button" onClick={() => onRemove(u.id)} className="ml-1 text-xs text-[color:var(--p-muted)] underline">
                       quitar
                     </button>
                   </th>
@@ -417,8 +620,8 @@ function Comparar({
             </thead>
             <tbody>
               {rows.map(([k, f]) => (
-                <tr key={k} className="border-t border-[#d9d3c7]">
-                  <th className="py-2 pr-2 text-left text-[11px] font-normal uppercase tracking-[0.1em] text-black/50">{k}</th>
+                <tr key={k} className="border-t border-[color:var(--p-line)]">
+                  <th className="py-2 pr-2 text-left text-[11px] font-normal uppercase tracking-[0.1em] text-[color:var(--p-muted)]">{k}</th>
                   {us.map((u) => (
                     <td key={u.id} className="px-2 py-2">
                       {f(u)}
@@ -426,12 +629,12 @@ function Comparar({
                   ))}
                 </tr>
               ))}
-              <tr className="border-t border-[#d9d3c7]">
+              <tr className="border-t border-[color:var(--p-line)]">
                 <th />
                 {us.map((u) => (
                   <td key={u.id} className="px-2 pt-3">
                     {u.status !== 'vendido' ? (
-                      <a href={waSeparar(p, u)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-full bg-[#1c1b19] px-4 text-xs font-medium text-[#f4f1ea]">
+                      <a href={waSeparar(p, u)} target="_blank" rel="noopener noreferrer" className={`${BTN_MAIN} min-h-11 px-4 text-xs`}>
                         Separar
                       </a>
                     ) : null}
@@ -441,7 +644,7 @@ function Comparar({
             </tbody>
           </table>
         ) : (
-          <p className="mt-4 text-sm text-black/60">No hay nada para comparar.</p>
+          <p className="mt-4 text-sm text-[color:var(--p-muted)]">No hay nada para comparar.</p>
         )}
       </div>
     </div>

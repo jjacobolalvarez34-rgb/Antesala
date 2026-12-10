@@ -237,6 +237,8 @@ export interface Hotel {
   offer?: Offer;
   /** cómo se llama cada espacio cuando no es habitación ni apartamento (Cénit: unidad / unidades) */
   unitNoun?: { one: string; many: string };
+  /** la portada del lugar vive en otra ruta: /h/<slug> redirige allá (D-111) */
+  home?: string;
   /**
    * Lo que necesita la portada para servir de sitio web completo (D-053), para
    * hoteles que no tienen página propia. Todo opcional: lo que falte no se muestra.

@@ -3,7 +3,8 @@ import { routesFor, t, type Lang } from '@/lib/i18n';
 import type { DemoProps } from './types';
 /* eslint-disable @next/next/no-img-element -- ver components/gallery/Gallery.tsx */
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import type { Route } from 'next';
+import { notFound, redirect } from 'next/navigation';
 import {
   ArrowRight,
   Bath,
@@ -80,6 +81,8 @@ export async function EntradaPage({ params }: DemoProps<{ hotel: string }>, lang
   const guided = bundle ? await loadGuided(bundle.hotel.slug) : null;
   if (!bundle) notFound();
   const { hotel, tokens } = bundle;
+  // un solo lugar, una sola portada (D-111): si vive en otra ruta (Cénit: /p/cenit), se va allá
+  if (hotel.home) redirect(hotel.home as Route);
   const info = hotel.info ?? {};
   const from = priceFrom(hotel);
   const offer = offerOf(hotel, lang);
