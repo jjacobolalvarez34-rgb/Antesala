@@ -151,7 +151,7 @@ const rectOf = (id) => {
 const proyecto = {
   slug: 'cenit',
   name: 'Cénit',
-  tagline: 'Habitaciones de hotel para invertir',
+  tagline: 'Habitaciones para invertir',
   city: 'Bogotá',
   area: 'Parque de la 93 (ubicación aproximada)',
   notice: 'Proyecto ficticio · imágenes ilustrativas · precios de ejemplo',
