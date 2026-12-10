@@ -209,7 +209,7 @@ const tokensSchema = z.object({
       corners: z.enum(['rectas', 'suaves', 'redondas']).optional(),
       hero: z.enum(['abajo', 'centro']).optional(),
       title: z.enum(['normal', 'mayusculas']).optional(),
-      theme: z.enum(['claro', 'noche', 'bruma']).optional(),
+      theme: z.enum(['claro', 'noche', 'bruma', 'atardecer']).optional(),
     })
     .optional(),
 }) satisfies z.ZodType<HotelTokens>;

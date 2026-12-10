@@ -190,13 +190,22 @@ export async function EntradaPage({ params }: DemoProps<{ hotel: string }>, lang
   // tema bruma (Cénit, 2026-11-27): la foto se funde en bruma clara hacia abajo, el nombre en tinta
   // y el edificio en alzado para elegir la habitación (Niebla + Plano)
   const bruma = tokens.look?.theme === 'bruma';
+  // tema atardecer (Frailejón, 2026-12-10): la página en la penumbra de la tinta del hotel, la luz baja del
+  // atardecer entrando de lado y bruma de páramo que corre despacio sobre la portada (globals.css)
+  const atardecer = tokens.look?.theme === 'atardecer';
   const h2 = 'font-display text-[2.5rem] leading-[1.02] tracking-tight text-balance md:text-[3.75rem]';
 
   return (
-    <main className={noche ? 'tema-noche -mt-[4.5rem] bg-background text-foreground' : '-mt-[4.5rem]'}>
+    <main className={noche ? 'tema-noche -mt-[4.5rem] bg-background text-foreground' : atardecer ? 'tema-atardecer -mt-[4.5rem] bg-background text-foreground' : '-mt-[4.5rem]'}>
       {/* Portada a pantalla completa (el encabezado va encima, transparente) */}
       <section className="noche-portada relative isolate flex min-h-[640px] flex-col justify-end overflow-hidden bg-ink text-bone h-[88svh] max-h-[940px]">
         {noche ? <div aria-hidden className="noche-luces pointer-events-none absolute inset-0 -z-[5]" /> : null}
+        {atardecer ? (
+          <>
+            <div aria-hidden className="atardecer-cielo pointer-events-none absolute inset-0 -z-[5]" />
+            <div aria-hidden className="atardecer-bruma pointer-events-none absolute inset-x-0 bottom-0 -z-[5] h-3/4" />
+          </>
+        ) : null}
         {hero && coverPoints.length ? (
           // Premium: foto profesional con puntos; los otros niveles, la portada base (D-075)
           <HeroNivel
@@ -269,7 +278,7 @@ export async function EntradaPage({ params }: DemoProps<{ hotel: string }>, lang
           <div className={`mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 md:mt-10 ${centered ? 'justify-center' : ''}`}>
             <a
               href="#habitaciones"
-              className={`group inline-flex min-h-13 items-center gap-3 rounded-[var(--hotel-r-btn,3px)] px-6 text-[0.9375rem] font-medium transition-colors ${noche ? 'noche-lampara border border-accent-on-dark bg-accent-on-dark font-semibold text-ink tracking-[0.16em] uppercase text-[0.8125rem] shadow-[0_20px_44px_-14px_rgb(0_0_0/0.8)] hover:border-bone hover:bg-bone' : bruma ? 'bg-ink text-bone shadow-[0_18px_40px_-18px_rgb(0_0_0/0.5)] hover:bg-accent' : 'bg-bone text-ink shadow-[0_18px_40px_-18px_rgb(0_0_0/0.6)] hover:bg-white'} md:min-h-14 md:px-7 md:text-base`}
+              className={`group inline-flex min-h-13 items-center gap-3 rounded-[var(--hotel-r-btn,3px)] px-6 text-[0.9375rem] font-medium transition-colors ${noche ? 'noche-lampara border border-accent-on-dark bg-accent-on-dark font-semibold text-ink tracking-[0.16em] uppercase text-[0.8125rem] shadow-[0_20px_44px_-14px_rgb(0_0_0/0.8)] hover:border-bone hover:bg-bone' : bruma ? 'bg-ink text-bone shadow-[0_18px_40px_-18px_rgb(0_0_0/0.5)] hover:bg-accent' : atardecer ? 'bg-accent-on-dark text-ink shadow-[0_22px_48px_-16px_rgb(0_0_0/0.7)] hover:bg-bone' : 'bg-bone text-ink shadow-[0_18px_40px_-18px_rgb(0_0_0/0.6)] hover:bg-white'} md:min-h-14 md:px-7 md:text-base`}
             >
               {chooseLabel}
               <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-0.5" />

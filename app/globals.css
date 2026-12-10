@@ -720,3 +720,60 @@ html:has(.proy-revela) {
 .proy-humo {
   animation: proy-humo 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
+
+/* Tema atardecer de la web del hotel (2026-12-10, Frailejón: "algo más wow"; tokens.look.theme = "atardecer").
+   La página en la penumbra de la tinta del hotel (un ciruelo de páramo en Frailejón), la luz baja del
+   atardecer entrando de lado sobre la portada y bruma que corre despacio. Distinto del tema noche (fachada
+   encendida, luces de ciudad): aquí manda el paisaje. Los colores salen de los tokens; nada de un hotel. */
+:root:has(main.tema-atardecer),
+:root:has([data-tema='atardecer']):not(:has([data-guided-view])) {
+  --background: color-mix(in oklab, var(--hotel-ink) 93%, var(--hotel-accent));
+  --foreground: color-mix(in oklab, var(--hotel-base) 94%, var(--hotel-accent-on-dark));
+  --card: color-mix(in oklab, var(--hotel-ink) 86%, var(--hotel-base));
+  --secondary: color-mix(in oklab, var(--hotel-ink) 82%, var(--hotel-base));
+  --muted: color-mix(in oklab, var(--hotel-ink) 80%, var(--hotel-base));
+  --muted-foreground: color-mix(in oklab, var(--hotel-base) 76%, var(--hotel-ink));
+  --border: color-mix(in oklab, var(--hotel-base) 16%, var(--hotel-ink));
+  --accent: var(--hotel-accent-on-dark);
+  --primary: var(--hotel-accent-on-dark);
+  --primary-foreground: var(--hotel-ink);
+  color-scheme: dark;
+}
+:root:has(main.tema-atardecer) body,
+:root:has([data-tema='atardecer']):not(:has([data-guided-view])) body {
+  background: var(--background);
+}
+/* la luz baja del atardecer entra por un lado y respira apenas */
+.tema-atardecer .atardecer-cielo {
+  background:
+    radial-gradient(110% 75% at 88% 6%, color-mix(in oklab, var(--hotel-accent-on-dark) 70%, transparent) 0%, transparent 62%),
+    linear-gradient(to bottom, color-mix(in oklab, var(--hotel-ink) 60%, transparent) 0%, transparent 42%);
+  mix-blend-mode: soft-light;
+  animation: atardecer-luz 9s ease-in-out infinite alternate;
+}
+@keyframes atardecer-luz {
+  from { opacity: 0.75; }
+  to { opacity: 1; }
+}
+/* bruma de páramo que corre despacio por la parte de abajo */
+.tema-atardecer .atardecer-bruma {
+  background:
+    radial-gradient(55% 38% at 18% 72%, color-mix(in oklab, var(--hotel-base) 30%, transparent), transparent 70%),
+    radial-gradient(48% 34% at 64% 82%, color-mix(in oklab, var(--hotel-base) 24%, transparent), transparent 70%),
+    radial-gradient(70% 30% at 92% 70%, color-mix(in oklab, var(--hotel-base) 20%, transparent), transparent 70%);
+  background-size: 180% 100%;
+  filter: blur(22px);
+  animation: atardecer-bruma 40s ease-in-out infinite alternate;
+}
+@keyframes atardecer-bruma {
+  from { background-position: 0% 0; }
+  to { background-position: 100% 0; }
+}
+/* al llegar, la foto entra desde la penumbra a la luz dorada */
+.tema-atardecer .noche-portada img {
+  animation: atardecer-entra 3.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes atardecer-entra {
+  from { filter: saturate(0.6) brightness(0.62); transform: scale(1.06); }
+  to { filter: saturate(1.08) brightness(1); transform: scale(1); }
+}

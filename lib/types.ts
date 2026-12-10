@@ -285,8 +285,9 @@ export interface HotelTokens {
     corners?: 'rectas' | 'suaves' | 'redondas';
     hero?: 'abajo' | 'centro';
     title?: 'normal' | 'mayusculas';
-    /** la portada clara (por defecto) u oscura, con la fachada de noche (D-099) */
-    theme?: 'claro' | 'noche' | 'bruma';
+    /** la portada clara (por defecto) u oscura, con la fachada de noche (D-099); atardecer: página en la
+     *  penumbra de la tinta del hotel, con luz baja y bruma que corre sobre la portada (2026-12-10) */
+    theme?: 'claro' | 'noche' | 'bruma' | 'atardecer';
   };
 }
 

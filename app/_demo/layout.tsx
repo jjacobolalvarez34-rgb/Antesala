@@ -234,7 +234,7 @@ export async function HotelLayout({ children, params }: DemoLayoutProps, lang: L
         style={tokensToStyle(tokens)}
         // tema noche (D-099): el recorrido (guiado y libre) arranca de noche, no a la hora del equipo
         data-prefer-night={tokens.look?.theme === 'noche' ? '' : undefined}
-        data-tema={tokens.look?.theme === 'noche' ? 'noche' : undefined}
+        data-tema={tokens.look?.theme === 'noche' || tokens.look?.theme === 'atardecer' ? tokens.look.theme : undefined}
         className="relative flex min-h-dvh flex-col bg-background text-foreground scene:pointer-events-none scene:bg-transparent"
       >
         {/* el 3D vive en el layout raíz (SceneHost): así no se desmonta al cambiar de idioma */}
