@@ -110,7 +110,7 @@ function Vista({ p, aereo: perspectiva, arriba, urls }: Props) {
   const desde = libres.length ? Math.min(...libres.map((l) => l.priceCOP)) : null;
   const areaMin = Math.min(...p.lots.map((l) => l.areaM2));
   const filtro = vista !== 'todas' || soloLibres;
-  // en el celular los filtros van detrás de un solo botón: la fila de chips saturaba la pantalla
+  // los filtros van detrás de un solo botón (celular y computador): la fila de chips saturaba la pantalla
   const [verFiltros, setVerFiltros] = useState(false);
   const pasa = useCallback((l: Lote) => (vista === 'todas' || l.view === vista) && (!soloLibres || l.status === 'disponible'), [vista, soloLibres]);
   const lote = p.lots.find((l) => l.code === sel) ?? null;
@@ -192,7 +192,7 @@ function Vista({ p, aereo: perspectiva, arriba, urls }: Props) {
               ))}
             </ul>
           </div>
-          <div className="pointer-events-auto mt-3 flex items-center gap-2 lg:hidden">
+          <div className="pointer-events-auto mt-3 flex items-center gap-2">
             <button
               type="button"
               aria-expanded={verFiltros}
@@ -216,7 +216,7 @@ function Vista({ p, aereo: perspectiva, arriba, urls }: Props) {
               </button>
             ) : null}
           </div>
-          <div role="group" aria-label={tr('Filtrar los lotes')} className={`pointer-events-auto -mx-4 mt-2 gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] lg:mx-0 lg:mt-3 lg:flex lg:px-0 ${verFiltros ? 'flex' : 'hidden'}`}>
+          <div role="group" aria-label={tr('Filtrar los lotes')} className={`pointer-events-auto -mx-4 mt-2 gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] lg:mx-0 lg:flex-wrap lg:px-0 ${verFiltros ? 'flex' : 'hidden'}`}>
             {['todas', ...vistas].map((v) => (
               <button
                 key={v}
@@ -1054,8 +1054,8 @@ function Ficha({
           </p>
         ) : null}
 
-        {/* el precio y el plano del lote con sus medidas */}
-        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-5 pt-4">
+        {/* el precio */}
+        <div className="px-5 pt-4">
           {l.status === 'vendido' ? (
             <p className={`${DISPLAY} text-[20px] leading-snug`}>{tr(similares.length ? 'Este lote ya tiene dueño. Estos se le parecen y están disponibles:' : 'Este lote ya tiene dueño.')}</p>
           ) : (
@@ -1065,8 +1065,8 @@ function Ficha({
               <p className={`${MONO} mt-1.5 text-[12px] text-[var(--l-muted)]`}>{tr('{p} por m²', { p: cop(Math.round(l.priceCOP / l.areaM2)) })}</p>
             </div>
           )}
-          <PlanoLote p={p} lote={l} />
         </div>
+
 
         {l.status === 'vendido' && similares.length ? (
           <ul className="mx-5 mt-3 grid gap-2">
@@ -1092,6 +1092,14 @@ function Ficha({
             ))}
           </ul>
         ) : null}
+
+        {/* el plano del lote con sus medidas: lo que más mira quien compra; crece con el panel */}
+        <figure className="mx-5 mt-5 rounded-[6px] border border-[var(--l-ink)]/12 bg-white/40 px-2 py-3">
+          <PlanoLote p={p} lote={l} grande={amplio} />
+          <figcaption className={`${MONO} mt-2 text-center text-[11.5px] tracking-[0.12em] text-[var(--l-muted)] uppercase`}>
+            {tr('{a} de frente × {b} de fondo', { a: `${l.frontM} m`, b: `${l.depthM} m` })}
+          </figcaption>
+        </figure>
 
         {/* libro de medidas */}
         <dl className="mx-5 mt-4 border-t-2 border-[var(--l-ink)]">
@@ -1177,17 +1185,18 @@ function aSegmento([px, py]: Pt, [ax, ay]: Pt, [bx, by]: Pt) {
 }
 
 /** el lote dibujado con sus medidas y el lado que da a la vía (sale del plano de lotes.json) */
-function PlanoLote({ p, lote: l }: { p: Loteo; lote: Lote }) {
+function PlanoLote({ p, lote: l, grande = false }: { p: Loteo; lote: Lote; grande?: boolean }) {
   const { tr } = useTr();
   const q = l.polygon as Pt[];
   const [x0, y0, x1, y1] = caja(q);
   const w = x1 - x0;
   const h = y1 - y0;
-  const VW = 116;
-  const VH = 112;
-  const k = 86 / Math.max(w, h);
-  const ox = (VW - w * k) / 2 + 6;
-  const oy = (VH - h * k) / 2 + 4;
+  // grande (panel ancho): el plano crece y las medidas se leen de lejos, que es lo que mira quien compra
+  const G = grande ? 4.5 : 1.7;
+  const fs = grande ? 17 : 13; // medidas
+  const fa = grande ? 15 : 12; // área
+  const fv = grande ? 10 : 8; // VÍA
+  const k = (86 * G) / Math.max(w, h);
   const a = ([x, y]: Pt): Pt => [ox + (x - x0) * k, oy + (y - y0) * k];
   // el lado más cercano a una vía es el frente
   const lados = { izq: [x0, (y0 + y1) / 2], der: [x1, (y0 + y1) / 2], arr: [(x0 + x1) / 2, y0], aba: [(x0 + x1) / 2, y1] } as Record<string, Pt>;
@@ -1200,14 +1209,44 @@ function PlanoLote({ p, lote: l }: { p: Loteo; lote: Lote }) {
     { n: 'aba', d: Infinity },
   ).n;
   const horizontal = lado === 'arr' || lado === 'aba';
+  // el lienzo se ajusta a la forma del lote: margen solo donde va una cota o la vía
+  const pc = fs + 10 + 6 * G; // cota
+  const pv = 10 * G + 4; // vía
+  const p0 = 6;
+  const pTop = lado === 'arr' ? pv : pc;
+  const pBot = lado === 'arr' ? pc : lado === 'aba' ? pv : p0;
+  const pIzq = lado === 'izq' ? pv : pc;
+  const pDer = lado === 'izq' ? pc : lado === 'der' ? pv : p0;
+  const VW = w * k + pIzq + pDer;
+  const VH = h * k + pTop + pBot;
+  const ox = pIzq;
+  const oy = pTop;
   const mAncho = horizontal ? l.frontM : l.depthM;
   const mAlto = horizontal ? l.depthM : l.frontM;
   const [bx0, by0] = a([x0, y0]);
   const [bx1, by1] = a([x1, y1]);
+  const gv = 7 * G; // grueso de la vía
+  const sep = 3 * G;
   const via =
-    lado === 'aba' ? { x: bx0, y: by1 + 3, w: bx1 - bx0, h: 7 } : lado === 'arr' ? { x: bx0, y: by0 - 10, w: bx1 - bx0, h: 7 } : lado === 'izq' ? { x: bx0 - 10, y: by0, w: 7, h: by1 - by0 } : { x: bx1 + 3, y: by0, w: 7, h: by1 - by0 };
+    lado === 'aba'
+      ? { x: bx0, y: by1 + sep, w: bx1 - bx0, h: gv }
+      : lado === 'arr'
+        ? { x: bx0, y: by0 - sep - gv, w: bx1 - bx0, h: gv }
+        : lado === 'izq'
+          ? { x: bx0 - sep - gv, y: by0, w: gv, h: by1 - by0 }
+          : { x: bx1 + sep, y: by0, w: gv, h: by1 - by0 };
+  // las cotas van del lado contrario a la vía
+  const cy = lado === 'arr' ? by1 + 6 * G : by0 - 6 * G;
+  const cx = lado === 'izq' ? bx1 + 6 * G : bx0 - 6 * G;
+  const ty = lado === 'arr' ? cy + fs + 2 : cy - 5;
+  const tx = lado === 'izq' ? cx + fs + 2 : cx - 5;
   return (
-    <svg viewBox={`0 0 ${VW + 12} ${VH + 8}`} className="h-[118px] w-auto flex-none" role="img" aria-label={tr('Plano del lote {code}: {a} de frente por {b} de fondo', { code: l.code, a: `${l.frontM} m`, b: `${l.depthM} m` })}>
+    <svg
+      viewBox={`0 0 ${VW} ${VH}`}
+      className={grande ? 'mx-auto h-auto w-full max-w-[680px]' : 'mx-auto h-auto w-full max-w-[340px]'}
+      role="img"
+      aria-label={tr('Plano del lote {code}: {a} de frente por {b} de fondo', { code: l.code, a: `${l.frontM} m`, b: `${l.depthM} m` })}
+    >
       <rect x={via.x} y={via.y} width={via.w} height={via.h} style={{ fill: 'var(--l-ink)', opacity: 0.14 }} />
       <text
         x={via.x + via.w / 2}
@@ -1215,29 +1254,27 @@ function PlanoLote({ p, lote: l }: { p: Loteo; lote: Lote }) {
         dy="0.35em"
         textAnchor="middle"
         transform={horizontal ? undefined : `rotate(-90 ${via.x + via.w / 2} ${via.y + via.h / 2})`}
-        style={{ fontFamily: 'var(--l-mono)', fontSize: 6, letterSpacing: 1.2, fill: 'var(--l-ink)', opacity: 0.7 }}
+        style={{ fontFamily: 'var(--l-mono)', fontSize: fv, letterSpacing: 1.2, fill: 'var(--l-ink)', opacity: 0.7 }}
       >
         {tr('VÍA')}
       </text>
-      <polygon points={pts(q.map(a))} style={{ fill: 'var(--l-accent)', fillOpacity: 0.12, stroke: 'var(--l-ink)', strokeWidth: 1.4, strokeLinejoin: 'round' }} />
+      <polygon points={pts(q.map(a))} style={{ fill: 'var(--l-accent)', fillOpacity: 0.12, stroke: 'var(--l-ink)', strokeWidth: grande ? 2 : 1.4, strokeLinejoin: 'round' }} />
       {/* cotas */}
-      <g style={{ stroke: 'var(--l-ocre)', strokeWidth: 0.8 }}>
-        <line x1={bx0} y1={lado === 'arr' ? by1 + 6 : by0 - 6} x2={bx1} y2={lado === 'arr' ? by1 + 6 : by0 - 6} />
-        <line x1={lado === 'izq' ? bx1 + 6 : bx0 - 6} y1={by0} x2={lado === 'izq' ? bx1 + 6 : bx0 - 6} y2={by1} />
+      <g style={{ stroke: 'var(--l-ocre)', strokeWidth: grande ? 1.2 : 0.8 }}>
+        <line x1={bx0} y1={cy} x2={bx1} y2={cy} />
+        <line x1={bx0} y1={cy - 3} x2={bx0} y2={cy + 3} />
+        <line x1={bx1} y1={cy - 3} x2={bx1} y2={cy + 3} />
+        <line x1={cx} y1={by0} x2={cx} y2={by1} />
+        <line x1={cx - 3} y1={by0} x2={cx + 3} y2={by0} />
+        <line x1={cx - 3} y1={by1} x2={cx + 3} y2={by1} />
       </g>
-      <text x={(bx0 + bx1) / 2} y={lado === 'arr' ? by1 + 15 : by0 - 9} textAnchor="middle" style={{ fontFamily: 'var(--l-mono)', fontSize: 8.5, fill: 'var(--l-ocre)' }}>
+      <text x={(bx0 + bx1) / 2} y={ty} textAnchor="middle" style={{ fontFamily: 'var(--l-mono)', fontSize: fs, fill: 'var(--l-ocre)', fontWeight: 500 }}>
         {mAncho} m
       </text>
-      <text
-        x={lado === 'izq' ? bx1 + 10 : bx0 - 10}
-        y={(by0 + by1) / 2}
-        textAnchor="middle"
-        transform={`rotate(-90 ${lado === 'izq' ? bx1 + 10 : bx0 - 10} ${(by0 + by1) / 2})`}
-        style={{ fontFamily: 'var(--l-mono)', fontSize: 8.5, fill: 'var(--l-ocre)' }}
-      >
+      <text x={tx} y={(by0 + by1) / 2} textAnchor="middle" transform={`rotate(-90 ${tx} ${(by0 + by1) / 2})`} style={{ fontFamily: 'var(--l-mono)', fontSize: fs, fill: 'var(--l-ocre)', fontWeight: 500 }}>
         {mAlto} m
       </text>
-      <text x={(bx0 + bx1) / 2} y={(by0 + by1) / 2} dy="0.35em" textAnchor="middle" style={{ fontFamily: 'var(--l-mono)', fontSize: 8, fill: 'var(--l-ink)', opacity: 0.75 }}>
+      <text x={(bx0 + bx1) / 2} y={(by0 + by1) / 2} dy="0.35em" textAnchor="middle" style={{ fontFamily: 'var(--l-mono)', fontSize: fa, fill: 'var(--l-ink)', opacity: 0.8 }}>
         {m2(l.areaM2)}
       </text>
     </svg>

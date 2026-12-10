@@ -580,6 +580,7 @@ export const EN: Record<string, string> = {
   'Filtrar': 'Filter',
   'Ver en 360°': 'See in 360°',
   'Quitar filtros': 'Clear filters',
+  '{a} de frente × {b} de fondo': '{a} front × {b} deep',
   'Así se vería con su casa': 'How it would look with your house',
   'El lote {code} en 360°, con una casa de ejemplo (imagen ilustrativa)': 'Lot {code} in 360°, with an example house (illustrative image)',
   'El lote {code} desde la vía, con una casa de ejemplo (imagen ilustrativa)': 'Lot {code} from the road, with an example house (illustrative image)',

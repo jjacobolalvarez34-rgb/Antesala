@@ -7,12 +7,22 @@ Leyenda: `[ ]` pendiente · `[x]` hecha · `[~]` en curso · `[-]` descartada (c
 ## Sesión de la noche del 2026-12-10: el celular (Jacobo: "la interfaz en celular es nuestro mayor problema")
 
 Revisar cada demo a 390 y 412 px (Samsung A51), con el dedo, y anotar aquí lo que estorbe antes de arreglar:
-- [ ] Niebla Alta, unidad y espacio (`/h/niebla-alta/unidad/402/bano`): el panel de abajo (espacios, 360°/maqueta, galería y Reservar) tapa casi toda la pantalla y no deja ver el espacio. Que arranque bajito (solo el nombre y las pestañas) y se suba con el dedo; la galería, al subirlo
+- [x] Niebla Alta, unidad y espacio (`/h/niebla-alta/unidad/402/bano`): el panel de abajo (espacios, 360°/maqueta, galería y Reservar) tapa casi toda la pantalla y no deja ver el espacio. Que arranque bajito (solo el nombre y las pestañas) y se suba con el dedo; la galería, al subirlo
 - [ ] Cénit: revisar si pasa lo mismo (ficha de la unidad en `/p/cenit` y la guiada `/h/cenit/guiada`)
 - [ ] Frailejón y Akuare: la misma revisión
 - [ ] Gestos que no se adivinan: donde se pueda arrastrar o deslizar, una manito o una pista que se vaya al primer toque (como en el 360° y el mapa de La Pradera)
 - [ ] Todo lo tocable de al menos 44 px; nada tapado por la barra de Reservar ni por el indicador de Next
 - [x] La Pradera: manito que va y viene en el mapa del celular; la pista sale cuando el mapa entra en pantalla
+- [x] La Pradera: "en el mapa" se quedaba corto en el celular (la página cambia de alto mientras sube); ahora mide el destino en cada cuadro
+
+Página de la unidad, Niebla Alta y Frailejón (Jacobo y su hermano, 2026-12-10: "la distribución está terrible"; objetivo: menos toques, menos pestañas, la experiencia completa en el camino más corto):
+- [ ] Computador, arriba y a primera vista: a la izquierda las fotos en carrusel automático (van pasando solas) con un botón grande "Ver en 360°"; a la derecha la maqueta 3D y/o el plano. Debajo, la información bien ordenada (capacidad, camas, precio, qué incluye), sin tener que bajar demasiado
+- [ ] Celular: otro orden, pensado para el dedo (fotos arriba, botón 360°, la información compacta). La maqueta 3D no se adueña del dedo: se ve quieta y al tocarla se abre en una ventana para moverla; mientras tanto la página baja normal
+- [ ] "Ver en 360°" abre el 360° directo, con los botones para ir de espacio en espacio como en el modo libre de Niebla Alta (los que flotan con el nombre de cada espacio)
+- [ ] Esos botones de espacio en espacio en todos los 360°: guiado, libre y el de la unidad. Rediseñarlos para que sean más estéticos y menos genéricos
+- [ ] Comparar (`/h/<hotel>/comparar`, pendiente mío desde antes y no lo había anotado): diseño muy básico. Mejorarlo o quitarlo del camino
+- [ ] Navegación: la flecha de volver arriba en Frailejón lleva a `/h/frailejon/lista` ("Los alojamientos"), una página que Jacobo nunca había visto y por la que nunca pasó. Volver debe llevar a donde uno venía (o a la portada del lugar); revisar si la lista hace falta como página aparte o si basta con la sección de la portada
+- [ ] Revisar todos los caminos: que cada función se alcance en pocos toques, desde donde uno espera, sin páginas sueltas
 
 La Pradera, lo que falta (Jacobo, 2026-12-10):
 - [ ] Ver el lote por dentro: 360° parado en el lote, a la altura de los ojos, con una casa de ejemplo puesta ahí (Blender; los renders en Kaggle), y una toma de lado. Se abre desde la ficha
@@ -20,6 +30,9 @@ La Pradera, lo que falta (Jacobo, 2026-12-10):
 - [x] Panel de la derecha escondible en el computador; ficha en grande con el 360° de su vista ahí mismo
 - [x] Animaciones: fundido al cambiar de perspectiva a desde arriba; "en el mapa" sube despacio, acerca y hace brillar el lote con lo demás oscuro
 - [x] Mapbox: la zona ya está hecha; solo falta la clave en Vercel (abajo, lo de Jacobo)
+- [x] Ficha: ancho a gusto arrastrando el borde, sin scroll de lado, botón 360° en ámbar con anillo que late; lote vendido muestra 3 parecidos disponibles; en el celular los filtros detrás de "Filtrar"
+- [ ] Botón 360° con el mismo estilo (`boton-360`) en todos los 360° del sitio (Niebla Alta, Frailejón, Cénit), no solo en La Pradera
+- [ ] **La zona** (Jacobo, 2026-12-10 4:40 p. m.): Cerca/Región se siente como dos fotos; que sea zoom de verdad, con transición (se aleja, cuadritos blancos que se arman y vuelve la imagen: un "pixelado"/mosaico). Agregar un nivel continental (Colombia, satelital). Y poder acercarse más, hasta ver el lote como en el mapa de arriba (empalmar con la foto aérea del loteo)
 
 Cénit:
 - [x] La foto realista de noche (con el parque) como foto principal debajo de la portada (`proyecto.json` → `cover`)
