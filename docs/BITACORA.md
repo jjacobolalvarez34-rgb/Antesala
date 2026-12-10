@@ -25,6 +25,17 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 
 ---
 
+## 2026-12-09 (5) · Cénit en una sola página, noche de vidrio, 3D y 360°
+
+**Hecho**
+- D-111: `/h/cenit` redirige a `/p/cenit` (campo `home`). La preventa se rehízo oscura: torre de vidrio en volumen (cada ventana es una unidad, se encienden al entrar y un reflejo cruza el vidrio; tocar un piso lo abre), "Así es cada unidad" con 3D, 360° y plano por tipo, y la ficha con pestañas Plano, 3D, Por dentro (fotos y 360° de cada espacio) y La vista.
+- Revisado con capturas a 390 y 1440 en local: portada, tarjetas, la maqueta 3D, el 360° y la planta.
+
+**Siguiente sesión**
+- Empezar por: sacar el stash del rediseño de la portada. Cénit: inglés; la torre de la portada a 390 queda bajo el pliegue (evaluar ponerla más arriba o más chica).
+
+---
+
 ## 2026-12-09 (4) · Cénit para inversión, demos de la portada y 360° del salón
 
 **Hecho**
