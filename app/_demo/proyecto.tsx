@@ -32,6 +32,7 @@ export async function ProyectoPage(slug: string) {
   const variants = Object.values(p.variants ?? {});
   // solo las imágenes y maquetas que ya existen; las que faltan se muestran como recuadro con su nombre (regla 2)
   const srcs = new Set([
+    ...(p.cover ? [p.cover.src] : []),
     ...Object.values(p.tipos).flatMap((t) => t.interiors.map((i) => i.src)),
     ...p.units.map((u) => u.viewImage),
     ...variants.flatMap((v) => [...(v.model ? [v.model] : []), ...v.spaces.flatMap((s) => [...s.photos, ...(s.pano ? [s.pano.src] : [])])]),

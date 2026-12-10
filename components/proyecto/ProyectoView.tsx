@@ -139,6 +139,17 @@ function Vista({ p, urls, plans, guiada }: ViewProps) {
         <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-[color:var(--p-bg)]" />
       </section>
 
+      {/* la foto principal: la torre en su entorno (si el proyecto la tiene) */}
+      {p.cover && urls[p.cover.src] ? (
+        <Revela className="mx-auto max-w-6xl px-5 pt-4 md:pt-8">
+          <figure className="overflow-hidden rounded-[10px] border border-[color:var(--p-line)]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={urls[p.cover.src]} alt={p.cover.alt} width={1600} height={1000} loading="lazy" decoding="async" className="aspect-[4/5] w-full object-cover object-[47%_50%] sm:aspect-[16/10]" />
+          </figure>
+          <p className="mt-2 text-xs text-[color:var(--p-muted)]">{p.cover.alt}</p>
+        </Revela>
+      ) : null}
+
       {/* cómo es por dentro: un tipo por tarjeta, con su 3D y su 360° */}
       <Tipos p={p} urls={urls} plans={plans} onOpen={(u, tab) => setOpen({ u, tab })} />
 

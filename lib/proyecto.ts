@@ -23,6 +23,8 @@ const proyectoSchema = z.object({
   notice: z.string(),
   whatsapp: z.string().regex(/^\d{10,15}$/),
   delivery: z.string(),
+  /** la foto principal del proyecto (la torre en su entorno), debajo de la portada; opcional (regla 2) */
+  cover: z.object({ src: z.string(), alt: z.string() }).optional(),
   /** cómo se llama cada unidad en la página (por defecto, apartamento) */
   unit: z.object({ one: z.string(), many: z.string() }).optional(),
   /** colores de la página (se mezclan con TEMA_PROYECTO de lib/proyecto-tema.ts) */

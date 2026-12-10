@@ -42,19 +42,19 @@
     },
     "exterior": [
       {
-        "id": "render-exterior-1",
+        "id": "render-exterior-2",
         "kind": "photo",
-        "src": "media/renders/fachada-dia.jpg",
-        "alt": "Fachada de Hotel Cénit en la tarde (imagen ilustrativa)",
+        "src": "media/renders/fachada-noche.jpg",
+        "alt": "Fachada de Hotel Cénit de noche (imagen ilustrativa)",
         "fidelity": "ilustrativa",
         "width": 1600,
         "height": 1000
       },
       {
-        "id": "render-exterior-2",
+        "id": "render-exterior-1",
         "kind": "photo",
-        "src": "media/renders/fachada-noche.jpg",
-        "alt": "Fachada de Hotel Cénit de noche (imagen ilustrativa)",
+        "src": "media/renders/fachada-dia.jpg",
+        "alt": "Fachada de Hotel Cénit en la tarde (imagen ilustrativa)",
         "fidelity": "ilustrativa",
         "width": 1600,
         "height": 1000

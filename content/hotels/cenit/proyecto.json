@@ -7,6 +7,10 @@
   "notice": "Proyecto ficticio · imágenes ilustrativas · precios de ejemplo",
   "whatsapp": "573222736749",
   "delivery": "Entrega estimada: segundo semestre de 2028 · operada por el hotel",
+  "cover": {
+    "src": "media/renders/fachada-noche.jpg",
+    "alt": "Cénit de noche, con el parque al lado (imagen ilustrativa)"
+  },
   "unit": {
     "one": "unidad",
     "many": "unidades"

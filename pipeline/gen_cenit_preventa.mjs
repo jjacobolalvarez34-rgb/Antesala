@@ -125,6 +125,7 @@ const proyecto = {
   notice: 'Proyecto ficticio · imágenes ilustrativas · precios de ejemplo',
   whatsapp: '573222736749',
   delivery: 'Entrega estimada: segundo semestre de 2028',
+  cover: { src: 'media/renders/fachada-noche.jpg', alt: 'Cénit de noche, con el parque al lado (imagen ilustrativa)' },
   building: { width: W, depth: H, floors: 15, floorHeightM: 3.2 },
   floors: [
     { n: 1, name: 'Lobby y locales', common: true },
