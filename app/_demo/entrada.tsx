@@ -284,12 +284,14 @@ export async function EntradaPage({ params }: DemoProps<{ hotel: string }>, lang
         {/* sin "Imagen ilustrativa" en la portada (Jacobo, 2026-11-26): el aviso de demo va en la cinta y en el pie */}
       </section>
 
-      {/* Consulta de fechas, montada sobre el borde de la portada */}
+      {/* Consulta de fechas, montada sobre el borde de la portada; en venta o arriendo no hay fechas */}
+      {(hotel.offer ?? 'noche') === 'noche' ? (
       <div className="relative z-10 mx-auto -mt-16 max-w-5xl px-4 md:-mt-12 md:px-10">
         {/* sin encabezado no se entendía qué era (Jacobo, 2026-11-26) */}
         <p className={`${eyebrow} mb-2.5 text-center ${bruma ? 'text-ink/70' : 'text-bone/85'} md:text-left`}>{tr('¿Cuándo vienes? Consulta la disponibilidad')}</p>
         <BookingWidget context={booking} maxGuests={maxGuests} from={from} suffix={offer.suffix} />
       </div>
+      ) : null}
 
       {info.direct?.length ? (
         <ul

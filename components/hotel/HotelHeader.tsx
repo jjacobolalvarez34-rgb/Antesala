@@ -39,7 +39,10 @@ export function HotelHeader({
   guided = false,
   libre = true,
   summary,
+  unitsLabel,
 }: {
+  /** en venta o arriendo, "Unidades" / "Apartamentos" en el menú en vez de "Habitaciones" */
+  unitsLabel?: string;
   /** hay modo libre (3D); si no, el recorrido es solo el guiado (D-101) */
   libre?: boolean;
   /** para la flecha de volver (la misma lógica de etapas que la barra de reserva) */
@@ -125,7 +128,7 @@ export function HotelHeader({
           <span className={cn('mt-1 text-[0.625rem] tracking-[0.22em] uppercase', over ? 'text-bone/75' : 'text-bone/55')}>{place}</span>
         </Link>
         <nav aria-label={tr('Secciones')} className="ml-auto hidden items-center gap-7 text-[0.8125rem] lg:flex">
-          {SECTIONS.map(([id, label]) => [id, summary.siteKind === 'terreno' ? (id === 'edificio' ? 'El terreno' : id === 'habitaciones' ? 'Alojamientos' : label) : label] as const).map(([id, label]) => (
+          {SECTIONS.map(([id, label]) => [id, summary.siteKind === 'terreno' ? (id === 'edificio' ? 'El terreno' : id === 'habitaciones' ? 'Alojamientos' : label) : id === 'habitaciones' && unitsLabel ? unitsLabel : label] as const).map(([id, label]) => (
             <a
               key={id}
               href={`${routes.hotel(slug)}#${id}`}

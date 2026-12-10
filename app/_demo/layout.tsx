@@ -18,7 +18,7 @@ import { LangProvider } from '@/components/i18n/Lang';
 import { SceneRegister } from '@/components/scene/SceneHost';
 import { getHotelBundle, listHotelSlugs } from '@/lib/content';
 import { loadGuided } from '@/lib/guided';
-import { findCategory, findLevel, priceFrom, sortedLevels, unitPrice, freeAlternative } from '@/lib/hotel';
+import { findCategory, findLevel, offerOf, priceFrom, sortedLevels, unitPrice, freeAlternative } from '@/lib/hotel';
 import { mediaUrl } from '@/lib/media';
 import { tokensToStyle } from '@/lib/tokens';
 
@@ -258,6 +258,7 @@ export async function HotelLayout({ children, params }: DemoLayoutProps, lang: L
           libre={hotel.site.libre !== false}
           upper={tokens.look?.title === 'mayusculas'}
           offer={hotel.offer}
+          unitsLabel={(hotel.offer ?? 'noche') === 'noche' ? undefined : offerOf(hotel, lang).units}
           guided={!!(await loadGuided(hotel.slug))}
           summary={summary}
         />
