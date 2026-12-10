@@ -8,12 +8,13 @@ Leyenda: `[ ]` pendiente · `[x]` hecha · `[~]` en curso · `[-]` descartada (c
 
 Lo de Claude (noche del 09 al 10; detalle en la bitácora):
 - [x] Precios por nicho: salón desde $1.000.000 con 3 montajes, inmobiliarias y agentes desde $250.000, 360° en sitio a $150.000 (D-112)
-- [~] Vista previa al compartir (Open Graph) en la portada y las demos (`pipeline/og.mjs`, `lib/og.ts`)
-- [~] Contar visitas con Vercel Web Analytics (script en el layout raíz)
-- [ ] Revisión a 390 px de la portada y las demos en vivo
-- [~] La Pradera: aéreo en Blender y página `/l/pradera` con identidad propia
-- [ ] Cénit: rehornear las plantas con el sol alto (`pipeline/realista/noche_cenit.sh`), después de La Pradera
-- [ ] Frailejón con diseño propio (páramo al atardecer)
+- [x] Vista previa al compartir (Open Graph) en la portada y las demos (`pipeline/og.mjs`, `lib/og.ts`)
+- [x] Contar visitas con Vercel Web Analytics (script en el layout raíz)
+- [x] Revisión a 390 px de la portada y las demos en vivo (2026-12-10: solo Frailejón tenía recuadros de "imagen en preparación"; arreglado)
+- [x] La Pradera: página `/l/pradera` con identidad propia (D-113)
+- [~] La Pradera: foto aérea en Blender (ya cabe en memoria; falta ajustar la bruma y el render final) y fotos a la altura de los ojos
+- [x] Cénit: rehornear las plantas con el sol alto (`pipeline/realista/noche_cenit.sh`), después de La Pradera
+- [x] Frailejón con diseño propio: tema "atardecer" (D-113)
 
 Lo de Jacobo:
 - [ ] Activar Analytics en Vercel (proyecto → Analytics → Enable); sin eso no cuenta nada
@@ -467,7 +468,7 @@ Orden de Jacobo, porque los tokens no alcanzan para todo:
      - [ ] una fachada realista de la torre (Blender con HDRI, como el salón) para la portada (la tarjeta en "Pruébelo usted" ya está desde el 2026-12-09, con la foto de noche)
      - [x] (2026-12-09, D-110) Cénit para inversión en `/h/cenit` y `/p/cenit` con los mismos datos; hotel en `/h/cenit-hotel`
      - [x] (2026-12-09) 360° de Casa Almendro con pantalla completa y manito de arrastrar
-     - [ ] volver a hornear las plantas 3D de Cénit con el sol alto: `bash pipeline/realista/noche_cenit.sh` (de noche, con build y servidor corriendo)
+     - [x] volver a hornear las plantas 3D de Cénit con el sol alto (2026-12-10): `bash pipeline/realista/noche_cenit.sh` (de noche, con build y servidor corriendo)
      - [ ] **Panel de inventario** (Jacobo, 2026-12-09: "¿ellos dónde modificarían cuáles están y cuáles no?"): página privada por enlace, como el panel de analítica (`/p/<slug>/panel?k=…`), donde la sala de ventas marca cada unidad disponible, separada o vendida y cambia precios; se guarda en Supabase y la página pública lo lee al cargar. Hoy se cambia en proyecto.json
      - [ ] sacar y revisar el stash "demos y portada (sin revisar)" (rediseño de la portada, Frailejón, comparador, carrusel, planos con medidas)
      - [ ] Frailejón: rehacer en Blender los interiores de la Carpa Mortiño y la Cabaña Arrayán (hoy parecen habitaciones de hotel)
@@ -477,7 +478,7 @@ Orden de Jacobo, porque los tokens no alcanzan para todo:
      - [x] (2026-12-09) loteo: 24 lotes, `lotes.json` y plano (`pipeline/gen_pradera.mjs`); assets CC0 de Poly Haven (`pipeline/lotes/bajar.py`)
      - [ ] escena de Blender del aéreo (`pipeline/lotes/lotes.py`): prueba en baja, ajustar realismo, render final de noche (3000×2000, escribe `aereo.json`)
      - [ ] fotos a la altura de los ojos (montaña, lago, interior) y amenidades, en Blender
-     - [ ] fase B: página `/l/pradera` (mapa con polígonos, ficha, puntos de vista, WhatsApp); después "Imagine su casa" e inglés
+     - [x] fase B: página `/l/pradera` (2026-12-10, D-113; falta la foto aérea, "Imagine su casa" e inglés) (mapa con polígonos, ficha, puntos de vista, WhatsApp); después "Imagine su casa" e inglés
    - mejoras para todas (instrucción 4: entrada satelital, La zona, puntos de vista, chat), primero en Frailejón;
    - lista de revisión final del plan.
    - [x] (2026-12-09) Casa Almendro en inglés: `/en/s/casa-almendro`, con selector ES · EN

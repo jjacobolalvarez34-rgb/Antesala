@@ -38,8 +38,15 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 - **La Pradera no renderiza en este PC con el bosque de pinos:** la prueba 4 (9.000 pinos) estuvo 5 h trabada y la 5 (4.000) igual: Blender llega a 5-6 GB en RAM y 30 GB reservados, el PC se queda sin memoria (11 GB) y casi no usa CPU. La prueba 3 (sin el bosque de la montaña) sí salió en ~35 min. Se prueba sin pinos (`PINOS=0`); si sale, el bosque va con menos detalle (pinos de pocas caras o tarjetas) o en un PC con más memoria.
 - `pnpm add @vercel/analytics` se trabó (CPU ocupada por Blender) y al cortarlo dejó `node_modules` incompleto (sin `.bin`, `es-abstract` a medias). Se arregló con `pnpm install --offline --frozen-lockfile --force` (sin descargar). Por eso Analytics va con el script y no con el paquete.
 
+**Hecho en la mañana (06:00 a 09:00)**
+- La Pradera en `/l/pradera` (D-113): plano dibujado con el estado de cada lote, filtros, ficha, lista, amenidades, barra de abajo con WhatsApp; tarjeta en la portada y vista previa.
+- Revisión a 390 px de la portada y las 4 demos en vivo: solo Frailejón tenía recuadros de "imagen en preparación" (restaurante, fogata, mirador); ahora van con su texto.
+- Cénit: plantas de los pisos 1, 2 y 3 rehorneadas con el sol alto (16 min por piso); las unidades de atrás ya no quedan en sombra.
+- Frailejón con diseño propio: tema "atardecer" (D-113).
+- La causa de la memoria de La Pradera: los pinos de Poly Haven (pine_tree_01 pesa 937 MB) llevaban la escena a 25,7 millones de vértices. Con árboles livianos la prueba salió en 13 min; la primera quedó con demasiada bruma.
+
 **Siguiente sesión**
-- Empezar por: ver `.tmp/trabajo/pradera-prueba6.jpg` y el plan de la noche (`.tmp/trabajo/plan-noche-2026-12-09.md`), que tiene lo que falta en orden: página `/l/pradera`, revisión a 390 px, rehorneado de Cénit, Frailejón con diseño propio.
+- Empezar por: ver la última prueba de La Pradera (`.tmp/trabajo/pradera-prueba8.jpg`); si se ve bien, el aéreo final (`PINOS=9000 BRUMA=… blender -b -P pipeline/lotes/lotes.py -- aereo <ruta>/media/aereo.jpg 64 2400`) y la página la toma sola. Antes: ~~ver `.tmp/trabajo/pradera-prueba6.jpg` y el plan de la noche (`.tmp/trabajo/plan-noche-2026-12-09.md`), que tiene lo que falta en orden: página `/l/pradera`, revisión a 390 px, rehorneado de Cénit, Frailejón con diseño propio.
 
 ---
 
