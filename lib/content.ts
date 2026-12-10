@@ -182,6 +182,7 @@ const hotelSchema = z.object({
   isDemo: z.boolean(),
   demoNote: z.string().min(1).optional(),
   offer: z.enum(['noche', 'mes', 'venta']).optional(),
+  unitNoun: z.object({ one: z.string(), many: z.string() }).optional(),
   info: z
     .object({
       address: z.string().optional(),

@@ -3,7 +3,8 @@
 import { Check, MessageCircle, Plus, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
-import { type Proyecto, type ProyectoUnit, unitNoun } from '@/lib/proyecto';
+import type { Proyecto, ProyectoUnit } from '@/lib/proyecto';
+import { unitNoun } from '@/lib/unit-noun';
 
 import { bbox, cop, m2, STATUS, waSeparar } from './estado';
 

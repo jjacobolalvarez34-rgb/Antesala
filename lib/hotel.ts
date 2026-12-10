@@ -125,7 +125,12 @@ export function offerTexts(offer: Offer | undefined, lang: Lang = 'es') {
   return Object.fromEntries(Object.entries(base).map(([k, v]) => [k, t(lang, v)])) as typeof base;
 }
 
-export const offerOf = (hotel: Pick<Hotel, 'offer'>, lang: Lang = 'es') => offerTexts(hotel.offer, lang);
+export const offerOf = (hotel: Pick<Hotel, 'offer' | 'unitNoun'>, lang: Lang = 'es') => {
+  const o = offerTexts(hotel.offer, lang);
+  if (!hotel.unitNoun) return o;
+  const cap = (w: string) => w[0]!.toUpperCase() + w.slice(1);
+  return { ...o, unit: cap(t(lang, hotel.unitNoun.one)), units: cap(t(lang, hotel.unitNoun.many)) };
+};
 
 /** "$ 270.000 / noche", "$ 1.800.000 / mes" o "$ 255.000.000". */
 export const formatPrice = (value: number, offer: Offer = 'noche', lang: Lang = 'es') => `${formatCOP(value)}${offerTexts(offer, lang).suffix}`;

@@ -18,7 +18,10 @@ export function DemoBanner({
   base,
   niveles = false,
   lang = 'es',
+  label = 'Demo · hotel ficticio',
 }: {
+  /** "Demo · hotel ficticio" o "Demo · proyecto ficticio" (venta y arriendo) */
+  label?: string;
   lang?: Lang;
   note?: string;
   /** /h/<hotel> */
@@ -27,7 +30,7 @@ export function DemoBanner({
   niveles?: boolean;
 }) {
   return (
-    <DemoBannerFold label={t(lang, 'Demo · hotel ficticio')} hideLabel={t(lang, 'Ocultar')}>
+    <DemoBannerFold label={t(lang, label)} hideLabel={t(lang, 'Ocultar')}>
       <div className="mx-auto grid min-h-9 max-w-6xl grid-cols-[auto_1fr_auto] items-center gap-3 px-3 py-1.5 md:px-6">
         <Link
           href="/#demos"

@@ -1,6 +1,6 @@
 {
   "slug": "cenit",
-  "name": "Hotel Cénit",
+  "name": "Cénit",
   "city": "Bogotá",
   "neighborhood": "Parque de la 93",
   "intro": "Una torre de quince pisos junto al Parque de la 93, para invertir en una habitación de hotel. Cincuenta y dos unidades en esquina, operadas por el hotel: usted compra, el hotel la renta por noches y usted recibe su parte. Spa en el segundo piso y bar en la terraza.",
@@ -2085,5 +2085,9 @@
       "Operada por el hotel",
       "Separa por WhatsApp"
     ]
+  },
+  "unitNoun": {
+    "one": "unidad",
+    "many": "unidades"
   }
 }

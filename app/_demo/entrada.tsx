@@ -87,6 +87,8 @@ export async function EntradaPage({ params }: DemoProps<{ hotel: string }>, lang
   const terrain = hotel.site.kind === 'terreno';
   // en un glamping hay domos, carpas y cabañas: "alojamientos" (cada unidad lleva su palabra en el nombre)
   const unitsLabel = terrain ? tr('Alojamientos') : offer.units;
+  // venta o arriendo: "Elige tu unidad" / "Elige tu apartamento", no "habitación"
+  const chooseLabel = terrain ? tr('Elige dónde dormir') : (hotel.offer ?? 'noche') === 'noche' ? tr('Elige tu habitación') : `${tr('Elige tu')} ${offer.unit.toLowerCase()}`;
   const place = [hotel.neighborhood, hotel.city].filter(Boolean).join(', ');
   const floors = hotel.site.building?.floors ?? hotel.levels.length;
   const url = (m: Media) => mediaUrl(hotel.slug, m.src);
@@ -266,7 +268,7 @@ export async function EntradaPage({ params }: DemoProps<{ hotel: string }>, lang
               href="#habitaciones"
               className={`group inline-flex min-h-13 items-center gap-3 rounded-[var(--hotel-r-btn,3px)] px-6 text-[0.9375rem] font-medium transition-colors ${noche ? 'noche-lampara border border-accent-on-dark bg-accent-on-dark font-semibold text-ink tracking-[0.16em] uppercase text-[0.8125rem] shadow-[0_20px_44px_-14px_rgb(0_0_0/0.8)] hover:border-bone hover:bg-bone' : bruma ? 'bg-ink text-bone shadow-[0_18px_40px_-18px_rgb(0_0_0/0.5)] hover:bg-accent' : 'bg-bone text-ink shadow-[0_18px_40px_-18px_rgb(0_0_0/0.6)] hover:bg-white'} md:min-h-14 md:px-7 md:text-base`}
             >
-              {tr(terrain ? 'Elige dónde dormir' : 'Elige tu habitación')}
+              {chooseLabel}
               <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-0.5" />
             </a>
             <TourButton
@@ -348,7 +350,7 @@ export async function EntradaPage({ params }: DemoProps<{ hotel: string }>, lang
             <div>
               <p className={`${eyebrow} text-accent`}>{unitsLabel}</p>
               <h2 id="titulo-habitaciones" className={`mt-3 ${h2}`}>
-                {tr(terrain ? 'Elige dónde dormir' : 'Elige tu habitación')}
+                {chooseLabel}
               </h2>
             </div>
             <div className="flex gap-6 text-sm">

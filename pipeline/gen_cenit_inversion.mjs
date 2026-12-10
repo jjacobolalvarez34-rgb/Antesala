@@ -149,6 +149,8 @@ writeFileSync(`${DIR}/proyecto.json`, JSON.stringify(proyecto, null, 2) + '\n');
 
 // ---------------------------------------------------------------- el mismo Cénit en el visor (/h/cenit), a la venta
 hotel.offer = 'venta';
+hotel.name = 'Cénit';
+hotel.unitNoun = { one: 'unidad', many: 'unidades' };
 hotel.demoNote = 'Proyecto ficticio · imágenes ilustrativas · precios de ejemplo';
 hotel.intro =
   'Una torre de quince pisos junto al Parque de la 93, para invertir en una habitación de hotel. Cincuenta y dos unidades en esquina, operadas por el hotel: usted compra, el hotel la renta por noches y usted recibe su parte. Spa en el segundo piso y bar en la terraza.';

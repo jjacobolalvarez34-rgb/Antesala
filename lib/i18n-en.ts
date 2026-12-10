@@ -447,6 +447,8 @@ export const EN: Record<string, string> = {
   'Hay más abajo': 'More below',
   '¿Cuándo vienes? Consulta la disponibilidad': 'When are you coming? Check availability',
   'Demo · hotel ficticio': 'Demo · fictional hotel',
+  'Demo · proyecto ficticio': 'Demo · fictional project',
+  'Elige tu': 'Choose your',
   'Toca un piso': 'Tap a floor',
   'Toca una habitación': 'Tap a room',
   'Toca aquí': 'Tap here',

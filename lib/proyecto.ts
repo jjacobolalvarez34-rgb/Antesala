@@ -83,10 +83,3 @@ export const getProyecto = cache(async (slug: string): Promise<Proyecto | null> 
   }
   return p;
 });
-
-/** el nombre de la unidad: "apartamento" o lo que diga el proyecto ("unidad") */
-export const unitNoun = (p: Pick<Proyecto, 'unit'>) => {
-  const n = p.unit ?? { one: 'apartamento', many: 'apartamentos' };
-  const cap = (w: string) => w[0]!.toUpperCase() + w.slice(1);
-  return { ...n, One: cap(n.one), Many: cap(n.many) };
-};

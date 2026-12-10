@@ -5,7 +5,8 @@ import type { Route } from 'next';
 import { MessageCircle, Move3d, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
-import { type Proyecto, type ProyectoUnit, unitNoun } from '@/lib/proyecto';
+import type { Proyecto, ProyectoUnit } from '@/lib/proyecto';
+import { unitNoun } from '@/lib/unit-noun';
 
 import { cop, m2, millones, STATUS, waSeparar } from './estado';
 import { Ficha } from './Ficha';

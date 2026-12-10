@@ -1,4 +1,5 @@
-import { type Proyecto, type ProyectoUnit, type UnitStatus, unitNoun } from '@/lib/proyecto';
+import type { Proyecto, ProyectoUnit, UnitStatus } from '@/lib/proyecto';
+import { unitNoun } from '@/lib/unit-noun';
 
 /** Colores y nombres de cada estado (siempre con texto, nunca solo color). */
 export const STATUS: Record<UnitStatus, { label: string; fill: string; ink: string; dot: string }> = {

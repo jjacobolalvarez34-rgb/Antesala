@@ -240,6 +240,7 @@ export async function HotelLayout({ children, params }: DemoLayoutProps, lang: L
           <DemoBanner
           lang={lang}
             note={hotel.demoNote}
+            label={(hotel.offer ?? 'noche') === 'noche' ? 'Demo · hotel ficticio' : 'Demo · proyecto ficticio'}
             base={routes.hotel(hotel.slug)}
             niveles={hotel.units.some((u) => u.realista) || JSON.stringify(hotel).includes('"tier":"premium"')}
           />
