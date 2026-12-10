@@ -9,6 +9,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { Aereo, Lote, Loteo, LoteStatus } from '@/lib/lotes';
 import { type Lang, t } from '@/lib/i18n';
 import { lotesVars, temaLotes } from '@/lib/lotes-tema';
+import { urlZona, type VistaZona } from '@/lib/mapa-zona';
 
 // el 360° de cada vista (el mismo visor de los salones), solo si existe y solo en el navegador
 const Visor360 = dynamic(() => import('@/components/salon/MontajeViewer').then((m) => m.MontajeViewer), { ssr: false });
@@ -269,6 +270,7 @@ function Vista({ p, aereo: perspectiva, arriba, urls }: Props) {
         }}
       />
       <Vistas p={p} urls={urls} />
+      <Zona p={p} />
       <Amenidades p={p} urls={urls} />
 
       <footer className="border-t border-[var(--l-line)] px-5 py-8 text-center text-[13px] text-[var(--l-muted)]">
@@ -1181,6 +1183,84 @@ function Vistas({ p, urls }: { p: Loteo; urls: Record<string, string> }) {
           );
         })}
       </ul>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ la zona en el satélite */
+
+const minutos = (m: number) => (m < 60 ? `${m} min` : m % 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m / 60} h`);
+
+/**
+ * Dónde queda: la imagen satelital de Mapbox con la zona aproximada y los lugares numerados, con dos
+ * encuadres (cerca y región) y la lista con los minutos en carro al lado; tocar un lugar encuadra la
+ * zona y ese lugar. Sin token de Mapbox queda la lista sola (regla 2).
+ */
+function Zona({ p }: { p: Loteo }) {
+  const { tr, lang } = useTr();
+  const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
+  const [vista, setVista] = useState<VistaZona>('cerca');
+  const z = p.zone;
+  if (!z) return null;
+  const tema = temaLotes(p);
+  const url = (ancho: number, alto: number) =>
+    urlZona({ token: token!, zone: z, vista, ancho, alto, lang, relleno: tema.accent, pin: tema.deep });
+  const lugar = typeof vista === 'number' ? z.places[vista] : undefined;
+  const alt = lugar
+    ? tr('Imagen satelital: la zona aproximada de {name} y {lugar}', { name: p.name, lugar: lugar.name })
+    : tr('Imagen satelital de la zona aproximada de {name} y los lugares cercanos', { name: p.name });
+  const encuadre = (v: 'cerca' | 'region', label: string) => (
+    <button
+      type="button"
+      onClick={() => setVista(v)}
+      aria-pressed={vista === v}
+      className={`${MONO} min-h-10 px-3.5 text-[11px] tracking-[0.14em] uppercase transition-colors ${vista === v ? 'bg-[var(--l-onDeep)] text-[var(--l-deep)]' : 'text-[var(--l-onDeep)]'}`}
+    >
+      {label}
+    </button>
+  );
+  return (
+    <section className="mx-auto max-w-6xl px-5 pt-16 lg:px-10 lg:pt-24">
+      <p className={`${MONO} text-[11.5px] tracking-[0.2em] text-[var(--l-ocre)] uppercase`}>{tr('Dónde queda')}</p>
+      <h2 className={`${DISPLAY} mt-2 text-[44px] leading-none tracking-[-0.01em] italic lg:text-[64px]`}>{tr('La zona')}</h2>
+      <p className="mt-3 text-[15px] text-[var(--l-muted)]">{p.city}</p>
+      <div className={`mt-8 grid gap-6 ${token ? 'lg:grid-cols-[1fr_340px]' : ''}`}>
+        {token ? (
+          <div className="relative aspect-[4/5] overflow-hidden rounded-[6px] bg-[var(--l-deep)] sm:aspect-[16/10]">
+            <picture key={String(vista)}>
+              <source media="(min-width: 640px)" srcSet={url(960, 600)} />
+              <img src={url(600, 750)} alt={alt} width={600} height={750} loading="lazy" decoding="async" className="h-full w-full object-cover" />
+            </picture>
+            <div className="absolute top-3 left-3 flex rounded-[4px] border border-[var(--l-onDeep)]/40 bg-[var(--l-deep)]/80 p-0.5 backdrop-blur">
+              {encuadre('cerca', tr('Cerca'))}
+              {encuadre('region', tr('Región'))}
+            </div>
+          </div>
+        ) : null}
+        <div>
+          <p className={`${MONO} text-[11px] tracking-[0.14em] text-[var(--l-muted)] uppercase`}>{tr('En carro, más o menos')}</p>
+          <ul className="mt-2">
+            {z.places.map((l, i) => (
+              <li key={l.name}>
+                <button
+                  type="button"
+                  onClick={() => setVista(i)}
+                  disabled={!token}
+                  aria-pressed={vista === i}
+                  className={`flex min-h-12 w-full items-baseline gap-3 border-b border-dashed border-[var(--l-line)] py-2.5 text-left text-[15px] transition-colors enabled:hover:text-[var(--l-accent)] ${vista === i ? 'text-[var(--l-accent)]' : ''}`}
+                >
+                  {token ? <span className={`${MONO} w-5 text-[12px] text-[var(--l-muted)] tabular-nums`}>{i + 1}</span> : null}
+                  <span className="flex-1">{l.name}</span>
+                  <span className={`${MONO} text-[13px] tabular-nums`}>{minutos(l.minutes)}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-4 text-[13px] leading-relaxed text-[var(--l-muted)]">
+            {tr('El proyecto es ficticio: el círculo marca una zona aproximada, no un predio. Los tiempos son aproximados.')}
+          </p>
+        </div>
+      </div>
     </section>
   );
 }

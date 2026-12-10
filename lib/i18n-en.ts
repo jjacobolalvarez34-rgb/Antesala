@@ -564,4 +564,11 @@ export const EN: Record<string, string> = {
   '{vista} en 360° (imagen ilustrativa)': '{vista} in 360° (illustrative image)',
   '{vista} (imagen ilustrativa)': '{vista} (illustrative image)',
   '{n} lotes con esta vista': '{n} lots with this view',
+  'La zona': 'The area',
+  'En carro, más o menos': 'By car, roughly',
+  'El proyecto es ficticio: el círculo marca una zona aproximada, no un predio. Los tiempos son aproximados.': 'The project is fictional: the circle marks an approximate area, not a plot. Travel times are approximate.',
+  'Cerca': 'Nearby',
+  'Región': 'Region',
+  'Imagen satelital: la zona aproximada de {name} y {lugar}': 'Satellite image: the approximate area of {name} and {lugar}',
+  'Imagen satelital de la zona aproximada de {name} y los lugares cercanos': 'Satellite image of the approximate area of {name} and nearby places',
 };

@@ -54,6 +54,20 @@ const loteoSchema = z.object({
     .default([]),
   /** la foto de cada vista (el `view` de los lotes) y su 360° (`pano`, equirectangular 2:1): se muestran si existen */
   views: z.array(z.object({ name: z.string(), text: z.string().optional(), image: z.string().optional(), pano: z.string().optional() })).default([]),
+  /**
+   * la zona en el mapa satelital (Mapbox): un círculo aproximado, nunca un predio (el proyecto es
+   * ficticio), y los lugares de referencia con minutos en carro. Coordenadas [lng, lat].
+   * Solo vistas de zona y región: el satélite nunca se acerca tanto como para contradecir el loteo (regla 9).
+   */
+  zone: z
+    .object({
+      center: pt,
+      radiusM: z.number(),
+      /** zoom de la vista "cerca" (la zona y el pueblo) */
+      zoom: z.number().default(11.6),
+      places: z.array(z.object({ name: z.string(), at: pt, minutes: z.number() })),
+    })
+    .optional(),
 });
 
 const aereoSchema = z.object({
@@ -101,6 +115,7 @@ export const getLoteo = cache(async (slug: string, lang: Lang = 'es'): Promise<L
     lots: p.lots.map((l) => ({ ...l, name: tr(l.name), view: tr(l.view), tags: l.tags.map(tr) })),
     amenities: p.amenities.map((a) => ({ ...a, name: tr(a.name), text: trOpt(a.text) })),
     views: p.views.map((v) => ({ ...v, name: tr(v.name), text: trOpt(v.text) })),
+    zone: p.zone && { ...p.zone, places: p.zone.places.map((z) => ({ ...z, name: tr(z.name) })) },
   };
 });
 

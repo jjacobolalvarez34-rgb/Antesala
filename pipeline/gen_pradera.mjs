@@ -146,11 +146,28 @@ const data = {
   ],
   // la foto de cada vista: la ficha del lote la muestra (pipeline/lotes/recortes.mjs o Blender)
   views: [
-    { name: 'Montaña', text: 'Al norte, la montaña con bosque, de frente.', image: 'media/vista-montana.jpg' },
-    { name: 'Lago', text: 'Al frente, el lago y la zona verde común.', image: 'media/vista-lago.jpg' },
-    { name: 'Valle', text: 'Hacia afuera, la sabana abierta y las cercas vivas.', image: 'media/vista-valle.jpg' },
-    { name: 'Interior', text: 'Hacia la zona verde del proyecto, más resguardado.', image: 'media/vista-interior.jpg' },
+    { name: 'Montaña', text: 'Al norte, la montaña con bosque, de frente.', image: 'media/vista-montana.jpg', pano: 'media/vista-montana-360.jpg' },
+    { name: 'Lago', text: 'Al frente, el lago y la zona verde común.', image: 'media/vista-lago.jpg', pano: 'media/vista-lago-360.jpg' },
+    { name: 'Valle', text: 'Hacia afuera, la sabana abierta y las cercas vivas.', image: 'media/vista-valle.jpg', pano: 'media/vista-valle-360.jpg' },
+    { name: 'Interior', text: 'Hacia la zona verde del proyecto, más resguardado.', image: 'media/vista-interior.jpg', pano: 'media/vista-interior-360.jpg' },
   ],
+  // la zona en el satélite (Mapbox, imagen estática): un círculo en la sabana al occidente de Sopó, no un predio;
+  // coordenadas verificadas con el geocodificador de Mapbox, minutos en carro aproximados
+  zone: {
+    center: [-73.972, 4.9],
+    radiusM: 1000,
+    zoom: 11.6,
+    places: [
+      { name: 'Sopó, el pueblo', at: [-73.9417, 4.9078], minutes: 8 },
+      { name: 'Parque Jaime Duque', at: [-73.9607, 4.9469], minutes: 15 },
+      { name: 'Tocancipá', at: [-73.9131, 4.9659], minutes: 20 },
+      { name: 'Chía', at: [-74.0589, 4.8621], minutes: 25 },
+      { name: 'Guasca', at: [-73.8763, 4.8678], minutes: 30 },
+      { name: 'Embalse de Tominé', at: [-73.8347, 4.9342], minutes: 35 },
+      { name: 'Bogotá, Portal Norte', at: [-74.0459, 4.7546], minutes: 40 },
+      { name: 'Aeropuerto El Dorado', at: [-74.1422, 4.6983], minutes: 70 },
+    ],
+  },
 };
 
 mkdirSync('content/hotels/pradera/media', { recursive: true });
