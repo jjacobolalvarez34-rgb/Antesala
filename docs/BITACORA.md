@@ -25,6 +25,27 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 
 ---
 
+## 2026-12-10 · Mañana · La Pradera se recorre desde el aire
+
+**Hecho**
+- Render final del aéreo de La Pradera (1800×1200, 32 muestras, `BRUMA=0.00015`, árboles livianos): 32 min, 9 GB de memoria (antes, con los pinos de Poly Haven, 17-30 GB y se trababa). El crudo queda en `.tmp/realista/pradera-aereo-crudo.jpg`.
+- `pipeline/lotes/recortes.mjs`: retoque del aéreo (contraste y viñeta, sin amarillear el pasto), fotos de las 4 amenidades recortadas del mismo aéreo, foto de cada vista si falta, el aéreo con los lotes pintados para la tarjeta de la portada y la imagen al compartir.
+- `/l/pradera` rehecha con las 7 reglas del orquestador (D-114): entrada aérea a pantalla completa que se acerca, mapa a 100svh con pellizco, arrastre y botones (+, −, ver todo), toque al lote que contiene el punto o al más cercano, ficha con la foto de la vista y "Separar por WhatsApp", filtros que oscurecen la foto y encienden solo los lotes que pasan (y encuadran el mapa en ellos), lista detrás de "Ver lista", amenidades como tarjetas con foto. `lotes.json` suma `views` y `text` en las amenidades (desde `pipeline/gen_pradera.mjs`; los 24 lotes no cambiaron).
+- `lotes.py -- vistas`: la misma escena con la cámara a la altura de los ojos desde un lote; las 4 vistas salen en una sola pasada (la escena se arma una vez). La del lago quedó creíble: cerca blanca, el lago con reflejos y el bosque detrás.
+- Portada: en el paso 5 del recorrido, el 360° y una foto de la sala lado a lado; el que tiene el mouse encima se abre (Jacobo: "|_|_| sin el mouse, |_____|_| con el mouse en el 360"). Antes eran el 360° y cuatro fotos.
+- Capturas a 390×844 (entrada, mapa, ficha abierta, filtro activo, lista, amenidades) y a 1440×900, revisadas.
+
+**Decisiones**
+- D-114: la página de una parcelación se recorre desde el aire.
+
+**Problemas / bloqueos**
+- En desarrollo React corre los efectos dos veces al montar y el encuadre del filtro se disparaba al cargar (el mapa arrancaba lejísimos en el celular); ahora compara con el filtro anterior.
+- El servidor de desarrollo se quedó con el esquema viejo de `lib/lotes.ts` (`p.views is not iterable`); se reinició.
+- El aéreo se ve como maqueta 3D, no como foto de dron (la referencia que mandó Jacobo casi seguro es IA). Opción: pasarlo por IA conservando las posiciones, como el de Frailejón; Higgsfield pide volver a iniciar sesión.
+
+**Siguiente sesión**
+- Empezar por: revisar en el celular de Jacobo `/l/pradera` (que el pellizco y el toque se sientan bien en un teléfono real); después, el mapa satelital de "la zona" (licencia) e inglés de La Pradera y de la preventa de Cénit.
+
 ## 2026-12-10 · Noche antes del envío a 111 personas
 
 **Hecho**

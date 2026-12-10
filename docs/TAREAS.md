@@ -480,8 +480,9 @@ Orden de Jacobo, porque los tokens no alcanzan para todo:
      - [ ] **Recorrer el apartamento** (Jacobo, 2026-12-09: "¿aún está el guiado y el libre?"; se quitaron con D-105): botón en la ficha de cada apartamento con guiado y libre. Va después de La Pradera y necesita primero los interiores de las 3 tipologías en Blender
    - [ ] lotes **La Pradera · Lotes campestres en Sopó** (`content/hotels/pradera/`; plan en la bitácora del 2026-12-09)
      - [x] (2026-12-09) loteo: 24 lotes, `lotes.json` y plano (`pipeline/gen_pradera.mjs`); assets CC0 de Poly Haven (`pipeline/lotes/bajar.py`)
-     - [ ] escena de Blender del aéreo (`pipeline/lotes/lotes.py`): prueba en baja, ajustar realismo, render final de noche (3000×2000, escribe `aereo.json`)
-     - [ ] fotos a la altura de los ojos (montaña, lago, interior) y amenidades, en Blender
+     - [x] escena de Blender del aéreo (`pipeline/lotes/lotes.py`): render final 1800×1200 (2026-12-10; 3000 no cabe en la memoria de este PC), escribe `aereo.json`
+     - [~] fotos a la altura de los ojos de las 4 vistas (`lotes.py -- vistas`); amenidades recortadas del aéreo (`pipeline/lotes/recortes.mjs`)
+     - [x] página rehecha con las 7 reglas del orquestador (2026-12-10, D-114)
      - [x] fase B: página `/l/pradera` (2026-12-10, D-113; falta la foto aérea, "Imagine su casa" e inglés) (mapa con polígonos, ficha, puntos de vista, WhatsApp); después "Imagine su casa" e inglés
    - mejoras para todas (instrucción 4: entrada satelital, La zona, puntos de vista, chat), primero en Frailejón;
    - lista de revisión final del plan.
