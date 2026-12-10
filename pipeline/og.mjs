@@ -39,7 +39,7 @@ const PIEZAS = [
   },
   {
     slug: 'cenit',
-    src: 'content/hotels/cenit/media/fotos/superior-izq/habitacion-amplia.jpg',
+    src: 'public/demo/cenit-noche-1600.webp',
     name: 'Cénit',
     line: 'Preventa sobre planos · escoja su unidad',
     note: 'Demo de Antesala · proyecto ficticio',
