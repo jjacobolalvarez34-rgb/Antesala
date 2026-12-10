@@ -1,10 +1,10 @@
 'use client';
 
-import { ArrowRight, ChevronDown, List, Locate, MessageCircle, Minus, Plus, X } from 'lucide-react';
+import { ArrowRight, ChevronDown, List, PanelRightClose, PanelRightOpen, Locate, MessageCircle, Minus, Plus, X } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import type { Route } from 'next';
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { type CSSProperties, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 
 import type { Aereo, Lote, Loteo, LoteStatus } from '@/lib/lotes';
 import { type Lang, t } from '@/lib/i18n';
@@ -89,6 +89,9 @@ function Vista({ p, aereo: perspectiva, arriba, urls }: Props) {
   const tema = temaLotes(p);
   const [sel, setSel] = useState<string | null>(null);
   const [hoja, setHoja] = useState<'cerrada' | 'ficha' | 'lista'>('cerrada');
+  // en el computador el panel de la derecha se puede esconder para ver el mapa entero (Jacobo, 2026-12-10)
+  const [oculto, setOculto] = useState(false);
+  const escondido = oculto && hoja === 'cerrada';
   const [vista, setVista] = useState<string>('todas');
   const [soloLibres, setSoloLibres] = useState(false);
 
@@ -104,6 +107,7 @@ function Vista({ p, aereo: perspectiva, arriba, urls }: Props) {
   const escoger = (code: string | null) => {
     setSel(code);
     setHoja(code ? 'ficha' : 'cerrada');
+    if (code) setOculto(false);
   };
 
   // dos modos (Jacobo, 2026-12-10): en perspectiva y desde arriba; el de arriba, vertical en el celular
@@ -128,7 +132,7 @@ function Vista({ p, aereo: perspectiva, arriba, urls }: Props) {
     <div style={lotesVars(tema)} className="bg-[var(--l-bg)] font-[family-name:var(--l-text)] text-[var(--l-ink)]">
       <Entrada p={p} url={urls.aereo ?? (cenital ? urls[cenital.image] : undefined)} libres={libres.length} desde={desde} areaMin={areaMin} />
 
-      <section id="mapa" aria-label={tr('Mapa de los lotes de {name}', { name: p.name })} className="relative h-svh overflow-hidden bg-[var(--l-deep)] text-[var(--l-onDeep)]">
+      <section id="mapa" aria-label={tr('Mapa de los lotes de {name}', { name: p.name })} style={{ '--hoja': escondido ? '0px' : '388px' } as CSSProperties} className="relative h-svh overflow-hidden bg-[var(--l-deep)] text-[var(--l-onDeep)]">
         <Mapa
           key={aereo?.image ?? 'plano'}
           p={p}
@@ -146,7 +150,7 @@ function Vista({ p, aereo: perspectiva, arriba, urls }: Props) {
         />
 
         {/* arriba: el nombre, la leyenda y los filtros (los toques aquí no mueven el mapa) */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-20 bg-gradient-to-b from-[rgb(10_16_12/0.78)] via-[rgb(10_16_12/0.4)] to-transparent px-4 pt-4 pb-10 lg:px-8 lg:pr-[420px]">
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-20 bg-gradient-to-b from-[rgb(10_16_12/0.78)] via-[rgb(10_16_12/0.4)] to-transparent px-4 pt-4 pb-10 lg:px-8 lg:pr-[calc(var(--hoja)+32px)]">
           <div className="pointer-events-auto flex items-baseline justify-between gap-3">
             <h2 className="font-[family-name:var(--l-display)] text-[28px] leading-none italic lg:text-[36px]">{tr('Escoja su lote')}</h2>
             {perspectiva && cenital ? (
@@ -200,7 +204,7 @@ function Vista({ p, aereo: perspectiva, arriba, urls }: Props) {
         {/* la hoja: abajo en el celular, a la derecha en el computador */}
         <aside
           aria-label={tr(hoja === 'lista' ? 'Lista de lotes' : 'Ficha del lote')}
-          className={`absolute inset-x-0 bottom-0 z-30 flex max-h-[80svh] flex-col overflow-hidden rounded-t-[10px] bg-[var(--l-panel)] text-[var(--l-ink)] shadow-[0_-18px_50px_rgba(0,0,0,0.35)] lg:inset-x-auto lg:top-6 lg:right-6 lg:bottom-6 lg:max-h-none lg:w-[380px] lg:rounded-[8px] ${hoja === 'lista' ? 'max-lg:h-[78svh]' : hoja === 'ficha' ? 'max-lg:max-h-[60svh]' : ''}`}
+          className={`absolute inset-x-0 bottom-0 z-30 flex max-h-[80svh] flex-col overflow-hidden rounded-t-[10px] bg-[var(--l-panel)] text-[var(--l-ink)] shadow-[0_-18px_50px_rgba(0,0,0,0.35)] lg:inset-x-auto lg:top-6 lg:right-6 lg:bottom-6 lg:max-h-none lg:w-[380px] lg:rounded-[8px] ${escondido ? 'lg:hidden' : ''} ${hoja === 'lista' ? 'max-lg:h-[78svh]' : hoja === 'ficha' ? 'max-lg:max-h-[60svh]' : ''}`}
         >
           {hoja !== 'ficha' ? <span aria-hidden className="mx-auto mt-2.5 h-1 w-10 flex-none rounded-full bg-[var(--l-line)] lg:hidden" /> : null}
           {hoja === 'ficha' && lote ? (
@@ -218,8 +222,17 @@ function Vista({ p, aereo: perspectiva, arriba, urls }: Props) {
           ) : hoja === 'lista' ? (
             <Lista p={p} pasa={pasa} filtro={filtro} sel={sel} onSel={escoger} onClose={() => setHoja(sel ? 'ficha' : 'cerrada')} />
           ) : (
-            <div className="px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] lg:flex lg:h-full lg:flex-col lg:pt-6">
-              <p className="hidden font-[family-name:var(--l-mono)] text-[11px] tracking-[0.18em] text-[var(--l-ocre)] uppercase lg:block">{p.tagline}</p>
+            <div className="relative px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] lg:flex lg:h-full lg:flex-col lg:pt-6">
+              <button
+                type="button"
+                onClick={() => setOculto(true)}
+                aria-label={tr('Esconder el panel')}
+                title={tr('Esconder el panel')}
+                className="absolute top-3 right-3 hidden size-10 place-items-center rounded-[4px] text-[var(--l-muted)] transition-colors hover:bg-[var(--l-line)]/50 hover:text-[var(--l-ink)] lg:grid"
+              >
+                <PanelRightClose className="size-5" />
+              </button>
+              <p className="hidden pr-10 font-[family-name:var(--l-mono)] text-[11px] tracking-[0.18em] text-[var(--l-ocre)] uppercase lg:block">{p.tagline}</p>
               <p className="hidden font-[family-name:var(--l-display)] text-[34px] leading-[1.02] italic lg:mt-2 lg:block">{tr('Toque un lote en el mapa')}</p>
               <p className="hidden text-[15px] leading-relaxed text-[var(--l-muted)] lg:mt-3 lg:block">
                 {tr('Verá su área, hacia dónde mira, una foto de su vista y su precio. Los verdes están disponibles.')}
@@ -250,6 +263,23 @@ function Vista({ p, aereo: perspectiva, arriba, urls }: Props) {
             </div>
           )}
         </aside>
+
+        {escondido ? (
+          <button
+            type="button"
+            onClick={() => setOculto(false)}
+            className="absolute right-6 bottom-6 z-30 hidden min-h-12 items-center gap-3 rounded-[6px] bg-[var(--l-panel)] py-2 pr-3 pl-4 text-left text-[var(--l-ink)] shadow-[0_12px_40px_rgba(0,0,0,0.35)] lg:flex"
+          >
+            <span className="leading-tight">
+              <strong className="block font-[family-name:var(--l-display)] text-[17px] font-medium italic">{tr('{n} lotes disponibles', { n: libres.length })}</strong>
+              {desde ? <span className="font-[family-name:var(--l-mono)] text-[11px] tracking-[0.06em] text-[var(--l-muted)] uppercase">{tr('desde {p}', { p: millones(desde) })}</span> : null}
+            </span>
+            <span className="grid size-9 place-items-center rounded-[4px] bg-[var(--l-accent)] text-[var(--l-accentInk)]" aria-hidden>
+              <PanelRightOpen className="size-[18px]" />
+            </span>
+            <span className="sr-only">{tr('Mostrar el panel')}</span>
+          </button>
+        ) : null}
       </section>
 
       {/* sin el mapa (Jacobo, 2026-12-10: quien no quiera la experiencia baja y tiene todo): los
@@ -696,7 +726,7 @@ function Mapa({ p, W, H, url, poly, pasa, filtro, sel, onSel, pines, enfoque, pl
       </div>
 
       {/* acercar, alejar y volver al loteo */}
-      <div className="absolute top-1/2 right-3 z-20 flex -translate-y-1/2 flex-col gap-2 lg:right-[422px]" onPointerDown={(e) => e.stopPropagation()}>
+      <div className="absolute top-1/2 right-3 z-20 flex -translate-y-1/2 flex-col gap-2 lg:right-[calc(var(--hoja)+34px)]" onPointerDown={(e) => e.stopPropagation()}>
         <BotonMapa label={tr('Acercar')} onClick={() => zoom(1.5, undefined, undefined, true)}>
           <Plus className="size-5" />
         </BotonMapa>
@@ -713,7 +743,7 @@ function Mapa({ p, W, H, url, poly, pasa, filtro, sel, onSel, pines, enfoque, pl
 
       <p
         aria-hidden
-        className={`pointer-events-none absolute inset-x-0 bottom-[118px] z-20 mx-auto w-max max-w-[88vw] rounded-[4px] bg-black/65 px-3.5 py-2 text-center font-[family-name:var(--l-mono)] text-[11px] tracking-[0.08em] text-white uppercase backdrop-blur-md transition-opacity duration-500 lg:bottom-10 lg:left-0 lg:right-[410px] ${pista ? 'opacity-100' : 'opacity-0'}`}
+        className={`pointer-events-none absolute inset-x-0 bottom-[118px] z-20 mx-auto w-max max-w-[88vw] rounded-[4px] bg-black/65 px-3.5 py-2 text-center font-[family-name:var(--l-mono)] text-[11px] tracking-[0.08em] text-white uppercase backdrop-blur-md transition-opacity duration-500 lg:bottom-10 lg:left-0 lg:right-[calc(var(--hoja)+22px)] ${pista ? 'opacity-100' : 'opacity-0'}`}
       >
         {tr('Toque un lote · arrastre y pellizque para recorrer')}
       </p>
