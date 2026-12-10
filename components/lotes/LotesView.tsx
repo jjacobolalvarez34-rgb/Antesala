@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowRight, ChevronDown, List, PanelRightClose, PanelRightOpen, Locate, MessageCircle, Minus, Plus, X } from 'lucide-react';
+import { ArrowRight, ChevronDown, List, Maximize2, Minimize2, PanelRightClose, PanelRightOpen, Locate, MessageCircle, Minus, Plus, X } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import type { Route } from 'next';
@@ -92,6 +92,12 @@ function Vista({ p, aereo: perspectiva, arriba, urls }: Props) {
   // en el computador el panel de la derecha se puede esconder para ver el mapa entero (Jacobo, 2026-12-10)
   const [oculto, setOculto] = useState(false);
   const escondido = oculto && hoja === 'cerrada';
+  // la ficha en grande, con el 360° de la vista del lote ahí mismo (solo en el computador)
+  const [amplio, setAmplio] = useState(false);
+  const grande = amplio && hoja === 'ficha';
+  // 'ver en el mapa' desde abajo: el lote se ilumina y lo demás se oscurece un momento
+  const [foco, setFoco] = useState<{ code: string; n: number } | null>(null);
+  const anchoPanel = escondido ? '0px' : grande ? 'min(820px, calc(100vw - 140px))' : '380px';
   const [vista, setVista] = useState<string>('todas');
   const [soloLibres, setSoloLibres] = useState(false);
 
@@ -108,6 +114,7 @@ function Vista({ p, aereo: perspectiva, arriba, urls }: Props) {
     setSel(code);
     setHoja(code ? 'ficha' : 'cerrada');
     if (code) setOculto(false);
+    else setAmplio(false);
   };
 
   // dos modos (Jacobo, 2026-12-10): en perspectiva y desde arriba; el de arriba, vertical en el celular
@@ -132,7 +139,7 @@ function Vista({ p, aereo: perspectiva, arriba, urls }: Props) {
     <div style={lotesVars(tema)} className="bg-[var(--l-bg)] font-[family-name:var(--l-text)] text-[var(--l-ink)]">
       <Entrada p={p} url={urls.aereo ?? (cenital ? urls[cenital.image] : undefined)} libres={libres.length} desde={desde} areaMin={areaMin} />
 
-      <section id="mapa" aria-label={tr('Mapa de los lotes de {name}', { name: p.name })} style={{ '--hoja': escondido ? '0px' : '388px' } as CSSProperties} className="relative h-svh overflow-hidden bg-[var(--l-deep)] text-[var(--l-onDeep)]">
+      <section id="mapa" aria-label={tr('Mapa de los lotes de {name}', { name: p.name })} style={{ '--panel': anchoPanel, '--hoja': `calc(${anchoPanel} + 8px)` } as CSSProperties} className="relative h-svh overflow-hidden bg-[var(--l-deep)] text-[var(--l-onDeep)]">
         <Mapa
           key={aereo?.image ?? 'plano'}
           p={p}
@@ -147,12 +154,14 @@ function Vista({ p, aereo: perspectiva, arriba, urls }: Props) {
           pines={p.amenities.map((a) => ({ id: a.id, name: a.name, at: pinAmenidad(a.id, a.at as Pt) }))}
           enfoque={`${vista}|${soloLibres}`}
           plano={!aereo}
+          panel={escondido ? 'oculto' : grande ? 'amplio' : 'normal'}
+          foco={foco}
         />
 
         {/* arriba: el nombre, la leyenda y los filtros (los toques aquí no mueven el mapa) */}
         <div className="pointer-events-none absolute inset-x-0 top-0 z-20 bg-gradient-to-b from-[rgb(10_16_12/0.78)] via-[rgb(10_16_12/0.4)] to-transparent px-4 pt-4 pb-10 lg:px-8 lg:pr-[calc(var(--hoja)+32px)]">
           <div className="pointer-events-auto flex items-baseline justify-between gap-3">
-            <h2 className="font-[family-name:var(--l-display)] text-[28px] leading-none italic lg:text-[36px]">{tr('Escoja su lote')}</h2>
+            <h2 className="font-[family-name:var(--l-display)] text-[28px] leading-none italic lg:text-[36px] lg:whitespace-nowrap">{tr('Escoja su lote')}</h2>
             {perspectiva && cenital ? (
               <div role="group" aria-label={tr('Cómo ver el mapa')} className="flex flex-none rounded-[4px] border border-white/30 bg-black/35 p-0.5 font-[family-name:var(--l-mono)] text-[11px] tracking-[0.08em] uppercase backdrop-blur-md">
                 {(['perspectiva', 'arriba'] as const).map((m) => (
@@ -204,7 +213,7 @@ function Vista({ p, aereo: perspectiva, arriba, urls }: Props) {
         {/* la hoja: abajo en el celular, a la derecha en el computador */}
         <aside
           aria-label={tr(hoja === 'lista' ? 'Lista de lotes' : 'Ficha del lote')}
-          className={`absolute inset-x-0 bottom-0 z-30 flex max-h-[80svh] flex-col overflow-hidden rounded-t-[10px] bg-[var(--l-panel)] text-[var(--l-ink)] shadow-[0_-18px_50px_rgba(0,0,0,0.35)] lg:inset-x-auto lg:top-6 lg:right-6 lg:bottom-6 lg:max-h-none lg:w-[380px] lg:rounded-[8px] ${escondido ? 'lg:hidden' : ''} ${hoja === 'lista' ? 'max-lg:h-[78svh]' : hoja === 'ficha' ? 'max-lg:max-h-[60svh]' : ''}`}
+          className={`absolute inset-x-0 bottom-0 z-30 flex max-h-[80svh] flex-col overflow-hidden rounded-t-[10px] bg-[var(--l-panel)] text-[var(--l-ink)] shadow-[0_-18px_50px_rgba(0,0,0,0.35)] lg:inset-x-auto lg:top-6 lg:right-6 lg:bottom-6 lg:max-h-none lg:w-[var(--panel)] lg:rounded-[8px] lg:transition-[width] lg:duration-500 lg:ease-[cubic-bezier(0.22,0.7,0.2,1)] ${escondido ? 'lg:hidden' : ''} ${hoja === 'lista' ? 'max-lg:h-[78svh]' : hoja === 'ficha' ? 'max-lg:max-h-[60svh]' : ''}`}
         >
           {hoja !== 'ficha' ? <span aria-hidden className="mx-auto mt-2.5 h-1 w-10 flex-none rounded-full bg-[var(--l-line)] lg:hidden" /> : null}
           {hoja === 'ficha' && lote ? (
@@ -215,6 +224,12 @@ function Vista({ p, aereo: perspectiva, arriba, urls }: Props) {
                 const v = p.views.find((x) => x.name === lote.view);
                 return v?.image && urls[v.image] ? { src: urls[v.image]!, text: v.text } : null;
               })()}
+              pano={(() => {
+                const v = p.views.find((x) => x.name === lote.view);
+                return v?.pano && urls[v.pano] ? { url: urls[v.pano]!, file: v.pano } : null;
+              })()}
+              amplio={grande}
+              onAmpliar={() => setAmplio((x) => !x)}
               onClose={() => escoger(null)}
               onLista={() => setHoja('lista')}
               waHref={wa(fraseSeparar(tr, p.name, lote))}
@@ -296,7 +311,25 @@ function Vista({ p, aereo: perspectiva, arriba, urls }: Props) {
         wa={wa}
         onMapa={(code) => {
           escoger(code);
-          document.getElementById('mapa')?.scrollIntoView({ behavior: 'smooth' });
+          // sube despacio (sin el salto seco del navegador) y al llegar ilumina el lote
+          const el = document.getElementById('mapa');
+          if (!el) return;
+          const y0 = window.scrollY;
+          const y1 = y0 + el.getBoundingClientRect().top;
+          const dur = Math.min(1700, 750 + Math.abs(y1 - y0) * 0.22);
+          const t0 = performance.now();
+          const paso = (now: number) => {
+            const k = Math.min(1, (now - t0) / dur);
+            const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+            window.scrollTo({ top: y0 + (y1 - y0) * e, behavior: 'instant' });
+            if (k < 1) requestAnimationFrame(paso);
+            else {
+              const n = Math.round(now);
+              setFoco({ code, n });
+              window.setTimeout(() => setFoco((x) => (x?.n === n ? null : x)), 3800);
+            }
+          };
+          requestAnimationFrame(paso);
         }}
       />
       <Vistas p={p} urls={urls} />
@@ -383,9 +416,12 @@ type MapaProps = {
   /** cambia cuando cambia el filtro: el mapa se encuadra en los lotes que pasan */
   enfoque: string;
   plano: boolean;
+  /** el panel de la derecha (computador): escondido, normal o en grande */
+  panel: 'oculto' | 'normal' | 'amplio';
+  foco: { code: string; n: number } | null;
 };
 
-function Mapa({ p, W, H, url, poly, pasa, filtro, sel, onSel, pines, enfoque, plano }: MapaProps) {
+function Mapa({ p, W, H, url, poly, pasa, filtro, sel, onSel, pines, enfoque, plano, panel, foco }: MapaProps) {
   const { tr } = useTr();
   const vp = useRef<HTMLDivElement>(null);
   const st = useRef<HTMLDivElement>(null);
@@ -449,7 +485,7 @@ function Mapa({ p, W, H, url, poly, pasa, filtro, sel, onSel, pines, enfoque, pl
       v.vh = r.height;
       v.top = ancho ? 120 : 118;
       v.bottom = ancho ? 24 : 96;
-      v.right = ancho ? 410 : 0;
+      v.right = !ancho ? 0 : panel === 'oculto' ? 24 : panel === 'amplio' ? Math.min(820, v.vw - 140) + 30 : 410;
       v.min = Math.max(v.vw / W, v.vh / H);
       v.max = Math.max(v.min * 4, (v.vw / W) * 2.4);
       if (!v.listo) {
@@ -466,7 +502,7 @@ function Mapa({ p, W, H, url, poly, pasa, filtro, sel, onSel, pines, enfoque, pl
     const ro = new ResizeObserver(medir);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [W, H, todos, encuadrar, limitar, aplicar]);
+  }, [W, H, todos, encuadrar, limitar, aplicar, panel]);
 
   // al filtrar, el mapa se va a los lotes que pasan
   // (se compara con el filtro anterior: en desarrollo React corre los efectos dos veces al montar)
@@ -503,6 +539,18 @@ function Mapa({ p, W, H, url, poly, pasa, filtro, sel, onSel, pines, enfoque, pl
     aplicar(true);
     setEscala(v.s);
   }, [sel]); // eslint-disable-line react-hooks/exhaustive-deps -- solo cuando cambia el lote
+
+  // 'ver en el mapa': en el computador la cámara se acerca al lote (en el celular ya lo centra la ficha)
+  useEffect(() => {
+    const l = foco && p.lots.find((x) => x.code === foco.code);
+    const v = t.current;
+    if (!l || !v.listo || v.vw < 1024) return;
+    const [x0, y0, x1, y1] = caja(poly(l));
+    const cx = (x0 + x1) / 2;
+    const cy = (y0 + y1) / 2;
+    const r = Math.max(x1 - x0, y1 - y0) * 0.85;
+    encuadrar([cx - r, cy - r * 0.55, cx + r, cy + r * 0.55], true, 0);
+  }, [foco]); // eslint-disable-line react-hooks/exhaustive-deps -- solo cuando se pide el foco
 
   // la pista se va sola, o al primer toque
   useEffect(() => {
@@ -647,7 +695,7 @@ function Mapa({ p, W, H, url, poly, pasa, filtro, sel, onSel, pines, enfoque, pl
       onPointerUp={onUp}
       onPointerCancel={(e) => punteros.current.delete(e.pointerId)}
       onPointerLeave={(e) => e.pointerType === 'mouse' && setHover(null)}
-      className={`absolute inset-0 select-none ${libre ? 'touch-pan-y' : 'touch-none'} ${hover ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'}`}
+      className={`lotes-aparece absolute inset-0 select-none ${libre ? 'touch-pan-y' : 'touch-none'} ${hover ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'}`}
     >
       {/* fondo: la misma foto, desenfocada, para cuando se aleja del todo */}
       {url ? (
@@ -684,6 +732,21 @@ function Mapa({ p, W, H, url, poly, pasa, filtro, sel, onSel, pines, enfoque, pl
               />
             );
           })}
+          {foco && p.lots.some((l) => l.code === foco.code) ? (
+            <g key={foco.n} style={{ pointerEvents: 'none' }}>
+              <mask id={`foco-${foco.n}`}>
+                <rect width={W} height={H} fill="#fff" />
+                <polygon points={pts(poly(p.lots.find((l) => l.code === foco.code)!))} fill="#000" />
+              </mask>
+              <rect width={W} height={H} mask={`url(#foco-${foco.n})`} className="lotes-foco-sombra" style={{ fill: '#05080a' }} />
+              <polygon
+                points={pts(poly(p.lots.find((l) => l.code === foco.code)!))}
+                vectorEffect="non-scaling-stroke"
+                className="lotes-foco-brillo"
+                style={{ fill: 'none', stroke: '#fff', strokeLinejoin: 'round' }}
+              />
+            </g>
+          ) : null}
           {etiquetas
             ? p.lots.map((l) => {
                 const [cx, cy] = centro(poly(l));
@@ -814,6 +877,9 @@ function Ficha({
   p,
   lote: l,
   foto,
+  pano,
+  amplio,
+  onAmpliar,
   onClose,
   onLista,
   waHref,
@@ -821,18 +887,26 @@ function Ficha({
   p: Loteo;
   lote: Lote;
   foto: { src: string; text?: string } | null;
+  pano: { url: string; file: string } | null;
+  amplio: boolean;
+  onAmpliar: () => void;
   onClose: () => void;
   onLista: () => void;
   waHref: string;
 }) {
-  const { tr, vistaDe } = useTr();
+  const { tr, vistaDe, lang } = useTr();
   const e = ESTADO[l.status];
+  const en360 = amplio && pano;
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         {/* cabecera: la vista del lote, con su sello y su nombre encima */}
         <div className="relative isolate overflow-hidden">
-          {foto ? (
+          {en360 ? (
+            <div className="aspect-[16/9] w-full border-t-[64px] border-[var(--l-deep)] bg-[var(--l-deep)] box-content">
+              <Visor360 key={pano.file} url={pano.url} file={pano.file} alt={tr('{vista} en 360° (imagen ilustrativa)', { vista: vistaDe(l.view) })} lang={lang} />
+            </div>
+          ) : foto ? (
             // eslint-disable-next-line @next/next/no-img-element -- foto de contenido, ya optimizada en el pipeline
             <img
               src={foto.src}
@@ -844,9 +918,9 @@ function Ficha({
           ) : (
             <div className="aspect-[16/8] w-full bg-[radial-gradient(120%_90%_at_50%_85%,#2b3d2c,var(--l-deep))] lg:aspect-[16/10]" />
           )}
-          <div aria-hidden className="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(10_16_12/0.45)_0%,transparent_32%,transparent_48%,rgb(10_16_12/0.86)_100%)]" />
+          {en360 ? null : <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,rgb(10_16_12/0.45)_0%,transparent_32%,transparent_48%,rgb(10_16_12/0.86)_100%)]" />}
           <span aria-hidden className="absolute top-2 left-1/2 h-1 w-10 -translate-x-1/2 rounded-full bg-white/60 lg:hidden" />
-          <span className={`${MONO} absolute top-3.5 left-4 inline-flex items-center gap-1.5 rounded-[2px] px-2 py-1 text-[11px] tracking-[0.14em] text-white uppercase`} style={{ background: e.color }}>
+          <span className={`${MONO} absolute top-3.5 left-4 z-10 inline-flex items-center gap-1.5 rounded-[2px] px-2 py-1 text-[11px] tracking-[0.14em] text-white uppercase`} style={{ background: e.color }}>
             <span aria-hidden className="size-1.5 bg-white" />
             {tr(e.label)}
           </span>
@@ -854,11 +928,22 @@ function Ficha({
             type="button"
             onClick={onClose}
             aria-label={tr('Cerrar la ficha')}
-            className="absolute top-2.5 right-2.5 grid size-11 place-items-center rounded-[6px] border border-white/25 bg-black/35 text-white backdrop-blur-md"
+            className="absolute top-2.5 right-2.5 z-10 grid size-11 place-items-center rounded-[6px] border border-white/25 bg-black/35 text-white backdrop-blur-md"
           >
             <X className="size-4" />
           </button>
-          <div className="absolute inset-x-0 bottom-0 px-5 pb-4 text-[var(--l-onDeep)]">
+          <button
+            type="button"
+            onClick={onAmpliar}
+            aria-pressed={amplio}
+            aria-label={amplio ? tr('Reducir') : pano ? tr('Ver en grande y en 360°') : tr('Ver en grande')}
+            title={amplio ? tr('Reducir') : pano ? tr('Ver en grande y en 360°') : tr('Ver en grande')}
+            className={`${MONO} absolute top-2.5 right-[62px] z-10 hidden min-h-11 items-center gap-2 rounded-[6px] border border-white/25 bg-black/35 px-3 text-[11px] tracking-[0.12em] text-white uppercase backdrop-blur-md transition-colors hover:bg-black/55 lg:flex`}
+          >
+            {amplio ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
+            <span aria-hidden>{amplio ? tr('Reducir') : pano ? '360°' : null}</span>
+          </button>
+          <div className={en360 ? 'px-5 pt-4 text-[var(--l-ink)]' : 'pointer-events-none absolute inset-x-0 bottom-0 px-5 pb-4 text-[var(--l-onDeep)]'}>
             <p className={`${MONO} text-[11px] tracking-[0.18em] uppercase opacity-85`}>
               {tr('Lote {code} · Manzana {m}', { code: l.code, m: l.manzana.replace(/\D/g, '') })}
             </p>

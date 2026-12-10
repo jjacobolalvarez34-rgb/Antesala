@@ -571,6 +571,9 @@ export const EN: Record<string, string> = {
   'Región': 'Region',
   'Esconder el panel': 'Hide the panel',
   'Mostrar el panel': 'Show the panel',
+  'Reducir': 'Smaller',
+  'Ver en grande y en 360°': 'Bigger, in 360°',
+  'Ver en grande': 'Bigger',
   'Imagen satelital: la zona aproximada de {name} y {lugar}': 'Satellite image: the approximate area of {name} and {lugar}',
   'Imagen satelital de la zona aproximada de {name} y los lugares cercanos': 'Satellite image of the approximate area of {name} and nearby places',
 };

@@ -806,3 +806,64 @@ html:has(.proy-revela) {
   animation: lotes-sube 0.9s cubic-bezier(0.22, 0.7, 0.2, 1) both;
   animation-delay: var(--d, 0.9s);
 }
+
+/* Mapa de lotes (2026-12-10): al cambiar entre perspectiva y desde arriba la foto nueva aparece
+   con un fundido y un leve acercamiento; "ver en el mapa" oscurece todo menos el lote, que brilla
+   unos segundos. Se ven aunque el sistema pida menos movimiento (D-067). */
+@keyframes lotes-aparece {
+  from {
+    opacity: 0;
+    transform: scale(1.06);
+    filter: blur(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+.lotes-aparece {
+  animation: lotes-aparece 0.9s cubic-bezier(0.22, 0.7, 0.2, 1) both;
+}
+@keyframes lotes-foco-sombra {
+  0% {
+    opacity: 0;
+  }
+  14%,
+  72% {
+    opacity: 0.74;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes lotes-foco-brillo {
+  0% {
+    opacity: 0;
+    stroke-width: 10px;
+  }
+  14% {
+    opacity: 1;
+  }
+  30%,
+  50% {
+    stroke-width: 4px;
+  }
+  40% {
+    stroke-width: 7px;
+  }
+  72% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    stroke-width: 3px;
+  }
+}
+.lotes-foco-sombra {
+  animation: lotes-foco-sombra 3.6s ease-in-out both;
+}
+.lotes-foco-brillo {
+  animation: lotes-foco-brillo 3.6s ease-in-out both;
+  filter: drop-shadow(0 0 6px #fff) drop-shadow(0 0 16px rgb(255 236 190 / 0.9));
+}
