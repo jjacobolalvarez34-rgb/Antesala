@@ -24,7 +24,7 @@ Lo de Claude (noche del 09 al 10; detalle en la bitácora):
 - [x] La Pradera: "la zona" con la imagen satelital de Mapbox (estática, cerca/región, lugares con minutos en carro; D-115)
 - [x] La Pradera: aéreo fotorrealista con IA (Nano Banana Pro, 2 créditos), revisado contra los lotes
 - [ ] Jacobo: poner `NEXT_PUBLIC_MAPBOX_TOKEN` en Vercel (Settings → Environment Variables) y volver a desplegar; restringir el token por URL en Mapbox
-- [ ] Probar Kaggle (GPU T4 gratis, ~30 h/semana) para renders más realistas de La Pradera: pasto en 3D, varias especies de árbol, cielo HDRI (Jacobo verifica el celular en Kaggle)
+- [ ] Probar Kaggle (GPU T4 gratis, ~30 h/semana): token en ~/.kaggle/access_token, dataset privado jacobolopez34/antesala-pradera y kernel de prueba antesala-render-prueba (en cola el 2026-12-10); después, la escena realista de La Pradera y los interiores y vistas de Cénit
 - [x] Portada: el 360° y una foto lado a lado; el que tiene el mouse encima se abre (antes eran el 360° y cuatro fotos)
 - [x] Cénit: rehornear las plantas con el sol alto (`pipeline/realista/noche_cenit.sh`), después de La Pradera
 - [x] Frailejón con diseño propio: tema "atardecer" (D-113)
@@ -478,7 +478,7 @@ Orden de Jacobo, porque los tokens no alcanzan para todo:
 3. [ ] Después, en este orden:
    - [x] (2026-12-09, D-109) preventa sobre Cénit en `/p/cenit`: torre por pisos con estados, filtros, planta, ficha con plano, calculadora de cuota inicial, "Separar" por WhatsApp y comparar hasta 3; botón en "Proyectos en preventa" de la portada
      - [ ] imágenes de Cénit (hoy recuadros con el nombre): interiores de las 3 tipologías (`estudio-*`, `dos-alcobas-*`, `penthouse-*`) y las 4 vistas (`vista-{cerros,ciudad}-{baja,alta}.jpg`) en `content/hotels/cenit/media/`; propuesta: en Blender, como Frailejón (gratis y coherente con los planos)
-     - [ ] una fachada realista de la torre (Blender con HDRI, como el salón) para la portada (la tarjeta en "Pruébelo usted" ya está desde el 2026-12-09, con la foto de noche)
+     - [x] una fachada realista de la torre para la portada: el render de noche pasado por IA (misma torre piso por piso) con un parque alrededor (2026-12-10) (la tarjeta en "Pruébelo usted" ya está desde el 2026-12-09, con la foto de noche)
      - [x] (2026-12-09, D-110) Cénit para inversión en `/h/cenit` y `/p/cenit` con los mismos datos; hotel en `/h/cenit-hotel`
      - [x] (2026-12-09) 360° de Casa Almendro con pantalla completa y manito de arrastrar
      - [x] volver a hornear las plantas 3D de Cénit con el sol alto (2026-12-10): `bash pipeline/realista/noche_cenit.sh` (de noche, con build y servidor corriendo)

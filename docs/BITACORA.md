@@ -34,6 +34,9 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 - Higgsfield por el CLI (`higgsfield`), cuenta gratis: quedan 6 créditos. Kaggle revisado: T4 ×2 gratis, ~30 h/semana, sesiones de 12 h, pide verificar el celular.
 - Capturas a 390×844 y 1440×900 (entrada, desde arriba, vistas 360°, la zona cerca y región), revisadas. Lint, typecheck y build sin errores.
 
+- Cénit: la foto de noche de la portada pasada por IA (Nano Banana Pro, 4 créditos con el parque que pidió Jacobo); la torre sigue igual piso por piso y el letrero "CÉNIT" se repintó a mano. También es la vista previa al compartir (`pipeline/og.mjs`). Quedan 2 créditos.
+- Kaggle conectado (usuario jacobolopez34): `lotes.py` acepta `PH` (carpeta de assets) y `GPU=1` (OptiX o CUDA); dataset privado con lo que usa La Pradera (183 MB) y un kernel de prueba: aéreo a 128 muestras con 22.000 árboles y un 360° de 4096 px.
+
 **Decisiones**
 - D-115: la zona con la imagen estática de Mapbox; el aéreo con IA, revisado contra los lotes.
 

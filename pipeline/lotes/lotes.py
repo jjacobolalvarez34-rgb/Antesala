@@ -26,7 +26,8 @@ SAMPLES = int(argv[2]) if len(argv) > 2 else 64
 ANCHO = int(argv[3]) if len(argv) > 3 else 3000
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 DATA = json.load(open(os.path.join(ROOT, 'content/hotels/pradera/lotes.json'), encoding='utf8'))
-PH = 'D:/Herramientas/assets-polyhaven'
+# PH: carpeta de los assets de Poly Haven (en Kaggle es otra); GPU=1: renderiza con la tarjeta (OptiX o CUDA)
+PH = os.environ.get('PH', 'D:/Herramientas/assets-polyhaven')
 TEX = f'{PH}/tex'
 MOD = f'{PH}/mod'
 random.seed(4)
@@ -35,6 +36,21 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 sc.render.engine = 'CYCLES'
 sc.cycles.device = 'CPU'
+if os.environ.get('GPU') == '1':
+    prefs = bpy.context.preferences.addons['cycles'].preferences
+    for tipo in ('OPTIX', 'CUDA'):
+        try:
+            prefs.compute_device_type = tipo
+        except TypeError:
+            continue
+        prefs.get_devices()
+        gpus = [d for d in prefs.devices if d.type == tipo]
+        if gpus:
+            for d in prefs.devices:
+                d.use = d.type == tipo
+            sc.cycles.device = 'GPU'
+            print(f'GPU: {tipo} · ' + ', '.join(d.name for d in gpus))
+            break
 sc.cycles.samples = SAMPLES
 sc.cycles.use_denoising = True
 sc.cycles.max_bounces = 6
