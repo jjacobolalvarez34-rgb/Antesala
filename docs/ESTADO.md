@@ -123,11 +123,11 @@ Cada hotel es una carpeta de contenido. Un hotel nuevo no requiere código nuevo
 | **Tipo de habitación estándar** | Maqueta 3D sencilla, plano con metros, fotos reales | $300.000 por tipo |
 | **Tipo de habitación hiperrealista** | Modelo 3D detallado recorrible, 4 imágenes fotorrealistas, plano con metros | $1.200.000 por tipo |
 | Extra: edificio o terreno en 3D | | desde $2.000.000 |
-| Extra: 360° con captura en sitio | | $100.000 por espacio |
+| Extra: 360° con captura en sitio | | $150.000 por espacio (D-112; antes $100.000) |
 | Extra: imagen fotorrealista adicional | | $250.000 |
 | **Piloto fundador** (3 cupos) | La web dice "súper descuento de fundador en lo que elija", sin cifra ni meses sin mensualidad (Jacobo, 2026-12-02, como se había acordado); se conversa con cada uno | (no se publica) |
 
-**Ejemplos por nicho en la página (D-108, 2026-12-09; por confirmar con Jacobo):** hotel o glamping con 4 tipos estándar $2.200.000; proyecto en preventa con edificio 3D y 3 apartamentos fotorrealistas desde $6.600.000; salón fotorrealista con 4 montajes en 360° $2.600.000. Todos + $150.000 al mes.
+**Ejemplos por nicho en la página (D-108, 2026-12-09; por confirmar con Jacobo):** hotel o glamping con 4 tipos estándar $2.200.000; proyecto en preventa con edificio 3D y 3 apartamentos fotorrealistas desde $6.600.000; salón con 3 montajes en 360° desde $1.000.000; inmobiliarias y agentes, recorrido por inmueble desde $250.000 sin mensualidad (D-112). Todos los demás + $150.000 al mes.
 
 Se cobra por tipo de habitación, no por habitación. La página tiene una calculadora (pago inicial y mensualidad; "Cotizar" lleva a ella). Pago 50 % al aprobar y 50 % al entregar.
 
@@ -155,6 +155,7 @@ Se cobra por tipo de habitación, no por habitación. La página tiene una calcu
 
 ## 6. Qué está en curso
 
+- **2026-12-09 (7):** Precios (D-112, **por confirmar con Jacobo**; los propuso la revisión de la otra conversación): salón desde $1.000.000 con 3 montajes en 360°; línea nueva para inmobiliarias y agentes, desde $250.000 por inmueble y sin mensualidad; el 360° en sitio sube de $100.000 a $150.000 (con cámara alquilada y desplazamiento, $100.000 no alcanzaba). Las cuatro pestañas de precios van en el HTML aunque no se toquen. Esa noche: renders de La Pradera y rehorneado de Cénit; el resto del plan se paró porque Jacobo se quedó sin internet.
 - **2026-12-09 (6):** Cénit: la etiqueta de cada piso flota junto a él, "Mire cada piso" baja deslizando y no hay cortes secos entre secciones. Portada de Antesala: un 360° real al lado de las fotos ("Cada espacio"), la reserva para hotel, preventa y salón, y "Pedir mi precio" en vez de la calculadora. **Decisión abierta:** el panel para que el cliente marque vendidas y disponibles (hoy se cambia en el contenido); propuesta en TAREAS.
 - **2026-12-09 (5):** **Cénit es una sola página (D-111):** `/p/cenit`, con diseño oscuro de vidrio, la torre donde cada ventana es una unidad, el 3D y los 360° de cada unidad, y la torre por pisos para escoger y separar. El link `/h/cenit` que ya se mandó lleva ahí. El recorrido guiado sigue con "Recorrer la torre".
 - **2026-12-09 (4):** **Cénit volvió (D-110), ahora como habitaciones de hotel para invertir:** `/h/cenit` (visita y recorrido guiado en `/h/cenit/guiada`) y `/p/cenit` (escoger piso y unidad, calculadora, separar) con las mismas 52 unidades. El Cénit hotel quedó en `/h/cenit-hotel`. En la portada, Cénit está otra vez en las demos y "Para quién" tiene dos botones parejos por tarjeta. El 360° de Casa Almendro tiene pantalla completa y una manito que indica que se puede mover. Decisión abierta: ¿el rediseño de la portada guardado (pestañas por tipo de lugar, texto animado) reemplaza "Para quién"? Está listo para revisar.

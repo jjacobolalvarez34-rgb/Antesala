@@ -67,7 +67,7 @@ const FAQ = [
   },
   {
     q: '¿Quién toma las fotos?',
-    a: 'Podemos usar su material si tiene la calidad. El 360° con captura en sitio está en los extras ($100.000 por espacio); la fotografía profesional y el dron se cotizan aparte.',
+    a: 'Podemos usar su material si tiene la calidad. El 360° con captura en sitio está en los extras ($150.000 por espacio); la fotografía profesional y el dron se cotizan aparte.',
   },
   {
     q: '¿Qué pasa si cancelo?',

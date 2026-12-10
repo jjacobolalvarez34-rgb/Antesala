@@ -2379,6 +2379,9 @@
   color: var(--champ);
   border-bottom-color: var(--champ);
 }
+.nichePanel[hidden] {
+  display: none;
+}
 .nichePanel {
   display: grid;
   grid-template-columns: 1.3fr 1fr;
