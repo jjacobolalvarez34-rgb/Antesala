@@ -16,14 +16,19 @@ Lo de Claude (noche del 09 al 10; detalle en la bitácora):
 - [x] La Pradera rehecha con las 7 reglas del orquestador (D-114): entrada aérea que se acerca, mapa a pantalla completa con pellizco y arrastre, ficha con foto de la vista y WhatsApp, filtros que apagan los demás lotes, lista detrás de "Ver lista", amenidades con foto
 - [x] La Pradera: fotos de las 4 vistas a la altura de los ojos (`lotes.py -- vistas` y `pipeline/lotes/vistas.mjs`)
 - [x] La Pradera en inglés: `/en/l/pradera`, con selector ES · EN (tabla en `content/hotels/pradera/i18n/en.json`)
-- [ ] La Pradera: mapa satelital de "la zona" con alejamiento limitado (revisar licencia de las imágenes)
+- [x] La Pradera: letra y ficha propias (Fraunces, Hanken Grotesk, DM Mono; plano del lote con medidas y vía; botones rectangulares)
+- [x] La Pradera en el celular: el mapa cubre la pantalla, arrastrar vertical baja la página, al escoger un lote el mapa se acerca y la ficha ocupa ~60 %
+- [x] La Pradera sin mapa: todos los lotes en tarjetas y las vistas en grande (o en 360° si existen, `views[].pano`)
+- [ ] La Pradera "desde arriba": renders cenitales `lotes.py -- arriba-v` y `arriba-h` (~30 min cada uno; el botón aparece solo cuando existen)
+- [ ] La Pradera: 360° de cada vista (`PANO=1 lotes.py -- vistas`, equirectangular)
+- [ ] La Pradera: mapa satelital de "la zona" con Mapbox (gratis hasta 50.000 cargas al mes y permite uso comercial con atribución; Jacobo crea la cuenta y el token). Esri y MapTiler gratis no permiten uso comercial; EOX 2016 sí, pero a 10 m por píxel solo sirve para la vista regional
 - [x] Portada: el 360° y una foto lado a lado; el que tiene el mouse encima se abre (antes eran el 360° y cuatro fotos)
 - [x] Cénit: rehornear las plantas con el sol alto (`pipeline/realista/noche_cenit.sh`), después de La Pradera
 - [x] Frailejón con diseño propio: tema "atardecer" (D-113)
 
 Lo de Jacobo:
-- [ ] Activar Analytics en Vercel (proyecto → Analytics → Enable); sin eso no cuenta nada
-- [ ] Pasar Vercel de Hobby a Pro (Hobby no permite uso comercial)
+- [x] Activar Analytics en Vercel (2026-12-10)
+- [ ] Pasar Vercel de Hobby a Pro cuando haya pagos (Jacobo, 2026-12-10: por ahora no hay cobros en la página)
 - [ ] Confirmar los precios de D-112 (y si el inmueble suelto va sin mensualidad)
 - [ ] Probar la portada y las demos en su celular antes de mandar el enlace
 - [ ] (Opcional) un enlace con `?de=<nombre>` por persona, para ver en Analytics quién entró

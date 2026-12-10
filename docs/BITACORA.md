@@ -37,6 +37,9 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 - Las 4 vistas a la altura de los ojos en Blender (960×640, 16 muestras, ~12 min cada una con la escena armada una vez), instaladas con `pipeline/lotes/vistas.mjs`.
 - La Pradera en inglés: `/en/l/pradera` con selector ES · EN; la parcelación se traduce al cargarla (solo textos; códigos y estados no) y la interfaz con `t()`.
 
+- Después de verla en su celular (Jacobo): letra nueva (Fraunces, Hanken Grotesk y DM Mono, en el tema de `lib/lotes-tema.ts`) y ficha propia (foto de la vista a todo el ancho con sello de estado, plano del lote con medidas y vía, libro de medidas, botones rectangulares); el mapa del celular cubre la pantalla sin franjas, arrastrar en vertical baja la página y al escoger un lote el mapa se acerca; sección sin mapa (todos los lotes en tarjetas y las vistas en grande); modo "desde arriba" y 360° listos en código y en `lotes.py`, sin renderizar (Jacobo pidió pausar Blender).
+- Mapa satelital revisado: Esri y MapTiler gratis no permiten uso comercial; EOX Sentinel-2 2016 sí (CC BY 4.0) pero a 10 m por píxel; Mapbox da 50.000 cargas al mes gratis y permite uso comercial con atribución. Propuesta: Mapbox para "la zona", con alejamiento limitado.
+
 **Decisiones**
 - D-114: la página de una parcelación se recorre desde el aire.
 
