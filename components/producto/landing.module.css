@@ -356,9 +356,8 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
-  grid-template-columns: 1.25fr 1fr 1fr;
-  grid-template-rows: 1fr 1fr;
+  /* el 360° y una foto, lado a lado (Jacobo, 2026-12-10): el que tiene el mouse encima se abre */
+  display: flex;
   gap: 8px;
   height: min(470px, calc(100svh - 96px - 6vh - 40px));
 }
@@ -369,20 +368,24 @@
   background: var(--noche-2);
   opacity: 0;
   transform: translateY(18px) scale(0.97);
+  flex: 1 1 0;
+  min-width: 0;
   /* salida: se recogen hacia abajo, en orden inverso (antes desaparecían de golpe) */
   transition:
     opacity 0.45s var(--ease),
-    transform 0.55s var(--ease);
-  transition-delay: calc((4 - var(--i)) * 50ms);
-}
-.tile:first-child {
-  grid-row: span 2;
+    transform 0.55s var(--ease),
+    flex-grow 0.7s var(--ease);
+  transition-delay: calc((4 - var(--i)) * 50ms), calc((4 - var(--i)) * 50ms), 0s;
 }
 .layerOn .tile {
   opacity: 1;
   transform: none;
-  transition-duration: 0.75s;
-  transition-delay: calc(var(--i) * 90ms + 120ms);
+  transition-duration: 0.75s, 0.75s, 0.7s;
+  transition-delay: calc(var(--i) * 90ms + 120ms), calc(var(--i) * 90ms + 120ms), 0s;
+}
+.layerOn .tile:hover,
+.layerOn .tile:focus-within {
+  flex-grow: 2.6;
 }
 .tile img {
   display: block;

@@ -132,14 +132,10 @@ export default async function Home() {
           href: routes.espacio(hotel.slug, unit.id, sp.id),
           outdoor: sp.type === 'balcon' || sp.type === 'terraza',
         })),
-        // el dormitorio va en 360° (el mismo de la demo) y los demás espacios en foto, al lado
+        // el dormitorio en 360° (el mismo de la demo) y la sala en foto, al lado: el que tiene el
+        // mouse encima se abre (Jacobo, 2026-12-10, antes eran el 360° y cuatro fotos)
         pano: { src: '/demo/suite-dormitorio-360.jpg', label: 'Dormitorio' },
-        photos: [
-          { key: 'suite-bano', label: 'Baño', src: photo('suite-bano') },
-          { key: 'suite-sala', label: 'Sala', src: photo('suite-sala') },
-          { key: 'suite-balcon', label: 'Balcón', src: photo('suite-balcon') },
-          { key: 'suite-cocina', label: 'Cocina', src: photo('suite-cocina') },
-        ],
+        photos: [{ key: 'suite-sala', label: 'Sala', src: photo('suite-sala') }],
         // la reserva en cada tipo de lugar, con los datos de cada demo (regla 9)
         reservas: [
           {
