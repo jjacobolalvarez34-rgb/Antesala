@@ -14,6 +14,7 @@ import type { RecorridoData } from '@/components/producto/Recorrido';
 import { SavingsCalculator } from '@/components/producto/SavingsCalculator';
 import { ANTESALA } from '@/lib/antesala';
 import { getHotelBundle } from '@/lib/content';
+import { getLoteo } from '@/lib/lotes';
 import { getProyecto } from '@/lib/proyecto';
 import { getSalon } from '@/lib/salon';
 import { findLevel, formatArea, formatCOP, sortedLevels, unitPrice } from '@/lib/hotel';
@@ -39,7 +40,7 @@ const frameOf = (pts?: [number, number][]) => {
 };
 
 /** la misma nota bajo las demos y en el pie (antes decían cosas distintas) */
-const DEMOS_NOTE = 'Niebla Alta, Cénit, Frailejón y Casa Almendro son ficticios. Imágenes ilustrativas.';
+const DEMOS_NOTE = 'Niebla Alta, Cénit, Frailejón, Casa Almendro y La Pradera son ficticios. Imágenes ilustrativas.';
 
 const photo = (key: string, w: 960 | 1600 = 960) => `/demo/${key}-${w}.webp`;
 
@@ -86,7 +87,7 @@ const FAQ = [
   },
 ];
 
-const DEMO_ORDER = ['niebla', 'cenit', 'frailejon', 'casa-almendro'];
+const DEMO_ORDER = ['niebla', 'cenit', 'frailejon', 'casa-almendro', 'pradera'];
 const SALON_HREF = routes.salon('casa-almendro');
 
 export default async function Home() {
@@ -94,6 +95,7 @@ export default async function Home() {
   // Akuare (edificio real) no se muestra: no hay permiso del edificio (2026-11-28). La ruta sigue, sin enlazar
   const frailejon = await getHotelBundle('frailejon');
   const almendro = await getSalon('casa-almendro');
+  const pradera = await getLoteo('pradera');
   // Cénit volvió a las demos (2026-12-09): habitaciones de hotel para invertir, con recorrido guiado
   const cenit = await getHotelBundle('cenit');
   const cenitP = await getProyecto('cenit');
@@ -287,6 +289,20 @@ export default async function Home() {
           name: almendro.name,
           text: 'Una hacienda para bodas, eventos de empresa y fiestas: se ve el salón montado de cada forma, el plano con la terraza y el jardín, y las fechas libres.',
           href: SALON_HREF,
+        }
+      : null,
+    pradera
+      ? {
+          key: 'pradera',
+          // el loteo con el estado de cada lote y, al pasar, la ficha de un lote abierta
+          img: photo('pradera-plano'),
+          imgHover: photo('pradera-ficha'),
+          imgAlt: 'La Pradera: plano del loteo con los lotes disponibles, separados y vendidos (imagen ilustrativa)',
+          art: null,
+          badge: 'Lotes campestres · Sopó',
+          name: pradera.name,
+          text: `${pradera.lots.length} lotes alrededor de un lago y una casa club: se mira el loteo desde arriba, se escoge el lote por su vista, su área y su precio, y se separa.`,
+          href: routes.lotes('pradera'),
         }
       : null,
   ]

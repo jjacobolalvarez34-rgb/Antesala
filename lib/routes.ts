@@ -15,4 +15,6 @@ export const routes = {
   salon: (sl: string) => `/s/${sl}` as Route,
   /** proyectos sobre planos (preventa, D-109) */
   proyecto: (pr: string) => `/p/${pr}` as Route,
+  /** parcelaciones de lotes (2026-12-10) */
+  lotes: (l: string) => `/l/${l}` as Route,
 };

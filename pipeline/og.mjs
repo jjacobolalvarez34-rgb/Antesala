@@ -51,6 +51,14 @@ const PIEZAS = [
     line: 'Salón de eventos · mírelo montado en 360°',
     note: 'Demo de Antesala · salón ficticio',
   },
+  {
+    slug: 'pradera',
+    // el plano de la página con el estado de cada lote (captura de /l/pradera); cuando exista, la foto aérea
+    src: 'content/hotels/pradera/media/plano-estado.png',
+    name: 'La Pradera',
+    line: 'Lotes campestres · escoja el suyo desde arriba',
+    note: 'Demo de Antesala · parcelación ficticia',
+  },
 ];
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
