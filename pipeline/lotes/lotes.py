@@ -396,25 +396,30 @@ for r in DATA['roads'][1:]:
             modelo('tree_small_02', P(x + s * dx, y + s * dy), random.random() * 6, 0.9 + random.random() * 0.2)
 for l in DATA['lots']:
     if l.get('nativeTree'):
-        modelo(random.choice(['island_tree_01', 'island_tree_03', 'jacaranda_tree']), P(*l['nativeTree']), random.random() * 6, 1.1)
+        nativo = random.choice(['island_tree_01', 'island_tree_03', 'island_tree_01'])
+        modelo(nativo, P(*l['nativeTree']), random.random() * 6, 3.9 if nativo == 'island_tree_01' else 1.1)
 
 # bosque de pinos en las manchas de la montaña y cercas vivas de árboles en la sabana
-pinos = ['pine_tree_01', 'fir_tree_01']
+# Los pinos de Poly Haven pesan casi 1 GB (pine_tree_01, 937 MB) y no caben en la RAM de este PC (2026-12-10:
+# 17 a 30 GB reservados y el render trabado). Desde el dron no se distinguen: el bosque va con island_tree_01
+# (77 MB, 5 m) escalado a la altura de un pino (~20 m). Con más memoria: PINOS_MODELOS=pine_tree_01,fir_tree_01.
+pinos = os.environ.get('PINOS_MODELOS', 'island_tree_01').split(',')
+ESCALA_PINO = float(os.environ.get('ESCALA_PINO', '3.6' if pinos == ['island_tree_01'] else '1'))
 for _ in range(int(os.environ.get('PINOS', '22000'))):
     x = random.uniform(-700, 1180)
     y = random.uniform(-1400, 40)
     if not es_bosque(x, y):
         continue
-    modelo(random.choice(pinos), P(x, y, altura(x, y) - 0.3), random.random() * 6, 1.1 + random.random() * 0.6)
+    modelo(random.choice(pinos), P(x, y, altura(x, y) - 0.3), random.random() * 6, (1.1 + random.random() * 0.6) * ESCALA_PINO)
 for fila_y in (330, 420, 520):  # cercas vivas al sur
     for x in range(-600, 1100, 7):
         if random.random() < 0.8:
             xx = x + random.uniform(-2, 2)
-            modelo(random.choice(['island_tree_01', 'island_tree_03', 'pine_tree_01']), P(xx, fila_y + random.uniform(-2, 2), altura(xx, fila_y)), random.random() * 6, 1.4 + random.random() * 0.6)
+            modelo(random.choice(['island_tree_01', 'island_tree_03', 'island_tree_01']), P(xx, fila_y + random.uniform(-2, 2), altura(xx, fila_y)), random.random() * 6, 1.4 + random.random() * 0.6)
 for fila_x in (-30, -140, 520, 640):  # y a los lados
     for y in range(40, 700, 8):
         if random.random() < 0.75:
-            modelo(random.choice(['island_tree_01', 'island_tree_03', 'pine_tree_01']), P(fila_x + random.uniform(-2, 2), y, altura(fila_x, y)), random.random() * 6, 1.4 + random.random() * 0.6)
+            modelo(random.choice(['island_tree_01', 'island_tree_03', 'island_tree_01']), P(fila_x + random.uniform(-2, 2), y, altura(fila_x, y)), random.random() * 6, 1.4 + random.random() * 0.6)
 for _ in range(160):  # arbustos y rocas sueltas en la zona verde y la sabana
     x, y = random.uniform(-200, 680), random.uniform(260, 600)
     modelo(random.choice(['shrub_01', 'shrub_02', 'shrub_04', 'boulder_01']), P(x, y, altura(x, y)), random.random() * 6, 1.0)
