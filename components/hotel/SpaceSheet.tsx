@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { Check } from 'lucide-react';
+import { Check, ChevronUp } from 'lucide-react';
+import { useEffect, useState } from 'react';
 
 import { Gallery, type GalleryItem } from '@/components/gallery/Gallery';
 import { SpaceSheetFrame } from '@/components/scene/SpaceViewControls';
@@ -33,6 +34,15 @@ export function SpaceSheet({
 }) {
   const tr = useT();
   const routes = useRoutes();
+  // el panel entero se puede esconder; queda escondido al pasar de un espacio a otro
+  const [min, setMin] = useState(false);
+  useEffect(() => {
+    if (sessionStorage.getItem('espacio-min') === '1') setMin(true); // eslint-disable-line react-hooks/set-state-in-effect -- se lee después de montar
+  }, []);
+  const esconder = (v: boolean) => {
+    sessionStorage.setItem('espacio-min', v ? '1' : '0');
+    setMin(v);
+  };
   const nav = (
     <nav aria-label={tr('Espacios de {x}', { x: unit.name })}>
       <p className="flex items-baseline justify-between gap-2 px-1 text-[0.6875rem] tracking-[0.14em] text-muted-foreground uppercase">
@@ -60,12 +70,27 @@ export function SpaceSheet({
       </ul>
     </nav>
   );
+  if (min) {
+    return (
+      <button
+        type="button"
+        onClick={() => esconder(false)}
+        aria-label={tr('Mostrar el panel')}
+        className="pointer-events-auto fixed bottom-[calc(var(--booking-bar-h)+var(--safe-bottom)+1.25rem)] left-3 z-30 hidden min-h-11 max-w-[calc(100vw-1.5rem)] animate-in items-center gap-2 rounded-full bg-card py-2 pr-3 pl-4 text-sm font-medium shadow-xl duration-300 fade-in slide-in-from-bottom-2 scene:inline-flex md:top-32 md:right-6 md:bottom-auto md:left-auto"
+      >
+        <span className="truncate">
+          {unit.name} · {space.name}
+        </span>
+        <ChevronUp aria-hidden className="size-4 shrink-0" />
+      </button>
+    );
+  }
   return (
     <section
       aria-label={space.name}
       className="pointer-events-auto fixed inset-x-3 bottom-[calc(var(--booking-bar-h)+var(--safe-bottom)+1.25rem)] z-30 hidden max-h-[52dvh] animate-in flex-col overflow-hidden rounded-[var(--hotel-r-card,22px)] bg-card shadow-2xl duration-500 fade-in slide-in-from-bottom-4 scene:flex md:inset-x-auto md:top-32 md:right-6 md:bottom-auto md:max-h-[calc(100dvh-var(--booking-bar-h)-10rem)] md:w-[420px] md:slide-in-from-right-4"
     >
-      <SpaceSheetFrame hasPano={space.media.some((m) => m.kind === 'pano360')} title={space.name} nav={nav}>
+      <SpaceSheetFrame hasPano={space.media.some((m) => m.kind === 'pano360')} title={space.name} nav={nav} onMinimize={() => esconder(true)}>
         <div className="p-3">
           <Gallery items={photos} title={space.name} className="[&>div:first-child]:rounded-2xl" />
           <div className="px-1">
