@@ -25,6 +25,24 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 
 ---
 
+## 2026-12-10 · Noche antes del envío a 111 personas
+
+**Hecho**
+- Precios por nicho (D-112, por confirmar con Jacobo): salón desde $1.000.000 con 3 montajes en 360°; pestaña nueva "Inmobiliarias y agentes", desde $250.000 por inmueble y sin mensualidad; el 360° en sitio sube de $100.000 a $150.000. Las cuatro pestañas van en el HTML aunque no se toquen (la revisión de la otra conversación no veía los precios de salones y preventa).
+- Vista previa al compartir (Open Graph): imagen de 1200×630 por página con foto, nombre y aviso de demo (`pipeline/og.mjs` → `public/og/`), conectada con `lib/og.ts` en la portada, el hotel, el proyecto y el salón. Las fachadas de Niebla y Cénit se veían de juego: van interiores de Blender (sala del penthouse 601, habitación superior de Cénit) y la portada es un collage (domo, sala, Casa Almendro).
+- Conteo de visitas: script oficial de Vercel Web Analytics en el layout raíz (solo en Vercel). Falta que Jacobo lo active en Vercel → Analytics → Enable.
+- TAREAS: bloque "Envío a 111 personas" con lo de Claude y lo de Jacobo; dos tareas viejas marcadas (Frailejón "El terreno" y los textos del recorrido ya estaban).
+
+**Problemas / bloqueos**
+- Jacobo se quedó sin internet a las 23:50; se paró todo menos los renders y se retomó a las 00:20.
+- **La Pradera no renderiza en este PC con el bosque de pinos:** la prueba 4 (9.000 pinos) estuvo 5 h trabada y la 5 (4.000) igual: Blender llega a 5-6 GB en RAM y 30 GB reservados, el PC se queda sin memoria (11 GB) y casi no usa CPU. La prueba 3 (sin el bosque de la montaña) sí salió en ~35 min. Se prueba sin pinos (`PINOS=0`); si sale, el bosque va con menos detalle (pinos de pocas caras o tarjetas) o en un PC con más memoria.
+- `pnpm add @vercel/analytics` se trabó (CPU ocupada por Blender) y al cortarlo dejó `node_modules` incompleto (sin `.bin`, `es-abstract` a medias). Se arregló con `pnpm install --offline --frozen-lockfile --force` (sin descargar). Por eso Analytics va con el script y no con el paquete.
+
+**Siguiente sesión**
+- Empezar por: ver `.tmp/trabajo/pradera-prueba6.jpg` y el plan de la noche (`.tmp/trabajo/plan-noche-2026-12-09.md`), que tiene lo que falta en orden: página `/l/pradera`, revisión a 390 px, rehorneado de Cénit, Frailejón con diseño propio.
+
+---
+
 ## 2026-12-09 (6) · Ajustes de Cénit y de la portada
 
 **Hecho**
