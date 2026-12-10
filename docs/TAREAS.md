@@ -4,6 +4,24 @@ Lista viva. Claude Code marca `[x]` al terminar y agrega las tareas nuevas que a
 
 Leyenda: `[ ]` pendiente · `[x]` hecha · `[~]` en curso · `[-]` descartada (con motivo)
 
+## Envío a 111 personas (2026-12-10)
+
+Lo de Claude (noche del 09 al 10; detalle en la bitácora):
+- [x] Precios por nicho: salón desde $1.000.000 con 3 montajes, inmobiliarias y agentes desde $250.000, 360° en sitio a $150.000 (D-112)
+- [~] Vista previa al compartir (Open Graph) en la portada y las demos (`pipeline/og.mjs`, `lib/og.ts`)
+- [~] Contar visitas con Vercel Web Analytics (script en el layout raíz)
+- [ ] Revisión a 390 px de la portada y las demos en vivo
+- [~] La Pradera: aéreo en Blender y página `/l/pradera` con identidad propia
+- [ ] Cénit: rehornear las plantas con el sol alto (`pipeline/realista/noche_cenit.sh`), después de La Pradera
+- [ ] Frailejón con diseño propio (páramo al atardecer)
+
+Lo de Jacobo:
+- [ ] Activar Analytics en Vercel (proyecto → Analytics → Enable); sin eso no cuenta nada
+- [ ] Pasar Vercel de Hobby a Pro (Hobby no permite uso comercial)
+- [ ] Confirmar los precios de D-112 (y si el inmueble suelto va sin mensualidad)
+- [ ] Probar la portada y las demos en su celular antes de mandar el enlace
+- [ ] (Opcional) un enlace con `?de=<nombre>` por persona, para ver en Analytics quién entró
+
 ## Bloque 0 — Preparación (Jacobo)
 
 - [x] Crear el repo en GitHub (privado) y subir `CLAUDE.md`, `docs/` y `prompts/`
@@ -387,7 +405,7 @@ Bloque A, lo que se ve en una reunión:
 - [ ] **Calidad pareja entre demos:** Cénit (ciudad de bloques blancos; la habitación de $980.000 es una silla con una matera) y Frailejón (cabañas y árboles de videojuego) se ven de juguete al lado de Niebla Alta. Fotos con Higgsfield (bloqueado por la cuenta, ver arriba): Cénit (portada de la torre en bruma, una por categoría, spa y terraza); Frailejón (valle con los refugios, interior de cada refugio, fogata). Mismo estilo que Niebla, `fidelity: "ilustrativa"`, y **cada foto revisada contra el plano y el 3D** (regla 9: una foto que no cuadra con el plano resta más de lo que suma)
 - [x] (2026-11-30) **Página principal:** Niebla Alta como demo principal (tarjeta grande o primera y destacada); Cénit y Frailejón como "Más ejemplos". Se puede hacer ya, sin Higgsfield
 - [ ] **La vista guiada se congela:** en `/h/niebla-alta/guiada?piso=5&u=502`, al tocar un espacio en el plano, la página se bloqueó ~25 s y después el navegador dejó de responder. Revisar qué carga (fotos, 360°, modelos); cargar solo lo del espacio abierto, con imágenes del tamaño justo, y el 360° solo al tocar "Mirar en 360°". Medir con CPU 4× y 4G a 390 px: ninguna acción debe bloquear más de 1 s. Lo mismo en Cénit y Frailejón
-- [ ] **Frailejón:** en el menú, "El edificio" → "El terreno". Revisar que ningún texto de glamping diga edificio, piso o torre
+- [x] **Frailejón:** en el menú, "El edificio" → "El terreno" (revisado el 2026-12-10: el menú y la portada del glamping ya dicen "El terreno"). Revisar que ningún texto de glamping diga edificio, piso o torre
 - [x] (2026-11-30: la tarjeta entra con su contenido, sin pausa) **Principal, paso 6 (La reserva):** al llegar se ve un instante un rectángulo gris vacío antes de la tarjeta de la Suite 502
 - [x] (2026-11-30: Niebla y Frailejón principales; Cénit con "Su hotel aquí" en una fila) **Principal, Demos:** la tarjeta "Su hotel aquí" queda sola en una fila con dos tercios vacíos (ya se había arreglado una vez: revisar si volvió con el cambio de Akuare oculto). Franja a todo el ancho o la misma cuadrícula sin huecos
 - [x] (2026-11-30) **Guiada de Niebla Alta:** el título "NIEBLA ALTA" se monta sobre el edificio (moverlo o achicarlo); "Ver la llegada otra vez" tapa la entrada del edificio (llevarlo a una esquina)
@@ -426,7 +444,7 @@ Bloque A, lo que se ve en una reunión:
 - [x] (2026-12-02) **WhatsApp de reserva de las demos** → 573222736749 (antes 573204871882)
 
 ### Página de Antesala: textos para cualquier lugar (Jacobo, 2026-12-05, anotado sin hacer)
-- [ ] Los textos que van saliendo al bajar por el recorrido de la portada (`components/producto/Recorrido.tsx`) todavía hablan de "su edificio", "su unidad", pisos: aunque la maqueta sea un edificio, el texto tiene que dejar entender que sirve para cualquier tipo de lugar (hotel, glamping, salón, proyecto en venta). Ya se cambió el título a "Su lugar, antes de llegar"; falta lo demás del recorrido
+- [x] (revisado el 2026-12-10: los pasos ya hablan de "todo el lugar", sin edificio ni pisos) Los textos que van saliendo al bajar por el recorrido de la portada (`components/producto/Recorrido.tsx`) todavía hablan de "su edificio", "su unidad", pisos: aunque la maqueta sea un edificio, el texto tiene que dejar entender que sirve para cualquier tipo de lugar (hotel, glamping, salón, proyecto en venta). Ya se cambió el título a "Su lugar, antes de llegar"; falta lo demás del recorrido
 
 ### Plan de demos nuevas (Jacobo, 2026-12-06; detalle en "Antesala · Plan de demos nuevas (preventa, lotes, salones).md", en Descargas)
 Orden de Jacobo, porque los tokens no alcanzan para todo:
