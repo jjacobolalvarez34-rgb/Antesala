@@ -70,8 +70,18 @@ function resolveStage(data: BookingSummary, segments: string[], lang: Lang): Sta
         occupied: unit.occupied ? { href: alt ? routes.unidad(data.slug, alt.id) : undefined, name: alt?.name } : undefined,
         label: space ? `${unit.name} · ${space.name}` : unit.name,
         detail: unit.occupied ? t.taken : unit.price !== undefined ? `${formatCOP(unit.price)}${t.suffix}` : undefined,
-        back: space ? routes.unidad(data.slug, unit.id) : routes.piso(data.slug, unit.levelId),
-        backLabel: tr(lang, 'Volver a {x}', { x: space ? unit.name : (level?.name ?? tr(lang, 'el piso')) }),
+        // en un terreno no hay pisos: la unidad vuelve a los alojamientos de la portada (antes caía en
+        // /lista, una página por la que nadie pasa; Jacobo, 2026-12-10)
+        back: space
+          ? routes.unidad(data.slug, unit.id)
+          : data.siteKind === 'terreno'
+            ? (`${routes.hotel(data.slug)}#habitaciones` as ReturnType<typeof routes.hotel>)
+            : routes.piso(data.slug, unit.levelId),
+        backLabel: space
+          ? tr(lang, 'Volver a {x}', { x: unit.name })
+          : data.siteKind === 'terreno'
+            ? tr(lang, 'Volver a los alojamientos')
+            : tr(lang, 'Volver a {x}', { x: level?.name ?? tr(lang, 'el piso') }),
         context: { ...base, unitId: unit.id, unitName: unit.name, spaceName: space?.name },
         price: unit.price,
         capacity: unit.capacity,

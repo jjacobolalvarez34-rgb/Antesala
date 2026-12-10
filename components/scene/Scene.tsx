@@ -925,6 +925,7 @@ export default function Scene({ data, stage, active, quality, qualityLocked, red
         hovered={null}
         onHover={() => {}}
         ariaLabel="Ir a otro espacio"
+        puerta
       />
       <SpaceLabelLayer
         // con un espacio elegido solo queda su etiqueta: el resto se hundió (los demás, en el panel)

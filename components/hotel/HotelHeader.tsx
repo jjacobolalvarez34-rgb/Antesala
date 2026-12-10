@@ -100,8 +100,9 @@ export function HotelHeader({
               className="hidden bg-ink/85 p-1 shadow-[0_10px_30px_-12px_rgb(0_0_0/0.5)] scene:flex"
             />
           ) : null}
+          {/* a las habitaciones de la portada, no a /lista (una página suelta por la que nadie pasaba; Jacobo, 2026-12-10) */}
           <Link
-            href={routes.lista(slug)}
+            href={`${routes.hotel(slug)}#habitaciones` as ReturnType<typeof routes.hotel>}
             className="inline-flex min-h-11 shrink-0 items-center rounded-full border whitespace-nowrap scene:max-md:hidden border-border px-4 text-sm transition-colors hover:border-ink/40 hover:bg-card scene:glass-dark scene:border-bone/20 scene:hover:bg-ink"
           >
             {tr(listLabel)}

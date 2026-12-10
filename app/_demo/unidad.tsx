@@ -1,16 +1,14 @@
-/* eslint-disable @next/next/no-img-element -- ver components/gallery/Gallery.tsx */
 import type { Metadata } from 'next';
 import { routesFor, t, type Lang } from '@/lib/i18n';
 
 import type { DemoProps } from './types';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowRight, Check, Eye } from 'lucide-react';
+import { Check, Eye } from 'lucide-react';
 
 import { Breadcrumbs } from '@/components/hotel/Breadcrumbs';
 import { ExactUnitPicker } from '@/components/hotel/ExactUnitPicker';
 import { UnitSheet } from '@/components/hotel/UnitSheet';
-import { PlanOr3d } from '@/components/hotel/PlanOr3d';
+import { UnidadExperiencia } from '@/components/hotel/UnidadExperiencia';
 import { Facts } from '@/components/hotel/Facts';
 import { OccupiedNotice } from '@/components/hotel/OccupiedNotice';
 import { WhatsAppButton } from '@/components/booking/WhatsAppButton';
@@ -46,177 +44,169 @@ export async function UnidadPage({ params }: DemoProps<{ hotel: string; unidad: 
   const geometry = plans[unit.plan];
   const price = unitPrice(unit);
 
+  // fotos de verdad de cada espacio (los marcadores SVG no cuentan), con el nombre del espacio encima
+  // (las capturas viejas del visor, renders/, solo si el espacio no tiene fotos de verdad)
+  const fotos = unit.spaces.flatMap((s) => {
+    const reales = s.media.filter((m) => m.kind === 'photo' && !m.src.endsWith('.svg'));
+    const buenas = reales.filter((m) => !m.src.includes('/renders/'));
+    return (buenas.some((m) => !m.tier) ? buenas : reales).map((m) => ({
+      src: mediaUrl(hotel.slug, m.src),
+      alt: m.alt,
+      width: m.width,
+      height: m.height,
+      caption: s.name,
+      espacio: s.id,
+      tier: m.tier,
+    }));
+  });
+  const espacios360 = unit.spaces.flatMap((s) => {
+    const p = s.media.find((m) => m.kind === 'pano360' && !m.src.endsWith('.svg'));
+    if (!p) return [];
+    const foto = (fotos.find((f) => f.espacio === s.id && !f.tier) ?? fotos.find((f) => f.espacio === s.id))?.src;
+    return [{ id: s.id, name: s.name, url: mediaUrl(hotel.slug, p.src), yaw: p.yaw, hotspots: p.hotspots ?? [], foto }];
+  });
+  const libre = (hotel.offer ?? 'noche') === 'noche';
+  const cta = (clase: string) =>
+    unit.occupied ? (
+      <OccupiedNotice hotel={hotel} unit={unit} className={clase} />
+    ) : (
+      <WhatsAppButton
+        context={{
+          phone: hotel.contact.whatsapp,
+          engine: hotel.contact.bookingUrl,
+          unitId: unit.id,
+          hotelName: hotel.name,
+          unitName: unit.name,
+          visit: !libre,
+        }}
+        label={libre ? tr(hotel.site.kind === 'terreno' ? 'Reservar este alojamiento' : 'Reservar esta habitación') : offerOf(hotel, lang).cta}
+        className={clase}
+      />
+    );
+
   return (
     <main>
       <UnitSheet hotel={hotel} unit={unit} category={category} level={level} />
       {/* Modo lista (sin escena) */}
-      <div className="mx-auto max-w-6xl px-5 scene:hidden md:px-10">
-        <div className="pt-6 md:pt-10">
+      <div className="mx-auto max-w-7xl px-5 pb-16 scene:hidden md:px-10">
+        <div className="pt-5 md:pt-8">
           <Breadcrumbs
             items={
-              // en un terreno (glamping) no hay pisos: de la lista a la unidad
+              // en un terreno (glamping) no hay pisos: del lugar a la unidad
               hotel.site.kind === 'terreno'
-                ? [{ label: tr('Los alojamientos'), href: routes.lista(hotel.slug) }, { label: unit.name }]
+                ? [{ label: hotel.name, href: routes.hotel(hotel.slug) }, { label: unit.name }]
                 : [
-                    { label: tr('Habitaciones'), href: routes.lista(hotel.slug) },
-                    {
-                      label: level?.name ?? unit.levelId,
-                      href: routes.piso(hotel.slug, unit.levelId),
-                    },
+                    { label: hotel.name, href: routes.hotel(hotel.slug) },
+                    { label: level?.name ?? unit.levelId, href: routes.piso(hotel.slug, unit.levelId) },
                     { label: unit.name },
                   ]
             }
           />
         </div>
 
-        <div className="mt-4 grid gap-10 md:grid-cols-12 md:gap-12">
-          <div className="md:col-span-7">
+        {/* 1 · el nombre y, a la derecha, el precio con el botón: a la vista sin bajar */}
+        <header className="mt-3 flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:gap-10">
+          <div className="min-w-0">
             <p className="eyebrow">{category?.name}</p>
-            <h1 className="mt-2 font-display text-display md:text-6xl">{unit.name}</h1>
-            {category?.feeling ? <p className="mt-3 font-display text-[1.375rem] text-pretty italic md:text-[1.75rem]">{category.feeling}</p> : null}
-            {category ? <p className="mt-2 text-pretty text-muted-foreground md:text-lg">{category.tagline}</p> : null}
-            {/* los datos técnicos, en pequeño (primero la experiencia; reunión del 2026-12-04) */}
-            <p className="mt-3 text-xs text-muted-foreground">
-              {[formatArea(unit.areaM2), pluralize(unit.capacity, tr('persona'), tr('personas')), unit.beds].filter(Boolean).join(' · ')}
+            <h1 className="mt-1.5 font-display text-[2.6rem] leading-[0.95] md:text-6xl">{unit.name}</h1>
+            {category?.feeling ? <p className="mt-2 font-display text-[1.25rem] text-pretty italic md:text-[1.5rem]">{category.feeling}</p> : null}
+            <p className="mt-2 text-sm text-muted-foreground">
+              {[formatArea(unit.areaM2), pluralize(unit.capacity, tr('persona'), tr('personas')), unit.beds, level?.name].filter(Boolean).join(' · ')}
             </p>
+          </div>
+          {price !== undefined ? (
+            <div className="hidden flex-none items-center gap-5 md:flex">
+              <p className="text-right">
+                <span className="block font-display text-[2rem] leading-none">{formatCOP(price)}</span>
+                <span className="text-sm text-muted-foreground">{offerOf(hotel, lang).suffix || (hotel.offer === 'venta' ? 'precio de referencia' : 'tarifa simulada')}</span>
+              </p>
+              {cta('min-w-[15rem]')}
+            </div>
+          ) : null}
+        </header>
 
-            {/* 1 · fotos y 360° de cada espacio, arriba */}
-            <section aria-labelledby="espacios" className="mt-8">
-              <h2 id="espacios" className="sr-only">
-                {tr('Espacios')}
-              </h2>
-              <ul className="grid grid-cols-2 gap-3 md:gap-4">
-                {unit.spaces.map((s, n) => {
-                  const photo = s.media.find((m) => m.kind === 'photo');
-                  const pano = s.media.some((m) => m.kind === 'pano360' && !m.src.endsWith('.svg'));
-                  return (
-                    <li key={s.id} className={n === 0 ? 'col-span-2' : ''}>
-                      <Link
-                        href={routes.espacio(hotel.slug, unit.id, s.id)}
-                        className="group relative block overflow-hidden rounded-2xl border border-border bg-muted"
-                      >
-                        <div className={`relative overflow-hidden ${n === 0 ? 'aspect-[16/10]' : 'aspect-[4/3]'}`}>
-                          {photo ? (
-                            <img
-                              src={mediaUrl(hotel.slug, photo.src)}
-                              alt=""
-                              loading={n === 0 ? 'eager' : 'lazy'}
-                              decoding="async"
-                              className="absolute inset-0 size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-                            />
-                          ) : null}
-                          {pano ? (
-                            <span className="absolute top-3 right-3 rounded-full bg-ink/70 px-2.5 py-1 text-xs font-medium text-bone backdrop-blur-sm">
-                              360°
-                            </span>
-                          ) : null}
-                        </div>
-                        <span className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-gradient-to-t from-ink/75 to-transparent px-4 pt-8 pb-3 text-bone">
-                          <span className="truncate text-sm font-medium">{s.name}</span>
-                          <ArrowRight aria-hidden className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5" />
-                        </span>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-
-            {/* 2 · qué incluye y para quién es */}
-            {category?.highlights.length || category?.idealFor ? (
-              <section className="mt-10 grid gap-8 border-t border-border pt-8 sm:grid-cols-2">
-                {category?.highlights.length ? (
-                  <div>
-                    <h2 className="eyebrow">{tr('Qué incluye')}</h2>
-                    <ul className="mt-3 space-y-2">
-                      {category.highlights.map((h) => (
-                        <li key={h} className="flex gap-2 text-sm">
-                          <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-accent" />
-                          {h}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ) : null}
-                {category?.idealFor ? (
-                  <div>
-                    <h2 className="eyebrow">{tr('Ideal para')}</h2>
-                    <p className="mt-3 font-display text-[1.25rem] leading-snug text-pretty italic">{category.idealFor}</p>
-                  </div>
-                ) : null}
-              </section>
-            ) : null}
-
-            {geometry ? (
-              <>
-                {/* 3 · por dentro, en 3D */}
-                <section aria-labelledby="en-3d" className="mt-10">
-                  <h2 id="en-3d" className="font-display text-subtitle">
-                    {tr('Por dentro, en 3D')}
-                  </h2>
-                  <PlanOr3d
-                    only3d
-                    building={hotel.site.libre !== false}
-                    terrain={hotel.site.kind === 'terreno'}
-                  room={{
+        {/* 2 · fotos con el 360° y, al lado, la maqueta o el plano */}
+        <div className="mt-5 md:mt-7">
+          <UnidadExperiencia
+            titulo={unit.name}
+            fotos={fotos}
+            espacios={espacios360}
+            room={
+              geometry
+                ? {
                     plan: geometry,
                     spaces: unit.spaces.map((s) => ({ id: s.id, name: s.name, type: s.type })),
                     realista: unit.realista ? mediaUrl(hotel.slug, unit.realista) : undefined,
                     hrefs: Object.fromEntries(unit.spaces.map((s) => [s.id, routes.espacio(hotel.slug, unit.id, s.id)])),
                     dome: unit.noun === 'domo',
-                  }}
-                  >
-                    {null}
-                  </PlanOr3d>
-                </section>
+                  }
+                : undefined
+            }
+            plano={
+              geometry ? (
+                <PlanSvg
+                  geometry={geometry}
+                  spaces={unit.spaces.map((s) => ({
+                    id: s.id,
+                    name: s.name,
+                    areaM2: s.areaM2,
+                    href: routes.espacio(hotel.slug, unit.id, s.id),
+                    outdoor: s.type === 'balcon' || s.type === 'terraza',
+                  }))}
+                  title={tr('Plano de {x}, {a}', { x: unit.name, a: formatArea(unit.areaM2) })}
+                  className="mx-auto max-h-full w-full max-w-xl"
+                />
+              ) : undefined
+            }
+          />
+        </div>
 
-                {/* 4 · el plano con los metros, al final y plegado */}
-                <details className="group mt-10 border-t border-border pt-6">
-                  <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4">
-                    <span className="font-display text-subtitle">{tr('Plano con los metros')}</span>
-                    <span className="text-sm text-muted-foreground group-open:hidden">{tr('Ver')}</span>
-                    <span className="hidden text-sm text-muted-foreground group-open:inline">{tr('Ocultar')}</span>
-                  </summary>
-                  <div className="papel mt-3 rounded-3xl border border-border bg-secondary p-4 sm:p-8">
-                    <PlanSvg
-                      geometry={geometry}
-                      spaces={unit.spaces.map((s) => ({
-                        id: s.id,
-                        name: s.name,
-                        areaM2: s.areaM2,
-                        href: routes.espacio(hotel.slug, unit.id, s.id),
-                        outdoor: s.type === 'balcon' || s.type === 'terraza',
-                      }))}
-                      title={tr('Plano de {x}, {a}', { x: unit.name, a: formatArea(unit.areaM2) })}
-                      className="mx-auto max-w-xl"
-                    />
-                  </div>
-                </details>
-              </>
+        {/* 3 · la información, en columnas y corta */}
+        <div className="mt-10 grid gap-8 md:mt-12 md:grid-cols-12 md:gap-10">
+          <div className="grid gap-8 sm:grid-cols-2 md:col-span-8">
+            {category?.highlights.length ? (
+              <section>
+                <h2 className="eyebrow">{tr('Qué incluye')}</h2>
+                <ul className="mt-3 space-y-2">
+                  {category.highlights.map((h) => (
+                    <li key={h} className="flex gap-2 text-sm">
+                      <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-accent" />
+                      {h}
+                    </li>
+                  ))}
+                </ul>
+              </section>
             ) : null}
+            <section className="space-y-6">
+              {category?.idealFor ? (
+                <div>
+                  <h2 className="eyebrow">{tr('Ideal para')}</h2>
+                  <p className="mt-3 font-display text-[1.25rem] leading-snug text-pretty italic">{category.idealFor}</p>
+                </div>
+              ) : null}
+              {unit.view ? (
+                <p className="flex gap-2 text-sm text-pretty">
+                  <Eye aria-hidden className="mt-0.5 size-4 shrink-0 text-accent" />
+                  {unit.view}
+                </p>
+              ) : null}
+              <Facts
+                items={[
+                  { label: tr('Capacidad'), value: pluralize(unit.capacity, tr('persona'), tr('personas')) },
+                  { label: tr('Camas'), value: unit.beds },
+                  { label: tr('Ubicación'), value: level?.name ?? unit.levelId },
+                ]}
+              />
+            </section>
           </div>
 
-          <aside className="flex flex-col gap-5 md:col-span-5 md:pt-24">
-            <Facts
-              items={[
-                {
-                  label: tr('Capacidad'),
-                  value: pluralize(unit.capacity, tr('persona'), tr('personas')),
-                },
-                { label: tr('Camas'), value: unit.beds },
-                { label: tr('Ubicación'), value: level?.name ?? unit.levelId },
-              ]}
-            />
-
+          <aside className="flex flex-col gap-5 md:col-span-4">
             {price !== undefined ? (
               <div className="rounded-2xl border border-border bg-card p-5">
                 <p className="eyebrow">{offerOf(hotel, lang).priceLabel}</p>
                 <p className="mt-2">
                   <span className="font-display text-title">{formatCOP(price)}</span>
-                  <span className="text-sm text-muted-foreground">
-                    {' '}
-                    · {hotel.offer === 'venta' ? 'precio de referencia' : 'tarifa simulada'}
-                  </span>
+                  <span className="text-sm text-muted-foreground"> · {hotel.offer === 'venta' ? 'precio de referencia' : 'tarifa simulada'}</span>
                 </p>
                 {unit.viewPremiumCOP && unit.basePriceCOP !== undefined ? (
                   <dl className="mt-4 space-y-1.5 border-t border-border pt-4 text-sm">
@@ -230,38 +220,13 @@ export async function UnidadPage({ params }: DemoProps<{ hotel: string; unidad: 
                     </div>
                   </dl>
                 ) : null}
-                {unit.view ? (
-                  <p className="mt-4 flex gap-2 text-sm text-pretty">
-                    <Eye aria-hidden className="mt-0.5 size-4 shrink-0 text-accent" />
-                    {unit.view}
-                  </p>
-                ) : null}
-                {unit.occupied ? (
-                  <OccupiedNotice hotel={hotel} unit={unit} className="mt-5" />
-                ) : (
-                  <WhatsAppButton
-                    context={{
-                      phone: hotel.contact.whatsapp,
-                      engine: hotel.contact.bookingUrl,
-                      unitId: unit.id,
-                      hotelName: hotel.name,
-                      unitName: unit.name,
-                      visit: (hotel.offer ?? 'noche') !== 'noche',
-                    }}
-                    label={(hotel.offer ?? 'noche') === 'noche' ? tr(hotel.site.kind === 'terreno' ? 'Reservar este alojamiento' : 'Reservar esta habitación') : offerOf(hotel, lang).cta}
-                    className="mt-5 w-full"
-                  />
-                )}
+                {cta('mt-5 w-full')}
               </div>
             ) : null}
-
-
-            {/* la misma unidad en otros pisos, en corto y junto al precio (antes, abajo y con mucho texto; Jacobo 2026-12-02) */}
+            {/* la misma unidad en otros pisos, en corto y junto al precio (Jacobo 2026-12-02) */}
             <ExactUnitPicker hotel={hotel} unit={unit} compact />
           </aside>
         </div>
-
-
       </div>
     </main>
   );

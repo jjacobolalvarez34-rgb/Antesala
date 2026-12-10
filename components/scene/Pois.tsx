@@ -3,7 +3,7 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import Link from 'next/link';
 import type { Route } from 'next';
-import { Orbit, X } from 'lucide-react';
+import { ArrowUp, Orbit, X } from 'lucide-react';
 import { useRef, useState, type RefObject } from 'react';
 import * as THREE from 'three';
 
@@ -104,7 +104,10 @@ export function SpaceLabelLayer({
   onHover,
   ariaLabel = 'Espacios de la unidad',
   reveal = false,
+  puerta = false,
 }: {
+  /** dentro del 360°: el botón "Pasar a" (el mismo de Recorrido360) en vez de la pastilla con el nombre */
+  puerta?: boolean;
   /** solo se ve la etiqueta bajo el puntero (o con foco del teclado): la planta queda limpia */
   reveal?: boolean;
   labels: { id: string; name: string; href: Route }[];
@@ -142,11 +145,28 @@ export function SpaceLabelLayer({
                 onPointerLeave={() => onHover(null)}
                 onFocus={() => onHover(l.id)}
                 onBlur={() => onHover(null)}
-                className={`flex min-h-8 items-center rounded-full px-3 text-xs font-medium whitespace-nowrap shadow-lg transition-[color,background-color,opacity] duration-200 md:min-h-9 md:px-3.5 md:text-[0.8125rem] ${
-                  active ? 'bg-accent-on-dark text-ink' : 'glass-dark'
-                } ${reveal && !active ? 'opacity-0 focus-visible:opacity-100' : ''}`}
+                className={
+                  puerta
+                    ? 'puerta-360 flex items-center gap-2.5 rounded-full py-1.5 pr-4 pl-1.5 text-left whitespace-nowrap transition-colors'
+                    : `flex min-h-8 items-center rounded-full px-3 text-xs font-medium whitespace-nowrap shadow-lg transition-[color,background-color,opacity] duration-200 md:min-h-9 md:px-3.5 md:text-[0.8125rem] ${
+                        active ? 'bg-accent-on-dark text-ink' : 'glass-dark'
+                      } ${reveal && !active ? 'opacity-0 focus-visible:opacity-100' : ''}`
+                }
               >
-                {l.name}
+                {puerta ? (
+                  <>
+                    <span aria-hidden className="relative grid size-9 place-items-center rounded-full bg-[var(--c360)] text-[var(--c360-ink)]">
+                      <span className="absolute inset-0 animate-ping rounded-full bg-[var(--c360)] opacity-40 [animation-duration:2.4s]" />
+                      <ArrowUp className="relative size-4" />
+                    </span>
+                    <span className="leading-tight">
+                      <span className="block text-[10px] tracking-[0.16em] text-bone/70 uppercase">{tr('Pasar a')}</span>
+                      <span className="block text-[15px] font-medium">{l.name}</span>
+                    </span>
+                  </>
+                ) : (
+                  l.name
+                )}
               </Link>
             </li>
           );
