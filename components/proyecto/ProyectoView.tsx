@@ -9,6 +9,7 @@ import type { Proyecto, ProyectoUnit } from '@/lib/proyecto';
 import { temaDe, temaVars } from '@/lib/proyecto-tema';
 import type { PlanGeometry } from '@/lib/types';
 import { unitNoun } from '@/lib/unit-noun';
+import { aplicarCambios, leerInventario, type Cambio } from '@/lib/inventario';
 
 import { cop, m2, millones, STATUS, waSeparar } from './estado';
 import { Ficha, type FichaTab } from './Ficha';
@@ -32,7 +33,23 @@ const EYEBROW = 'text-[11px] uppercase tracking-[0.22em] text-[color:var(--p-mut
  * (fotos, 3D y 360°), un piso con sus unidades por estado y la ficha de cada una con su plano, su vista,
  * la cuota inicial y "Separar" por WhatsApp. Hasta 3 se comparan en una tabla.
  */
-export function ProyectoView({ p, urls, plans, guiada }: { p: Proyecto; urls: Record<string, string>; plans: Record<string, PlanGeometry>; guiada?: Route }) {
+type ViewProps = { p: Proyecto; urls: Record<string, string>; plans: Record<string, PlanGeometry>; guiada?: Route };
+
+/** la página sale de proyecto.json y, al cargar, aplica el inventario que la sala de ventas guardó en su panel */
+export function ProyectoView(props: ViewProps) {
+  const [cambios, setCambios] = useState<Cambio[]>([]);
+  useEffect(() => {
+    let vivo = true;
+    leerInventario(props.p.slug).then((c) => vivo && setCambios(c));
+    return () => {
+      vivo = false;
+    };
+  }, [props.p.slug]);
+  const p = useMemo(() => (cambios.length ? { ...props.p, units: aplicarCambios(props.p.units, cambios) } : props.p), [props.p, cambios]);
+  return <Vista {...props} p={p} />;
+}
+
+function Vista({ p, urls, plans, guiada }: ViewProps) {
   const N = unitNoun(p);
   const tema = useMemo(() => temaVars(temaDe(p)), [p]);
   const groups = useMemo(() => [...new Set(Object.values(p.tipos).map((t) => t.group))], [p]);

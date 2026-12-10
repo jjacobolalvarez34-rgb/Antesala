@@ -477,12 +477,12 @@ Orden de Jacobo, porque los tokens no alcanzan para todo:
    Propuesta: los 360° del salón en Blender (gratis y el mismo salón exacto en los 4 montajes); Skybox AI pide plan pago para uso comercial.
 3. [ ] Después, en este orden:
    - [x] (2026-12-09, D-109) preventa sobre Cénit en `/p/cenit`: torre por pisos con estados, filtros, planta, ficha con plano, calculadora de cuota inicial, "Separar" por WhatsApp y comparar hasta 3; botón en "Proyectos en preventa" de la portada
-     - [ ] imágenes de Cénit (hoy recuadros con el nombre): interiores de las 3 tipologías (`estudio-*`, `dos-alcobas-*`, `penthouse-*`) y las 4 vistas (`vista-{cerros,ciudad}-{baja,alta}.jpg`) en `content/hotels/cenit/media/`; propuesta: en Blender, como Frailejón (gratis y coherente con los planos)
+     - [x] imágenes de Cénit: ya no faltan (desde D-110 las unidades son las habitaciones del hotel, con sus fotos); revisado el 2026-12-10
      - [x] una fachada realista de la torre para la portada: el render de noche pasado por IA (misma torre piso por piso) con un parque alrededor (2026-12-10) (la tarjeta en "Pruébelo usted" ya está desde el 2026-12-09, con la foto de noche)
      - [x] (2026-12-09, D-110) Cénit para inversión en `/h/cenit` y `/p/cenit` con los mismos datos; hotel en `/h/cenit-hotel`
      - [x] (2026-12-09) 360° de Casa Almendro con pantalla completa y manito de arrastrar
      - [x] volver a hornear las plantas 3D de Cénit con el sol alto (2026-12-10): `bash pipeline/realista/noche_cenit.sh` (de noche, con build y servidor corriendo)
-     - [ ] **Panel de inventario** (Jacobo, 2026-12-09: "¿ellos dónde modificarían cuáles están y cuáles no?"): página privada por enlace, como el panel de analítica (`/p/<slug>/panel?k=…`), donde la sala de ventas marca cada unidad disponible, separada o vendida y cambia precios; se guarda en Supabase y la página pública lo lee al cargar. Hoy se cambia en proyecto.json
+     - [x] **Panel de inventario** (código, 2026-12-10: `/p/<slug>/panel?k=…`, `lib/inventario.ts`, docs/INVENTARIO.md). Falta que Jacobo corra el SQL de docs/INVENTARIO.md en Supabase y cree el enlace de cénit. Antes: (Jacobo, 2026-12-09: "¿ellos dónde modificarían cuáles están y cuáles no?"): página privada por enlace, como el panel de analítica (`/p/<slug>/panel?k=…`), donde la sala de ventas marca cada unidad disponible, separada o vendida y cambia precios; se guarda en Supabase y la página pública lo lee al cargar. Hoy se cambia en proyecto.json
      - [ ] sacar y revisar el stash "demos y portada (sin revisar)" (rediseño de la portada, Frailejón, comparador, carrusel, planos con medidas)
      - [ ] Frailejón: rehacer en Blender los interiores de la Carpa Mortiño y la Cabaña Arrayán (hoy parecen habitaciones de hotel)
      - [ ] Cénit en inglés
