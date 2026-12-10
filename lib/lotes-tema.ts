@@ -47,3 +47,6 @@ export const temaLotes = (p: { theme?: Record<string, string> }): TemaLotes => (
 export function lotesVars(t: TemaLotes): CSSProperties {
   return Object.fromEntries(Object.entries(t).map(([k, v]) => [`--l-${k}`, v])) as CSSProperties;
 }
+
+/** dónde va el medio de un lote por dentro (lotes.py -- dentro): su 360° y la toma desde la vía */
+export const medioLote = (code: string, k: '360' | 'lado') => `media/lote-${code.toLowerCase()}-${k}.jpg`;

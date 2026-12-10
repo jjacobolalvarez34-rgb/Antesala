@@ -1,12 +1,13 @@
 'use client';
 
-import { ArrowRight, ChevronDown, Hand, List, Maximize2, Minimize2, PanelRightClose, PanelRightOpen, Locate, MessageCircle, Minus, Plus, X } from 'lucide-react';
+import { ArrowRight, ChevronDown, Hand, List, Maximize2, Minimize2, PanelRightClose, PanelRightOpen, Locate, MessageCircle, Minus, Plus, Rotate3d, SlidersHorizontal, X } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import type { Route } from 'next';
 import { type CSSProperties, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 
-import { type Aereo, type Lote, type Loteo, type LoteStatus, medioLote } from '@/lib/lotes';
+import type { Aereo, Lote, Loteo, LoteStatus } from '@/lib/lotes';
+import { medioLote } from '@/lib/lotes-tema';
 import { type Lang, t } from '@/lib/i18n';
 import { lotesVars, temaLotes } from '@/lib/lotes-tema';
 import { urlZona, type VistaZona } from '@/lib/mapa-zona';
@@ -94,10 +95,13 @@ function Vista({ p, aereo: perspectiva, arriba, urls }: Props) {
   const escondido = oculto && hoja === 'cerrada';
   // la ficha en grande, con el 360° de la vista del lote ahí mismo (solo en el computador)
   const [amplio, setAmplio] = useState(false);
-  const grande = amplio && hoja === 'ficha';
+  // el ancho también se cambia arrastrando el borde izquierdo del panel (Jacobo, 2026-12-10)
+  const [anchoPx, setAnchoPx] = useState<number | null>(null);
+  const [arrastrando, setArrastrando] = useState(false);
+  const grande = hoja === 'ficha' && (amplio || (anchoPx ?? 0) >= 600);
   // 'ver en el mapa' desde abajo: el lote se ilumina y lo demás se oscurece un momento
   const [foco, setFoco] = useState<{ code: string; n: number } | null>(null);
-  const anchoPanel = escondido ? '0px' : grande ? 'min(820px, calc(100vw - 140px))' : '380px';
+  const anchoPanel = escondido ? '0px' : anchoPx ? `${anchoPx}px` : amplio && hoja === 'ficha' ? 'min(820px, calc(100vw - 140px))' : '380px';
   const [vista, setVista] = useState<string>('todas');
   const [soloLibres, setSoloLibres] = useState(false);
 
@@ -106,6 +110,8 @@ function Vista({ p, aereo: perspectiva, arriba, urls }: Props) {
   const desde = libres.length ? Math.min(...libres.map((l) => l.priceCOP)) : null;
   const areaMin = Math.min(...p.lots.map((l) => l.areaM2));
   const filtro = vista !== 'todas' || soloLibres;
+  // en el celular los filtros van detrás de un solo botón: la fila de chips saturaba la pantalla
+  const [verFiltros, setVerFiltros] = useState(false);
   const pasa = useCallback((l: Lote) => (vista === 'todas' || l.view === vista) && (!soloLibres || l.status === 'disponible'), [vista, soloLibres]);
   const lote = p.lots.find((l) => l.code === sel) ?? null;
   const wa = (texto: string) => `https://wa.me/${p.whatsapp}?text=${encodeURIComponent(texto)}`;
@@ -186,7 +192,31 @@ function Vista({ p, aereo: perspectiva, arriba, urls }: Props) {
               ))}
             </ul>
           </div>
-          <div role="group" aria-label={tr('Filtrar los lotes')} className="pointer-events-auto -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] lg:mx-0 lg:px-0">
+          <div className="pointer-events-auto mt-3 flex items-center gap-2 lg:hidden">
+            <button
+              type="button"
+              aria-expanded={verFiltros}
+              onClick={() => setVerFiltros((x) => !x)}
+              className={`flex min-h-10 items-center gap-2 rounded-[4px] border px-3.5 font-[family-name:var(--l-mono)] text-[11.5px] tracking-[0.1em] uppercase backdrop-blur-md transition-colors ${filtro || verFiltros ? 'border-white bg-white text-[var(--l-deep)]' : 'border-white/35 bg-black/30 text-white'}`}
+            >
+              <SlidersHorizontal className="size-3.5" />
+              {tr('Filtrar')}
+              {filtro ? <span className="rounded-[3px] bg-[var(--l-deep)] px-1.5 text-white">{(vista !== 'todas' ? 1 : 0) + (soloLibres ? 1 : 0)}</span> : null}
+            </button>
+            {filtro ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setVista('todas');
+                  setSoloLibres(false);
+                }}
+                className="min-h-10 px-2 font-[family-name:var(--l-mono)] text-[11px] tracking-[0.1em] text-white/85 uppercase underline underline-offset-4"
+              >
+                {tr('Quitar filtros')}
+              </button>
+            ) : null}
+          </div>
+          <div role="group" aria-label={tr('Filtrar los lotes')} className={`pointer-events-auto -mx-4 mt-2 gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] lg:mx-0 lg:mt-3 lg:flex lg:px-0 ${verFiltros ? 'flex' : 'hidden'}`}>
             {['todas', ...vistas].map((v) => (
               <button
                 key={v}
@@ -212,10 +242,31 @@ function Vista({ p, aereo: perspectiva, arriba, urls }: Props) {
 
         {/* la hoja: abajo en el celular, a la derecha en el computador */}
         <aside
+          data-hoja
           aria-label={tr(hoja === 'lista' ? 'Lista de lotes' : 'Ficha del lote')}
-          className={`absolute inset-x-0 bottom-0 z-30 flex max-h-[80svh] flex-col overflow-hidden rounded-t-[10px] bg-[var(--l-panel)] text-[var(--l-ink)] shadow-[0_-18px_50px_rgba(0,0,0,0.35)] lg:inset-x-auto lg:top-6 lg:right-6 lg:bottom-6 lg:max-h-none lg:w-[var(--panel)] lg:rounded-[8px] lg:transition-[width] lg:duration-500 lg:ease-[cubic-bezier(0.22,0.7,0.2,1)] ${escondido ? 'lg:hidden' : ''} ${hoja === 'lista' ? 'max-lg:h-[78svh]' : hoja === 'ficha' ? 'max-lg:max-h-[60svh]' : ''}`}
+          className={`absolute inset-x-0 bottom-0 z-30 flex max-h-[80svh] flex-col overflow-hidden rounded-t-[10px] bg-[var(--l-panel)] text-[var(--l-ink)] shadow-[0_-18px_50px_rgba(0,0,0,0.35)] lg:inset-x-auto lg:top-6 lg:right-6 lg:bottom-6 lg:max-h-none lg:w-[var(--panel)] lg:rounded-[8px] ${arrastrando ? '' : 'lg:transition-[width] lg:duration-500 lg:ease-[cubic-bezier(0.22,0.7,0.2,1)]'} ${escondido ? 'lg:hidden' : ''} ${hoja === 'lista' ? 'max-lg:h-[78svh]' : hoja === 'ficha' ? 'max-lg:max-h-[60svh]' : ''}`}
         >
           {hoja !== 'ficha' ? <span aria-hidden className="mx-auto mt-2.5 h-1 w-10 flex-none rounded-full bg-[var(--l-line)] lg:hidden" /> : null}
+          {/* el borde izquierdo se arrastra para hacer el panel más ancho o más angosto (computador) */}
+          <div
+            role="separator"
+            aria-orientation="vertical"
+            aria-label={tr('Arrastre para cambiar el ancho del panel')}
+            title={tr('Arrastre para cambiar el ancho del panel')}
+            onPointerDown={(e) => {
+              e.currentTarget.setPointerCapture(e.pointerId);
+              setArrastrando(true);
+            }}
+            onPointerMove={(e) => {
+              if (!arrastrando) return;
+              setAnchoPx(Math.round(Math.max(340, Math.min(window.innerWidth - 220, window.innerWidth - 24 - e.clientX))));
+            }}
+            onPointerUp={() => setArrastrando(false)}
+            onPointerCancel={() => setArrastrando(false)}
+            className="group absolute inset-y-0 left-0 z-20 hidden w-3 cursor-ew-resize touch-none lg:block"
+          >
+            <span aria-hidden className={`absolute top-1/2 left-1 h-14 w-1 -translate-y-1/2 rounded-full transition-colors ${arrastrando ? 'bg-[var(--l-accent)]' : 'bg-[var(--l-ink)]/20 group-hover:bg-[var(--l-accent)]'}`} />
+          </div>
           {hoja === 'ficha' && lote ? (
             <Ficha
               p={p}
@@ -237,7 +288,15 @@ function Vista({ p, aereo: perspectiva, arriba, urls }: Props) {
                 return urls[pano] || lado ? { pano: urls[pano] ? { url: urls[pano]!, file: pano } : null, lado: lado ?? null } : null;
               })()}
               amplio={grande}
-              onAmpliar={() => setAmplio((x) => !x)}
+              onAmpliar={() => {
+                setAnchoPx(null);
+                setAmplio(!grande);
+              }}
+              similares={p.lots
+                .filter((x) => x.status === 'disponible' && x.code !== lote.code)
+                .sort((a, b) => Number(a.view !== lote.view) - Number(b.view !== lote.view) || Math.abs(a.areaM2 - lote.areaM2) - Math.abs(b.areaM2 - lote.areaM2))
+                .slice(0, 3)}
+              onSel={escoger}
               onClose={() => escoger(null)}
               onLista={() => setHoja('lista')}
               waHref={wa(fraseSeparar(tr, p.name, lote))}
@@ -494,7 +553,9 @@ function Mapa({ p, W, H, url, poly, pasa, filtro, sel, onSel, pines, enfoque, pl
       v.vh = r.height;
       v.top = ancho ? 120 : 118;
       v.bottom = ancho ? 24 : 96;
-      v.right = !ancho ? 0 : panel === 'oculto' ? 24 : panel === 'amplio' ? Math.min(820, v.vw - 140) + 30 : 410;
+      const hojaEl = document.querySelector<HTMLElement>('[data-hoja]');
+      const anchoHoja = hojaEl && getComputedStyle(hojaEl).display !== 'none' ? hojaEl.getBoundingClientRect().width : 0;
+      v.right = !ancho ? 0 : panel === 'oculto' || !anchoHoja ? 24 : anchoHoja + 30;
       v.min = Math.max(v.vw / W, v.vh / H);
       v.max = Math.max(v.min * 4, (v.vw / W) * 2.4);
       if (!v.listo) {
@@ -510,6 +571,9 @@ function Mapa({ p, W, H, url, poly, pasa, filtro, sel, onSel, pines, enfoque, pl
     medir();
     const ro = new ResizeObserver(medir);
     ro.observe(el);
+    // la hoja también: al arrastrar su borde o mientras se anima su ancho, la cámara le deja espacio
+    const hoja = document.querySelector<HTMLElement>('[data-hoja]');
+    if (hoja) ro.observe(hoja);
     return () => ro.disconnect();
   }, [W, H, todos, encuadrar, limitar, aplicar, panel]);
 
@@ -907,6 +971,8 @@ function Ficha({
   dentro,
   amplio,
   onAmpliar,
+  similares,
+  onSel,
   onClose,
   onLista,
   waHref,
@@ -919,6 +985,9 @@ function Ficha({
   dentro: { pano: { url: string; file: string } | null; lado: string | null } | null;
   amplio: boolean;
   onAmpliar: () => void;
+  /** si está vendido: los disponibles que más se le parecen (misma vista, área parecida) */
+  similares: Lote[];
+  onSel: (code: string) => void;
   onClose: () => void;
   onLista: () => void;
   waHref: string;
@@ -928,7 +997,7 @@ function Ficha({
   const en360 = amplio && pano;
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+      <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain">
         {/* cabecera: la vista del lote, con su sello y su nombre encima */}
         <div className="relative isolate overflow-hidden">
           {en360 ? (
@@ -967,10 +1036,10 @@ function Ficha({
             aria-pressed={amplio}
             aria-label={amplio ? tr('Reducir') : pano ? tr('Ver en grande y en 360°') : tr('Ver en grande')}
             title={amplio ? tr('Reducir') : pano ? tr('Ver en grande y en 360°') : tr('Ver en grande')}
-            className={`${MONO} absolute top-2.5 right-[62px] z-10 hidden min-h-11 items-center gap-2 rounded-[6px] border border-white/25 bg-black/35 px-3 text-[11px] tracking-[0.12em] text-white uppercase backdrop-blur-md transition-colors hover:bg-black/55 lg:flex`}
+            className={`${MONO} absolute top-2.5 right-[62px] z-10 hidden min-h-11 items-center gap-2 rounded-[6px] border px-3 text-[11px] tracking-[0.12em] uppercase transition-colors lg:flex ${!amplio && pano ? 'boton-360' : 'border-white/25 bg-black/35 text-white backdrop-blur-md hover:bg-black/55'}`}
           >
-            {amplio ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
-            <span aria-hidden>{amplio ? tr('Reducir') : pano ? '360°' : null}</span>
+            {amplio ? <Minimize2 className="size-4" /> : pano ? <Rotate3d className="icono-360 size-4" /> : <Maximize2 className="size-4" />}
+            <span aria-hidden>{amplio ? tr('Reducir') : pano ? tr('Ver en 360°') : tr('Ampliar')}</span>
           </button>
           <div className={en360 ? 'px-5 pt-4 text-[var(--l-ink)]' : 'pointer-events-none absolute inset-x-0 bottom-0 px-5 pb-4 text-[var(--l-onDeep)]'}>
             <p className={`${MONO} text-[11px] tracking-[0.18em] uppercase opacity-85`}>
@@ -986,18 +1055,43 @@ function Ficha({
         ) : null}
 
         {/* el precio y el plano del lote con sus medidas */}
-        <div className="grid grid-cols-[1fr_auto] items-center gap-3 px-5 pt-4">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-5 pt-4">
           {l.status === 'vendido' ? (
-            <p className={`${DISPLAY} text-[20px] leading-snug`}>{tr('Este lote ya tiene dueño. Le contamos cuáles se le parecen.')}</p>
+            <p className={`${DISPLAY} text-[20px] leading-snug`}>{tr(similares.length ? 'Este lote ya tiene dueño. Estos se le parecen y están disponibles:' : 'Este lote ya tiene dueño.')}</p>
           ) : (
             <div>
               <p className={`${MONO} text-[11px] tracking-[0.16em] text-[var(--l-ocre)] uppercase`}>{tr('Precio')}</p>
-              <p className={`${DISPLAY} mt-1 text-[34px] leading-none tracking-[-0.01em] tabular-nums`}>{cop(l.priceCOP)}</p>
+              <p className={`${DISPLAY} mt-1 text-[clamp(26px,8vw,34px)] leading-none tracking-[-0.01em] tabular-nums`}>{cop(l.priceCOP)}</p>
               <p className={`${MONO} mt-1.5 text-[12px] text-[var(--l-muted)]`}>{tr('{p} por m²', { p: cop(Math.round(l.priceCOP / l.areaM2)) })}</p>
             </div>
           )}
           <PlanoLote p={p} lote={l} />
         </div>
+
+        {l.status === 'vendido' && similares.length ? (
+          <ul className="mx-5 mt-3 grid gap-2">
+            {similares.map((x) => (
+              <li key={x.code}>
+                <button
+                  type="button"
+                  onClick={() => onSel(x.code)}
+                  className="group flex min-h-12 w-full items-center gap-3 rounded-[6px] border border-[var(--l-ink)]/15 bg-white/50 px-3 py-2 text-left transition-colors hover:border-[var(--l-accent)]"
+                >
+                  <span aria-hidden className="size-2.5 flex-none rounded-full" style={{ background: ESTADO.disponible.map }} />
+                  <span className="min-w-0 flex-1 leading-tight">
+                    <span className="block truncate text-[14.5px] font-medium">
+                      {x.code} · {x.name}
+                    </span>
+                    <span className={`${MONO} text-[11.5px] text-[var(--l-muted)]`}>
+                      {m2(x.areaM2)} · {vistaDe(x.view)} · {millones(x.priceCOP)}
+                    </span>
+                  </span>
+                  <ArrowRight className="size-4 flex-none text-[var(--l-accent)] transition-transform group-hover:translate-x-0.5" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
 
         {/* libro de medidas */}
         <dl className="mx-5 mt-4 border-t-2 border-[var(--l-ink)]">
@@ -1335,7 +1429,7 @@ function Vistas({ p, urls }: { p: Loteo; urls: Record<string, string> }) {
               </div>
               <h3 className={`${DISPLAY} mt-3 text-[26px] leading-tight italic`}>
                 {vistaDe(v.name)}
-                {pano ? <span className={`${MONO} ml-2 align-middle text-[11px] tracking-[0.12em] text-[var(--l-ocre)] not-italic`}>360°</span> : null}
+                {pano ? <span className={`${MONO} marca-360 ml-2 align-middle text-[11px] tracking-[0.12em] not-italic`}>360°</span> : null}
               </h3>
               {v.text ? <p className="mt-1 text-[15px] leading-relaxed text-[var(--l-muted)]">{v.text}</p> : null}
               <p className={`${MONO} mt-2 text-[11px] tracking-[0.1em] text-[var(--l-muted)] uppercase`}>

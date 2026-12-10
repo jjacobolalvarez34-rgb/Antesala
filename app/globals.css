@@ -867,3 +867,57 @@ html:has(.proy-revela) {
   animation: lotes-foco-brillo 3.6s ease-in-out both;
   filter: drop-shadow(0 0 6px #fff) drop-shadow(0 0 16px rgb(255 236 190 / 0.9));
 }
+
+/*
+ * Botón 360° (D-114): lo "especial" de la visita no se puede camuflar con los botones
+ * de siempre. Color propio (ámbar, se distingue sobre foto, mapa y fondo claro), un anillo
+ * que late despacio y el ícono que da una vuelta cada tanto. Serio pero evidente.
+ * Se ve aunque el sistema pida movimiento reducido (D-067).
+ */
+:root {
+  --c360: #f2b03d;
+  --c360-ink: #1d1406;
+}
+@keyframes anillo-360 {
+  0% {
+    box-shadow:
+      0 0 0 0 rgb(242 176 61 / 0.6),
+      0 6px 18px -6px rgb(0 0 0 / 0.45);
+  }
+  70%,
+  100% {
+    box-shadow:
+      0 0 0 11px rgb(242 176 61 / 0),
+      0 6px 18px -6px rgb(0 0 0 / 0.45);
+  }
+}
+@keyframes gira-360 {
+  0%,
+  62% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+.boton-360 {
+  background: var(--c360);
+  color: var(--c360-ink);
+  border-color: transparent;
+  font-weight: 600;
+  animation: anillo-360 2.6s cubic-bezier(0.3, 0, 0.3, 1) infinite;
+}
+.boton-360:hover {
+  background: color-mix(in oklab, var(--c360) 88%, white);
+}
+.boton-360 .icono-360 {
+  animation: gira-360 3.9s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+/* la etiqueta "360°" junto a un título: misma familia de color, sin latido */
+.marca-360 {
+  background: var(--c360);
+  color: var(--c360-ink);
+  border-radius: 3px;
+  padding: 2px 6px;
+  font-weight: 600;
+}
