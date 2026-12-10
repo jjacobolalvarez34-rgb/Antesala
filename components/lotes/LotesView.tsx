@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowRight, ChevronDown, List, Maximize2, Minimize2, PanelRightClose, PanelRightOpen, Locate, MessageCircle, Minus, Plus, X } from 'lucide-react';
+import { ArrowRight, ChevronDown, Hand, List, Maximize2, Minimize2, PanelRightClose, PanelRightOpen, Locate, MessageCircle, Minus, Plus, X } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import type { Route } from 'next';
@@ -552,11 +552,21 @@ function Mapa({ p, W, H, url, poly, pasa, filtro, sel, onSel, pines, enfoque, pl
     encuadrar([cx - r, cy - r * 0.55, cx + r, cy + r * 0.55], true, 0);
   }, [foco]); // eslint-disable-line react-hooks/exhaustive-deps -- solo cuando se pide el foco
 
-  // la pista se va sola, o al primer toque
+  // la pista (y en el celular la manito que va y viene) aparece cuando el mapa entra en pantalla y
+  // se va sola o al primer toque (Jacobo, 2026-12-10: sin ella no se entiende que se puede mover)
+  const [visto, setVisto] = useState(false);
   useEffect(() => {
-    const id = window.setTimeout(() => setPista(false), 5200);
-    return () => window.clearTimeout(id);
+    const el = vp.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => e?.isIntersecting && e.intersectionRatio > 0.5 && setVisto(true), { threshold: [0.5] });
+    io.observe(el);
+    return () => io.disconnect();
   }, []);
+  useEffect(() => {
+    if (!visto) return;
+    const id = window.setTimeout(() => setPista(false), 6500);
+    return () => window.clearTimeout(id);
+  }, [visto]);
 
   const zoom = (factor: number, cx?: number, cy?: number, animar = false) => {
     const v = t.current;
@@ -806,10 +816,17 @@ function Mapa({ p, W, H, url, poly, pasa, filtro, sel, onSel, pines, enfoque, pl
 
       <p
         aria-hidden
-        className={`pointer-events-none absolute inset-x-0 bottom-[118px] z-20 mx-auto w-max max-w-[88vw] rounded-[4px] bg-black/65 px-3.5 py-2 text-center font-[family-name:var(--l-mono)] text-[11px] tracking-[0.08em] text-white uppercase backdrop-blur-md transition-opacity duration-500 lg:bottom-10 lg:left-0 lg:right-[calc(var(--hoja)+22px)] ${pista ? 'opacity-100' : 'opacity-0'}`}
+        className={`pointer-events-none absolute inset-x-0 bottom-[118px] z-20 mx-auto w-max max-w-[88vw] rounded-[4px] bg-black/65 px-3.5 py-2 text-center font-[family-name:var(--l-mono)] text-[11px] tracking-[0.08em] text-white uppercase backdrop-blur-md transition-opacity duration-500 lg:bottom-10 lg:left-0 lg:right-[calc(var(--hoja)+22px)] ${pista && visto ? 'opacity-100' : 'opacity-0'}`}
       >
         {tr('Toque un lote · arrastre y pellizque para recorrer')}
       </p>
+      {pista && visto ? (
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-[42%] z-20 flex justify-center lg:hidden">
+          <span className="montaje-manito grid size-16 place-items-center rounded-full bg-black/45 text-white backdrop-blur-sm">
+            <Hand className="size-8" />
+          </span>
+        </div>
+      ) : null}
     </div>
   );
 }
