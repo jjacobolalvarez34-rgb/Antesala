@@ -536,12 +536,22 @@ if VISTA == 'vistas':
         'vista-interior': (336, 236, 1.7, 318, 150, 1, 26),
     }
     pedidas = os.environ.get('SOLO', '').split(',') if os.environ.get('SOLO') else list(CAMS)
+    # PANO=1: el 360° de cada vista (equirectangular 2:1, para el visor de la página), mirando al horizonte
+    pano = os.environ.get('PANO') == '1'
+    if pano:
+        cam.data.type = 'PANO'
+        try:
+            cam.data.panorama_type = 'EQUIRECTANGULAR'
+        except AttributeError:
+            cam.data.cycles.panorama_type = 'EQUIRECTANGULAR'
+        sc.render.resolution_x, sc.render.resolution_y = ANCHO, ANCHO // 2
     for nombre in pedidas:
         cx, cy, cz, mx, my, mz, lente = CAMS[nombre]
         cam.data.lens = lente
-        cam.location = P(cx, cy, cz)
-        cam.rotation_euler = (P(mx, my, mz) - cam.location).to_track_quat('-Z', 'Y').to_euler()
-        sc.render.filepath = os.path.join(OUT, nombre + '.jpg')
+        cam.location = P(cx, cy, 1.7 if pano else cz)
+        mira_z = 1.7 if pano else mz
+        cam.rotation_euler = (P(mx, my, mira_z) - cam.location).to_track_quat('-Z', 'Y').to_euler()
+        sc.render.filepath = os.path.join(OUT, nombre + ('-360' if pano else '') + '.jpg')
         bpy.ops.render.render(write_still=True)
         print('listo', sc.render.filepath, flush=True)
 else:

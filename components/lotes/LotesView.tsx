@@ -1,6 +1,7 @@
 'use client';
 
 import { ArrowRight, ChevronDown, List, Locate, MessageCircle, Minus, Plus, X } from 'lucide-react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import type { Route } from 'next';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
@@ -8,6 +9,9 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { Aereo, Lote, Loteo, LoteStatus } from '@/lib/lotes';
 import { type Lang, t } from '@/lib/i18n';
 import { lotesVars, temaLotes } from '@/lib/lotes-tema';
+
+// el 360° de cada vista (el mismo visor de los salones), solo si existe y solo en el navegador
+const Visor360 = dynamic(() => import('@/components/salon/MontajeViewer').then((m) => m.MontajeViewer), { ssr: false });
 
 /**
  * Parcelación de lotes (2026-12-10, rehecha con las 7 reglas del orquestador): se entra por el aire
@@ -221,7 +225,7 @@ function Vista({ p, aereo: perspectiva, arriba, urls }: Props) {
               </p>
               <div className="flex items-center gap-3 lg:mt-auto">
                 <p className="min-w-0 flex-1 leading-tight">
-                  <strong className="block font-[family-name:var(--l-display)] text-[20px] font-medium italic">{tr('{n} lotes disponibles', { n: libres.length })}</strong>
+                  <strong className="block font-[family-name:var(--l-display)] text-[19px] leading-tight font-medium italic">{tr('{n} lotes disponibles', { n: libres.length })}</strong>
                   {desde ? <span className="font-[family-name:var(--l-mono)] text-[11.5px] tracking-[0.06em] text-[var(--l-muted)] uppercase">{tr('desde {p}', { p: millones(desde) })}</span> : null}
                 </p>
                 <button
@@ -247,6 +251,24 @@ function Vista({ p, aereo: perspectiva, arriba, urls }: Props) {
         </aside>
       </section>
 
+      {/* sin el mapa (Jacobo, 2026-12-10: quien no quiera la experiencia baja y tiene todo): los
+          lotes en tarjetas, las vistas en grande o en 360° y lo que se comparte */}
+      <LotesSinMapa
+        p={p}
+        urls={urls}
+        vistas={vistas}
+        vista={vista}
+        setVista={setVista}
+        soloLibres={soloLibres}
+        setSoloLibres={setSoloLibres}
+        pasa={pasa}
+        wa={wa}
+        onMapa={(code) => {
+          escoger(code);
+          document.getElementById('mapa')?.scrollIntoView({ behavior: 'smooth' });
+        }}
+      />
+      <Vistas p={p} urls={urls} />
       <Amenidades p={p} urls={urls} />
 
       <footer className="border-t border-[var(--l-line)] px-5 py-8 text-center text-[13px] text-[var(--l-muted)]">
@@ -271,7 +293,7 @@ function Entrada({ p, url, libres, desde, areaMin }: { p: Loteo; url?: string; l
       ) : null}
       <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgb(10_16_12/0.55)_0%,transparent_28%,transparent_45%,rgb(10_16_12/0.88)_100%)]" />
 
-      <p className="lotes-sube absolute inset-x-0 top-0 px-16 pt-4 text-center font-[family-name:var(--l-mono)] text-[10.5px] tracking-[0.14em] uppercase opacity-90 [--d:0.4s]">{p.notice}</p>
+      <p className="lotes-sube absolute inset-x-0 top-0 pt-4 pr-28 pl-5 text-left font-[family-name:var(--l-mono)] lg:px-10 text-[10.5px] tracking-[0.14em] uppercase opacity-90 [--d:0.4s]">{p.notice}</p>
       {/* ES · EN (D-094): la misma página en el otro idioma */}
       <nav aria-label={tr("Idioma")} className="lotes-sube absolute top-3 right-3 flex rounded-[4px] border border-white/30 bg-black/30 p-0.5 font-[family-name:var(--l-mono)] text-[11px] backdrop-blur-md [--d:0.4s]">
         {(['es', 'en'] as const).map((l) => (
@@ -304,6 +326,9 @@ function Entrada({ p, url, libres, desde, areaMin }: { p: Loteo; url?: string; l
           <span className="grid size-[42px] place-items-center rounded-[4px] bg-[var(--l-accent)] text-[var(--l-accentInk)] transition-transform group-hover:translate-y-0.5">
             <ChevronDown className="size-5" />
           </span>
+        </a>
+        <a href="#lotes" className="lotes-sube mt-4 block w-max font-[family-name:var(--l-mono)] text-[11.5px] tracking-[0.12em] uppercase underline decoration-white/40 underline-offset-4 opacity-85 [--d:1.85s]">
+          {tr('O vea la información sin el mapa')}
         </a>
       </div>
     </header>
@@ -367,7 +392,8 @@ function Mapa({ p, W, H, url, poly, pasa, filtro, sel, onSel, pines, enfoque, pl
       const bh = (b[3] - b[1]) * 1.6;
       const anchoUtil = v.vw - v.right;
       const altoUtil = v.vh - v.top - v.bottom;
-      v.s = Math.max(piso, Math.min(anchoUtil / bw, altoUtil / bh, v.max));
+      // la escala se limita antes de centrar (si no, el centro se calcula para otra escala)
+      v.s = Math.min(v.max, Math.max(v.min, piso, Math.min(anchoUtil / bw, altoUtil / bh)));
       v.x = anchoUtil / 2 - ((b[0] + b[2]) / 2) * v.s;
       v.y = v.top + altoUtil / 2 - ((b[1] + b[3]) / 2) * v.s;
       limitar();
@@ -899,9 +925,9 @@ function PlanoLote({ p, lote: l }: { p: Loteo; lote: Lote }) {
   const [x0, y0, x1, y1] = caja(q);
   const w = x1 - x0;
   const h = y1 - y0;
-  const VW = 128;
+  const VW = 116;
   const VH = 112;
-  const k = 70 / Math.max(w, h);
+  const k = 86 / Math.max(w, h);
   const ox = (VW - w * k) / 2 + 6;
   const oy = (VH - h * k) / 2 + 4;
   const a = ([x, y]: Pt): Pt => [ox + (x - x0) * k, oy + (y - y0) * k];
@@ -923,7 +949,7 @@ function PlanoLote({ p, lote: l }: { p: Loteo; lote: Lote }) {
   const via =
     lado === 'aba' ? { x: bx0, y: by1 + 3, w: bx1 - bx0, h: 7 } : lado === 'arr' ? { x: bx0, y: by0 - 10, w: bx1 - bx0, h: 7 } : lado === 'izq' ? { x: bx0 - 10, y: by0, w: 7, h: by1 - by0 } : { x: bx1 + 3, y: by0, w: 7, h: by1 - by0 };
   return (
-    <svg viewBox={`0 0 ${VW + 12} ${VH + 8}`} className="h-[104px] w-auto flex-none" role="img" aria-label={tr('Plano del lote {code}: {a} de frente por {b} de fondo', { code: l.code, a: `${l.frontM} m`, b: `${l.depthM} m` })}>
+    <svg viewBox={`0 0 ${VW + 12} ${VH + 8}`} className="h-[118px] w-auto flex-none" role="img" aria-label={tr('Plano del lote {code}: {a} de frente por {b} de fondo', { code: l.code, a: `${l.frontM} m`, b: `${l.depthM} m` })}>
       <rect x={via.x} y={via.y} width={via.w} height={via.h} style={{ fill: 'var(--l-ink)', opacity: 0.14 }} />
       <text
         x={via.x + via.w / 2}
@@ -1011,6 +1037,151 @@ function Lista({
         ))}
       </ul>
     </div>
+  );
+}
+
+/* ------------------------------------------------------------------ sin el mapa: tarjetas y vistas */
+
+function LotesSinMapa({
+  p,
+  urls,
+  vistas,
+  vista,
+  setVista,
+  soloLibres,
+  setSoloLibres,
+  pasa,
+  wa,
+  onMapa,
+}: {
+  p: Loteo;
+  urls: Record<string, string>;
+  vistas: string[];
+  vista: string;
+  setVista: (v: string) => void;
+  soloLibres: boolean;
+  setSoloLibres: (f: (x: boolean) => boolean) => void;
+  pasa: (l: Lote) => boolean;
+  wa: (texto: string) => string;
+  onMapa: (code: string) => void;
+}) {
+  const { tr, vistaDe } = useTr();
+  const lotes = p.lots.filter(pasa);
+  const foto = (l: Lote) => {
+    const v = p.views.find((x) => x.name === l.view);
+    return v?.image ? urls[v.image] : undefined;
+  };
+  const chip = (on: boolean) =>
+    `${MONO} min-h-10 flex-none rounded-[4px] border px-3.5 text-[11.5px] tracking-[0.1em] uppercase transition-colors ${on ? 'border-[var(--l-ink)] bg-[var(--l-ink)] text-[var(--l-bg)]' : 'border-[var(--l-ink)]/25 bg-[var(--l-panel)]'}`;
+  return (
+    <section id="lotes" className="mx-auto max-w-6xl scroll-mt-2 px-5 pt-14 lg:px-10 lg:pt-20">
+      <p className={`${MONO} text-[11.5px] tracking-[0.2em] text-[var(--l-ocre)] uppercase`}>{tr('Sin mapa')}</p>
+      <h2 className={`${DISPLAY} mt-2 text-[44px] leading-none tracking-[-0.01em] italic lg:text-[64px]`}>{tr('Todos los lotes')}</h2>
+      <p className="mt-3 max-w-xl text-[16px] leading-relaxed text-[var(--l-muted)]">
+        {tr('La misma información del mapa, en una lista: la vista de cada lote, su área, su precio y cómo separarlo.')}
+      </p>
+
+      <div role="group" aria-label={tr('Filtrar los lotes')} className="sticky top-0 z-10 -mx-5 mt-6 flex gap-2 overflow-x-auto bg-[var(--l-bg)]/95 px-5 py-3 backdrop-blur-md [scrollbar-width:none] lg:mx-0 lg:px-0">
+        {['todas', ...vistas].map((v) => (
+          <button key={v} type="button" aria-pressed={vista === v} onClick={() => setVista(v)} className={chip(vista === v)}>
+            {v === 'todas' ? tr('Todos') : vistaDe(v)}
+          </button>
+        ))}
+        <button type="button" aria-pressed={soloLibres} onClick={() => setSoloLibres((x) => !x)} className={`${chip(soloLibres)} flex items-center gap-2`}>
+          <span aria-hidden className="size-2" style={{ background: ESTADO.disponible.color }} />
+          {tr('Solo disponibles')}
+        </button>
+      </div>
+
+      <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {lotes.map((l) => {
+          const src = foto(l);
+          const e = ESTADO[l.status];
+          return (
+            <li key={l.code} className="flex flex-col overflow-hidden rounded-[6px] border border-[var(--l-line)] bg-[var(--l-panel)]">
+              <div className="relative">
+                {src ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- foto de contenido, ya optimizada en el pipeline
+                  <img src={src} alt={tr('{vista} del lote {code} (imagen ilustrativa)', { vista: vistaDe(l.view), code: l.code })} width={960} height={640} loading="lazy" className="aspect-[16/8] w-full object-cover" />
+                ) : (
+                  <div className="aspect-[16/8] w-full bg-[radial-gradient(120%_90%_at_50%_85%,#2b3d2c,var(--l-deep))]" />
+                )}
+                <span className={`${MONO} absolute top-2.5 left-2.5 inline-flex items-center gap-1.5 rounded-[2px] px-2 py-1 text-[10.5px] tracking-[0.14em] text-white uppercase`} style={{ background: e.color }}>
+                  <span aria-hidden className="size-1.5 bg-white" />
+                  {tr(e.label)}
+                </span>
+              </div>
+              <div className="flex flex-1 flex-col px-4 pt-3 pb-4">
+                <p className={`${MONO} text-[11px] tracking-[0.16em] text-[var(--l-ocre)] uppercase`}>
+                  {tr('Lote {code} · Manzana {m}', { code: l.code, m: l.manzana.replace(/\D/g, '') })}
+                </p>
+                <h3 className={`${DISPLAY} mt-1 text-[24px] leading-tight italic`}>{l.name}</h3>
+                <p className={`${MONO} mt-2 text-[12px] text-[var(--l-muted)]`}>
+                  {m2(l.areaM2)} · {l.frontM} × {l.depthM} m · {vistaDe(l.view)}
+                </p>
+                <p className={`${DISPLAY} mt-3 text-[24px] leading-none tabular-nums`}>{l.status === 'vendido' ? tr('Vendido') : cop(l.priceCOP)}</p>
+                <div className="mt-4 flex gap-2 pt-1">
+                  <a
+                    href={wa(fraseSeparar(tr, p.name, l))}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-[6px] bg-[var(--l-deep)] px-3 text-[14px] font-semibold text-[var(--l-onDeep)]"
+                  >
+                    <MessageCircle className="size-4" />
+                    {tr(l.status === 'vendido' ? 'Preguntar por uno parecido' : l.status === 'separado' ? 'Avísenme si se libera' : 'Separar')}
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => onMapa(l.code)}
+                    className={`${MONO} min-h-11 rounded-[6px] border border-[var(--l-ink)]/25 px-3 text-[11px] tracking-[0.1em] uppercase`}
+                  >
+                    {tr('En el mapa')}
+                  </button>
+                </div>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+/** cada vista en grande, o en 360° si el lugar lo trae (`views[].pano`) */
+function Vistas({ p, urls }: { p: Loteo; urls: Record<string, string> }) {
+  const { tr, vistaDe, lang } = useTr();
+  const vistas = p.views.filter((v) => (v.pano && urls[v.pano]) || (v.image && urls[v.image]));
+  if (!vistas.length) return null;
+  return (
+    <section className="mx-auto max-w-6xl px-5 pt-16 lg:px-10 lg:pt-24">
+      <p className={`${MONO} text-[11.5px] tracking-[0.2em] text-[var(--l-ocre)] uppercase`}>{tr('Parado en el lote')}</p>
+      <h2 className={`${DISPLAY} mt-2 text-[44px] leading-none tracking-[-0.01em] italic lg:text-[64px]`}>{tr('Lo que se ve desde cada lote')}</h2>
+      <ul className="mt-8 grid gap-6 lg:grid-cols-2">
+        {vistas.map((v) => {
+          const pano = v.pano ? urls[v.pano] : undefined;
+          return (
+            <li key={v.name}>
+              <div className="relative aspect-[16/10] overflow-hidden rounded-[6px] bg-[var(--l-deep)]">
+                {pano ? (
+                  <Visor360 url={pano} file={v.pano!} alt={tr('{vista} en 360° (imagen ilustrativa)', { vista: vistaDe(v.name) })} lang={lang} />
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element -- foto de contenido, ya optimizada en el pipeline
+                  <img src={urls[v.image!]} alt={tr('{vista} (imagen ilustrativa)', { vista: vistaDe(v.name) })} width={960} height={640} loading="lazy" className="h-full w-full object-cover" />
+                )}
+              </div>
+              <h3 className={`${DISPLAY} mt-3 text-[26px] leading-tight italic`}>
+                {vistaDe(v.name)}
+                {pano ? <span className={`${MONO} ml-2 align-middle text-[11px] tracking-[0.12em] text-[var(--l-ocre)] not-italic`}>360°</span> : null}
+              </h3>
+              {v.text ? <p className="mt-1 text-[15px] leading-relaxed text-[var(--l-muted)]">{v.text}</p> : null}
+              <p className={`${MONO} mt-2 text-[11px] tracking-[0.1em] text-[var(--l-muted)] uppercase`}>
+                {tr('{n} lotes con esta vista', { n: p.lots.filter((l) => l.view === v.name).length })}
+              </p>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 

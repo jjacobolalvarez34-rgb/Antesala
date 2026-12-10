@@ -26,7 +26,7 @@ export async function LotesPage(slug: string, lang: Lang = 'es') {
   const aereo = await getAereo(slug, p);
   // desde arriba: horizontal para el computador y vertical para el celular (lotes.py -- arriba-h/-v)
   const arriba = { h: await getAereo(slug, p, 'arriba-h.json'), v: await getAereo(slug, p, 'arriba-v.json') };
-  const fotos = await existingMedia(slug, [...p.amenities, ...p.views].flatMap((a) => (a.image ? [a.image] : [])));
+  const fotos = await existingMedia(slug, [...p.amenities, ...p.views].flatMap((a) => [a.image, 'pano' in a ? a.pano : undefined].filter((x): x is string => !!x)));
   const urls: Record<string, string> = Object.fromEntries([...fotos].map((s) => [s, mediaUrl(slug, s)]));
   if (aereo) urls.aereo = mediaUrl(slug, aereo.image);
   for (const a of [aereo, arriba.h, arriba.v]) if (a) urls[a.image] = mediaUrl(slug, a.image);
