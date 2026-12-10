@@ -1,23 +1,29 @@
 import type { CSSProperties } from 'react';
 
 /**
- * Colores de la página de una parcelación (2026-12-10): "sabana al mediodía". Fondo salvia pálido,
- * tinta verde bosque y un solo acento terracota (las tejas de la sabana). El plano usa los colores
+ * Colores y letras de la página de una parcelación (2026-12-10, rehecho el mismo día): papel de lino,
+ * tinta de monte, acento de teja y ocre para los datos; Fraunces, Hanken Grotesk y DM Mono. El plano usa los colores
  * del campo: pasto, montaña, agua y vías claras. Distinta a propósito de Niebla (hueso y bronce),
  * Cénit (noche de vidrio) y Frailejón. Cada parcelación puede cambiar cualquiera en lotes.json
  * (`theme`), sin tocar los componentes (regla 1). Sin node:fs: lo usan componentes de cliente.
  */
 export const TEMA_LOTES = {
-  bg: '#edf0e8',
-  panel: '#fbfbf7',
-  ink: '#1c2a1f',
-  muted: 'rgba(28, 42, 31, 0.66)',
-  line: 'rgba(28, 42, 31, 0.14)',
-  accent: '#b4582c',
-  accentInk: '#fbfbf7',
+  /** letras (variables de next/font, lib/fonts.ts) */
+  display: 'var(--font-fraunces)',
+  text: 'var(--font-hanken)',
+  mono: 'var(--font-dm-mono)',
+  /** papel de lino, tinta de monte y un acento de teja; el ocre marca los datos */
+  bg: '#ebe5d6',
+  panel: '#f6f1e4',
+  ink: '#18251c',
+  muted: 'rgba(24, 37, 28, 0.64)',
+  line: 'rgba(24, 37, 28, 0.15)',
+  accent: '#b5542a',
+  accentInk: '#f6f1e4',
+  ocre: '#9a7631',
   /** la entrada y el mapa: verde de monte casi negro, con la foto aérea encima */
-  deep: '#111a14',
-  onDeep: '#f3f1e8',
+  deep: '#13211a',
+  onDeep: '#f3eedf',
   /** el plano */
   field: '#d3dcb4',
   fieldEdge: '#b8c495',
@@ -25,9 +31,9 @@ export const TEMA_LOTES = {
   water: '#94bccb',
   road: '#f6f3e8',
   /** estado de cada lote */
-  free: '#3d7a3b',
-  reserved: '#cf9530',
-  sold: '#a9a795',
+  free: '#2f6f3c',
+  reserved: '#b7801f',
+  sold: '#8d8a7c',
   /** los mismos estados sobre la foto aérea: más vivos, para que se lean sobre el pasto */
   mapFree: '#46e07a',
   mapReserved: '#ffb02e',

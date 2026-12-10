@@ -14,7 +14,8 @@ Lo de Claude (noche del 09 al 10; detalle en la bitácora):
 - [x] La Pradera: página `/l/pradera` con identidad propia (D-113)
 - [x] La Pradera: foto aérea en Blender (render final 1800×1200, retoque y recortes en `pipeline/lotes/recortes.mjs`)
 - [x] La Pradera rehecha con las 7 reglas del orquestador (D-114): entrada aérea que se acerca, mapa a pantalla completa con pellizco y arrastre, ficha con foto de la vista y WhatsApp, filtros que apagan los demás lotes, lista detrás de "Ver lista", amenidades con foto
-- [~] La Pradera: fotos de las 4 vistas a la altura de los ojos (`lotes.py -- vistas`; mientras tanto, recortes del aéreo)
+- [x] La Pradera: fotos de las 4 vistas a la altura de los ojos (`lotes.py -- vistas` y `pipeline/lotes/vistas.mjs`)
+- [x] La Pradera en inglés: `/en/l/pradera`, con selector ES · EN (tabla en `content/hotels/pradera/i18n/en.json`)
 - [ ] La Pradera: mapa satelital de "la zona" con alejamiento limitado (revisar licencia de las imágenes)
 - [x] Portada: el 360° y una foto lado a lado; el que tiene el mouse encima se abre (antes eran el 360° y cuatro fotos)
 - [x] Cénit: rehornear las plantas con el sol alto (`pipeline/realista/noche_cenit.sh`), después de La Pradera
@@ -481,7 +482,9 @@ Orden de Jacobo, porque los tokens no alcanzan para todo:
    - [ ] lotes **La Pradera · Lotes campestres en Sopó** (`content/hotels/pradera/`; plan en la bitácora del 2026-12-09)
      - [x] (2026-12-09) loteo: 24 lotes, `lotes.json` y plano (`pipeline/gen_pradera.mjs`); assets CC0 de Poly Haven (`pipeline/lotes/bajar.py`)
      - [x] escena de Blender del aéreo (`pipeline/lotes/lotes.py`): render final 1800×1200 (2026-12-10; 3000 no cabe en la memoria de este PC), escribe `aereo.json`
-     - [~] fotos a la altura de los ojos de las 4 vistas (`lotes.py -- vistas`); amenidades recortadas del aéreo (`pipeline/lotes/recortes.mjs`)
+     - [x] fotos a la altura de los ojos de las 4 vistas (`lotes.py -- vistas`, 2026-12-10); amenidades recortadas del aéreo (`pipeline/lotes/recortes.mjs`)
+     - [x] inglés: `/en/l/pradera` (2026-12-10)
+     - [ ] "Imagine su casa" (una casa de ejemplo sobre el lote escogido)
      - [x] página rehecha con las 7 reglas del orquestador (2026-12-10, D-114)
      - [x] fase B: página `/l/pradera` (2026-12-10, D-113; falta la foto aérea, "Imagine su casa" e inglés) (mapa con polígonos, ficha, puntos de vista, WhatsApp); después "Imagine su casa" e inglés
    - mejoras para todas (instrucción 4: entrada satelital, La zona, puntos de vista, chat), primero en Frailejón;

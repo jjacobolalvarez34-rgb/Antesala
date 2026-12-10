@@ -4,6 +4,7 @@ import { cache } from 'react';
 import { z } from 'zod';
 
 import { listPlaceSlugs } from './content';
+import { type Lang, translateText } from './i18n';
 
 /**
  * Parcelaciones de lotes (2026-12-10, plan de demos nuevas): una parcelación es una carpeta en
@@ -77,7 +78,33 @@ export const listLoteoSlugs = cache(async (): Promise<string[]> => {
   return all.filter((_, i) => ok[i]);
 });
 
-export const getLoteo = cache(async (slug: string): Promise<Loteo | null> => {
+/**
+ * La parcelación en otro idioma: se traducen solo los textos (nombres, vistas, etiquetas, avisos) con
+ * la tabla del lugar (`i18n/<lang>.json`); los códigos, los estados y las coordenadas no se tocan.
+ * La vista de cada lote y el nombre de cada foto de vista se traducen igual, así siguen casando.
+ */
+export const getLoteo = cache(async (slug: string, lang: Lang = 'es'): Promise<Loteo | null> => {
+  const p = await getLoteoEs(slug);
+  if (!p || lang === 'es') return p;
+  const table = await readFile(path.join(DIR, slug, 'i18n', `${lang}.json`), 'utf8').then(
+    (t) => JSON.parse(t) as Record<string, string>,
+    () => ({}),
+  );
+  const tr = (x: string) => translateText(x, table);
+  const trOpt = (x?: string) => (x === undefined ? x : tr(x));
+  return {
+    ...p,
+    name: tr(p.name),
+    tagline: tr(p.tagline),
+    city: tr(p.city),
+    notice: tr(p.notice),
+    lots: p.lots.map((l) => ({ ...l, name: tr(l.name), view: tr(l.view), tags: l.tags.map(tr) })),
+    amenities: p.amenities.map((a) => ({ ...a, name: tr(a.name), text: trOpt(a.text) })),
+    views: p.views.map((v) => ({ ...v, name: tr(v.name), text: trOpt(v.text) })),
+  };
+});
+
+const getLoteoEs = cache(async (slug: string): Promise<Loteo | null> => {
   if (!(await listLoteoSlugs()).includes(slug)) return null;
   const raw: unknown = JSON.parse(await readFile(path.join(DIR, slug, 'lotes.json'), 'utf8'));
   const r = loteoSchema.safeParse(raw);
@@ -94,8 +121,8 @@ export const getLoteo = cache(async (slug: string): Promise<Loteo | null> => {
  * La foto aérea, solo si están la imagen y su aereo.json, y si el aereo.json trae todos los lotes
  * (coherencia, regla 9: un lote que no cae en la foto no se puede señalar en ella).
  */
-export const getAereo = cache(async (slug: string, loteo: Loteo): Promise<Aereo | null> => {
-  const file = path.join(DIR, slug, 'aereo.json');
+export const getAereo = cache(async (slug: string, loteo: Loteo, nombre = 'aereo.json'): Promise<Aereo | null> => {
+  const file = path.join(DIR, slug, nombre);
   if (!(await exists(file))) return null;
   const a = aereoSchema.parse(JSON.parse(await readFile(file, 'utf8')));
   if (!(await exists(path.join(DIR, slug, a.image)))) return null;

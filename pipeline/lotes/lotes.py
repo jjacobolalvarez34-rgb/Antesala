@@ -485,6 +485,19 @@ mira = P(float(os.environ.get('MIRA_X', '240')), float(os.environ.get('MIRA_Y', 
 cam.rotation_euler = (mira - cam.location).to_track_quat('-Z', 'Y').to_euler()
 sc.render.resolution_x, sc.render.resolution_y = ANCHO, ANCHO * 2 // 3
 
+# desde arriba (2026-12-10, Jacobo: "un modo en perspectiva y otro desde arriba"): cámara ortográfica
+# cenital sobre el loteo. arriba-h (computador, norte arriba) y arriba-v (celular, girada 90°: la
+# manzana 1 arriba y la montaña a la derecha, para que el loteo llene la pantalla vertical).
+if VISTA in ('arriba-h', 'arriba-v'):
+    vertical = VISTA == 'arriba-v'
+    cam.data.type = 'ORTHO'
+    cam.data.ortho_scale = 540
+    cam.data.clip_end = 3000
+    cam.location = P(240, 160, 900)
+    cam.rotation_euler = (0.0, 0.0, math.pi / 2 if vertical else 0.0)
+    if vertical:
+        sc.render.resolution_x, sc.render.resolution_y = ANCHO * 2 // 3, ANCHO
+
 # dónde cae cada lote en la imagen (píxeles): la página dibuja ahí los polígonos
 W_, H_ = sc.render.resolution_x, sc.render.resolution_y
 bpy.context.view_layer.update()
@@ -504,6 +517,10 @@ aereo = {
 }
 if VISTA == 'aereo':
     with open(os.path.join(ROOT, 'content/hotels/pradera/aereo.json'), 'w', encoding='utf8') as f:
+        json.dump(aereo, f, ensure_ascii=False, indent=1)
+if VISTA in ('arriba-h', 'arriba-v'):
+    aereo['image'] = f'media/{VISTA}.jpg'
+    with open(os.path.join(ROOT, f'content/hotels/pradera/{VISTA}.json'), 'w', encoding='utf8') as f:
         json.dump(aereo, f, ensure_ascii=False, indent=1)
 
 sc.render.image_settings.file_format = 'JPEG'

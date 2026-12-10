@@ -33,7 +33,9 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 - `/l/pradera` rehecha con las 7 reglas del orquestador (D-114): entrada aérea a pantalla completa que se acerca, mapa a 100svh con pellizco, arrastre y botones (+, −, ver todo), toque al lote que contiene el punto o al más cercano, ficha con la foto de la vista y "Separar por WhatsApp", filtros que oscurecen la foto y encienden solo los lotes que pasan (y encuadran el mapa en ellos), lista detrás de "Ver lista", amenidades como tarjetas con foto. `lotes.json` suma `views` y `text` en las amenidades (desde `pipeline/gen_pradera.mjs`; los 24 lotes no cambiaron).
 - `lotes.py -- vistas`: la misma escena con la cámara a la altura de los ojos desde un lote; las 4 vistas salen en una sola pasada (la escena se arma una vez). La del lago quedó creíble: cerca blanca, el lago con reflejos y el bosque detrás.
 - Portada: en el paso 5 del recorrido, el 360° y una foto de la sala lado a lado; el que tiene el mouse encima se abre (Jacobo: "|_|_| sin el mouse, |_____|_| con el mouse en el 360"). Antes eran el 360° y cuatro fotos.
-- Capturas a 390×844 (entrada, mapa, ficha abierta, filtro activo, lista, amenidades) y a 1440×900, revisadas.
+- Capturas a 390×844 (entrada, mapa, ficha abierta, filtro activo, lista, amenidades) y a 1440×900, revisadas. Gestos probados en el sitio en vivo con toques reales (CDP): arrastre, pellizco y alejar hasta el límite.
+- Las 4 vistas a la altura de los ojos en Blender (960×640, 16 muestras, ~12 min cada una con la escena armada una vez), instaladas con `pipeline/lotes/vistas.mjs`.
+- La Pradera en inglés: `/en/l/pradera` con selector ES · EN; la parcelación se traduce al cargarla (solo textos; códigos y estados no) y la interfaz con `t()`.
 
 **Decisiones**
 - D-114: la página de una parcelación se recorre desde el aire.
@@ -44,7 +46,7 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 - El aéreo se ve como maqueta 3D, no como foto de dron (la referencia que mandó Jacobo casi seguro es IA). Opción: pasarlo por IA conservando las posiciones, como el de Frailejón; Higgsfield pide volver a iniciar sesión.
 
 **Siguiente sesión**
-- Empezar por: revisar en el celular de Jacobo `/l/pradera` (que el pellizco y el toque se sientan bien en un teléfono real); después, el mapa satelital de "la zona" (licencia) e inglés de La Pradera y de la preventa de Cénit.
+- Empezar por: revisar en el celular de Jacobo `/l/pradera` (que el pellizco y el toque se sientan bien en un teléfono real); después, el mapa satelital de "la zona" (licencia) y el inglés de la preventa de Cénit (`/p/cenit`, unas 1.100 líneas de interfaz).
 
 ## 2026-12-10 · Noche antes del envío a 111 personas
 

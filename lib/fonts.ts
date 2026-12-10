@@ -1,4 +1,4 @@
-import { Bodoni_Moda, Cinzel, Inter, Instrument_Serif, Italiana, Jost, Manrope } from 'next/font/google';
+import { Bodoni_Moda, Cinzel, DM_Mono, Fraunces, Hanken_Grotesk, Inter, Instrument_Serif, Italiana, Jost, Manrope } from 'next/font/google';
 
 import type { DisplayFont, TextFont } from './types';
 
@@ -75,7 +75,38 @@ export const manrope = Manrope({
   preload: false,
 });
 
-export const fontVariables = `${instrumentSerif.variable} ${inter.variable} ${cinzel.variable} ${bodoni.variable} ${jost.variable} ${italiana.variable} ${manrope.variable}`;
+/**
+ * Parcelaciones (2026-12-10, Jacobo: "cambia la fuente de la pradera"): Fraunces, una serif orgánica
+ * con cursiva, para los títulos; Hanken Grotesk para el texto y DM Mono para los datos del lote
+ * (código, medidas), como en un plano de agrimensor. Sin precarga: solo las baja /l/<slug>.
+ */
+export const fraunces = Fraunces({
+  subsets: ['latin'],
+  weight: 'variable',
+  style: ['normal', 'italic'],
+  axes: ['opsz', 'SOFT'],
+  variable: '--font-fraunces',
+  display: 'swap',
+  preload: false,
+});
+
+export const hanken = Hanken_Grotesk({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  variable: '--font-hanken',
+  display: 'swap',
+  preload: false,
+});
+
+export const dmMono = DM_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500'],
+  variable: '--font-dm-mono',
+  display: 'swap',
+  preload: false,
+});
+
+export const fontVariables = `${fraunces.variable} ${hanken.variable} ${dmMono.variable} ${instrumentSerif.variable} ${inter.variable} ${cinzel.variable} ${bodoni.variable} ${jost.variable} ${italiana.variable} ${manrope.variable}`;
 
 export const displayFontVar: Record<DisplayFont, string> = {
   'Instrument Serif': 'var(--font-instrument-serif)',
