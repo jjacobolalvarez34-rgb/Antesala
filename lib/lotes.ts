@@ -80,6 +80,9 @@ const aereoSchema = z.object({
 
 export type Loteo = z.infer<typeof loteoSchema>;
 export type Lote = Loteo['lots'][number];
+
+/** el lote por dentro (lotes.py -- dentro): su 360° con una casa de ejemplo y la toma desde la vía; se muestran si existen */
+export const medioLote = (code: string, k: '360' | 'lado') => `media/lote-${code.toLowerCase()}-${k}.jpg`;
 export type LoteStatus = z.infer<typeof status>;
 export type Aereo = z.infer<typeof aereoSchema>;
 

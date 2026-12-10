@@ -574,6 +574,11 @@ export const EN: Record<string, string> = {
   'Reducir': 'Smaller',
   'Ver en grande y en 360°': 'Bigger, in 360°',
   'Ver en grande': 'Bigger',
+  'El lote por dentro': 'Inside the lot',
+  'Así se vería con su casa': 'How it would look with your house',
+  'El lote {code} en 360°, con una casa de ejemplo (imagen ilustrativa)': 'Lot {code} in 360°, with an example house (illustrative image)',
+  'El lote {code} desde la vía, con una casa de ejemplo (imagen ilustrativa)': 'Lot {code} from the road, with an example house (illustrative image)',
+  'La casa es un ejemplo para imaginar el lote: no viene incluida. Imagen ilustrativa.': 'The house is an example to help you picture the lot: it is not included. Illustrative image.',
   'Imagen satelital: la zona aproximada de {name} y {lugar}': 'Satellite image: the approximate area of {name} and {lugar}',
   'Imagen satelital de la zona aproximada de {name} y los lugares cercanos': 'Satellite image of the approximate area of {name} and nearby places',
 };

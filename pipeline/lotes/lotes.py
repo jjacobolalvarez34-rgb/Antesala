@@ -166,6 +166,11 @@ M = {
     'agua': mat('agua', '#22393a', 0.03, transm=0.0),
     'piscina': mat('piscina', '#3aa7c4', 0.05),
     'vidrio': mat('vidrio', '#9fb4bb', 0.05, metal=0.6),
+    # la casa de ejemplo de cada lote (modo dentro)
+    'concreto': mat('concreto', '#b7b2a8', 0.8),
+    'vidrio_casa': mat('vidrio_casa', '#26302f', 0.04, metal=0.35),
+    'perfil': mat('perfil', '#1c1d1e', 0.5, metal=0.5),
+    'madera_oscura': mat('madera_oscura', '#4a3527', 0.5),
 }
 
 
@@ -542,7 +547,131 @@ if VISTA in ('arriba-h', 'arriba-v'):
 sc.render.image_settings.file_format = 'JPEG'
 sc.render.image_settings.quality = 90
 
-if VISTA == 'vistas':
+def frente(l):
+    """El lado del lote que da a una vía (el frente) y los ejes del lote: u a lo largo del frente, v hacia adentro."""
+    pts = [Vector(p) for p in l['polygon']]
+    segs = [(Vector(a), Vector(b)) for r in DATA['roads'] for a, b in zip(r['points'], r['points'][1:])]
+
+    def dist(p, a, b):
+        ab = b - a
+        k = max(0.0, min(1.0, (p - a).dot(ab) / (ab.length_squared or 1)))
+        return (a + ab * k - p).length
+
+    lados = list(zip(pts, pts[1:] + pts[:1]))
+    a, b = min(lados, key=lambda s: min(dist((s[0] + s[1]) / 2, *g) for g in segs))
+    u = (b - a).normalized()
+    centro = sum(pts, Vector((0, 0))) / len(pts)
+    m = (a + b) / 2
+    v = Vector((-u.y, u.x))
+    if (centro - m).dot(v) < 0:
+        v = -v
+    fondo = max((p - m).dot(v) for p in pts)
+    return m, u, v, (b - a).length, fondo
+
+
+def casa_ejemplo(m, u, v, ancho):
+    """Casa de campo de ejemplo (un piso, cubiertas planas, un volumen de madera, vidrio al jardín y deck),
+    a 10 m del frente y centrada. Devuelve el centro de la casa (plano) para apuntar las cámaras."""
+    ang = math.atan2(-u.y, u.x)  # en Blender el eje y del plano va al revés
+    retiro, prof = 10.0, 8.0
+    largo = min(16.0, ancho - 6.0)
+
+    def bloque(mat_, u0, u1, v0, v1, z0, z1):
+        c = m + u * ((u0 + u1) / 2) + v * ((v0 + v1) / 2)
+        o = caja(mat_, -(u1 - u0) / 2, -(v1 - v0) / 2, z0, (u1 - u0) / 2, (v1 - v0) / 2, z1, ang)
+        p = P(c.x, c.y)
+        o.location.x, o.location.y = p.x, p.y
+        return o
+
+    u0, u1 = -largo / 2, largo / 2
+    v0, v1 = retiro, retiro + prof
+    um = u1 - 5.5  # donde empieza el volumen de madera
+    bloque(M['concreto'], u0 - 0.3, u1 + 0.3, v0 - 0.3, v1 + 0.3, 0, 0.3)  # placa
+    bloque(M['muro'], u0, um, v0, v1, 0.3, 3.3)
+    bloque(M['madera'], um, u1, v0 - 0.4, v1 + 0.4, 0.3, 3.8)
+    bloque(M['techo'], u0 - 0.9, um + 0.2, v0 - 0.9, v1 + 0.9, 3.3, 3.55)
+    bloque(M['techo'], um - 0.1, u1 + 0.6, v0 - 1.0, v1 + 1.0, 3.8, 4.05)
+    # vidrio: banda grande hacia el jardín de atrás, ventanas al frente y la puerta
+    bloque(M['vidrio_casa'], u0 + 0.8, um - 0.8, v1 - 0.02, v1 + 0.06, 0.45, 2.95)
+    for k in range(int((um - u0 - 1.6) / 2.4)):
+        x = u0 + 0.8 + k * 2.4
+        bloque(M['perfil'], x - 0.04, x + 0.04, v1 + 0.04, v1 + 0.1, 0.45, 2.95)
+    bloque(M['vidrio_casa'], u0 + 1.2, u0 + 3.6, v0 - 0.06, v0 + 0.02, 1.1, 2.5)
+    bloque(M['vidrio_casa'], um + 1.0, u1 - 1.0, v0 - 0.46, v0 - 0.38, 0.6, 3.0)
+    bloque(M['madera_oscura'], um - 2.4, um - 1.2, v0 - 0.06, v0 + 0.02, 0.3, 2.6)  # puerta
+    bloque(M['madera'], u0, um, v1 + 0.3, v1 + 4.3, 0.0, 0.32)  # deck
+    bloque(M['grava'], um - 2.6, um - 1.0, 0.0, v0 - 0.3, 0.0, 0.06)  # caminito a la puerta
+    centro = m + v * ((v0 + v1) / 2)
+    # el comedor afuera, matas en materas y unos arbustos contra la casa
+    d = m + u * ((u0 + um) / 2) + v * (v1 + 2.3)
+    modelo('outdoor_table_chair_set_01', P(d.x, d.y, 0.32), ang)
+    for k, (du, dv) in enumerate(((um - 3.0, v0 - 1.0), (u0 + 0.6, v0 - 1.2), (u1 + 0.8, v1 + 1.2))):
+        p = m + u * du + v * dv
+        modelo('planter_pot_clay' if k < 2 else 'shrub_02', P(p.x, p.y, 0), random.random() * 6, 1.0)
+    return centro, (u0, u1, v0 - 1.2, v1 + 4.4)
+
+
+def pasto(cx, cy, radio, n, evitar):
+    """Matas de pasto 3D alrededor de la cámara: a la altura de los ojos el suelo liso se ve falso."""
+    segs = [(Vector(a), Vector(b)) for r in DATA['roads'] for a, b in zip(r['points'], r['points'][1:])]
+    for _ in range(n):
+        r = radio * math.sqrt(random.random())
+        t = random.random() * math.tau
+        q = Vector((cx + r * math.cos(t), cy + r * math.sin(t)))
+        if evitar(q):
+            continue
+        if any((a + (b - a) * max(0.0, min(1.0, (q - a).dot(b - a) / (b - a).length_squared)) - q).length < DATA['site']['roadWidth'] / 2 + 0.6 for a, b in segs):
+            continue
+        nombre = random.choices(['grass_medium_01', 'grass_medium_02', 'grass_bermuda_01', 'dandelion_01'], [5, 4, 4, 1])[0]
+        modelo(nombre, P(q.x, q.y, 0), random.random() * 6, 0.8 + random.random() * 0.6)
+
+
+if VISTA == 'dentro':
+    # el lote por dentro (Jacobo, 2026-12-10): para cada lote, una casa de ejemplo puesta en él, el 360°
+    # parado en el jardín a la altura de los ojos y una toma desde la vía, de lado. OUT es una carpeta.
+    pedidos = os.environ.get('SOLO', '').split(',') if os.environ.get('SOLO') else [l['code'] for l in DATA['lots']]
+    PASTO = int(os.environ.get('PASTO', '2500'))
+    for code in pedidos:
+        l = next(x for x in DATA['lots'] if x['code'] == code)
+        antes = set(bpy.data.objects)
+        m, u, v, ancho, fondo = frente(l)
+        centro, (hu0, hu1, hv0, hv1) = casa_ejemplo(m, u, v, ancho)
+
+        def en_casa(q, m=m, u=u, v=v, hu0=hu0, hu1=hu1, hv0=hv0, hv1=hv1):
+            d = q - m
+            return hu0 - 0.5 < d.dot(u) < hu1 + 0.5 and hv0 - 0.5 < d.dot(v) < hv1 + 0.5
+
+        ojo = m + v * min(hv1 + 9.0, fondo - 6.0)  # a ~9 m del deck: la casa se ve de cerca
+        pasto(ojo.x, ojo.y, 24, PASTO, en_casa)
+        base = f'lote-{code.lower()}'
+        # 360°: mirando hacia la casa (el centro del panorama)
+        cam.data.type = 'PANO'
+        try:
+            cam.data.panorama_type = 'EQUIRECTANGULAR'
+        except AttributeError:
+            cam.data.cycles.panorama_type = 'EQUIRECTANGULAR'
+        sc.render.resolution_x, sc.render.resolution_y = ANCHO, ANCHO // 2
+        cam.location = P(ojo.x, ojo.y, 1.7)
+        cam.rotation_euler = (P(centro.x, centro.y, 1.7) - cam.location).to_track_quat('-Z', 'Y').to_euler()
+        sc.render.filepath = os.path.join(OUT, base + '-360.jpg')
+        bpy.ops.render.render(write_still=True)
+        print('listo', sc.render.filepath, flush=True)
+        # de lado: desde la vía, un poco alto, la casa y el lote con su fondo
+        if os.environ.get('LADO', '1') == '1':
+            cam.data.type = 'PERSP'
+            cam.data.lens = 24
+            lado = m + u * (ancho / 2 + 12) - v * 7
+            cam.location = P(lado.x, lado.y, 5.5)
+            mira = m + v * (fondo * 0.45)
+            cam.rotation_euler = (P(mira.x, mira.y, 1.5) - cam.location).to_track_quat('-Z', 'Y').to_euler()
+            sc.render.resolution_x, sc.render.resolution_y = ANCHO * 2 // 5, ANCHO // 4
+            sc.render.filepath = os.path.join(OUT, base + '-lado.jpg')
+            bpy.ops.render.render(write_still=True)
+            print('listo', sc.render.filepath, flush=True)
+        # solo lo puesto en la escena (las cajas y las instancias); los modelos importados se reutilizan
+        for o in [o for o in sc.collection.objects if o not in antes]:
+            bpy.data.objects.remove(o, do_unlink=True)
+elif VISTA == 'vistas':
     # la foto de cada vista, a la altura de los ojos desde un lote, con la escena armada una sola vez.
     # OUT es una carpeta; las cámaras van en coordenadas del plano: x, y, z, mira x, mira y, mira z, lente
     CAMS = {

@@ -6,7 +6,7 @@ import Link from 'next/link';
 import type { Route } from 'next';
 import { type CSSProperties, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 
-import type { Aereo, Lote, Loteo, LoteStatus } from '@/lib/lotes';
+import { type Aereo, type Lote, type Loteo, type LoteStatus, medioLote } from '@/lib/lotes';
 import { type Lang, t } from '@/lib/i18n';
 import { lotesVars, temaLotes } from '@/lib/lotes-tema';
 import { urlZona, type VistaZona } from '@/lib/mapa-zona';
@@ -225,8 +225,16 @@ function Vista({ p, aereo: perspectiva, arriba, urls }: Props) {
                 return v?.image && urls[v.image] ? { src: urls[v.image]!, text: v.text } : null;
               })()}
               pano={(() => {
+                // el 360° del lote con su casa de ejemplo, si existe; si no, el de su vista
+                const propio = medioLote(lote.code, '360');
+                if (urls[propio]) return { url: urls[propio]!, file: propio };
                 const v = p.views.find((x) => x.name === lote.view);
                 return v?.pano && urls[v.pano] ? { url: urls[v.pano]!, file: v.pano } : null;
+              })()}
+              dentro={(() => {
+                const pano = medioLote(lote.code, '360');
+                const lado = urls[medioLote(lote.code, 'lado')];
+                return urls[pano] || lado ? { pano: urls[pano] ? { url: urls[pano]!, file: pano } : null, lado: lado ?? null } : null;
               })()}
               amplio={grande}
               onAmpliar={() => setAmplio((x) => !x)}
@@ -315,12 +323,13 @@ function Vista({ p, aereo: perspectiva, arriba, urls }: Props) {
           const el = document.getElementById('mapa');
           if (!el) return;
           const y0 = window.scrollY;
-          const y1 = y0 + el.getBoundingClientRect().top;
-          const dur = Math.min(1700, 750 + Math.abs(y1 - y0) * 0.22);
+          const dur = Math.min(1700, 750 + Math.abs(el.getBoundingClientRect().top) * 0.22);
           const t0 = performance.now();
           const paso = (now: number) => {
             const k = Math.min(1, (now - t0) / dur);
             const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+            // el destino se mide en cada cuadro: mientras sube cargan fotos y la página cambia de alto
+            const y1 = window.scrollY + el.getBoundingClientRect().top;
             window.scrollTo({ top: y0 + (y1 - y0) * e, behavior: 'instant' });
             if (k < 1) requestAnimationFrame(paso);
             else {
@@ -895,6 +904,7 @@ function Ficha({
   lote: l,
   foto,
   pano,
+  dentro,
   amplio,
   onAmpliar,
   onClose,
@@ -905,6 +915,8 @@ function Ficha({
   lote: Lote;
   foto: { src: string; text?: string } | null;
   pano: { url: string; file: string } | null;
+  /** el lote por dentro: su 360° con una casa de ejemplo y la toma desde la vía (lotes.py -- dentro) */
+  dentro: { pano: { url: string; file: string } | null; lado: string | null } | null;
   amplio: boolean;
   onAmpliar: () => void;
   onClose: () => void;
@@ -1013,6 +1025,24 @@ function Ficha({
         ) : (
           <div className="h-5" />
         )}
+
+        {/* el lote por dentro: así se vería con una casa (de ejemplo) */}
+        {dentro ? (
+          <section className="border-t border-[var(--l-line)] px-5 pt-4 pb-5">
+            <p className={`${MONO} text-[11px] tracking-[0.16em] text-[var(--l-ocre)] uppercase`}>{tr('El lote por dentro')}</p>
+            <h4 className={`${DISPLAY} mt-1 text-[24px] leading-tight italic`}>{tr('Así se vería con su casa')}</h4>
+            {dentro.pano && !en360 ? (
+              <div className="mt-3 aspect-[16/10] overflow-hidden rounded-[6px] bg-[var(--l-deep)]">
+                <Visor360 key={dentro.pano.file} url={dentro.pano.url} file={dentro.pano.file} alt={tr('El lote {code} en 360°, con una casa de ejemplo (imagen ilustrativa)', { code: l.code })} lang={lang} />
+              </div>
+            ) : null}
+            {dentro.lado ? (
+              // eslint-disable-next-line @next/next/no-img-element -- foto de contenido, ya optimizada en el pipeline
+              <img src={dentro.lado} alt={tr('El lote {code} desde la vía, con una casa de ejemplo (imagen ilustrativa)', { code: l.code })} width={1638} height={1024} loading="lazy" decoding="async" className="mt-3 aspect-[16/10] w-full rounded-[6px] object-cover" />
+            ) : null}
+            <p className="mt-2 text-[12.5px] leading-snug text-[var(--l-muted)]">{tr('La casa es un ejemplo para imaginar el lote: no viene incluida. Imagen ilustrativa.')}</p>
+          </section>
+        ) : null}
       </div>
 
       {/* acciones */}
