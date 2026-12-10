@@ -5,7 +5,7 @@ import type { Route } from 'next';
 import { MessageCircle, Move3d, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
-import type { Proyecto, ProyectoUnit } from '@/lib/proyecto';
+import { type Proyecto, type ProyectoUnit, unitNoun } from '@/lib/proyecto';
 
 import { cop, m2, millones, STATUS, waSeparar } from './estado';
 import { Ficha } from './Ficha';
@@ -23,6 +23,7 @@ const PRICE_CAPS = [
  * inicial y "Separar" por WhatsApp. Hasta 3 apartamentos se comparan en una tabla.
  */
 export function ProyectoView({ p, urls, guiada }: { p: Proyecto; urls: Record<string, string>; guiada?: Route }) {
+  const N = unitNoun(p);
   const groups = useMemo(() => [...new Set(Object.values(p.tipos).map((t) => t.group))], [p]);
   const [group, setGroup] = useState<string | null>(null);
   const [cap, setCap] = useState(0);
@@ -63,7 +64,7 @@ export function ProyectoView({ p, urls, guiada }: { p: Proyecto; urls: Record<st
             <p className="mt-2 text-xl text-[#f4f1ea]/90">{p.tagline}</p>
             <dl className="mt-6 flex gap-8">
               <div>
-                <dt className="text-[11px] uppercase tracking-[0.16em] text-[#f4f1ea]/60">Apartamentos</dt>
+                <dt className="text-[11px] uppercase tracking-[0.16em] text-[#f4f1ea]/60">{N.Many}</dt>
                 <dd className="font-display text-4xl">{total}</dd>
               </div>
               <div>
@@ -87,7 +88,7 @@ export function ProyectoView({ p, urls, guiada }: { p: Proyecto; urls: Record<st
                 href="#torre"
                 className={guiada ? 'inline-flex min-h-12 items-center rounded-full border border-[#f4f1ea]/50 px-6 text-sm font-medium tracking-wide' : 'inline-flex min-h-12 items-center rounded-full bg-[#f4f1ea] px-6 text-sm font-medium tracking-wide text-[#1c1b19]'}
               >
-                Escoger mi apartamento
+                Escoger mi {N.one}
               </a>
               <a
                 href={waVentas}
@@ -105,8 +106,8 @@ export function ProyectoView({ p, urls, guiada }: { p: Proyecto; urls: Record<st
 
       {/* la torre y el piso */}
       <section id="torre" className="mx-auto max-w-5xl scroll-mt-2 px-5 pt-12">
-        <h2 className="font-display text-3xl md:text-4xl">Escoja su piso y su apartamento</h2>
-        <p className="mt-2 text-sm text-black/65">Toque un piso de la torre para ver su planta. Los apartamentos vendidos ya no se pueden abrir.</p>
+        <h2 className="font-display text-3xl md:text-4xl">Escoja su piso y su {N.one}</h2>
+        <p className="mt-2 text-sm text-black/65">Toque un piso de la torre para ver su planta. Lo vendido ya no se puede abrir.</p>
 
         <div className="mt-5 flex flex-wrap items-center gap-2" role="group" aria-label="Filtros">
           {[null, ...groups].map((g) => (
@@ -138,7 +139,7 @@ export function ProyectoView({ p, urls, guiada }: { p: Proyecto; urls: Record<st
           </label>
         </div>
         <p className="mt-2 text-xs text-black/55" aria-live="polite">
-          {shown === total ? `${total} apartamentos` : `${shown} de ${total} apartamentos con estos filtros`}
+          {shown === total ? `${total} ${N.many}` : `${shown} de ${total} ${N.many} con estos filtros`}
         </p>
 
         <div className="mt-5 grid gap-6 md:grid-cols-[300px_1fr] md:items-start">
@@ -305,7 +306,7 @@ function Planta({
               key={u.id}
               role={canOpen ? 'button' : undefined}
               tabIndex={canOpen ? 0 : undefined}
-              aria-label={`Apartamento ${u.id}, ${p.tipos[u.tipo]!.name}, ${m2(u.areaM2)}, ${st.label}${canOpen ? `, ${cop(u.priceCOP)}` : ''}`}
+              aria-label={`${unitNoun(p).One} ${u.id}, ${p.tipos[u.tipo]!.name}, ${m2(u.areaM2)}, ${st.label}${canOpen ? `, ${cop(u.priceCOP)}` : ''}`}
               onClick={canOpen ? () => onOpen(u) : undefined}
               onKeyDown={canOpen ? (e) => (e.key === 'Enter' || e.key === ' ') && onOpen(u) : undefined}
               className={canOpen ? 'cursor-pointer outline-none [&:focus-visible>rect]:stroke-[#7d5f3b] [&:focus-visible>rect]:[stroke-width:0.25]' : undefined}
@@ -341,7 +342,7 @@ function Planta({
           Norte · Cerros al oriente (derecha)
         </text>
       </svg>
-      <p className="mt-2 text-xs text-black/55">Toque un apartamento para ver su ficha.</p>
+      <p className="mt-2 text-xs text-black/55">Toque uno para ver su ficha.</p>
     </div>
   );
 }
@@ -387,7 +388,7 @@ function Comparar({
     ['Estado', (u) => STATUS[u.status].label],
   ];
   return (
-    <div className="fixed inset-0 z-40 flex items-end justify-center md:items-center" role="dialog" aria-modal="true" aria-label="Comparar apartamentos">
+    <div className="fixed inset-0 z-40 flex items-end justify-center md:items-center" role="dialog" aria-modal="true" aria-label="Comparar">
       <button type="button" aria-label="Cerrar" onClick={onClose} className="absolute inset-0 bg-black/40" />
       <div className="relative max-h-[90dvh] w-full max-w-3xl overflow-auto rounded-t-2xl bg-[#f4f1ea] p-5 text-[#1c1b19] animate-in slide-in-from-bottom md:rounded-2xl">
         <div className="flex items-center justify-between">
@@ -439,7 +440,7 @@ function Comparar({
             </tbody>
           </table>
         ) : (
-          <p className="mt-4 text-sm text-black/60">No hay apartamentos para comparar.</p>
+          <p className="mt-4 text-sm text-black/60">No hay nada para comparar.</p>
         )}
       </div>
     </div>

@@ -23,6 +23,8 @@ const proyectoSchema = z.object({
   notice: z.string(),
   whatsapp: z.string().regex(/^\d{10,15}$/),
   delivery: z.string(),
+  /** cómo se llama cada unidad en la página (por defecto, apartamento) */
+  unit: z.object({ one: z.string(), many: z.string() }).optional(),
   building: z.object({ width: z.number(), depth: z.number(), floors: z.number().int(), floorHeightM: z.number() }),
   floors: z.array(z.object({ n: z.number().int(), name: z.string(), common: z.boolean() })),
   plan: z.object({ core: rect, corridors: z.object({ std: z.array(rect), ph: z.array(rect) }) }),
@@ -44,7 +46,8 @@ const proyectoSchema = z.object({
       areaM2: z.number(),
       privateM2: z.number(),
       orientation: z.enum(['norte', 'sur', 'oriente', 'occidente']),
-      view: z.enum(['Cerros', 'Ciudad', 'Interior']),
+      /** hacia dónde mira: 'Cerros', 'Ciudad', 'Parque', 'Interior'… */
+      view: z.string(),
       viewImage: z.string(),
       balcony: z.boolean(),
       priceCOP: z.number().int().positive(),
@@ -80,3 +83,10 @@ export const getProyecto = cache(async (slug: string): Promise<Proyecto | null> 
   }
   return p;
 });
+
+/** el nombre de la unidad: "apartamento" o lo que diga el proyecto ("unidad") */
+export const unitNoun = (p: Pick<Proyecto, 'unit'>) => {
+  const n = p.unit ?? { one: 'apartamento', many: 'apartamentos' };
+  const cap = (w: string) => w[0]!.toUpperCase() + w.slice(1);
+  return { ...n, One: cap(n.one), Many: cap(n.many) };
+};

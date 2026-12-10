@@ -3,7 +3,7 @@
   "name": "Hotel Cénit",
   "city": "Bogotá",
   "neighborhood": "Parque de la 93",
-  "intro": "Una torre angosta de quince pisos junto al Parque de la 93. Cincuenta y dos habitaciones en esquina, spa en el segundo piso y bar en la terraza; desde el piso diez, los cerros y la ciudad por encima de las torres vecinas.",
+  "intro": "Una torre de quince pisos junto al Parque de la 93, para invertir en una habitación de hotel. Cincuenta y dos unidades en esquina, operadas por el hotel: usted compra, el hotel la renta por noches y usted recibe su parte. Spa en el segundo piso y bar en la terraza.",
   "locale": "es",
   "contact": {
     "whatsapp": "573222736749"
@@ -257,39 +257,39 @@
   "categories": [
     {
       "id": "deluxe",
-      "name": "Deluxe King",
-      "tagline": "En la esquina de la torre, con cinco ventanas de piso a techo.",
+      "name": "Suite Deluxe",
+      "tagline": "En la esquina de la torre, 44 m², con cinco ventanas de piso a techo.",
       "highlights": [
-        "Cama king",
-        "Tina en el baño",
-        "Vestier"
+        "Operada por el hotel",
+        "Renta por noches, sin administrarla usted",
+        "Operada por el hotel"
       ],
       "feeling": "Para ver la ciudad desde lo alto.",
-      "idealFor": "Viajes de negocios y parejas que buscan lujo."
+      "idealFor": "Inversión de mayor renta por noche."
     },
     {
       "id": "superior",
-      "name": "Superior",
-      "tagline": "Esquina silenciosa, con ventanas a dos lados.",
+      "name": "Habitación Superior",
+      "tagline": "Esquina silenciosa, 29 m², con ventanas a dos lados.",
       "highlights": [
-        "Cama queen",
-        "Ducha de lluvia",
-        "Escritorio"
+        "Operada por el hotel",
+        "Renta por noches, sin administrarla usted",
+        "Operada por el hotel"
       ],
       "feeling": "Para descansar en silencio, en el centro de todo.",
-      "idealFor": "Viajes de trabajo y estadías cortas."
+      "idealFor": "La entrada más baja al proyecto."
     }
   ],
   "units": [
     {
       "id": "301",
-      "name": "Deluxe King 301",
+      "name": "Suite Deluxe 301",
       "categoryId": "deluxe",
       "levelId": "3",
       "capacity": 2,
       "beds": "1 cama king",
       "areaM2": 44,
-      "basePriceCOP": 980000,
+      "basePriceCOP": 520000000,
       "viewPremiumCOP": 0,
       "view": "Hacia el parque, entre las copas de los árboles.",
       "plan": "plans/deluxe-izq.svg",
@@ -442,13 +442,13 @@
     },
     {
       "id": "302",
-      "name": "Deluxe King 302",
+      "name": "Suite Deluxe 302",
       "categoryId": "deluxe",
       "levelId": "3",
       "capacity": 2,
       "beds": "1 cama king",
       "areaM2": 44,
-      "basePriceCOP": 980000,
+      "basePriceCOP": 520000000,
       "viewPremiumCOP": 0,
       "view": "Hacia el parque, entre las copas de los árboles.",
       "plan": "plans/deluxe-der.svg",
@@ -600,13 +600,13 @@
     },
     {
       "id": "303",
-      "name": "Superior 303",
+      "name": "Habitación Superior 303",
       "categoryId": "superior",
       "levelId": "3",
       "capacity": 2,
       "beds": "1 cama queen",
       "areaM2": 29,
-      "basePriceCOP": 720000,
+      "basePriceCOP": 345000000,
       "viewPremiumCOP": 0,
       "view": "Hacia el interior de la manzana, la más silenciosa.",
       "plan": "plans/superior-der.svg",
@@ -711,18 +711,17 @@
           ]
         }
       ],
-      "occupied": true,
       "realista": "media/realista/superior-der.glb"
     },
     {
       "id": "304",
-      "name": "Superior 304",
+      "name": "Habitación Superior 304",
       "categoryId": "superior",
       "levelId": "3",
       "capacity": 2,
       "beds": "1 cama queen",
       "areaM2": 29,
-      "basePriceCOP": 720000,
+      "basePriceCOP": 345000000,
       "viewPremiumCOP": 0,
       "view": "Hacia el interior de la manzana, la más silenciosa.",
       "plan": "plans/superior-izq.svg",
@@ -832,9 +831,9 @@
     {
       "sameAs": "301",
       "id": "401",
-      "name": "Deluxe King 401",
+      "name": "Suite Deluxe 401",
       "levelId": "4",
-      "viewPremiumCOP": 12000,
+      "viewPremiumCOP": 4200000,
       "view": "Hacia el parque, entre las copas de los árboles.",
       "exterior": [
         {
@@ -857,9 +856,9 @@
     {
       "sameAs": "302",
       "id": "402",
-      "name": "Deluxe King 402",
+      "name": "Suite Deluxe 402",
       "levelId": "4",
-      "viewPremiumCOP": 12000,
+      "viewPremiumCOP": 4200000,
       "view": "Hacia el parque, entre las copas de los árboles.",
       "exterior": [
         {
@@ -882,9 +881,9 @@
     {
       "sameAs": "303",
       "id": "403",
-      "name": "Superior 403",
+      "name": "Habitación Superior 403",
       "levelId": "4",
-      "viewPremiumCOP": 12000,
+      "viewPremiumCOP": 2800000,
       "view": "Hacia el interior de la manzana, la más silenciosa.",
       "exterior": [
         {
@@ -906,9 +905,9 @@
     {
       "sameAs": "304",
       "id": "404",
-      "name": "Superior 404",
+      "name": "Habitación Superior 404",
       "levelId": "4",
-      "viewPremiumCOP": 12000,
+      "viewPremiumCOP": 2800000,
       "view": "Hacia el interior de la manzana, la más silenciosa.",
       "exterior": [
         {
@@ -925,15 +924,14 @@
             1
           ]
         }
-      ],
-      "occupied": true
+      ]
     },
     {
       "sameAs": "301",
       "id": "501",
-      "name": "Deluxe King 501",
+      "name": "Suite Deluxe 501",
       "levelId": "5",
-      "viewPremiumCOP": 24000,
+      "viewPremiumCOP": 8300000,
       "view": "Hacia el parque, entre las copas de los árboles.",
       "exterior": [
         {
@@ -951,14 +949,15 @@
             4
           ]
         }
-      ]
+      ],
+      "occupied": true
     },
     {
       "sameAs": "302",
       "id": "502",
-      "name": "Deluxe King 502",
+      "name": "Suite Deluxe 502",
       "levelId": "5",
-      "viewPremiumCOP": 24000,
+      "viewPremiumCOP": 8300000,
       "view": "Hacia el parque, entre las copas de los árboles.",
       "exterior": [
         {
@@ -981,9 +980,9 @@
     {
       "sameAs": "303",
       "id": "503",
-      "name": "Superior 503",
+      "name": "Habitación Superior 503",
       "levelId": "5",
-      "viewPremiumCOP": 24000,
+      "viewPremiumCOP": 5500000,
       "view": "Hacia el interior de la manzana, la más silenciosa.",
       "exterior": [
         {
@@ -1005,9 +1004,9 @@
     {
       "sameAs": "304",
       "id": "504",
-      "name": "Superior 504",
+      "name": "Habitación Superior 504",
       "levelId": "5",
-      "viewPremiumCOP": 24000,
+      "viewPremiumCOP": 5500000,
       "view": "Hacia el interior de la manzana, la más silenciosa.",
       "exterior": [
         {
@@ -1029,9 +1028,9 @@
     {
       "sameAs": "301",
       "id": "601",
-      "name": "Deluxe King 601",
+      "name": "Suite Deluxe 601",
       "levelId": "6",
-      "viewPremiumCOP": 36000,
+      "viewPremiumCOP": 12500000,
       "view": "Hacia el parque, entre las copas de los árboles.",
       "exterior": [
         {
@@ -1055,9 +1054,9 @@
     {
       "sameAs": "302",
       "id": "602",
-      "name": "Deluxe King 602",
+      "name": "Suite Deluxe 602",
       "levelId": "6",
-      "viewPremiumCOP": 36000,
+      "viewPremiumCOP": 12500000,
       "view": "Hacia el parque, entre las copas de los árboles.",
       "exterior": [
         {
@@ -1075,14 +1074,15 @@
             1
           ]
         }
-      ]
+      ],
+      "occupied": true
     },
     {
       "sameAs": "303",
       "id": "603",
-      "name": "Superior 603",
+      "name": "Habitación Superior 603",
       "levelId": "6",
-      "viewPremiumCOP": 36000,
+      "viewPremiumCOP": 8300000,
       "view": "Hacia el interior de la manzana, la más silenciosa.",
       "exterior": [
         {
@@ -1104,9 +1104,9 @@
     {
       "sameAs": "304",
       "id": "604",
-      "name": "Superior 604",
+      "name": "Habitación Superior 604",
       "levelId": "6",
-      "viewPremiumCOP": 36000,
+      "viewPremiumCOP": 8300000,
       "view": "Hacia el interior de la manzana, la más silenciosa.",
       "exterior": [
         {
@@ -1128,9 +1128,9 @@
     {
       "sameAs": "301",
       "id": "701",
-      "name": "Deluxe King 701",
+      "name": "Suite Deluxe 701",
       "levelId": "7",
-      "viewPremiumCOP": 48000,
+      "viewPremiumCOP": 16600000,
       "view": "Hacia el parque, entre las copas de los árboles.",
       "exterior": [
         {
@@ -1153,9 +1153,9 @@
     {
       "sameAs": "302",
       "id": "702",
-      "name": "Deluxe King 702",
+      "name": "Suite Deluxe 702",
       "levelId": "7",
-      "viewPremiumCOP": 48000,
+      "viewPremiumCOP": 16600000,
       "view": "Hacia el parque, entre las copas de los árboles.",
       "exterior": [
         {
@@ -1173,15 +1173,14 @@
             1
           ]
         }
-      ],
-      "occupied": true
+      ]
     },
     {
       "sameAs": "303",
       "id": "703",
-      "name": "Superior 703",
+      "name": "Habitación Superior 703",
       "levelId": "7",
-      "viewPremiumCOP": 48000,
+      "viewPremiumCOP": 11000000,
       "view": "Hacia el interior de la manzana, la más silenciosa.",
       "exterior": [
         {
@@ -1203,9 +1202,9 @@
     {
       "sameAs": "304",
       "id": "704",
-      "name": "Superior 704",
+      "name": "Habitación Superior 704",
       "levelId": "7",
-      "viewPremiumCOP": 48000,
+      "viewPremiumCOP": 11000000,
       "view": "Hacia el interior de la manzana, la más silenciosa.",
       "exterior": [
         {
@@ -1227,9 +1226,9 @@
     {
       "sameAs": "301",
       "id": "801",
-      "name": "Deluxe King 801",
+      "name": "Suite Deluxe 801",
       "levelId": "8",
-      "viewPremiumCOP": 60000,
+      "viewPremiumCOP": 20800000,
       "view": "Hacia el parque, entre las copas de los árboles.",
       "exterior": [
         {
@@ -1252,9 +1251,9 @@
     {
       "sameAs": "302",
       "id": "802",
-      "name": "Deluxe King 802",
+      "name": "Suite Deluxe 802",
       "levelId": "8",
-      "viewPremiumCOP": 60000,
+      "viewPremiumCOP": 20800000,
       "view": "Hacia el parque, entre las copas de los árboles.",
       "exterior": [
         {
@@ -1277,9 +1276,9 @@
     {
       "sameAs": "303",
       "id": "803",
-      "name": "Superior 803",
+      "name": "Habitación Superior 803",
       "levelId": "8",
-      "viewPremiumCOP": 60000,
+      "viewPremiumCOP": 13800000,
       "view": "Hacia el interior de la manzana, la más silenciosa.",
       "exterior": [
         {
@@ -1296,15 +1295,14 @@
             4
           ]
         }
-      ],
-      "occupied": true
+      ]
     },
     {
       "sameAs": "304",
       "id": "804",
-      "name": "Superior 804",
+      "name": "Habitación Superior 804",
       "levelId": "8",
-      "viewPremiumCOP": 60000,
+      "viewPremiumCOP": 13800000,
       "view": "Hacia el interior de la manzana, la más silenciosa.",
       "exterior": [
         {
@@ -1326,9 +1324,9 @@
     {
       "sameAs": "301",
       "id": "901",
-      "name": "Deluxe King 901",
+      "name": "Suite Deluxe 901",
       "levelId": "9",
-      "viewPremiumCOP": 72000,
+      "viewPremiumCOP": 25000000,
       "view": "Hacia el parque, entre las copas de los árboles.",
       "exterior": [
         {
@@ -1351,9 +1349,9 @@
     {
       "sameAs": "302",
       "id": "902",
-      "name": "Deluxe King 902",
+      "name": "Suite Deluxe 902",
       "levelId": "9",
-      "viewPremiumCOP": 72000,
+      "viewPremiumCOP": 25000000,
       "view": "Hacia el parque, entre las copas de los árboles.",
       "exterior": [
         {
@@ -1371,14 +1369,15 @@
             1
           ]
         }
-      ]
+      ],
+      "occupied": true
     },
     {
       "sameAs": "303",
       "id": "903",
-      "name": "Superior 903",
+      "name": "Habitación Superior 903",
       "levelId": "9",
-      "viewPremiumCOP": 72000,
+      "viewPremiumCOP": 16600000,
       "view": "Hacia el interior de la manzana, la más silenciosa.",
       "exterior": [
         {
@@ -1400,9 +1399,9 @@
     {
       "sameAs": "304",
       "id": "904",
-      "name": "Superior 904",
+      "name": "Habitación Superior 904",
       "levelId": "9",
-      "viewPremiumCOP": 72000,
+      "viewPremiumCOP": 16600000,
       "view": "Hacia el interior de la manzana, la más silenciosa.",
       "exterior": [
         {
@@ -1419,15 +1418,14 @@
             1
           ]
         }
-      ],
-      "occupied": true
+      ]
     },
     {
       "sameAs": "301",
       "id": "1001",
-      "name": "Deluxe King 1001",
+      "name": "Suite Deluxe 1001",
       "levelId": "10",
-      "viewPremiumCOP": 174000,
+      "viewPremiumCOP": 29100000,
       "view": "Vista panorámica a los cerros y a la ciudad, por encima de las torres vecinas.",
       "exterior": [
         {
@@ -1445,14 +1443,15 @@
             4
           ]
         }
-      ]
+      ],
+      "occupied": true
     },
     {
       "sameAs": "302",
       "id": "1002",
-      "name": "Deluxe King 1002",
+      "name": "Suite Deluxe 1002",
       "levelId": "10",
-      "viewPremiumCOP": 174000,
+      "viewPremiumCOP": 29100000,
       "view": "Vista panorámica a los cerros y a la ciudad, por encima de las torres vecinas.",
       "exterior": [
         {
@@ -1470,14 +1469,15 @@
             1
           ]
         }
-      ]
+      ],
+      "occupied": true
     },
     {
       "sameAs": "303",
       "id": "1003",
-      "name": "Superior 1003",
+      "name": "Habitación Superior 1003",
       "levelId": "10",
-      "viewPremiumCOP": 174000,
+      "viewPremiumCOP": 19300000,
       "view": "Hacia los cerros orientales, sobre los techos del barrio.",
       "exterior": [
         {
@@ -1499,9 +1499,9 @@
     {
       "sameAs": "304",
       "id": "1004",
-      "name": "Superior 1004",
+      "name": "Habitación Superior 1004",
       "levelId": "10",
-      "viewPremiumCOP": 174000,
+      "viewPremiumCOP": 19300000,
       "view": "Hacia los cerros orientales, sobre los techos del barrio.",
       "exterior": [
         {
@@ -1523,9 +1523,9 @@
     {
       "sameAs": "301",
       "id": "1101",
-      "name": "Deluxe King 1101",
+      "name": "Suite Deluxe 1101",
       "levelId": "11",
-      "viewPremiumCOP": 186000,
+      "viewPremiumCOP": 33300000,
       "view": "Vista panorámica a los cerros y a la ciudad, por encima de las torres vecinas.",
       "exterior": [
         {
@@ -1549,9 +1549,9 @@
     {
       "sameAs": "302",
       "id": "1102",
-      "name": "Deluxe King 1102",
+      "name": "Suite Deluxe 1102",
       "levelId": "11",
-      "viewPremiumCOP": 186000,
+      "viewPremiumCOP": 33300000,
       "view": "Vista panorámica a los cerros y a la ciudad, por encima de las torres vecinas.",
       "exterior": [
         {
@@ -1569,14 +1569,15 @@
             1
           ]
         }
-      ]
+      ],
+      "occupied": true
     },
     {
       "sameAs": "303",
       "id": "1103",
-      "name": "Superior 1103",
+      "name": "Habitación Superior 1103",
       "levelId": "11",
-      "viewPremiumCOP": 186000,
+      "viewPremiumCOP": 22100000,
       "view": "Hacia los cerros orientales, sobre los techos del barrio.",
       "exterior": [
         {
@@ -1593,14 +1594,15 @@
             4
           ]
         }
-      ]
+      ],
+      "occupied": true
     },
     {
       "sameAs": "304",
       "id": "1104",
-      "name": "Superior 1104",
+      "name": "Habitación Superior 1104",
       "levelId": "11",
-      "viewPremiumCOP": 186000,
+      "viewPremiumCOP": 22100000,
       "view": "Hacia los cerros orientales, sobre los techos del barrio.",
       "exterior": [
         {
@@ -1622,9 +1624,9 @@
     {
       "sameAs": "301",
       "id": "1201",
-      "name": "Deluxe King 1201",
+      "name": "Suite Deluxe 1201",
       "levelId": "12",
-      "viewPremiumCOP": 198000,
+      "viewPremiumCOP": 37400000,
       "view": "Vista panorámica a los cerros y a la ciudad, por encima de las torres vecinas.",
       "exterior": [
         {
@@ -1642,14 +1644,15 @@
             4
           ]
         }
-      ]
+      ],
+      "occupied": true
     },
     {
       "sameAs": "302",
       "id": "1202",
-      "name": "Deluxe King 1202",
+      "name": "Suite Deluxe 1202",
       "levelId": "12",
-      "viewPremiumCOP": 198000,
+      "viewPremiumCOP": 37400000,
       "view": "Vista panorámica a los cerros y a la ciudad, por encima de las torres vecinas.",
       "exterior": [
         {
@@ -1673,9 +1676,9 @@
     {
       "sameAs": "303",
       "id": "1203",
-      "name": "Superior 1203",
+      "name": "Habitación Superior 1203",
       "levelId": "12",
-      "viewPremiumCOP": 198000,
+      "viewPremiumCOP": 24800000,
       "view": "Hacia los cerros orientales, sobre los techos del barrio.",
       "exterior": [
         {
@@ -1692,14 +1695,15 @@
             4
           ]
         }
-      ]
+      ],
+      "occupied": true
     },
     {
       "sameAs": "304",
       "id": "1204",
-      "name": "Superior 1204",
+      "name": "Habitación Superior 1204",
       "levelId": "12",
-      "viewPremiumCOP": 198000,
+      "viewPremiumCOP": 24800000,
       "view": "Hacia los cerros orientales, sobre los techos del barrio.",
       "exterior": [
         {
@@ -1721,9 +1725,9 @@
     {
       "sameAs": "301",
       "id": "1301",
-      "name": "Deluxe King 1301",
+      "name": "Suite Deluxe 1301",
       "levelId": "13",
-      "viewPremiumCOP": 210000,
+      "viewPremiumCOP": 41600000,
       "view": "Vista panorámica a los cerros y a la ciudad, por encima de las torres vecinas.",
       "exterior": [
         {
@@ -1741,14 +1745,15 @@
             4
           ]
         }
-      ]
+      ],
+      "occupied": true
     },
     {
       "sameAs": "302",
       "id": "1302",
-      "name": "Deluxe King 1302",
+      "name": "Suite Deluxe 1302",
       "levelId": "13",
-      "viewPremiumCOP": 210000,
+      "viewPremiumCOP": 41600000,
       "view": "Vista panorámica a los cerros y a la ciudad, por encima de las torres vecinas.",
       "exterior": [
         {
@@ -1766,14 +1771,15 @@
             1
           ]
         }
-      ]
+      ],
+      "occupied": true
     },
     {
       "sameAs": "303",
       "id": "1303",
-      "name": "Superior 1303",
+      "name": "Habitación Superior 1303",
       "levelId": "13",
-      "viewPremiumCOP": 210000,
+      "viewPremiumCOP": 27600000,
       "view": "Hacia los cerros orientales, sobre los techos del barrio.",
       "exterior": [
         {
@@ -1796,9 +1802,9 @@
     {
       "sameAs": "304",
       "id": "1304",
-      "name": "Superior 1304",
+      "name": "Habitación Superior 1304",
       "levelId": "13",
-      "viewPremiumCOP": 210000,
+      "viewPremiumCOP": 27600000,
       "view": "Hacia los cerros orientales, sobre los techos del barrio.",
       "exterior": [
         {
@@ -1815,14 +1821,15 @@
             1
           ]
         }
-      ]
+      ],
+      "occupied": true
     },
     {
       "sameAs": "301",
       "id": "1401",
-      "name": "Deluxe King 1401",
+      "name": "Suite Deluxe 1401",
       "levelId": "14",
-      "viewPremiumCOP": 222000,
+      "viewPremiumCOP": 45800000,
       "view": "Vista panorámica a los cerros y a la ciudad, por encima de las torres vecinas.",
       "exterior": [
         {
@@ -1840,14 +1847,15 @@
             4
           ]
         }
-      ]
+      ],
+      "occupied": true
     },
     {
       "sameAs": "302",
       "id": "1402",
-      "name": "Deluxe King 1402",
+      "name": "Suite Deluxe 1402",
       "levelId": "14",
-      "viewPremiumCOP": 222000,
+      "viewPremiumCOP": 45800000,
       "view": "Vista panorámica a los cerros y a la ciudad, por encima de las torres vecinas.",
       "exterior": [
         {
@@ -1865,14 +1873,15 @@
             1
           ]
         }
-      ]
+      ],
+      "occupied": true
     },
     {
       "sameAs": "303",
       "id": "1403",
-      "name": "Superior 1403",
+      "name": "Habitación Superior 1403",
       "levelId": "14",
-      "viewPremiumCOP": 222000,
+      "viewPremiumCOP": 30400000,
       "view": "Hacia los cerros orientales, sobre los techos del barrio.",
       "exterior": [
         {
@@ -1889,14 +1898,15 @@
             4
           ]
         }
-      ]
+      ],
+      "occupied": true
     },
     {
       "sameAs": "304",
       "id": "1404",
-      "name": "Superior 1404",
+      "name": "Habitación Superior 1404",
       "levelId": "14",
-      "viewPremiumCOP": 222000,
+      "viewPremiumCOP": 30400000,
       "view": "Hacia los cerros orientales, sobre los techos del barrio.",
       "exterior": [
         {
@@ -1919,9 +1929,9 @@
     {
       "sameAs": "301",
       "id": "1501",
-      "name": "Deluxe King 1501",
+      "name": "Suite Deluxe 1501",
       "levelId": "15",
-      "viewPremiumCOP": 234000,
+      "viewPremiumCOP": 49900000,
       "view": "Vista panorámica a los cerros y a la ciudad, por encima de las torres vecinas.",
       "exterior": [
         {
@@ -1939,14 +1949,15 @@
             4
           ]
         }
-      ]
+      ],
+      "occupied": true
     },
     {
       "sameAs": "302",
       "id": "1502",
-      "name": "Deluxe King 1502",
+      "name": "Suite Deluxe 1502",
       "levelId": "15",
-      "viewPremiumCOP": 234000,
+      "viewPremiumCOP": 49900000,
       "view": "Vista panorámica a los cerros y a la ciudad, por encima de las torres vecinas.",
       "exterior": [
         {
@@ -1964,14 +1975,15 @@
             1
           ]
         }
-      ]
+      ],
+      "occupied": true
     },
     {
       "sameAs": "303",
       "id": "1503",
-      "name": "Superior 1503",
+      "name": "Habitación Superior 1503",
       "levelId": "15",
-      "viewPremiumCOP": 234000,
+      "viewPremiumCOP": 33100000,
       "view": "Hacia los cerros orientales, sobre los techos del barrio.",
       "exterior": [
         {
@@ -1988,14 +2000,15 @@
             4
           ]
         }
-      ]
+      ],
+      "occupied": true
     },
     {
       "sameAs": "304",
       "id": "1504",
-      "name": "Superior 1504",
+      "name": "Habitación Superior 1504",
       "levelId": "15",
-      "viewPremiumCOP": 234000,
+      "viewPremiumCOP": 33100000,
       "view": "Hacia los cerros orientales, sobre los techos del barrio.",
       "exterior": [
         {
@@ -2012,12 +2025,13 @@
             1
           ]
         }
-      ]
+      ],
+      "occupied": true
     }
   ],
   "isDemo": true,
-  "demoNote": "Hotel ficticio · imágenes ilustrativas",
-  "offer": "noche",
+  "demoNote": "Proyecto ficticio · imágenes ilustrativas · precios de ejemplo",
+  "offer": "venta",
   "info": {
     "address": "A media cuadra del Parque de la 93, en Bogotá.",
     "nearby": [
@@ -2038,8 +2052,6 @@
         "time": "35 min en carro"
       }
     ],
-    "checkIn": "3:00 p. m.",
-    "checkOut": "12:00 m.",
     "amenities": [
       "Recepción las 24 horas",
       "Desayuno incluido en el restaurante",
@@ -2050,35 +2062,28 @@
       "Servicio a la habitación",
       "Valet parking"
     ],
-    "policies": [
-      "Cancelación sin costo hasta 72 horas antes de la llegada.",
-      "Llegada temprana y salida tarde sujetas a disponibilidad.",
-      "Mascotas pequeñas con aviso previo.",
-      "Edificio libre de humo."
-    ],
     "faq": [
       {
-        "q": "¿Puedo pedir un piso alto?",
-        "a": "Sí. En el recorrido eliges la habitación exacta y el piso; desde el diez tienes vista panorámica, con un valor adicional."
+        "q": "¿Cómo funciona la inversión?",
+        "a": "Usted compra una habitación; el hotel la opera y la renta por noches. Cada mes recibe su parte de lo que produce, según el contrato de operación."
       },
       {
-        "q": "¿El desayuno está incluido?",
-        "a": "Sí, en el restaurante del primer piso, de 6:30 a 10:30 a. m."
+        "q": "¿Puedo escoger el piso?",
+        "a": "Sí. En el recorrido escoge la unidad exacta. Desde el piso diez hay vista a los cerros y a la ciudad, con un valor mayor."
       },
       {
-        "q": "¿Tienen parqueadero?",
-        "a": "Sí, con valet parking."
+        "q": "¿Cómo separo una unidad?",
+        "a": "Por WhatsApp, con la sala de ventas. Le enviamos el plan de pagos y el contrato de separación."
       },
       {
-        "q": "¿Cómo reservo?",
-        "a": "Por WhatsApp, directo con el hotel. Respondemos con la disponibilidad y el valor total de la estadía."
+        "q": "¿Cuándo se entrega?",
+        "a": "Entrega estimada en el segundo semestre de 2028."
       }
     ],
     "direct": [
-      "Eliges el piso y la vista",
-      "Desayuno incluido",
-      "Llegada temprana según disponibilidad",
-      "Respuesta por WhatsApp en minutos"
+      "Escoge el piso y la vista",
+      "Operada por el hotel",
+      "Separa por WhatsApp"
     ]
   }
 }

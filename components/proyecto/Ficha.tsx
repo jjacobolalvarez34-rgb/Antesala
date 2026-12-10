@@ -3,11 +3,13 @@
 import { Check, MessageCircle, Plus, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
-import type { Proyecto, ProyectoUnit } from '@/lib/proyecto';
+import { type Proyecto, type ProyectoUnit, unitNoun } from '@/lib/proyecto';
 
 import { bbox, cop, m2, STATUS, waSeparar } from './estado';
 
-const TABS = ['El apartamento', 'Por dentro', 'La vista'] as const;
+const TABS = ['Plano y datos', 'Por dentro', 'La vista'] as const;
+const VISTA_CORTA: Record<string, string> = { Cerros: 'los cerros', Ciudad: 'la ciudad', Interior: 'el interior de la manzana', Parque: 'el parque', 'Cerros y ciudad': 'los cerros y la ciudad' };
+const VISTA_LARGA: Record<string, string> = { Cerros: 'los cerros orientales', Ciudad: 'la ciudad', Interior: 'el interior de la manzana, más silencioso', Parque: 'el parque, entre las copas de los árboles', 'Cerros y ciudad': 'los cerros y la ciudad, por encima de las torres vecinas' };
 
 /**
  * Ficha del apartamento: panel a la derecha en computador, hoja que sube desde abajo en celular.
@@ -29,7 +31,7 @@ export function Ficha({
   onClose: () => void;
 }) {
   const tipo = p.tipos[u.tipo]!;
-  const [tab, setTab] = useState<(typeof TABS)[number]>('El apartamento');
+  const [tab, setTab] = useState<(typeof TABS)[number]>('Plano y datos');
   const st = STATUS[u.status];
 
   useEffect(() => {
@@ -39,7 +41,7 @@ export function Ficha({
   }, [onClose]);
 
   return (
-    <div className="fixed inset-0 z-40" role="dialog" aria-modal="true" aria-label={`Apartamento ${u.id}`}>
+    <div className="fixed inset-0 z-40" role="dialog" aria-modal="true" aria-label={`${unitNoun(p).One} ${u.id}`}>
       <button type="button" aria-label="Cerrar" onClick={onClose} className="absolute inset-0 bg-black/40 animate-in fade-in" />
       <div className="absolute inset-x-0 bottom-0 max-h-[90dvh] overflow-y-auto rounded-t-2xl bg-[#f4f1ea] text-[#1c1b19] shadow-2xl animate-in slide-in-from-bottom duration-300 md:inset-y-0 md:left-auto md:right-0 md:max-h-none md:w-[460px] md:rounded-none md:slide-in-from-right">
         <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-[#d9d3c7] bg-[#f4f1ea]/95 px-5 pb-3 pt-4 backdrop-blur">
@@ -47,7 +49,7 @@ export function Ficha({
             <p className="text-[11px] uppercase tracking-[0.16em] text-[#7d5f3b]">
               Piso {u.floor} · {tipo.name}
             </p>
-            <h2 className="font-display text-3xl leading-tight">Apartamento {u.id}</h2>
+            <h2 className="font-display text-3xl leading-tight">{unitNoun(p).One} {u.id}</h2>
           </div>
           <div className="flex items-center gap-2">
             <span className="rounded-full px-3 py-1 text-xs font-medium" style={{ background: st.fill, color: st.ink }}>
@@ -65,7 +67,7 @@ export function Ficha({
             <span className="ml-2 text-xs text-black/55">precio de ejemplo</span>
           </p>
 
-          <div className="mt-4 flex gap-1 border-b border-[#d9d3c7]" role="tablist" aria-label="Ver el apartamento">
+          <div className="mt-4 flex gap-1 border-b border-[#d9d3c7]" role="tablist" aria-label="Ver la ficha">
             {TABS.map((t) => (
               <button
                 key={t}
@@ -81,7 +83,7 @@ export function Ficha({
           </div>
 
           <div className="pt-4" role="tabpanel">
-            {tab === 'El apartamento' ? (
+            {tab === 'Plano y datos' ? (
               <>
                 <PlanoUnidad u={u} />
                 <dl className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-[#d9d3c7] text-sm">
@@ -110,9 +112,9 @@ export function Ficha({
               </div>
             ) : (
               <div>
-                <Imagen src={u.viewImage} url={urls[u.viewImage]} label={`Vista hacia ${u.view === 'Cerros' ? 'los cerros' : u.view === 'Ciudad' ? 'la ciudad' : 'el interior de la manzana'}`} />
+                <Imagen src={u.viewImage} url={urls[u.viewImage]} label={`Vista hacia ${VISTA_CORTA[u.view] ?? u.view.toLowerCase()}`} />
                 <p className="mt-3 text-sm text-black/70">
-                  Desde el piso {u.floor}, mirando al {u.orientation}: {u.view === 'Cerros' ? 'los cerros orientales' : u.view === 'Ciudad' ? 'la ciudad' : 'el interior de la manzana, más silencioso'}.
+                  Desde el piso {u.floor}, mirando al {u.orientation}: {VISTA_LARGA[u.view] ?? u.view.toLowerCase()}.
                   {u.floor >= 9 ? ' A esta altura la vista pasa por encima de los edificios vecinos.' : ''}
                 </p>
               </div>
@@ -123,7 +125,7 @@ export function Ficha({
 
           <div className="mt-6 grid gap-2">
             {u.status === 'vendido' ? (
-              <p className="rounded-xl bg-[#dcd7cd] px-4 py-3 text-sm text-[#4b473f]">Este apartamento ya se vendió. Hay otros de la misma tipología disponibles en pisos cercanos.</p>
+              <p className="rounded-xl bg-[#dcd7cd] px-4 py-3 text-sm text-[#4b473f]">Ya se vendió. Hay más del mismo tipo disponibles en pisos cercanos.</p>
             ) : (
               <a
                 href={waSeparar(p, u)}
@@ -132,7 +134,7 @@ export function Ficha({
                 className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#1c1b19] px-6 text-sm font-medium tracking-wide text-[#f4f1ea]"
               >
                 <MessageCircle className="h-4 w-4" aria-hidden />
-                {u.status === 'separado' ? 'Preguntar si se libera' : 'Separar este apartamento'}
+                {u.status === 'separado' ? 'Preguntar si se libera' : `Separar ${unitNoun(p).one} ${u.id}`}
               </a>
             )}
             <button
@@ -183,7 +185,7 @@ function PlanoUnidad({ u }: { u: ProyectoUnit }) {
   const fs = Math.max(0.26, Math.min(b.w, b.h) / 22);
   return (
     <figure>
-      <svg viewBox={`${b.x - pad} ${b.y - pad} ${b.w + pad * 2} ${b.h + pad * 2}`} className="w-full rounded-xl bg-white" role="img" aria-label={`Plano del apartamento ${u.id}`}>
+      <svg viewBox={`${b.x - pad} ${b.y - pad} ${b.w + pad * 2} ${b.h + pad * 2}`} className="w-full rounded-xl bg-white" role="img" aria-label={`Plano ${u.id}`}>
         {u.rects.map((r, i) => (
           <rect key={i} x={r[0]} y={r[1]} width={r[2]} height={r[3]} fill="#faf8f3" />
         ))}

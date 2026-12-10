@@ -1,4 +1,4 @@
-import type { Proyecto, ProyectoUnit, UnitStatus } from '@/lib/proyecto';
+import { type Proyecto, type ProyectoUnit, type UnitStatus, unitNoun } from '@/lib/proyecto';
 
 /** Colores y nombres de cada estado (siempre con texto, nunca solo color). */
 export const STATUS: Record<UnitStatus, { label: string; fill: string; ink: string; dot: string }> = {
@@ -24,5 +24,5 @@ export const unitName = (p: Proyecto, u: ProyectoUnit) => `${p.tipos[u.tipo]!.na
 
 export const waSeparar = (p: Proyecto, u: ProyectoUnit) =>
   `https://wa.me/${p.whatsapp}?text=${encodeURIComponent(
-    `Hola, quiero información para separar el apartamento ${u.id} de ${p.name} (${p.tipos[u.tipo]!.name}, piso ${u.floor}).`,
+    `Hola, quiero información para separar ${unitNoun(p).one === 'apartamento' ? 'el apartamento' : 'la ' + unitNoun(p).one} ${u.id} de ${p.name} (${p.tipos[u.tipo]!.name}, piso ${u.floor}).`,
   )}`;
