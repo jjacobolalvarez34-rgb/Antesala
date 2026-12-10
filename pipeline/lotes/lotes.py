@@ -479,8 +479,9 @@ sc.camera = cam
 cam.data.lens = float(os.environ.get('LENTE', '26'))
 cam.data.clip_end = 6000
 # dron bajo desde el sur: el loteo completo adelante, la montaña y el cielo al fondo
-cam.location = P(240, float(os.environ.get('CAM_Y', '560')), float(os.environ.get('CAM_Z', '210')))
-mira = P(240, float(os.environ.get('MIRA_Y', '95')), 20)
+# con CAM_X/MIRA_X/MIRA_Z la misma escena sirve para la foto de cada vista (a la altura de los ojos)
+cam.location = P(float(os.environ.get('CAM_X', '240')), float(os.environ.get('CAM_Y', '560')), float(os.environ.get('CAM_Z', '210')))
+mira = P(float(os.environ.get('MIRA_X', '240')), float(os.environ.get('MIRA_Y', '95')), float(os.environ.get('MIRA_Z', '20')))
 cam.rotation_euler = (mira - cam.location).to_track_quat('-Z', 'Y').to_euler()
 sc.render.resolution_x, sc.render.resolution_y = ANCHO, ANCHO * 2 // 3
 
@@ -507,6 +508,26 @@ if VISTA == 'aereo':
 
 sc.render.image_settings.file_format = 'JPEG'
 sc.render.image_settings.quality = 90
-sc.render.filepath = OUT
-bpy.ops.render.render(write_still=True)
-print('listo', OUT)
+
+if VISTA == 'vistas':
+    # la foto de cada vista, a la altura de los ojos desde un lote, con la escena armada una sola vez.
+    # OUT es una carpeta; las cámaras van en coordenadas del plano: x, y, z, mira x, mira y, mira z, lente
+    CAMS = {
+        'vista-lago': (252, 240, 5.0, 244, 132, -1, 28),
+        'vista-montana': (430, 76, 1.7, 430, -200, 70, 28),
+        'vista-valle': (72, 140, 1.7, -300, 150, 4, 30),
+        'vista-interior': (336, 236, 1.7, 318, 150, 1, 26),
+    }
+    pedidas = os.environ.get('SOLO', '').split(',') if os.environ.get('SOLO') else list(CAMS)
+    for nombre in pedidas:
+        cx, cy, cz, mx, my, mz, lente = CAMS[nombre]
+        cam.data.lens = lente
+        cam.location = P(cx, cy, cz)
+        cam.rotation_euler = (P(mx, my, mz) - cam.location).to_track_quat('-Z', 'Y').to_euler()
+        sc.render.filepath = os.path.join(OUT, nombre + '.jpg')
+        bpy.ops.render.render(write_still=True)
+        print('listo', sc.render.filepath, flush=True)
+else:
+    sc.render.filepath = OUT
+    bpy.ops.render.render(write_still=True)
+    print('listo', OUT)

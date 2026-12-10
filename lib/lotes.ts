@@ -48,7 +48,11 @@ const loteoSchema = z.object({
       status,
     }),
   ),
-  amenities: z.array(z.object({ id: z.string(), name: z.string(), at: pt, image: z.string().optional() })).default([]),
+  amenities: z
+    .array(z.object({ id: z.string(), name: z.string(), text: z.string().optional(), at: pt, image: z.string().optional() }))
+    .default([]),
+  /** la foto de cada vista (el `view` de los lotes): la ficha la muestra si existe */
+  views: z.array(z.object({ name: z.string(), text: z.string().optional(), image: z.string().optional() })).default([]),
 });
 
 const aereoSchema = z.object({

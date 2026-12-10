@@ -15,6 +15,9 @@ export const TEMA_LOTES = {
   line: 'rgba(28, 42, 31, 0.14)',
   accent: '#b4582c',
   accentInk: '#fbfbf7',
+  /** la entrada y el mapa: verde de monte casi negro, con la foto aérea encima */
+  deep: '#111a14',
+  onDeep: '#f3f1e8',
   /** el plano */
   field: '#d3dcb4',
   fieldEdge: '#b8c495',
@@ -25,6 +28,10 @@ export const TEMA_LOTES = {
   free: '#3d7a3b',
   reserved: '#cf9530',
   sold: '#a9a795',
+  /** los mismos estados sobre la foto aérea: más vivos, para que se lean sobre el pasto */
+  mapFree: '#46e07a',
+  mapReserved: '#ffb02e',
+  mapSold: '#8f8f8a',
 };
 
 export type TemaLotes = typeof TEMA_LOTES;

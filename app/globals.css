@@ -777,3 +777,32 @@ html:has(.proy-revela) {
   from { filter: saturate(0.6) brightness(0.62); transform: scale(1.06); }
   to { filter: saturate(1.08) brightness(1); transform: scale(1); }
 }
+
+/* Parcelaciones (2026-12-10): la entrada se acerca despacio al terreno, como un dron que llega,
+   y el texto sube después. Solo transform y opacity. */
+@keyframes lotes-acerca {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.1);
+  }
+}
+@keyframes lotes-sube {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.lotes-acerca {
+  animation: lotes-acerca 2.8s cubic-bezier(0.22, 0.7, 0.2, 1) both;
+  transform-origin: 50% 64%;
+}
+.lotes-sube {
+  animation: lotes-sube 0.9s cubic-bezier(0.22, 0.7, 0.2, 1) both;
+  animation-delay: var(--d, 0.9s);
+}

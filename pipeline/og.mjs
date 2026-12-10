@@ -53,10 +53,10 @@ const PIEZAS = [
   },
   {
     slug: 'pradera',
-    // el plano de la página con el estado de cada lote (captura de /l/pradera); cuando exista, la foto aérea
-    src: 'content/hotels/pradera/media/plano-estado.png',
+    // la foto aérea con los lotes pintados por estado (pipeline/lotes/recortes.mjs)
+    src: 'public/demo/pradera-plano-1600.webp',
     name: 'La Pradera',
-    line: 'Lotes campestres · escoja el suyo desde arriba',
+    line: 'Lotes campestres · recorra el terreno y escoja el suyo',
     note: 'Demo de Antesala · parcelación ficticia',
   },
 ];

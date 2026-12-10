@@ -139,10 +139,17 @@ const data = {
   manzanas,
   lots,
   amenities: [
-    { id: 'porteria', name: 'Portería 24 h', at: [249, 302], image: 'media/amenidad-porteria.jpg' },
-    { id: 'club', name: 'Casa club y piscina', at: [118, 214], image: 'media/amenidad-club.jpg' },
-    { id: 'sendero', name: 'Sendero ecológico', at: [240, northAt(240) + 7], image: 'media/amenidad-sendero.jpg' },
-    { id: 'lago', name: 'Lago y zona verde', at: [240, 132], image: 'media/amenidad-lago.jpg' },
+    { id: 'lago', name: 'Lago y zona verde', text: 'El centro del proyecto: agua, prado y los árboles que se quedan.', at: [240, 132], image: 'media/amenidad-lago.jpg' },
+    { id: 'club', name: 'Casa club y piscina', text: 'Salón, cocina y piscina para los propietarios, junto a la manzana 1.', at: [118, 214], image: 'media/amenidad-club.jpg' },
+    { id: 'sendero', name: 'Sendero ecológico', text: 'Un camino al pie de la montaña, entre el bosque y los lotes.', at: [240, northAt(240) + 7], image: 'media/amenidad-sendero.jpg' },
+    { id: 'porteria', name: 'Portería 24 h', text: 'Control de acceso de día y de noche, a la entrada del camino.', at: [249, 302], image: 'media/amenidad-porteria.jpg' },
+  ],
+  // la foto de cada vista: la ficha del lote la muestra (pipeline/lotes/recortes.mjs o Blender)
+  views: [
+    { name: 'Montaña', text: 'Al norte, la montaña con bosque, de frente.', image: 'media/vista-montana.jpg' },
+    { name: 'Lago', text: 'Al frente, el lago y la zona verde común.', image: 'media/vista-lago.jpg' },
+    { name: 'Valle', text: 'Hacia afuera, la sabana abierta y las cercas vivas.', image: 'media/vista-valle.jpg' },
+    { name: 'Interior', text: 'Hacia la zona verde del proyecto, más resguardado.', image: 'media/vista-interior.jpg' },
   ],
 };
 

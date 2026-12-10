@@ -12,7 +12,11 @@ Lo de Claude (noche del 09 al 10; detalle en la bitácora):
 - [x] Contar visitas con Vercel Web Analytics (script en el layout raíz)
 - [x] Revisión a 390 px de la portada y las demos en vivo (2026-12-10: solo Frailejón tenía recuadros de "imagen en preparación"; arreglado)
 - [x] La Pradera: página `/l/pradera` con identidad propia (D-113)
-- [~] La Pradera: foto aérea en Blender (ya cabe en memoria; falta ajustar la bruma y el render final) y fotos a la altura de los ojos
+- [x] La Pradera: foto aérea en Blender (render final 1800×1200, retoque y recortes en `pipeline/lotes/recortes.mjs`)
+- [x] La Pradera rehecha con las 7 reglas del orquestador (D-114): entrada aérea que se acerca, mapa a pantalla completa con pellizco y arrastre, ficha con foto de la vista y WhatsApp, filtros que apagan los demás lotes, lista detrás de "Ver lista", amenidades con foto
+- [~] La Pradera: fotos de las 4 vistas a la altura de los ojos (`lotes.py -- vistas`; mientras tanto, recortes del aéreo)
+- [ ] La Pradera: mapa satelital de "la zona" con alejamiento limitado (revisar licencia de las imágenes)
+- [x] Portada: el 360° y una foto lado a lado; el que tiene el mouse encima se abre (antes eran el 360° y cuatro fotos)
 - [x] Cénit: rehornear las plantas con el sol alto (`pipeline/realista/noche_cenit.sh`), después de La Pradera
 - [x] Frailejón con diseño propio: tema "atardecer" (D-113)
 
