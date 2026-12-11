@@ -136,7 +136,7 @@ export function PlanOr3d({
             </div>
           ) : null}
           <p className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-background/85 px-3 py-1 text-center text-xs whitespace-nowrap text-muted-foreground">
-            {tr('Arrastra para girar · toca un espacio para verlo')}
+            {tr('Arrastre para girar · toque dos veces un espacio para entrar')}
           </p>
         </div>
       ) : null}

@@ -114,7 +114,7 @@ export function BrandIntro({
               </span>
             </p>
             <span aria-hidden className="brand-intro-rule mx-auto mt-7 block h-px w-40 bg-accent-on-dark md:mt-9 md:w-56" />
-            {tagline ? <p className="brand-intro-tagline mt-6 font-display text-xl text-bone/80 italic md:text-[1.75rem]">{tagline}</p> : null}
+            {tagline ? <p className="brand-intro-tagline mt-6 font-display text-xl text-bone/80 md:text-[1.75rem]">{tagline}</p> : null}
           </div>
           <div aria-hidden className="flex flex-col items-center gap-4">
             <span className="brand-intro-progress block h-px w-40 overflow-hidden bg-bone/15" />

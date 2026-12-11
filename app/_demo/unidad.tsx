@@ -109,7 +109,7 @@ export async function UnidadPage({ params }: DemoProps<{ hotel: string; unidad: 
           <div className="min-w-0">
             <p className="eyebrow">{category?.name}</p>
             <h1 className="mt-1.5 font-display text-[2.6rem] leading-[0.95] md:text-6xl">{unit.name}</h1>
-            {category?.feeling ? <p className="mt-2 font-display text-[1.25rem] text-pretty italic md:text-[1.5rem]">{category.feeling}</p> : null}
+            {category?.feeling ? <p className="mt-2 font-display text-[1.25rem] text-pretty md:text-[1.5rem]">{category.feeling}</p> : null}
             <p className="mt-2 text-sm text-muted-foreground">
               {[formatArea(unit.areaM2), pluralize(unit.capacity, tr('persona'), tr('personas')), unit.beds, level?.name].filter(Boolean).join(' · ')}
             </p>
@@ -181,7 +181,7 @@ export async function UnidadPage({ params }: DemoProps<{ hotel: string; unidad: 
               {category?.idealFor ? (
                 <div>
                   <h2 className="eyebrow">{tr('Ideal para')}</h2>
-                  <p className="mt-3 font-display text-[1.25rem] leading-snug text-pretty italic">{category.idealFor}</p>
+                  <p className="mt-3 font-display text-[1.25rem] leading-snug text-pretty">{category.idealFor}</p>
                 </div>
               ) : null}
               {unit.view ? (

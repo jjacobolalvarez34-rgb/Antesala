@@ -23,6 +23,9 @@ Página de la unidad, Niebla Alta y Frailejón (Jacobo y su hermano, 2026-12-10:
 - [x] (2026-12-10: `Comparador` conectado: se escogen 2 o 3 y quedan lado a lado también en el celular, área en barras, personas, lo que tiene cada una con chulo o raya, fotos que se deslizan) Comparar (`/h/<hotel>/comparar`, pendiente mío desde antes y no lo había anotado): diseño muy básico. Mejorarlo o quitarlo del camino
 - [x] (2026-12-10: volver y "Los alojamientos" llevan a la portada del lugar, `#habitaciones`) Navegación: la flecha de volver arriba en Frailejón lleva a `/h/frailejon/lista` ("Los alojamientos"), una página que Jacobo nunca había visto y por la que nunca pasó. Volver debe llevar a donde uno venía (o a la portada del lugar); revisar si la lista hace falta como página aparte o si basta con la sección de la portada
 - [ ] Revisar todos los caminos: que cada función se alcance en pocos toques, desde donde uno espera, sin páginas sueltas
+- [x] (2026-12-10) Doble toque para entrar a un espacio desde la maqueta 3D (unidad, ficha de Cénit y guiado): el primero lo marca en ámbar con "Toque otra vez para entrar"
+- [x] (2026-12-10) Sin cursiva en los títulos y frases de los hoteles (Niebla Alta, Frailejón, Cénit); La Pradera conserva la suya (D-113)
+- [x] (2026-12-10) Cénit solo con el guiado (`site.libre: false` en cenit y cenit-hotel)
 - [ ] Decidir si `/h/<hotel>/lista` sigue haciendo falta (ya nada del camino normal lleva ahí)
 - [ ] Cuando termine Kaggle (`antesala-render-interiores`): fotos y 360° de las 13 unidades a 512 muestras con GPU; importarlas y volver a correr `ojos_360.py` si cambia el punto
 

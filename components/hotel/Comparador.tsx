@@ -110,7 +110,7 @@ export function Comparador({ items, labels }: { items: ComparadorItem[]; labels:
           <div key={i.id} className={cn('min-w-0', onlyDesktop(k) && 'hidden md:block')}>
             <FotosCarrusel photos={i.photos} labels={labels.photo} className="rounded-2xl bg-secondary" aspect="aspect-[4/5] md:aspect-[4/3]" />
             <h2 className="mt-4 font-display text-[1.5rem] leading-[1.05] text-balance md:text-[2rem]">{i.name}</h2>
-            {i.feeling ? <p className="mt-1 hidden font-display text-lg text-pretty italic md:block">{i.feeling}</p> : null}
+            {i.feeling ? <p className="mt-1 hidden font-display text-lg text-pretty md:block">{i.feeling}</p> : null}
             {i.price ? (
               <p className="mt-2">
                 {i.priceSuffix ? <span className="block text-[0.6875rem] tracking-[0.16em] text-muted-foreground uppercase">{i.priceSuffix}</span> : null}

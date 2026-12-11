@@ -3,9 +3,10 @@
 import { Environment, Html, Lightformer, OrbitControls } from '@react-three/drei';
 import { Canvas, useThree } from '@react-three/fiber';
 import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { useNivel } from '@/components/hotel/Nivel';
+import { useT } from '@/components/i18n/Lang';
 import { polygonLabelPoint } from '@/lib/plan';
 import type { PlanGeometry } from '@/lib/types';
 import { useTour } from '@/lib/store';
@@ -66,11 +67,37 @@ export default function RoomViewer({ plan, spaces, realista, hrefs, dome = false
       return [{ id: s.id, name, pos: [px * 0.01 - plan.width / 200, dome ? 1.1 : 1.4, pz * 0.01 - plan.height / 200] as [number, number, number] }];
     });
   }, [plan, spaces, dome]);
-  const pick = (sid: string) => {
+  // doble toque para entrar (Jacobo, 2026-12-10: "para que no den un clic sin querer"): el primero
+  // señala el espacio y avisa; el segundo sobre el mismo espacio (o sobre su nombre) entra
+  const tr = useT();
+  const [armado, setArmadoState] = useState<{ id: string; t: number } | null>(null);
+  // también en una ref: la maqueta guarda el onSelect de su primer render y leería un estado viejo
+  const armadoRef = useRef<{ id: string; t: number } | null>(null);
+  const setArmado = (v: { id: string; t: number } | null) => {
+    armadoRef.current = v;
+    setArmadoState(v);
+  };
+  useEffect(() => {
+    if (!armado) return;
+    const id = window.setTimeout(() => {
+      armadoRef.current = null;
+      setArmadoState(null);
+    }, 5000);
+    return () => window.clearTimeout(id);
+  }, [armado]);
+  const entrar = (sid: string) => {
+    setArmado(null);
     if (onPick) return onPick(sid);
     const href = hrefs[sid];
     if (href) router.push(href as Parameters<typeof router.push>[0]);
   };
+  const pick = (sid: string) => {
+    const a = armadoRef.current;
+    if (a?.id === sid && Date.now() - a.t < 5000) return entrar(sid);
+    setArmado({ id: sid, t: Date.now() });
+    setHovered(sid);
+  };
+  const otraVez = tr('Toque otra vez para entrar');
   const w = plan.width / 100;
   const h = plan.height / 100;
   const FOV = 35;
@@ -137,18 +164,20 @@ export default function RoomViewer({ plan, spaces, realista, hrefs, dome = false
         }}
       />
       {ready
-        ? labels.filter((l) => l.id === hovered).map((l) => (
+        ? labels.filter((l) => l.id === hovered || l.id === armado?.id).map((l) => (
             <Html key={l.id} position={l.pos} center zIndexRange={[20, 0]}>
               <button
                 type="button"
-                onClick={() => pick(l.id)}
+                // tocar el nombre ya es el segundo toque: entra de una
+                onClick={() => entrar(l.id)}
                 onPointerEnter={() => setHovered(l.id)}
                 onPointerLeave={() => setHovered((h) => (h === l.id ? null : h))}
                 className={`relative rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap shadow-sm transition-colors after:absolute after:-inset-2 after:content-[''] ${
-                  hovered === l.id ? 'bg-bone text-ink' : 'bg-ink/80 text-bone backdrop-blur-sm'
+                  armado?.id === l.id ? 'boton-360 border-0 px-3 py-1.5' : hovered === l.id ? 'bg-bone text-ink' : 'bg-ink/80 text-bone backdrop-blur-sm'
                 }`}
               >
                 {l.name}
+                {armado?.id === l.id ? <span className="block text-[10px] font-normal opacity-80">{otraVez}</span> : null}
               </button>
             </Html>
           ))

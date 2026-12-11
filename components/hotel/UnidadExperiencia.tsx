@@ -103,7 +103,7 @@ export function UnidadExperiencia({
         <RoomViewer {...room} onPick={onPick} onReady={() => setLista(true)} />
         {!lista ? <span aria-hidden className="cristal-brillo pointer-events-none absolute inset-0" /> : null}
         <p className="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 rounded-full bg-background/85 px-3 py-1 text-center text-xs whitespace-nowrap text-muted-foreground">
-          {tr('Arrastre para girar · toque un espacio para verlo en 360°')}
+          {tr('Arrastre para girar · toque dos veces un espacio para verlo en 360°')}
         </p>
       </div>
     ) : null;
@@ -176,7 +176,7 @@ export function UnidadExperiencia({
         ? createPortal(
         <div role="dialog" aria-modal="true" aria-label={tr('{x} en 3D', { x: titulo })} className="fixed inset-0 z-[120] flex flex-col bg-background">
           <div className="flex items-center justify-between gap-3 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3">
-            <p className="truncate font-display text-[22px] italic">{titulo}</p>
+            <p className="truncate font-display text-[22px]">{titulo}</p>
             <button type="button" onClick={() => setModal3d(false)} aria-label={tr('Cerrar')} className="grid size-11 flex-none place-items-center rounded-full border border-border">
               <X className="size-5" />
             </button>

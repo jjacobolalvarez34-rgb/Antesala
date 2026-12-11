@@ -268,7 +268,7 @@ export async function EntradaPage({ params }: DemoProps<{ hotel: string }>, lang
           {centered ? <span aria-hidden className="noche-linea mx-auto mt-6 block h-px w-24 bg-accent-on-dark" /> : null}
           {tokens.brand.tagline ? (
             <p
-              className={`mt-5 font-display text-[1.375rem] ${bruma ? 'text-ink/80' : 'text-bone/90'} italic md:text-[2rem] ${centered ? 'mx-auto max-w-2xl' : 'max-w-xl'}`}
+              className={`mt-5 font-display text-[1.375rem] ${bruma ? 'text-ink/80' : 'text-bone/90'} md:text-[2rem] ${centered ? 'mx-auto max-w-2xl' : 'max-w-xl'}`}
             >
               {tokens.brand.tagline}
             </p>
@@ -414,7 +414,7 @@ export async function EntradaPage({ params }: DemoProps<{ hotel: string }>, lang
                     <p className={`${eyebrow} text-muted-foreground`}>{String(i + 1).padStart(2, '0')}</p>
                     <h3 className="mt-3 font-display text-[2.5rem] leading-none md:text-[3.25rem]">{c.name}</h3>
                     {/* cómo se siente, primero; lo que tiene, después */}
-                    {c.feeling ? <p className="mt-4 max-w-md font-display text-[1.5rem] leading-snug text-pretty italic md:text-[1.75rem]">{c.feeling}</p> : null}
+                    {c.feeling ? <p className="mt-4 max-w-md font-display text-[1.5rem] leading-snug text-pretty md:text-[1.75rem]">{c.feeling}</p> : null}
                     {c.tagline ? <p className="mt-3 max-w-md text-[1.0625rem] text-pretty text-foreground/75">{c.tagline}</p> : null}
                     <p className="mt-5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-foreground/65">
                       {[c.capacity ? pluralize(c.capacity, tr('persona'), tr('personas')) : null, c.beds, c.area ? formatArea(c.area) : null]
@@ -697,7 +697,7 @@ export async function EntradaPage({ params }: DemoProps<{ hotel: string }>, lang
         <div className="mx-auto grid max-w-7xl gap-10 px-5 py-16 md:grid-cols-12 md:px-10">
           <div className="md:col-span-4">
             <p className="font-display text-[2rem] leading-none text-bone">{tokens.brand.name}</p>
-            {tokens.brand.tagline ? <p className="mt-3 max-w-xs font-display text-lg text-bone/70 italic">{tokens.brand.tagline}</p> : null}
+            {tokens.brand.tagline ? <p className="mt-3 max-w-xs font-display text-lg text-bone/70">{tokens.brand.tagline}</p> : null}
           </div>
           <div className="md:col-span-3">
             <p className={`${eyebrow} text-bone/50`}>{tr('Dónde')}</p>

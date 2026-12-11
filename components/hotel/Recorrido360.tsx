@@ -277,7 +277,7 @@ export function Recorrido360({ titulo, espacios, inicio, onClose }: { titulo: st
           <p className="truncate text-[11px] tracking-[0.18em] text-bone/70 uppercase">
             {titulo} · {tr('Imagen ilustrativa')}
           </p>
-          <p className="mt-1 truncate font-display text-[28px] leading-none italic md:text-[36px]">{espacio?.name}</p>
+          <p className="mt-1 truncate font-display text-[28px] leading-none md:text-[36px]">{espacio?.name}</p>
         </div>
         <button
           type="button"
