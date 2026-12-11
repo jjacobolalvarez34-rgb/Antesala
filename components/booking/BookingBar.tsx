@@ -112,8 +112,9 @@ function resolveStage(data: BookingSummary, segments: string[], lang: Lang): Sta
     return {
       label: tr(lang, 'Comparar categorías'),
       detail: from,
-      back: routes.lista(data.slug),
-      backLabel: tr(lang, 'Volver a pisos y unidades'),
+      // a Comparar se llega desde la portada: se vuelve a la portada, donde están (2026-12-10)
+      back: `${routes.hotel(data.slug)}#habitaciones` as ReturnType<typeof routes.hotel>,
+      backLabel: tr(lang, data.siteKind === 'terreno' ? 'Volver a los alojamientos' : 'Volver a las habitaciones'),
       context: base,
     };
   }

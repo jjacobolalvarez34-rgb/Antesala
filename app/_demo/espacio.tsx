@@ -85,7 +85,7 @@ export async function EspacioPage({ params }: DemoProps<{ hotel: string; unidad:
           <Breadcrumbs
             items={[
               hotel.site.kind === 'terreno'
-                ? { label: tr('Los alojamientos'), href: routes.lista(hotel.slug) }
+                ? { label: tr('Los alojamientos'), href: `${routes.hotel(hotel.slug)}#habitaciones` as ReturnType<typeof routes.hotel> }
                 : {
                     label: level?.name ?? unit.levelId,
                     href: routes.piso(hotel.slug, unit.levelId),
