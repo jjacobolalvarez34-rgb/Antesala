@@ -69,6 +69,7 @@
 .acts {
   display: flex;
   flex-wrap: wrap;
+  align-items: flex-start;
   gap: 12px;
   margin-top: 32px;
 }
@@ -407,4 +408,140 @@
 .arcoPortada {
   width: min(100%, 300px);
   justify-self: center;
+}
+
+/* ajustes 2026-12-11: la línea bajo el botón del hero y menos aire entre secciones en el celular */
+.conLinea {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+@media (max-width: 520px) {
+  .conLinea {
+    flex: 1 1 100%;
+  }
+  .conLinea > a {
+    justify-content: center;
+    min-height: 52px;
+  }
+}
+.linea {
+  margin: 0;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: var(--txt-2);
+}
+@media (max-width: 899px) {
+  .blk {
+    padding: 56px 0 !important;
+  }
+  .hero {
+    padding-bottom: 48px;
+  }
+}
+
+/* celular: el ejemplo quieto con "Ampliar el 360°"; el visor se abre aparte (no atrapa el dedo al bajar) */
+.portada {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: min(62vh, 480px);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  overflow: hidden;
+  background: var(--noche-2);
+  cursor: pointer;
+}
+.portada img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 52%;
+  transform: scale(1.6);
+}
+.portada::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(11 18 36 / 0) 50%, rgb(11 18 36 / 0.65));
+}
+.ampliar {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: var(--champ);
+  color: var(--noche);
+  font: 500 13px/1 var(--f-body);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 12px 30px -10px rgb(0 0 0 / 0.7);
+}
+.ampliar svg {
+  width: 18px;
+  height: 18px;
+}
+.portadaNombre {
+  position: absolute;
+  left: 16px;
+  bottom: 14px;
+  z-index: 2;
+  font: 400 12px/1 var(--f-body);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--marfil);
+}
+.modal {
+  /* va fuera de la página (portal): las variables de la marca se repiten aquí */
+  --noche: #111b33;
+  --noche-2: #1c2b4c;
+  --champ: #d2b88c;
+  --marfil: #f1eee7;
+  --line: rgb(210 184 140 / 0.28);
+  --txt-2: rgb(241 238 231 / 0.72);
+  --f-body: var(--font-jost), 'Futura', system-ui, sans-serif;
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  background: #0b1224;
+}
+.modalVisor {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.modalPie {
+  padding: 14px 16px calc(16px + env(safe-area-inset-bottom));
+}
+.cerrar {
+  position: absolute;
+  left: 12px;
+  top: calc(12px + env(safe-area-inset-top));
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 0;
+  background: rgb(0 0 0 / 0.55);
+  color: #fff;
+  cursor: pointer;
+}
+.cerrar svg {
+  width: 20px;
+  height: 20px;
 }

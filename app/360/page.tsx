@@ -33,7 +33,7 @@ const NEGOCIOS = [
 ];
 
 const PASOS = [
-  { n: 'I', t: 'Vamos a su lugar', p: 'Grabamos cada espacio en 360° con cámara Insta360, en una sola visita y sin interrumpir su día.' },
+  { n: 'I', t: 'Vamos a su lugar', p: 'Grabamos cada espacio en 360° con cámara Insta360.' },
   { n: 'II', t: 'Lo armamos con su marca', p: 'Unimos los espacios en un recorrido con su nombre, su logo y sus colores.' },
   { n: 'III', t: 'Usted lo comparte', p: 'En su Instagram, por WhatsApp y en su ficha de Google Maps. Sus clientes entran y miran alrededor.' },
 ];
@@ -42,12 +42,12 @@ export default function Antesala360() {
   const precio = formatCOP(PRECIO_360);
   // espacios ficticios de las demos (regla 7: imagen ilustrativa, se dice en la página)
   const espacios = [
-    { id: 'salon', name: 'Salón', url: mediaUrl('niebla-alta', 'media/fotos/penthouse-601/sala-360.jpg') },
-    { id: 'barra', name: 'Barra', url: mediaUrl('niebla-alta', 'media/fotos/penthouse-601/cocina-360.jpg') },
-    { id: 'terraza', name: 'Terraza', url: mediaUrl('niebla-alta', 'media/fotos/penthouse-601/terraza-360.jpg') },
+    { id: 'salon', name: 'Salón de eventos', url: mediaUrl('casa-almendro', 'media/360-boda.jpg') },
+    { id: 'jardin', name: 'Jardín', url: mediaUrl('casa-almendro', 'media/360-jardin.jpg') },
+    // la recepción de Niebla Alta no tiene 360° (solo foto plana): no entra
     { id: 'domo', name: 'Domo', url: mediaUrl('frailejon', 'media/fotos/sietecueros/sala-360.jpg') },
   ];
-  const heroImg = mediaUrl('niebla-alta', 'media/fotos/penthouse-601/sala-amplia.jpg');
+  const heroImg = '/demo/casa-almendro-salon-arco.webp';
   const masImg = mediaUrl('frailejon', 'media/fotos/domo-exterior-dia.jpg');
   const quiero = (clase = '') => (
     <a className={`${s.btn} ${s.solid} ${clase}`} href={WHATSAPP_360} target="_blank" rel="noopener noreferrer">
@@ -83,7 +83,10 @@ export default function Antesala360() {
               </h1>
               <p className={s.lead}>Recorrido 360° de su restaurante, local o consultorio, listo para Instagram, WhatsApp y Google Maps. Se entrega en pocos días.</p>
               <div className={a.acts}>
-                {quiero()}
+                <div className={a.conLinea}>
+                  {quiero()}
+                  <p className={a.linea}>Una sola visita. Sin interrumpir su día.</p>
+                </div>
                 <a className={s.btn} href="#ejemplo">
                   Ver un ejemplo <span className={s.arr}>↓</span>
                 </a>
@@ -92,35 +95,35 @@ export default function Antesala360() {
             </div>
             <div className={a.arcoHero}>
               <div className={a.arco}>
-                <img src={heroImg} alt="Salón de un lugar de ejemplo (imagen ilustrativa)" width={800} height={1000} />
+                <img src={heroImg} alt="Salón de eventos montado para una boda, de una demo (imagen ilustrativa)" width={800} height={1000} />
               </div>
             </div>
           </div>
         </section>
 
         {/* el ejemplo */}
-        <section className={`${s.blk} ${s.alt}`} id="ejemplo">
+        <section className={`${s.blk} ${s.alt} ${a.blk}`} id="ejemplo">
           <div className={s.wrap}>
-            <div className={`${s.secHead} ${s.reveal}`}>
+            <div className={`${s.secHead}`}>
               <div className={s.kicker}>Un ejemplo</div>
               <h2>Mire alrededor.</h2>
               <p className={s.lead}>Arrastre con el dedo o el mouse. Cambie de espacio con los botones de abajo, como lo haría su cliente.</p>
             </div>
             <Ejemplo360 espacios={espacios} />
             <p className={a.nota} style={{ textAlign: 'left' }}>
-              Espacios de las demos de Antesala: lugares ficticios, imágenes ilustrativas. El suyo se graba en su lugar, con cámara 360°.
+              Espacios de nuestras demos: un salón de eventos, un hotel y un glamping. El suyo se graba en su lugar, con cámara 360°.
             </p>
           </div>
         </section>
 
         {/* para quién */}
-        <section className={s.blk} id="para-quien">
+        <section className={`${s.blk} ${a.blk}`} id="para-quien">
           <div className={s.wrap}>
-            <div className={`${s.secHead} ${s.reveal}`}>
+            <div className={`${s.secHead}`}>
               <div className={s.kicker}>Para quién</div>
               <h2>Para el lugar que se decide al verlo.</h2>
             </div>
-            <div className={`${a.negocios} ${s.reveal}`}>
+            <div className={`${a.negocios}`}>
               {NEGOCIOS.map(({ Icon, name, text }) => (
                 <article key={name} className={a.negocio}>
                   <Icon aria-hidden />
@@ -133,13 +136,13 @@ export default function Antesala360() {
         </section>
 
         {/* cómo funciona */}
-        <section className={`${s.blk} ${s.alt}`} id="como">
+        <section className={`${s.blk} ${s.alt} ${a.blk}`} id="como">
           <div className={s.wrap}>
-            <div className={`${s.secHead} ${s.reveal}`}>
+            <div className={`${s.secHead}`}>
               <div className={s.kicker}>Cómo funciona</div>
               <h2>Tres pasos, pocos días.</h2>
             </div>
-            <ol className={`${a.pasos} ${s.reveal}`} style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+            <ol className={`${a.pasos}`} style={{ listStyle: 'none', margin: 0, padding: 0 }}>
               {PASOS.map((p) => (
                 <li key={p.n} className={a.paso}>
                   <span className={a.num} aria-hidden>
@@ -154,9 +157,9 @@ export default function Antesala360() {
         </section>
 
         {/* qué incluye y precio */}
-        <section className={s.blk} id="precio">
+        <section className={`${s.blk} ${a.blk}`} id="precio">
           <div className={`${s.wrap} ${a.incluye}`}>
-            <div className={s.reveal}>
+            <div>
               <div className={s.kicker}>Qué incluye</div>
               <h2 style={{ marginTop: 22, marginBottom: 32 }}>Todo listo para compartir.</h2>
               <ul className={a.lista}>
@@ -183,7 +186,7 @@ export default function Antesala360() {
                 </li>
               </ul>
             </div>
-            <div className={`${a.precio} ${s.reveal}`}>
+            <div className={`${a.precio}`}>
               <span className={a.precioDesde}>Desde</span>
               <span className={a.precioValor}>{precio}</span>
               <span className={a.precioPago}>pago único</span>
@@ -194,14 +197,14 @@ export default function Antesala360() {
         </section>
 
         {/* ¿necesita más? */}
-        <section className={`${s.blk} ${s.alt}`}>
+        <section className={`${s.blk} ${s.alt} ${a.blk}`}>
           <div className={`${s.wrap} ${a.mas}`}>
-            <div className={`${a.arcoMas} ${s.reveal}`}>
+            <div className={`${a.arcoMas}`}>
               <div className={a.arco}>
                 <img src={masImg} alt="Domo de un glamping de ejemplo (imagen ilustrativa)" width={800} height={1000} loading="lazy" />
               </div>
             </div>
-            <div className={s.reveal}>
+            <div>
               <div className={s.kicker}>¿Necesita más?</div>
               <h2 style={{ marginTop: 22 }}>Antesala completa.</h2>
               <p className={s.lead}>Para hoteles, glampings, proyectos en preventa y salones: su lugar en 3D, con planos, fotos y 360°, donde el cliente escoge su espacio y reserva o separa directo.</p>
