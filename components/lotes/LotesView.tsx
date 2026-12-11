@@ -401,7 +401,7 @@ function Vista({ p, aereo: perspectiva, arriba, urls }: Props) {
         }}
       />
       <Vistas p={p} urls={urls} />
-      <Zona p={p} />
+      <Zona p={p} foto={cenital ? urls[cenital.image] : urls.aereo} />
       <Amenidades p={p} urls={urls} />
 
       <footer className="border-t border-[var(--l-line)] px-5 py-8 text-center text-[13px] text-[var(--l-muted)]">
@@ -1489,29 +1489,141 @@ const minutos = (m: number) => (m < 60 ? `${m} min` : m % 60 ? `${Math.floor(m /
  * encuadres (cerca y región) y la lista con los minutos en carro al lado; tocar un lugar encuadra la
  * zona y ese lugar. Sin token de Mapbox queda la lista sola (regla 2).
  */
-function Zona({ p }: { p: Loteo }) {
+type NivelZona = 'pais' | 'region' | 'cerca' | 'loteo';
+const anchoQ = '(min-width: 640px)';
+const suscribirAncho = (cb: () => void) => {
+  const m = window.matchMedia(anchoQ);
+  m.addEventListener('change', cb);
+  return () => m.removeEventListener('change', cb);
+};
+/** los cuadritos de la transición: columnas × filas, con un retraso al azar fijo por cuadrito */
+const MOSAICO = { c: 14, f: 10 };
+const retrasos = Array.from({ length: MOSAICO.c * MOSAICO.f }, (_, i) => {
+  const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453;
+  return Math.round((x - Math.floor(x)) * 320);
+});
+
+/**
+ * La imagen que cambia como un acercamiento (Jacobo, 2026-12-10: "que se aleja… una transición de
+ * cubitos blancos y luego otra vez la imagen"): la imagen se acerca o se aleja mientras la tapan
+ * cuadritos blancos en desorden; cuando la siguiente ya cargó, entra desde el otro lado y los
+ * cuadritos se van. Corre aunque el sistema pida menos movimiento (D-067).
+ */
+function ImagenZoom({ src, alt, dir, onLista }: { src: string; alt: string; dir: 1 | -1; onLista?: () => void }) {
+  const [shown, setShown] = useState(src);
+  const [tapado, setTapado] = useState(false);
+  const [escala, setEscala] = useState({ v: 1, anim: false });
+  const pedido = useRef(src);
+  // 1) se va: se acerca (o se aleja) y se tapa (en el render, al cambiar la imagen pedida)
+  const [anterior, setAnterior] = useState(src);
+  if (src !== anterior) {
+    setAnterior(src);
+    setTapado(true);
+    setEscala({ v: dir > 0 ? 1.45 : 0.72, anim: true });
+  }
+  useEffect(() => {
+    if (src === shown) return;
+    pedido.current = src;
+    let vivo = true;
+    const img = new Image();
+    img.src = src;
+    const carga = img.decode().catch(() => undefined);
+    const salida = new Promise((r) => window.setTimeout(r, 560));
+    Promise.all([carga, salida]).then(() => {
+      if (!vivo || pedido.current !== src) return;
+      // 2) la nueva entra desde el otro lado, todavía tapada
+      setShown(src);
+      setEscala({ v: dir > 0 ? 0.78 : 1.3, anim: false });
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          if (!vivo) return;
+          setEscala({ v: 1, anim: true });
+          setTapado(false);
+          onLista?.();
+        }),
+      );
+    });
+    return () => {
+      vivo = false;
+    };
+  }, [src, shown, dir, onLista]);
+  return (
+    <>
+      {/* eslint-disable-next-line @next/next/no-img-element -- imagen estática de Mapbox o la foto aérea del loteo */}
+      <img
+        src={shown}
+        alt={alt}
+        decoding="async"
+        draggable={false}
+        className="h-full w-full object-cover"
+        style={{
+          transform: `scale(${escala.v})`,
+          transition: escala.anim ? 'transform 620ms cubic-bezier(.4,0,.2,1)' : 'none',
+        }}
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 grid"
+        style={{ gridTemplateColumns: `repeat(${MOSAICO.c}, 1fr)`, gridTemplateRows: `repeat(${MOSAICO.f}, 1fr)` }}
+      >
+        {retrasos.map((d, i) => (
+          <span
+            key={i}
+            className="bg-white"
+            style={{
+              opacity: tapado ? 0.96 : 0,
+              transform: tapado ? 'scale(1.02)' : 'scale(0.6)',
+              transition: 'opacity 140ms linear, transform 180ms ease-out',
+              transitionDelay: `${tapado ? d * 0.7 : d}ms`,
+            }}
+          />
+        ))}
+      </div>
+    </>
+  );
+}
+
+/**
+ * Dónde queda (D-115, rehecha el 2026-12-10): una escalera de acercamientos, del país hasta los lotes
+ * (Jacobo: "debería ser más de hacer zoom… una imagen satelital continental… poder acercarme hasta ver
+ * la imagen que veo arriba"). País, región y cerca son la imagen satelital de Mapbox; el último escalón
+ * es la foto de los lotes desde arriba. Se cambia con + y −, con los nombres de cada nivel o con doble
+ * toque sobre la imagen; tocar un lugar de la lista encuadra la zona y ese lugar. Sin token de Mapbox
+ * queda la lista sola (regla 2).
+ */
+function Zona({ p, foto }: { p: Loteo; foto?: string }) {
   const { tr, lang } = useTr();
   const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
-  const [vista, setVista] = useState<VistaZona>('cerca');
+  const niveles: NivelZona[] = foto ? ['pais', 'region', 'cerca', 'loteo'] : ['pais', 'region', 'cerca'];
+  const [nivel, setNivel] = useState(2);
+  const [lugarSel, setLugarSel] = useState<number | null>(null);
+  const [dir, setDir] = useState<1 | -1>(1);
+  const ancho = useSyncExternalStore(suscribirAncho, () => window.matchMedia(anchoQ).matches, () => true);
   const z = p.zone;
   if (!z) return null;
   const tema = temaLotes(p);
-  const url = (ancho: number, alto: number) =>
-    urlZona({ token: token!, zone: z, vista, ancho, alto, lang, relleno: tema.accent, pin: tema.deep });
-  const lugar = typeof vista === 'number' ? z.places[vista] : undefined;
-  const alt = lugar
-    ? tr('Imagen satelital: la zona aproximada de {name} y {lugar}', { name: p.name, lugar: lugar.name })
-    : tr('Imagen satelital de la zona aproximada de {name} y los lugares cercanos', { name: p.name });
-  const encuadre = (v: 'cerca' | 'region', label: string) => (
-    <button
-      type="button"
-      onClick={() => setVista(v)}
-      aria-pressed={vista === v}
-      className={`${MONO} min-h-10 px-3.5 text-[11px] tracking-[0.14em] uppercase transition-colors ${vista === v ? 'bg-[var(--l-onDeep)] text-[var(--l-deep)]' : 'text-[var(--l-onDeep)]'}`}
-    >
-      {label}
-    </button>
-  );
+  const n = niveles[nivel] ?? 'cerca';
+  const vista: VistaZona = lugarSel ?? (n === 'loteo' ? 'cerca' : n);
+  const [w, h] = ancho ? [960, 600] : [600, 750];
+  const src =
+    n === 'loteo' && lugarSel === null && foto
+      ? foto
+      : urlZona({ token: token!, zone: z, vista, ancho: w, alto: h, lang, relleno: tema.accent, pin: tema.deep });
+  const lugar = lugarSel !== null ? z.places[lugarSel] : undefined;
+  const alt =
+    n === 'loteo' && !lugar
+      ? tr('Los lotes desde arriba (imagen ilustrativa)')
+      : lugar
+        ? tr('Imagen satelital: la zona aproximada de {name} y {lugar}', { name: p.name, lugar: lugar.name })
+        : tr('Imagen satelital de la zona aproximada de {name} y los lugares cercanos', { name: p.name });
+  const ir = (k: number) => {
+    const destino = Math.max(0, Math.min(niveles.length - 1, k));
+    if (destino === nivel && lugarSel === null) return;
+    setDir(destino >= nivel ? 1 : -1);
+    setLugarSel(null);
+    setNivel(destino);
+  };
+  const etiqueta: Record<NivelZona, string> = { pais: tr('País'), region: tr('Región'), cerca: tr('Cerca'), loteo: tr('Los lotes') };
   return (
     <section className="mx-auto max-w-6xl px-5 pt-16 lg:px-10 lg:pt-24">
       <p className={`${MONO} text-[11.5px] tracking-[0.2em] text-[var(--l-ocre)] uppercase`}>{tr('Dónde queda')}</p>
@@ -1519,14 +1631,33 @@ function Zona({ p }: { p: Loteo }) {
       <p className="mt-3 text-[15px] text-[var(--l-muted)]">{p.city}</p>
       <div className={`mt-8 grid gap-6 ${token ? 'lg:grid-cols-[1fr_340px]' : ''}`}>
         {token ? (
-          <div className="relative aspect-[4/5] overflow-hidden rounded-[6px] bg-[var(--l-deep)] sm:aspect-[16/10]">
-            <picture key={String(vista)}>
-              <source media="(min-width: 640px)" srcSet={url(960, 600)} />
-              <img src={url(600, 750)} alt={alt} width={600} height={750} loading="lazy" decoding="async" className="h-full w-full object-cover" />
-            </picture>
+          <div
+            className="relative aspect-[4/5] overflow-hidden rounded-[6px] bg-[var(--l-deep)] select-none sm:aspect-[16/10]"
+            onDoubleClick={() => ir(nivel + 1)}
+          >
+            <ImagenZoom src={src} alt={alt} dir={dir} />
+            {/* los escalones: dónde se está y a dónde se puede ir */}
             <div className="absolute top-3 left-3 flex rounded-[4px] border border-[var(--l-onDeep)]/40 bg-[var(--l-deep)]/80 p-0.5 backdrop-blur">
-              {encuadre('cerca', tr('Cerca'))}
-              {encuadre('region', tr('Región'))}
+              {niveles.map((nv, k) => (
+                <button
+                  key={nv}
+                  type="button"
+                  onClick={() => ir(k)}
+                  aria-pressed={k === nivel && lugarSel === null}
+                  className={`${MONO} min-h-10 px-2.5 text-[10.5px] tracking-[0.12em] uppercase transition-colors sm:px-3.5 sm:text-[11px] ${k === nivel && lugarSel === null ? 'bg-[var(--l-onDeep)] text-[var(--l-deep)]' : 'text-[var(--l-onDeep)]'}`}
+                >
+                  {etiqueta[nv]}
+                </button>
+              ))}
+            </div>
+            <div className="absolute right-3 bottom-10 flex flex-col overflow-hidden rounded-[4px] border border-[var(--l-onDeep)]/40 bg-[var(--l-deep)]/80 text-[var(--l-onDeep)] backdrop-blur">
+              <button type="button" onClick={() => ir(nivel + 1)} disabled={nivel >= niveles.length - 1 && lugarSel === null} aria-label={tr('Acercar')} className="grid size-11 place-items-center disabled:opacity-35">
+                <Plus aria-hidden className="size-4" />
+              </button>
+              <span aria-hidden className="mx-2 h-px bg-[var(--l-onDeep)]/30" />
+              <button type="button" onClick={() => ir(nivel - 1)} disabled={nivel <= 0 && lugarSel === null} aria-label={tr('Alejar')} className="grid size-11 place-items-center disabled:opacity-35">
+                <Minus aria-hidden className="size-4" />
+              </button>
             </div>
           </div>
         ) : null}
@@ -1537,10 +1668,13 @@ function Zona({ p }: { p: Loteo }) {
               <li key={l.name}>
                 <button
                   type="button"
-                  onClick={() => setVista(i)}
+                  onClick={() => {
+                    setDir(niveles[nivel] === 'pais' || niveles[nivel] === 'region' ? 1 : -1);
+                    setLugarSel(i);
+                  }}
                   disabled={!token}
-                  aria-pressed={vista === i}
-                  className={`flex min-h-12 w-full items-baseline gap-3 border-b border-dashed border-[var(--l-line)] py-2.5 text-left text-[15px] transition-colors enabled:hover:text-[var(--l-accent)] ${vista === i ? 'text-[var(--l-accent)]' : ''}`}
+                  aria-pressed={lugarSel === i}
+                  className={`flex min-h-12 w-full items-baseline gap-3 border-b border-dashed border-[var(--l-line)] py-2.5 text-left text-[15px] transition-colors enabled:hover:text-[var(--l-accent)] ${lugarSel === i ? 'text-[var(--l-accent)]' : ''}`}
                 >
                   {token ? <span className={`${MONO} w-5 text-[12px] text-[var(--l-muted)] tabular-nums`}>{i + 1}</span> : null}
                   <span className="flex-1">{l.name}</span>
