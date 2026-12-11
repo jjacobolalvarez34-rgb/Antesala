@@ -185,6 +185,14 @@ export function Backdrop({
   useEffect(() => {
     bgScene.environment = environment;
   }, [bgScene, environment]);
+  // el exterior realista (D-118, solo con ?export=1): ExportHook exporta también esta escena
+  useEffect(() => {
+    if (!new URLSearchParams(window.location.search).has('export')) return;
+    window.__antesalaFondo = bgScene;
+    return () => {
+      delete window.__antesalaFondo;
+    };
+  }, [bgScene]);
 
   const quad = useMemo(() => {
     const material = new THREE.ShaderMaterial({

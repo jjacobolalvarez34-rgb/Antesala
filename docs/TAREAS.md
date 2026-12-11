@@ -39,6 +39,26 @@ La Pradera, lo que falta (Jacobo, 2026-12-10):
 - [x] (2026-12-10: unidad, espacio, guiado, ficha y tarjetas de Cénit) Botón 360° con el mismo estilo (`boton-360`) en todos los 360° del sitio (Niebla Alta, Frailejón, Cénit), no solo en La Pradera
 - [x] (2026-12-10: País → Región → Cerca → Los lotes con + y −, nombres de nivel y doble toque; transición de cuadritos blancos) **La zona** (Jacobo, 2026-12-10 4:40 p. m.): Cerca/Región se siente como dos fotos; que sea zoom de verdad, con transición (se aleja, cuadritos blancos que se arman y vuelve la imagen: un "pixelado"/mosaico). Agregar un nivel continental (Colombia, satelital). Y poder acercarse más, hasta ver el lote como en el mapa de arriba (empalmar con la foto aérea del loteo)
 
+Exteriores realistas (Jacobo, 2026-12-10 noche: "la mejora que más quiero… que se vea muchísimo más realista, con iluminación… Niebla Alta y Cénit sobre todo"):
+- [ ] Guiado de Niebla Alta y Cénit renderizado en Blender (Kaggle) con las mismas cámaras del guiado: llegada (video), torre por pisos, día y noche; cielo HDRI, sol, reflejos, materiales reales, calle, árboles y vecinos. Los contornos de pisos y unidades no cambian (misma cámara, regla 9)
+- [ ] Cénit: que el exterior se parezca a su foto de noche con el parque
+- ~~Orden en Kaggle: 1) interiores (en cola), 2) exteriores Niebla Alta y Cénit, 3) La Pradera desde arriba REAL, 4) La Pradera lote por dentro, 5) Frailejón por fuera~~ → cambiado (2026-12-11, abajo)
+- [x] **Antesala 360° (Jacobo, 2026-12-11, se agrega sin quitar nada)**: producto aparte, más rápido y económico, para locales (restaurantes, cafés, bares, gimnasios, consultorios, spas, salones, tiendas, showrooms). Página `/360` (hero, ejemplo 360° con el visor existente, para quién, cómo funciona en 3 pasos, qué incluye, "Desde $390.000, pago único" en una constante, botón a WhatsApp, "¿Necesita más?" → `/#demos`), sección corta en la portada antes de los demos, "360°" en el menú, metadatos e imagen para compartir. Capturas 390×844 y escritorio, visor cargando en celular, desplegar y pasar el enlace
+- [ ] **Una sola petición a Kaggle que haga TODO** (Jacobo, 2026-12-11: "una sola petición que mejore absolutamente todo de cada demo… todo es todo"; cuota de 30 h/semana; una sesión dura máx. 12 h, así que el kernel lleva reloj y prioridades). Contenido:
+  - [x] Cancelados los kernels sueltos (interiores y los dos de La Pradera, que seguían ocupando cupo en "cancelando")
+  - [ ] Exteriores con el nivel de la imagen de Higgsfield de Cénit (`.tmp/realista/cenit-noche-ia.jpg`) en **todos** los lugares, **de día y de noche**: parque frondoso con senderos y faroles, calle mojada con estelas de carros, vecinos con ventanas encendidas, cerros con neblina y luces de la ciudad (`pipeline/realista/exterior.py`)
+  - [ ] Niebla Alta: llegada (video h/v) y vista de los pisos, día y noche
+  - [ ] Cénit (y cenit-hotel, que usa las mismas tomas): igual
+  - [ ] Frailejón por fuera: la foto aérea del terreno y las fotos que siguen en dibujo (domo de noche, fogata, mirador, restaurante, vista al embalse, jacuzzi, baño del domo, carpa y cabaña por dentro), día y noche
+  - [ ] Interiores de las 13 unidades (fotos y 360°), dataset `antesala-interiores` ya subido
+  - [ ] La Pradera desde arriba REAL y lote por dentro, dataset `antesala-pradera` ya subido
+  - [ ] Akuare NO (Jacobo, 2026-12-11: "ese no")
+  - [x] Lanzado (2026-12-11, 09:00): kernel `antesala-todo` con los datasets `antesala-exteriores`, `antesala-interiores` y `antesala-pradera`; dos GPU, fila por prioridad, corte a las 11,2 h. La prueba local del exterior armó la escena completa pero no alcanzó a renderizar (Jacobo pidió lanzar ya)
+  - [ ] Frailejón por fuera NO entró en esta corrida (no hay escena exportable del terreno todavía): queda para la siguiente
+  - [ ] Al terminar: bajar la salida, armar los videos con ffmpeg (24 fps; si faltan cuadros, con los que haya), copiar fotos y 360° a `content/`, revisar con capturas
+- [-] (2026-12-10, Jacobo: "no me gusta… no la apruebo") Rediseño guardado de la portada por tipo de lugar (`PorLugar`, `TextoVivo`): descartado
+- [ ] **Portada de Antesala: introducción animada, relativamente cinematográfica, que presente el producto en general** (Jacobo, 2026-12-10: "algo animado así relativamente cinematográfico, pero que dé una introducción más acorde a la generalidad del producto"). Proponer con capturas antes de subir
+
 Cénit:
 - [x] La foto realista de noche (con el parque) como foto principal debajo de la portada (`proyecto.json` → `cover`)
 - [ ] Edificios más fieles a esa foto (fachada, entorno, interiores) con renders en Kaggle
