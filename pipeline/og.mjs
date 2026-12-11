@@ -97,3 +97,36 @@ for (const p of PIEZAS) {
     .toFile(file);
   console.log(file, Math.round(info.size / 1024), 'KB');
 }
+
+// Antesala 360° (2026-12-11): pieza propia con la marca: azul noche, el texto a la izquierda y la foto en
+// el arco tipo puerta a la derecha (la firma de la marca en Instagram)
+{
+  const AW = 330;
+  const AH = 470;
+  const AX = W - AW - 110;
+  const AY = (H - AH) / 2 + 8;
+  const arco = `M0,${AH} L0,${AW / 2} A${AW / 2},${AW / 2} 0 0 1 ${AW},${AW / 2} L${AW},${AH} Z`;
+  const foto = await sharp('content/hotels/niebla-alta/media/fotos/penthouse-601/sala-amplia.jpg')
+    .resize(AW, AH, { fit: 'cover', position: 'attention' })
+    .composite([{ input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${AW}" height="${AH}"><path d="${arco}" fill="#fff"/></svg>`), blend: 'dest-in' }])
+    .png()
+    .toBuffer();
+  const texto = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
+  <rect width="${W}" height="${H}" fill="#111b33"/>
+  <g transform="translate(${AX},${AY})">
+    <path d="${arco}" fill="none" stroke="#d2b88c" stroke-opacity="0.5" stroke-width="2" transform="translate(-14,-14) scale(${(AW + 28) / AW},${(AH + 14) / AH})"/>
+  </g>
+  <text x="100" y="150" font-family="'Segoe UI', Arial, sans-serif" font-size="20" letter-spacing="7" fill="#d2b88c">ANTESALA 360°</text>
+  <rect x="80" y="130" width="2" height="24" fill="#f2e8d6"/>
+  <text x="80" y="290" font-family="Georgia, 'Times New Roman', serif" font-size="66" letter-spacing="2" fill="#f1eee7">SU NEGOCIO,</text>
+  <text x="80" y="370" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="64" fill="#f2e8d6">visto por dentro.</text>
+  <text x="82" y="450" font-family="'Segoe UI', Arial, sans-serif" font-size="25" fill="#f1eee7" fill-opacity="0.78">Recorrido 360° para Instagram, WhatsApp y Google Maps</text>
+  <text x="82" y="530" font-family="'Segoe UI', Arial, sans-serif" font-size="19" letter-spacing="4" fill="#d2b88c">RESTAURANTES · LOCALES · CONSULTORIOS</text>
+</svg>`);
+  const file = path.join(OUT, 'antesala-360.jpg');
+  const info = await sharp(texto)
+    .composite([{ input: foto, left: AX, top: AY }])
+    .jpeg({ quality: 82, mozjpeg: true })
+    .toFile(file);
+  console.log(file, Math.round(info.size / 1024), 'KB');
+}

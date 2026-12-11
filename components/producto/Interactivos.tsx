@@ -143,6 +143,10 @@ export function Nav() {
           <a href="#demos">Demos</a>
         </li>
         <li>
+          {/* Antesala 360° (2026-12-11): producto aparte, su propia página */}
+          <Link href="/360">360°</Link>
+        </li>
+        <li>
           <a href="#precios">Precios</a>
         </li>
         <li>

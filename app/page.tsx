@@ -10,9 +10,12 @@ import { PreciosPorNicho } from '@/components/producto/PreciosPorNicho';
 import { PriceCalculator } from '@/components/producto/PriceCalculator';
 import { Nav, QuoteForm, RecorridoConAviso, ReplayIntro } from '@/components/producto/Interactivos';
 import s from '@/components/producto/landing.module.css';
+import a360 from '@/components/producto/antesala360.module.css';
 import type { RecorridoData } from '@/components/producto/Recorrido';
 import { SavingsCalculator } from '@/components/producto/SavingsCalculator';
 import { ANTESALA } from '@/lib/antesala';
+import { PRECIO_360 } from '@/lib/antesala360';
+import { mediaUrl } from '@/lib/media';
 import { getHotelBundle } from '@/lib/content';
 import { getLoteo } from '@/lib/lotes';
 import { getProyecto } from '@/lib/proyecto';
@@ -372,6 +375,29 @@ export default async function Home() {
         </section>
         {/* "Así se entra" (Pelicula) se quitó: Jacobo no le vio razón de ser (D-073). El componente sigue en el repo. */}
 
+        {/* Antesala 360° (2026-12-11): el producto rápido y económico para locales, antes de las demos */}
+        <section className={s.blk} id="antesala-360">
+          <div className={`${s.wrap} ${a360.enPortada}`}>
+            <div className={s.reveal}>
+              <div className={s.kicker}>Antesala 360°</div>
+              <h2 style={{ marginTop: 22 }}>Su negocio, visto por dentro.</h2>
+              <p className={s.lead}>
+                Para restaurantes, cafés, gimnasios, consultorios y tiendas: un recorrido 360° listo para Instagram, WhatsApp y Google Maps, en pocos días. Desde {formatCOP(PRECIO_360)}, pago único.
+              </p>
+              <div className={s.forWhoActs} style={{ marginTop: 28 }}>
+                <Link className={`${s.btn} ${s.solid}`} href="/360">
+                  Ver Antesala 360° <span className={s.arr}>→</span>
+                </Link>
+              </div>
+            </div>
+            <div className={`${a360.arcoPortada} ${s.reveal}`}>
+              <div className={a360.arco}>
+                <img src={mediaUrl('niebla-alta', 'media/fotos/penthouse-601/sala-amplia.jpg')} alt="Salón de un lugar de ejemplo (imagen ilustrativa)" width={800} height={1000} loading="lazy" />
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* 3 · Demos */}
         <section className={`${s.blk} ${s.alt}`} id="demos">
           <div className={s.wrap}>
@@ -664,6 +690,7 @@ export default async function Home() {
               <a href="#recorrido">Recorrido</a>
               <a href="#precios">Precios</a>
               <a href="#demos">Demos</a>
+              <Link href="/360">Antesala 360°</Link>
               <a href="#cotizar">Cotizar</a>
               <a href="#mamut">{ANTESALA.brandOwner}</a>
               <ReplayIntro />
