@@ -26,7 +26,7 @@ Página de la unidad, Niebla Alta y Frailejón (Jacobo y su hermano, 2026-12-10:
 - [x] (2026-12-10) Doble toque para entrar a un espacio desde la maqueta 3D (unidad, ficha de Cénit y guiado): el primero lo marca en ámbar con "Toque otra vez para entrar"
 - [x] (2026-12-10) Sin cursiva en los títulos y frases de los hoteles (Niebla Alta, Frailejón, Cénit); La Pradera conserva la suya (D-113)
 - [x] (2026-12-10) Cénit solo con el guiado (`site.libre: false` en cenit y cenit-hotel)
-- [ ] Decidir si `/h/<hotel>/lista` sigue haciendo falta (ya nada del camino normal lleva ahí)
+- [x] (2026-12-10) `/h/<hotel>/lista` se queda: es el modo sin 3D (regla 3) y a donde cae la escena si el equipo no puede. El camino normal ya no lleva ahí: volver de la unidad, del espacio y de Comparar va a la portada (`#habitaciones`); quedan como entradas a propósito el pie de página, "Ver todas" y los pisos
 - [ ] Cuando termine Kaggle (`antesala-render-interiores`): fotos y 360° de las 13 unidades a 512 muestras con GPU; importarlas y volver a correr `ojos_360.py` si cambia el punto
 
 La Pradera, lo que falta (Jacobo, 2026-12-10):
@@ -36,8 +36,8 @@ La Pradera, lo que falta (Jacobo, 2026-12-10):
 - [x] Animaciones: fundido al cambiar de perspectiva a desde arriba; "en el mapa" sube despacio, acerca y hace brillar el lote con lo demás oscuro
 - [x] Mapbox: la zona ya está hecha; solo falta la clave en Vercel (abajo, lo de Jacobo)
 - [x] Ficha: ancho a gusto arrastrando el borde, sin scroll de lado, botón 360° en ámbar con anillo que late; lote vendido muestra 3 parecidos disponibles; en el celular los filtros detrás de "Filtrar"
-- [ ] Botón 360° con el mismo estilo (`boton-360`) en todos los 360° del sitio (Niebla Alta, Frailejón, Cénit), no solo en La Pradera
-- [ ] **La zona** (Jacobo, 2026-12-10 4:40 p. m.): Cerca/Región se siente como dos fotos; que sea zoom de verdad, con transición (se aleja, cuadritos blancos que se arman y vuelve la imagen: un "pixelado"/mosaico). Agregar un nivel continental (Colombia, satelital). Y poder acercarse más, hasta ver el lote como en el mapa de arriba (empalmar con la foto aérea del loteo)
+- [x] (2026-12-10: unidad, espacio, guiado, ficha y tarjetas de Cénit) Botón 360° con el mismo estilo (`boton-360`) en todos los 360° del sitio (Niebla Alta, Frailejón, Cénit), no solo en La Pradera
+- [x] (2026-12-10: País → Región → Cerca → Los lotes con + y −, nombres de nivel y doble toque; transición de cuadritos blancos) **La zona** (Jacobo, 2026-12-10 4:40 p. m.): Cerca/Región se siente como dos fotos; que sea zoom de verdad, con transición (se aleja, cuadritos blancos que se arman y vuelve la imagen: un "pixelado"/mosaico). Agregar un nivel continental (Colombia, satelital). Y poder acercarse más, hasta ver el lote como en el mapa de arriba (empalmar con la foto aérea del loteo)
 
 Cénit:
 - [x] La foto realista de noche (con el parque) como foto principal debajo de la portada (`proyecto.json` → `cover`)

@@ -25,6 +25,31 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 
 ---
 
+## 2026-12-10 · Noche · Página de la unidad nueva, 360° exactos, Comparar, doble toque y La zona con acercamiento
+
+**Hecho**
+- Página de la unidad (Niebla Alta, Frailejón; Jacobo y su hermano): fotos que pasan solas con "Ver en 360°" en ámbar, 3D o plano al lado, precio y Reservar arriba; en el celular dos botones grandes (360° y 3D) y el 3D en su propia ventana. Las capturas viejas del visor (`renders/`) ya no entran al carrusel y el orden "una por espacio" se calcula después de filtrar por nivel (`UnidadExperiencia`, `FotosCarrusel`)
+- 360° a pantalla completa (`Recorrido360`): puertas "Pasar a" (pastilla oscura con círculo ámbar, `.puerta-360`, también en el 360° de la escena), tira de espacios con foto. Los 360° de Blender ahora miran hacia donde deben (`lib/pano.ts`, `panoGiro`) y las puertas salen del punto exacto de la cámara (`eye`, calculado con `SOLO_OJOS=1` en `amoblar.py` e importado con `ojos_360.py`; 56 vistas en Niebla Alta, Cénit, Cénit Hotel y Frailejón)
+- Comparar: `Comparador` conectado (2 o 3 lado a lado también en el celular, área en barras, personas, qué tiene cada una)
+- Doble toque para entrar a un espacio desde la maqueta 3D (`RoomViewer`): el primero lo marca en ámbar con "Toque otra vez para entrar"
+- Sin cursiva en los títulos y frases de los hoteles; Cénit solo con el guiado (`site.libre: false`)
+- Botón 360° ámbar (`boton-360`) en el espacio, el guiado y la ficha y tarjetas de Cénit
+- Navegación: volver de la unidad, del espacio y de Comparar lleva a la portada (`#habitaciones`); `/lista` se queda como modo sin 3D
+- La Pradera, La zona: escalera País → Región → Cerca → Los lotes (la foto desde arriba), con + y −, nombres de nivel y doble toque; al cambiar, la imagen se acerca o aleja tapada por cuadritos blancos que se van al cargar la siguiente
+- Kaggle: `lotes.py` con modo REAL (pasto, árboles, orillas, cercas vivas); dataset `antesala-interiores` (13 unidades) y kernel `antesala-render-interiores` listo
+
+**Decisiones** (detalle en DECISIONES.md)
+- D-117: 360° orientados y con puertas desde el punto de la cámara; doble toque en la maqueta; la unidad abre con fotos + 3D
+
+**Problemas / bloqueos**
+- Kaggle: `antesala-lotes-dentro` y `antesala-lotes-arriba` llevan horas en cola (fila de las T4 gratis; la P100 ya no se ofrece). Con 2 en cola no deja lanzar el de interiores: un intento automático cada 5 min
+- `UnidadVisor`, `PorLugar` y `TextoVivo` siguen sin usar y sin subir (de otra sesión)
+
+**Siguiente sesión**
+- Empezar por: bajar lo de Kaggle cuando termine (lote por dentro → `media/lote-<código>-360/lado.jpg`; desde arriba → `arriba-h/v`; interiores → fotos y 360° de las 13 unidades) y revisar contra los planos. Después, la revisión del celular de Cénit, Frailejón y Akuare (TAREAS)
+
+---
+
 ## 2026-12-10 · Tarde · Mapa de La Pradera con animaciones y Cénit con su foto principal
 
 **Hecho**
