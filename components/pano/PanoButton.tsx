@@ -1,7 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { Orbit } from 'lucide-react';
+import { Rotate3d } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 
@@ -52,11 +52,11 @@ export function PanoButton({
         onTouchStart={() => warm(url)}
         onClick={() => setOpen(true)}
         className={cn(
-          'inline-flex min-h-11 items-center gap-2 rounded-[var(--hotel-r-btn,3px)] bg-ink px-5 text-[0.75rem] font-medium tracking-[0.14em] text-bone uppercase transition-colors hover:bg-accent',
+          'boton-360 inline-flex min-h-11 items-center gap-2 rounded-full border px-5 text-[0.875rem]',
           className,
         )}
       >
-        <Orbit aria-hidden className="size-4" strokeWidth={1.5} />
+        <Rotate3d aria-hidden className="icono-360 size-4" />
         {tr('Mirar en 360°')}
       </button>
       {open ? (

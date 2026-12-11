@@ -1,7 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { Box, Check, MessageCircle, Orbit, Plus, X } from 'lucide-react';
+import { Box, Check, MessageCircle, Orbit, Plus, Rotate3d, X } from 'lucide-react';
 import { useEffect, useState, type CSSProperties } from 'react';
 
 import { PlanOr3d } from '@/components/hotel/PlanOr3d';
@@ -146,13 +146,13 @@ export function Ficha({
                 >
                   {null}
                 </PlanOr3d>
-                <p className={`mt-3 text-xs ${MUTED}`}>Maqueta de la {tipo.name.toLowerCase()}. Toque un espacio para verlo en 360°.</p>
+                <p className={`mt-3 text-xs ${MUTED}`}>Maqueta de la {tipo.name.toLowerCase()}. Toque dos veces un espacio para verlo en 360°.</p>
               </div>
             ) : tab === 'Por dentro' ? (
               <div className="grid gap-5">
                 {panos.length ? (
-                  <button type="button" onClick={() => openPano()} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[color:var(--p-cta)] px-6 text-sm font-medium text-[color:var(--p-ctaInk)]">
-                    <Orbit className="h-4 w-4" aria-hidden /> Mirar alrededor en 360°
+                  <button type="button" onClick={() => openPano()} className="boton-360 inline-flex min-h-12 items-center justify-center gap-2 rounded-full border px-6 text-sm">
+                    <Rotate3d className="icono-360 h-4 w-4" aria-hidden /> Mirar alrededor en 360°
                   </button>
                 ) : null}
                 {v?.spaces.length
@@ -164,7 +164,7 @@ export function Ficha({
                             <button
                               type="button"
                               onClick={() => openPano(s.id)}
-                              className="absolute bottom-3 right-3 inline-flex min-h-10 items-center gap-1.5 rounded-full bg-black/55 px-3.5 text-xs font-medium text-white backdrop-blur"
+                              className="absolute bottom-3 right-3 inline-flex min-h-10 items-center gap-1.5 rounded-full bg-[var(--c360)] px-3.5 text-xs font-semibold text-[var(--c360-ink)] shadow-lg"
                             >
                               <Orbit className="h-3.5 w-3.5" aria-hidden /> 360°
                             </button>

@@ -81,7 +81,7 @@ export function SpaceSheetFrame({
               onClick={() => setView360(true)}
               className={cn(
                 'inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-sm font-medium transition-colors',
-                on360 ? 'bg-ink text-bone' : 'hover:bg-card',
+                on360 ? 'bg-[var(--c360)] text-[var(--c360-ink)]' : 'hover:bg-card',
               )}
             >
               <Orbit aria-hidden className="size-4" /> 360°

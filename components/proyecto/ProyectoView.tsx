@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import type { Route } from 'next';
-import { Box, ChevronDown, MessageCircle, Move3d, Orbit, X } from 'lucide-react';
+import { Box, ChevronDown, MessageCircle, Move3d, Rotate3d, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import type { Proyecto, ProyectoUnit } from '@/lib/proyecto';
@@ -459,8 +459,8 @@ function Tipos({
                     </button>
                   ) : null}
                   {has360 ? (
-                    <button type="button" onClick={() => onOpen(best, 'Por dentro')} className={`${BTN_GLASS} min-h-11 px-4`}>
-                      <Orbit className="h-4 w-4" aria-hidden /> Ver en 360°
+                    <button type="button" onClick={() => onOpen(best, 'Por dentro')} className="boton-360 inline-flex min-h-11 items-center justify-center gap-2 rounded-full border px-4 text-sm">
+                      <Rotate3d className="icono-360 h-4 w-4" aria-hidden /> Ver en 360°
                     </button>
                   ) : null}
                   <button type="button" onClick={() => onOpen(best, 'Plano')} className={`${BTN_GLASS} min-h-11 px-4`}>
