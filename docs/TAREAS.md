@@ -62,7 +62,7 @@ Lo de Claude (noche del 09 al 10; detalle en la bitácora):
 - [x] La Pradera: 360° de cada vista (`PANO=1 lotes.py -- vistas`, 2048×1024, ~25 min las 4)
 - [x] La Pradera: "la zona" con la imagen satelital de Mapbox (estática, cerca/región, lugares con minutos en carro; D-115)
 - [x] La Pradera: aéreo fotorrealista con IA (Nano Banana Pro, 2 créditos), revisado contra los lotes
-- [ ] Jacobo: poner `NEXT_PUBLIC_MAPBOX_TOKEN` en Vercel (Settings → Environment Variables) y volver a desplegar; restringir el token por URL en Mapbox
+- [x] (revisado el 2026-12-10 en la noche: la página publicada ya carga la imagen de Mapbox; falta solo restringir el token por URL) Jacobo: poner `NEXT_PUBLIC_MAPBOX_TOKEN` en Vercel (Settings → Environment Variables) y volver a desplegar; restringir el token por URL en Mapbox
 - [x] Probar Kaggle (GPU T4 gratis, ~30 h/semana): token en ~/.kaggle/access_token, dataset privado jacobolopez34/antesala-pradera y kernel antesala-render-prueba. Funcionó: aéreo 1800 px en ~10 min y 360° 4096 px en ~2 min (salida en `.tmp/trabajo/kaggle/salida/`). Más real necesita mejores assets en la escena, no más GPU
 - [ ] Kaggle en serio: una sola corrida grande con todo (la sesión no se alarga; cada envío vuelve a la cola)
 - [x] Portada: el 360° y una foto lado a lado; el que tiene el mouse encima se abre (antes eran el 360° y cuatro fotos)
