@@ -44,7 +44,8 @@ export default function Antesala360() {
   const espacios = [
     { id: 'salon', name: 'Salón de eventos', url: mediaUrl('casa-almendro', 'media/360-boda.jpg') },
     { id: 'jardin', name: 'Jardín', url: mediaUrl('casa-almendro', 'media/360-jardin.jpg') },
-    // la recepción de Niebla Alta no tiene 360° (solo foto plana): no entra
+    // la recepción de Niebla Alta no tiene 360° (solo foto plana): va la habitación de Cénit Hotel
+    { id: 'habitacion', name: 'Habitación', url: mediaUrl('cenit-hotel', 'media/fotos/superior-der/habitacion-360.jpg') },
     { id: 'domo', name: 'Domo', url: mediaUrl('frailejon', 'media/fotos/sietecueros/sala-360.jpg') },
   ];
   const heroImg = '/demo/casa-almendro-salon-arco.webp';
