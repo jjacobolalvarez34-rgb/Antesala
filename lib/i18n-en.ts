@@ -76,6 +76,8 @@ export const EN: Record<string, string> = {
   'Elige tu habitación': 'Choose your room',
   'Elige dónde dormir': 'Choose where to sleep',
   'Ver dónde queda': 'See where it is',
+  'El edificio en 3D': 'The building in 3D',
+  'El terreno en 3D': 'The grounds in 3D',
   'Comparar': 'Compare',
   'Fotos y 360° de cada espacio, y la vista desde la ventana.': 'Photos and 360° of every space, and the view from the window.',
   'Compárala': 'Compare it',

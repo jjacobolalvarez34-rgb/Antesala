@@ -913,6 +913,150 @@ html:has(.proy-revela) {
 .boton-360 .icono-360 {
   animation: gira-360 3.9s cubic-bezier(0.65, 0, 0.35, 1) infinite;
 }
+/* "Ver dónde queda" (Jacobo, 2026-12-12: "que se note más… que se entienda que es algo especial", sin
+   competir con "Elige tu habitación", que es el sólido): pastilla de vidrio con una luz que le recorre el
+   borde, el ícono 3D en un círculo que late y debajo qué abre. Variantes: .claro (portada clara),
+   .en-pagina (sobre el fondo de la página, toma el color del texto), .compacto (barra de arriba) */
+@property --giro-borde {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes giro-borde {
+  to {
+    --giro-borde: 360deg;
+  }
+}
+@keyframes orbe-late {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--luz) 55%, transparent);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 10px color-mix(in oklab, var(--luz) 0%, transparent);
+  }
+}
+.boton-recorrido {
+  --luz: var(--color-accent-on-dark, #d2b88c);
+  --vidrio: rgb(14 12 10 / 0.46);
+  --filo: rgb(255 255 255 / 0.2);
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 7px 22px 7px 7px;
+  border-radius: 999px;
+  color: var(--color-bone, #f4f1ea);
+  background: var(--vidrio);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow:
+    0 0 30px -8px color-mix(in oklab, var(--luz) 45%, transparent),
+    0 18px 40px -18px rgb(0 0 0 / 0.7);
+  text-align: left;
+  transition:
+    transform 0.25s ease,
+    background-color 0.25s ease;
+}
+.boton-recorrido::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(from var(--giro-borde), var(--filo) 0deg, var(--luz) 50deg, var(--filo) 110deg, var(--filo) 360deg);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: giro-borde 3.6s linear infinite;
+}
+.boton-recorrido:hover {
+  transform: translateY(-1px);
+  --vidrio: rgb(14 12 10 / 0.62);
+}
+.boton-recorrido .orbe {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  background: var(--luz);
+  color: var(--color-ink, #1c1b19);
+  animation: orbe-late 2.6s cubic-bezier(0.3, 0, 0.3, 1) infinite;
+}
+.boton-recorrido .orbe svg {
+  width: 20px;
+  height: 20px;
+}
+.boton-recorrido .titulo {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+.boton-recorrido .bajada {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  opacity: 0.78;
+}
+.boton-recorrido.claro {
+  --vidrio: rgb(255 255 255 / 0.6);
+  --filo: rgb(0 0 0 / 0.14);
+  --luz: var(--color-accent, #7d5f3b);
+  color: var(--color-ink, #1c1b19);
+}
+.boton-recorrido.claro .orbe {
+  color: var(--color-bone, #f4f1ea);
+}
+.boton-recorrido.claro:hover {
+  --vidrio: rgb(255 255 255 / 0.8);
+}
+.boton-recorrido.en-pagina {
+  --vidrio: color-mix(in oklab, var(--color-foreground) 5%, transparent);
+  --filo: color-mix(in oklab, var(--color-foreground) 18%, transparent);
+  --luz: var(--color-accent);
+  color: var(--color-foreground);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.boton-recorrido.en-pagina .orbe {
+  color: var(--color-accent-foreground, #fff);
+}
+.boton-recorrido.en-pagina:hover {
+  --vidrio: color-mix(in oklab, var(--color-foreground) 9%, transparent);
+}
+.tema-noche .boton-recorrido.en-pagina {
+  --luz: var(--color-accent-on-dark);
+}
+.tema-noche .boton-recorrido.en-pagina .orbe {
+  color: var(--color-ink);
+}
+.boton-recorrido.compacto {
+  min-height: 40px;
+  gap: 8px;
+  padding: 4px 14px 4px 4px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  box-shadow: none;
+}
+.boton-recorrido.compacto .orbe {
+  width: 32px;
+  height: 32px;
+}
+.boton-recorrido.compacto .orbe svg {
+  width: 16px;
+  height: 16px;
+}
+
 /* la etiqueta "360°" junto a un título: misma familia de color, sin latido */
 .marca-360 {
   background: var(--c360);

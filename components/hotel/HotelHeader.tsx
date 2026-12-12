@@ -145,13 +145,12 @@ export function HotelHeader({
             guided={guided}
             libre={libre}
             terrain={summary.siteKind === 'terreno'}
-            className={cn(
-              // píldora con borde: se lee como botón, no como un enlace más del menú
-              'inline-flex min-h-10 items-center gap-2 whitespace-nowrap rounded-[var(--hotel-r-btn,999px)] border px-3.5 text-[0.8125rem] font-medium transition-colors',
-              over ? 'border-bone/60 text-bone hover:bg-bone/10' : 'border-bone/30 text-bone hover:border-bone/70 hover:bg-bone/10',
-            )}
+            // el botón especial de "Ver dónde queda" (globals.css, .boton-recorrido), en pequeño
+            className="boton-recorrido compacto whitespace-nowrap"
           >
-            <Move3d aria-hidden className="size-4" strokeWidth={1.5} />
+            <span aria-hidden className="orbe">
+              <Move3d strokeWidth={1.75} />
+            </span>
             <span className="hidden sm:inline">{tr('Ver dónde queda')}</span>
             <span className="sm:hidden">{tr('Dónde queda')}</span>
           </TourButton>

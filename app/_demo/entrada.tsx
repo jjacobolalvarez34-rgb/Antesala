@@ -286,10 +286,15 @@ export async function EntradaPage({ params }: DemoProps<{ hotel: string }>, lang
             <TourButton
               slug={hotel.slug}
               guided={!!guided} libre={hotel.site.libre !== false} terrain={terrain}
-              className={`group inline-flex min-h-11 items-center gap-2 border-b pb-1 text-sm font-medium transition-colors ${bruma ? 'border-ink/40 text-ink hover:border-ink' : 'border-bone/50 text-bone hover:border-bone'}`}
+              className={`boton-recorrido ${bruma ? 'claro' : ''}`}
             >
-              <Move3d aria-hidden className="size-4" strokeWidth={1.5} />
-              {tr('Ver dónde queda')}
+              <span aria-hidden className="orbe">
+                <Move3d strokeWidth={1.75} />
+              </span>
+              <span>
+                <span className="titulo">{tr('Ver dónde queda')}</span>
+                <span className="bajada">{tr(terrain ? 'El terreno en 3D' : 'El edificio en 3D')}</span>
+              </span>
             </TourButton>
           </div>
         </div>
@@ -338,11 +343,15 @@ export async function EntradaPage({ params }: DemoProps<{ hotel: string }>, lang
             <TourButton
               slug={hotel.slug}
               guided={!!guided} libre={hotel.site.libre !== false} terrain={terrain}
-              className="group mt-8 inline-flex min-h-11 items-center gap-2 border-b border-foreground pb-1 text-sm font-medium transition-colors hover:border-accent hover:text-accent"
+              className="boton-recorrido en-pagina mt-8"
             >
-              <Move3d aria-hidden className="size-4" strokeWidth={1.5} />
-              {tr('Ver dónde queda')}
-              <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-0.5" />
+              <span aria-hidden className="orbe">
+                <Move3d strokeWidth={1.75} />
+              </span>
+              <span>
+                <span className="titulo">{tr('Ver dónde queda')}</span>
+                <span className="bajada">{tr(terrain ? 'El terreno en 3D' : 'El edificio en 3D')}</span>
+              </span>
             </TourButton>
           </div>
           <dl className="self-end border-t border-border md:col-span-5">
@@ -382,9 +391,12 @@ export async function EntradaPage({ params }: DemoProps<{ hotel: string }>, lang
                       : routes.piso(hotel.slug, hotel.levels[0].id)
                     : routes.lista(hotel.slug)
                 }
-                className="inline-flex min-h-11 items-center gap-1.5 underline-offset-[6px] hover:underline"
+                className="boton-recorrido en-pagina compacto"
               >
-                {tr('Ver dónde queda')} <ArrowRight aria-hidden className="size-4" />
+                <span aria-hidden className="orbe">
+                  <Move3d strokeWidth={1.75} />
+                </span>
+                {tr('Ver dónde queda')}
               </Link>
             </div>
           </div>

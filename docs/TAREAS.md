@@ -61,6 +61,7 @@ Exteriores realistas (Jacobo, 2026-12-10 noche: "la mejora que más quiero… qu
   - [ ] Frailejón por fuera NO entró en esta corrida (no hay escena exportable del terreno todavía): queda para la siguiente
   - [ ] Al terminar: bajar la salida, armar los videos con ffmpeg (24 fps; si faltan cuadros, con los que haya), copiar fotos y 360° a `content/`, revisar con capturas
 - [-] (2026-12-10, Jacobo: "no me gusta… no la apruebo") Rediseño guardado de la portada por tipo de lugar (`PorLugar`, `TextoVivo`): descartado
+- [x] **"Ver dónde queda" más visible en todas las demos** (Jacobo, 2026-12-12: "que se note más… que se entienda que es algo especial", sin competir con "Elige tu habitación"): pastilla de vidrio con una luz que recorre el borde, el ícono 3D en un círculo que late y "El edificio en 3D" o "El terreno en 3D" debajo (`.boton-recorrido` en `globals.css`), en la portada, la barra de arriba, junto al texto del hotel y encima de las habitaciones
 - [ ] **Portada de Antesala: introducción animada, relativamente cinematográfica, que presente el producto en general** (Jacobo, 2026-12-10: "algo animado así relativamente cinematográfico, pero que dé una introducción más acorde a la generalidad del producto"). Proponer con capturas antes de subir
 
 Cénit:
