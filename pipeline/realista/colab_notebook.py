@@ -6,6 +6,8 @@ import pathlib
 
 RAIZ = pathlib.Path(__file__).resolve().parents[2]
 script = (RAIZ / 'pipeline/realista/render_todo.py').read_text(encoding='utf-8')
+# el exterior.py del repo va adentro: así Colab usa la versión más nueva aunque el dataset de Kaggle sea viejo
+exterior = (RAIZ / 'pipeline/realista/exterior.py').read_text(encoding='utf-8')
 
 
 def md(t):
@@ -45,10 +47,11 @@ celdas = [
         '!du -sh /content/entrada/*'
     ),
     code('%%writefile /content/render_todo.py\n' + script),
+    code('%%writefile /content/exterior.py\n' + exterior),
     code(
         '# 3 · La corrida: una GPU, la salida en Drive. Se puede volver a correr: salta lo que ya está.\n'
         '!ENTRADA=/content/entrada TRABAJO=/content/trabajo SALIDA=/content/drive/MyDrive/antesala-render/out '
-        'GPUS=0 HORAS=12 python -u /content/render_todo.py 2>&1 | tee -a /content/drive/MyDrive/antesala-render/corrida.txt'
+        'GPUS=0 HORAS=12 PASTO=1.5 RADIO=160 EXTERIOR=/content/exterior.py python -u /content/render_todo.py 2>&1 | tee -a /content/drive/MyDrive/antesala-render/corrida.txt'
     ),
 ]
 

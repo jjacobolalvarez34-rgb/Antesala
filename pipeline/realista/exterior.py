@@ -554,6 +554,19 @@ def regar(objetos, coleccion, densidad, escala=(0.8, 1.25), radio=220.0, semilla
     dist.inputs['Density'].default_value = densidad
     dist.inputs['Seed'].default_value = int(semilla)
     L.new(gi.outputs[0], dist.inputs['Mesh'])
+    # solo se reparte en las caras cerca del edificio (2026-12-12: repartir en todo el terreno y borrar
+    # después pedía más de 12 GB de RAM en Colab y el proceso moría con el error 137)
+    pos_c = N.new('GeometryNodeInputPosition')
+    d_c = N.new('ShaderNodeVectorMath')
+    d_c.operation = 'DISTANCE'
+    d_c.inputs[1].default_value = CENTRO
+    L.new(pos_c.outputs[0], d_c.inputs[0])
+    cerca = N.new('FunctionNodeCompare')
+    cerca.data_type = 'FLOAT'
+    cerca.operation = 'LESS_EQUAL'
+    cerca.inputs['B'].default_value = radio + 40
+    L.new(d_c.outputs['Value'], cerca.inputs['A'])
+    L.new(cerca.outputs['Result'], dist.inputs['Selection'])
     pos = N.new('GeometryNodeInputPosition')
     d = N.new('ShaderNodeVectorMath')
     d.operation = 'DISTANCE'

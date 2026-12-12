@@ -16,6 +16,9 @@
 #   SALIDA   carpeta de salida                   (TRABAJO/out)
 #   GPUS     GPU a usar, separadas por coma      (0,1)
 #   HORAS    horas de la sesión                  (12: no empieza nada a las HORAS-1,6 y corta a las HORAS-0,8)
+#   PASTO    matas de pasto por m²                (4; en Colab 1,5: con 12 GB de RAM, 4 moría con el error 137)
+#   RADIO    metros alrededor con pasto y matas   (220; en Colab 160)
+#   EXTERIOR exterior.py a usar en vez del del dataset (para correr una versión más nueva)
 import glob, json, os, queue, shutil, subprocess, tarfile, threading, time, zipfile
 
 T0 = time.time()
@@ -26,6 +29,8 @@ GPUS = [g.strip() for g in os.environ.get('GPUS', '0,1').split(',') if g.strip()
 HORAS = float(os.environ.get('HORAS', '12'))
 NO_EMPEZAR = (HORAS - 1.6) * 3600
 LIMITE = (HORAS - 0.8) * 3600
+PASTO = os.environ.get('PASTO', '4')
+RADIO = os.environ.get('RADIO', '220')
 for d in ('logs', 'hechos', 'interiores', 'pradera/dentro', 'exterior'):
     os.makedirs(f'{OUT}/{d}', exist_ok=True)
 os.makedirs(TRABAJO, exist_ok=True)
@@ -88,7 +93,7 @@ def lista(txt):
 trabajos = []  # (prioridad, nombre, comando, carpeta)
 
 # ---------------------------------------------------------------- 1 y 4 · exteriores
-EXT = busca('exterior.py', 'exterior')
+EXT = os.environ.get('EXTERIOR') or busca('exterior.py', 'exterior')
 ASSETS = os.path.dirname(os.path.dirname(busca('cielos/dia.hdr') or '/x/x/x'))
 print('exterior:', EXT, '· assets:', ASSETS, flush=True)
 FACHADA = {'niebla-alta': 'ladrillo', 'cenit': 'estuco'}
@@ -109,7 +114,7 @@ if EXT:
                         continue
                     cmd = (
                         f'{B} -b -P {EXT} -- --glb {glb} --camaras {cam} --assets {ASSETS} --salida {sal} '
-                        f'--orient {o} --momento {m} --cuadros {",".join(map(str, faltan))} --muestras 160 --pasto 4 --radio 220 '
+                        f'--orient {o} --momento {m} --cuadros {",".join(map(str, faltan))} --muestras 160 --pasto {PASTO} --radio {RADIO} '
                         f'--fachada {FACHADA[hotel]}'
                     )
                     # los de día primero, y horizontal antes que vertical
