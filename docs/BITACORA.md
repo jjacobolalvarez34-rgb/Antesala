@@ -25,6 +25,38 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 
 ---
 
+## 2026-12-11/12 · Antesala 360°, exterior realista y la corrida grande de Kaggle
+
+**Hecho**
+- Antesala 360° (D-119): página `/360` para restaurantes, cafés, bares, gimnasios, consultorios, spas, tiendas y showrooms, con hero, ejemplo 360°, para quién, 3 pasos, qué incluye, "Desde $390.000, pago único" (`lib/antesala360.ts`) y WhatsApp. Además, sección en la portada antes de las demos, "360°" en el menú y el pie, y vista previa para compartir (`public/og/antesala-360.jpg`)
+- Ajustes de Jacobo a `/360`:
+  - visor con Salón de eventos, Jardín, Habitación (Cénit Hotel) y Domo;
+  - arco del hero con el salón montado (`public/demo/casa-almendro-salon-arco.webp`, recorte en perspectiva del 360°);
+  - nota bajo el visor y "Una sola visita. Sin interrumpir su día." bajo el botón;
+  - sin animaciones de aparecer;
+  - en el celular el 360° se ve quieto y se abre con "Ampliar el 360°" (`Ejemplo360`)
+- Exterior realista (D-118): `exportar-exterior.spec.ts` exporta la escena entera (también el entorno de `Backdrop`) y las cámaras del guiado; `exterior.py` la renderiza en Cycles con cielo HDRI, sol, materiales PBR, árboles y matas de Poly Haven, neblina y, de noche, interiores encendidos, calle mojada y estelas de carros. Un solo kernel (`kaggle_todo.py`) con exteriores, interiores y La Pradera por prioridad, cada trabajo en su proceso y corte antes de las 12 h
+
+**Decisiones** (detalle en DECISIONES.md)
+- D-118: exterior realista con las mismas cámaras del guiado; una sola corrida en Kaggle
+- D-119: Antesala 360° como producto aparte, con sus ajustes
+
+**Problemas / bloqueos**
+- Kaggle no corre nada de la cuenta. `antesala-todo` estuvo 12 h en cola; lo que se probó:
+  - otra vez con `machine_shape: NvidiaTeslaT4`;
+  - kernel nuevo `antesala-render-todo` igual a la prueba que sí corrió;
+  - token nuevo;
+  - un kernel sin GPU que solo imprime: también quedó en cola.
+
+  Queda `antesala-render-todo` v2 en cola. Jacobo lo revisa en la web (sesiones fantasma, verificación del teléfono, notebook a mano)
+- La recepción de Niebla Alta no tiene 360°: en `/360` va la Habitación de Cénit Hotel hasta que exista
+- La prueba local del exterior armó la escena completa, pero en CPU no alcanzó a renderizar; Jacobo pidió no esperarla
+
+**Siguiente sesión**
+- Empezar por: ver si Kaggle ya corre. Si sí, bajar la salida, armar los videos de llegada (24 fps) y las fotos de pisos, copiar interiores y La Pradera a `content/` y revisar con capturas. Si no, revisar con Jacobo lo que encontró en la web. Después, la revisión del celular de Cénit y Frailejón, y la propuesta de la portada animada
+
+---
+
 ## 2026-12-10 · Noche · Página de la unidad nueva, 360° exactos, Comparar, doble toque y La zona con acercamiento
 
 **Hecho**
