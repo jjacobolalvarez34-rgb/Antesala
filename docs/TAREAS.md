@@ -58,6 +58,11 @@ Exteriores realistas (Jacobo, 2026-12-10 noche: "la mejora que más quiero… qu
   - [ ] Akuare NO (Jacobo, 2026-12-11: "ese no")
   - [x] Lanzado (2026-12-11, 09:00): kernel `antesala-todo` con los datasets `antesala-exteriores`, `antesala-interiores` y `antesala-pradera`; dos GPU, fila por prioridad, corte a las 11,2 h. La prueba local del exterior armó la escena completa pero no alcanzó a renderizar (Jacobo pidió lanzar ya)
   - [ ] **Bloqueado (2026-12-11/12): Kaggle no le da máquina a nada de la cuenta.** `antesala-todo` estuvo 12 h en cola; se volvió a subir con la T4 indicada, luego como kernel nuevo (`antesala-render-todo`, misma configuración que la prueba que sí corrió el 2026-12-10) y con un token nuevo; hasta un kernel sin GPU que solo imprime se quedó en cola. Queda `antesala-render-todo` versión 2 en cola. Jacobo revisa en la web: sesiones fantasma en "View Active Events", verificación del teléfono y un notebook a mano
+  - [ ] **Plan B en Google Colab (2026-12-12):** `pipeline/realista/render_todo.py` sirve en Kaggle y en Colab (una o dos GPU, salida en Google Drive, retoma lo que falta). `colab_notebook.py` arma `.tmp/trabajo/colab/antesala_render.ipynb` con el runner y `exterior.py` adentro; el token de Kaggle va en los Secretos de Colab. Arreglado en Colab:
+    - error 137 (sin RAM: 12 GB contra 30 de Kaggle): el pasto se reparte solo cerca del edificio y en Colab con `PASTO=1.5 RADIO=160`;
+    - "Failed to create OptiX denoiser": OpenImageDenoise en la CPU antes de cada render (`seguro.py`, cargado con -P) y, si el limpiador falla, el cuadro sale sin limpiar.
+
+    Falta: que Jacobo vuelva a subir el notebook y lo corra; revisar el primer `f071.jpg` de Niebla Alta de día antes de que siga con el resto
   - [ ] Frailejón por fuera NO entró en esta corrida (no hay escena exportable del terreno todavía): queda para la siguiente
   - [ ] Al terminar: bajar la salida, armar los videos con ffmpeg (24 fps; si faltan cuadros, con los que haya), copiar fotos y 360° a `content/`, revisar con capturas
 - [-] (2026-12-10, Jacobo: "no me gusta… no la apruebo") Rediseño guardado de la portada por tipo de lugar (`PorLugar`, `TextoVivo`): descartado
