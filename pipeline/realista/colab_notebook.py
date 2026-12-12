@@ -1,0 +1,68 @@
+# Arma el notebook de Google Colab con render_todo.py adentro (2026-12-12: Kaggle dejó la cuenta en cola).
+#   python pipeline/realista/colab_notebook.py  →  .tmp/trabajo/colab/antesala_render.ipynb
+# El token de Kaggle NO va en el notebook: se pone en los "Secretos" de Colab con el nombre KAGGLE_API_TOKEN.
+import json
+import pathlib
+
+RAIZ = pathlib.Path(__file__).resolve().parents[2]
+script = (RAIZ / 'pipeline/realista/render_todo.py').read_text(encoding='utf-8')
+
+
+def md(t):
+    return {'cell_type': 'markdown', 'metadata': {}, 'source': t}
+
+
+def code(t):
+    return {'cell_type': 'code', 'metadata': {}, 'execution_count': None, 'outputs': [], 'source': t}
+
+
+celdas = [
+    md(
+        '# Antesala · renders en Colab\n\n'
+        'Antes de correr:\n'
+        '1. **Entorno de ejecución → Cambiar tipo de entorno de ejecución → GPU T4.**\n'
+        '2. **Secretos** (la llave a la izquierda) → agregar `KAGGLE_API_TOKEN` con el token de Kaggle y activar "Acceso al notebook".\n'
+        '3. **Entorno de ejecución → Ejecutar todas.** Acepte el permiso de Google Drive.\n\n'
+        'Todo se guarda en **Mi unidad / antesala-render**. Si Colab se corta, vuelva a **Ejecutar todas**: sigue donde quedó.\n'
+        'Deje la pestaña abierta y el computador sin suspender.'
+    ),
+    code(
+        '# 1 · Google Drive (ahí queda todo lo que se renderiza)\n'
+        'from google.colab import drive\n'
+        "drive.mount('/content/drive')\n"
+        "!mkdir -p /content/drive/MyDrive/antesala-render/out\n"
+        '!nvidia-smi --query-gpu=name,memory.total --format=csv'
+    ),
+    code(
+        '# 2 · Los datos, desde los datasets de Kaggle (descargar sí funciona aunque los kernels estén en cola)\n'
+        'import os\n'
+        'from google.colab import userdata\n'
+        "os.environ['KAGGLE_API_TOKEN'] = userdata.get('KAGGLE_API_TOKEN')\n"
+        '!pip -q install -U kaggle\n'
+        "for d in ('antesala-exteriores', 'antesala-interiores', 'antesala-pradera'):\n"
+        "    if not os.path.exists(f'/content/entrada/{d}'):\n"
+        "        !kaggle datasets download -d jacobolopez34/{d} -p /content/entrada/{d} --unzip -q\n"
+        '!du -sh /content/entrada/*'
+    ),
+    code('%%writefile /content/render_todo.py\n' + script),
+    code(
+        '# 3 · La corrida: una GPU, la salida en Drive. Se puede volver a correr: salta lo que ya está.\n'
+        '!ENTRADA=/content/entrada TRABAJO=/content/trabajo SALIDA=/content/drive/MyDrive/antesala-render/out '
+        'GPUS=0 HORAS=12 python -u /content/render_todo.py 2>&1 | tee -a /content/drive/MyDrive/antesala-render/corrida.txt'
+    ),
+]
+
+nb = {
+    'nbformat': 4,
+    'nbformat_minor': 0,
+    'metadata': {
+        'colab': {'provenance': [], 'gpuType': 'T4', 'name': 'antesala_render.ipynb'},
+        'kernelspec': {'name': 'python3', 'display_name': 'Python 3'},
+        'accelerator': 'GPU',
+    },
+    'cells': celdas,
+}
+sal = RAIZ / '.tmp/trabajo/colab/antesala_render.ipynb'
+sal.parent.mkdir(parents=True, exist_ok=True)
+sal.write_text(json.dumps(nb, ensure_ascii=False, indent=1), encoding='utf-8')
+print(sal)
