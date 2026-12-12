@@ -53,6 +53,23 @@ if not os.path.exists(B):
     sh('wget -q https://download.blender.org/release/Blender5.2/blender-5.2.4-linux-x64.tar.xz && tar xf blender-5.2.4-linux-x64.tar.xz && rm blender-5.2.4-linux-x64.tar.xz')
 print('instalación lista', hora(), flush=True)
 
+# antes de cada render: limpiador de ruido OpenImageDenoise en la CPU, sirva o no el de la GPU (2026-12-12: en
+# Colab "Failed to create OptiX denoiser" tumbaba el cuadro). Se carga con -P antes del script de cada trabajo.
+SEGURO = f'{TRABAJO}/seguro.py'
+with open(SEGURO, 'w') as f:
+    f.write(
+        'import bpy\n'
+        '@bpy.app.handlers.persistent\n'
+        'def _seguro(scene, *a):\n'
+        '    try:\n'
+        "        scene.cycles.denoiser = 'OPENIMAGEDENOISE'\n"
+        '        scene.cycles.denoising_use_gpu = False\n'
+        '    except Exception as e:\n'
+        "        print('seguro:', e)\n"
+        'bpy.app.handlers.render_pre.append(_seguro)\n'
+    )
+BS = f'{B} -b -P {SEGURO}'  # todos los trabajos: "blender -b -P seguro.py -P script.py"
+
 # si algún dataset llegó como archivo comprimido, se abre aquí
 DS = f'{TRABAJO}/ds'
 os.makedirs(DS, exist_ok=True)
@@ -113,7 +130,7 @@ if EXT:
                     if not faltan:
                         continue
                     cmd = (
-                        f'{B} -b -P {EXT} -- --glb {glb} --camaras {cam} --assets {ASSETS} --salida {sal} '
+                        f'{BS} -P {EXT} -- --glb {glb} --camaras {cam} --assets {ASSETS} --salida {sal} '
                         f'--orient {o} --momento {m} --cuadros {",".join(map(str, faltan))} --muestras 160 --pasto {PASTO} --radio {RADIO} '
                         f'--fachada {FACHADA[hotel]}'
                     )
@@ -131,7 +148,7 @@ if am and os.path.exists(os.path.join(glbs, 'pedidos.json')):
         nombre = os.path.basename(plano).replace('.svg', '')
         cmd = (
             f'GPU=1 HIPER=1 FOTOS=1 SIN_HORNEAR=1 PANO_RES=4096 PANO_WEB=2048 POLYHAVEN={ph_int} '
-            f'{B} -b -P pipeline/realista/amoblar.py -- {glbs}/{hotel}-{unidad}.glb content/hotels/{hotel}/{plano} '
+            f'{BS} -P pipeline/realista/amoblar.py -- {glbs}/{hotel}-{unidad}.glb content/hotels/{hotel}/{plano} '
             f'{OUT}/interiores/fotos-{hotel}-{nombre} 512 1024'
         )
         trabajos.append((2, f'int-{hotel}-{unidad}', cmd, f'{TRABAJO}/antesala-int'))
@@ -147,11 +164,11 @@ if lotes:
         shutil.copytree(raiz, f'{TRABAJO}/antesala-pr-{v}', dirs_exist_ok=True)
     for v in ('h', 'v'):
         cmd = (
-            f'GPU=1 PH={ph_pr} REAL=1 BRUMA=0 PINOS=22000 {B} -b -P pipeline/lotes/lotes.py -- arriba-{v} '
+            f'GPU=1 PH={ph_pr} REAL=1 BRUMA=0 PINOS=22000 {BS} -P pipeline/lotes/lotes.py -- arriba-{v} '
             f'{OUT}/pradera/arriba-{v}.jpg 512 1800 && cp content/hotels/pradera/arriba-{v}.json {OUT}/pradera/ || true'
         )
         trabajos.append((3, f'pradera-arriba-{v}', cmd, f'{TRABAJO}/antesala-pr-{v}'))
-    cmd = f'GPU=1 PH={ph_pr} PINOS=22000 PASTO=7000 BRUMA=0.00015 {B} -b -P pipeline/lotes/lotes.py -- dentro {OUT}/pradera/dentro 96 4096'
+    cmd = f'GPU=1 PH={ph_pr} PINOS=22000 PASTO=7000 BRUMA=0.00015 {BS} -P pipeline/lotes/lotes.py -- dentro {OUT}/pradera/dentro 96 4096'
     trabajos.append((3.5, 'pradera-dentro', cmd, f'{TRABAJO}/antesala-pr-d'))
 else:
     print('sin La Pradera', flush=True)

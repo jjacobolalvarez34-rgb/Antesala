@@ -827,8 +827,11 @@ cy.samples = MUESTRAS
 cy.use_adaptive_sampling = True
 cy.adaptive_threshold = 0.02
 cy.use_denoising = True
+# OpenImageDenoise en la CPU sirve en cualquier máquina (2026-12-12: en Colab el de OptiX falla con
+# "Failed to create OptiX denoiser" y el cuadro no sale)
 try:
-    cy.denoiser = 'OPTIX' if cy.device == 'GPU' and prefs.compute_device_type == 'OPTIX' else 'OPENIMAGEDENOISE'
+    cy.denoiser = 'OPENIMAGEDENOISE'
+    cy.denoising_use_gpu = False
 except Exception:
     pass
 cy.max_bounces = 6
@@ -902,6 +905,15 @@ for i in CUADROS:
     cam_data.angle_y = math.radians(f['fov'])
     scene.render.filepath = str(SALIDA / f'f{i:03d}.jpg')
     t = time.time()
-    bpy.ops.render.render(write_still=True)
+    try:
+        bpy.ops.render.render(write_still=True)
+    except RuntimeError as e:
+        # si el limpiador de ruido falla, el cuadro sale igual sin limpiar (más muestras para compensar)
+        if 'denois' not in str(e).lower() or not cy.use_denoising:
+            raise
+        log('sin limpiador de ruido:', e)
+        cy.use_denoising = False
+        cy.samples = MUESTRAS * 2
+        bpy.ops.render.render(write_still=True)
     log(f'cuadro {i} en {time.time() - t:.1f}s →', scene.render.filepath)
 log('listo')
