@@ -18,6 +18,8 @@ CIELOS = {
     'dia': 'kloofendal_48d_partly_cloudy_puresky',
     'noche': 'kloppenheim_02_puresky',
     'tarde': 'qwantani_dusk_2_puresky',
+    # la tarde dorada con nubes (2026-12-15): el cielo que se ve en la toma de tarde
+    'atardecer': 'evening_road_01_puresky',
 }
 TEXTURAS = {
     'ladrillo': 'red_brick_03',

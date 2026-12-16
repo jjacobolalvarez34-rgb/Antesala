@@ -232,7 +232,7 @@ CALIDO = (1.0, 0.72, 0.42)
 
 M = {
     'fachada': {
-        'ladrillo': lambda: mat_pbr('fachada-ladrillo', 'ladrillo', metros=1.6, normal=1.2),
+        'ladrillo': lambda: mat_pbr('fachada-ladrillo', 'ladrillo', metros=1.6, normal=2.0 if TARDE else 1.2),
         'concreto': lambda: mat_pbr('fachada-concreto', 'concreto', metros=2.5, tinte=(0.92, 0.9, 0.86)),
         'estuco': lambda: mat_pbr('fachada-estuco', 'estuco', metros=2.0, tinte=lin('#d6c8b0')),
     }[FACHADA](),
@@ -242,7 +242,8 @@ M = {
     'cubierta': mat_pbr('cubierta', 'concreto', metros=3.0, tinte=lin('#b9b3aa')),
     'marco': mat_liso('marco', lin('#2a2d30'), rugosidad=0.35, metal=0.8),
     # vidrio de verdad: refleja el cielo y deja ver el interior (de noche, encendido)
-    'vidrio': mat_liso('vidrio', (0.82, 0.88, 0.9), rugosidad=0.02, transmision=1.0, ior=1.5),
+    # en la tarde refleja más el cielo (en las fotos de arquitectura el vidrio casi nunca es transparente)
+    'vidrio': mat_liso('vidrio', (0.2, 0.24, 0.27) if TARDE else (0.82, 0.88, 0.9), rugosidad=0.03 if TARDE else 0.02, transmision=0.55 if TARDE else 1.0, ior=1.5),
     'baranda': mat_liso('baranda', (0.85, 0.92, 0.92), rugosidad=0.03, transmision=1.0, ior=1.5),
     'mata': mat_liso('mata', lin('#3f5a30'), rugosidad=0.9),
     'madera': mat_pbr('madera', 'concreto', metros=1.0, tinte=lin('#7b5a3e'), rugosidad=0.7),
@@ -787,18 +788,20 @@ mundo.use_nodes = True
 wn = mundo.node_tree
 fondo = wn.nodes['Background']
 env = wn.nodes.new('ShaderNodeTexEnvironment')
-env.image = bpy.data.images.load(str(ASSETS / 'cielos' / f'{"noche" if NOCHE else "dia"}.hdr'))
+# la tarde: cielo de foto con nubes doradas (evening_road_01, Poly Haven) si está; si no, el cielo físico
+ATARDECER = TARDE and (ASSETS / 'cielos' / 'atardecer.hdr').exists()
+env.image = bpy.data.images.load(str(ASSETS / 'cielos' / f'{"noche" if NOCHE else "atardecer" if ATARDECER else "dia"}.hdr'))
 mapeo = wn.nodes.new('ShaderNodeMapping')
 coord = wn.nodes.new('ShaderNodeTexCoord')
 wn.links.new(coord.outputs['Generated'], mapeo.inputs['Vector'])
 wn.links.new(mapeo.outputs['Vector'], env.inputs['Vector'])
 wn.links.new(env.outputs['Color'], fondo.inputs['Color'])
-fondo.inputs['Strength'].default_value = 0.5 if NOCHE else 0.75
+fondo.inputs['Strength'].default_value = 0.5 if NOCHE else float(arg('--fuerza-cielo', '0.7')) if ATARDECER else 0.75
 
 # el sol del HDRI, de lado sobre la fachada principal (3/4, para que se lea el volumen): se busca el
 # píxel más brillante y se gira el cielo
 facade = CAMARAS['facade']  # azimut de la fachada en three.js (desde +z hacia +x)
-if not NOCHE and not TARDE:
+if not NOCHE and (not TARDE or ATARDECER):
     import numpy as np
 
     img = env.image
@@ -812,21 +815,21 @@ if not NOCHE and not TARDE:
     # dirección de la fachada en Blender: three (sin az, cos az) en xz → Blender (x, -z)
     fx, fy = math.sin(facade), -math.cos(facade)
     fach = math.atan2(fy, fx)
-    deseado = fach + math.radians(-55)
+    deseado = fach + math.radians(-float(arg('--giro-sol', '30')) if TARDE else -55)
     mapeo.inputs['Rotation'].default_value[2] = sol_hdri - deseado
     # y un sol de verdad en la misma dirección (sombras nítidas y luz cálida en la fachada)
-    alt = math.radians(max(25.0, (y / h - 0.5) * 180))
+    alt = math.radians(float(arg('--sol', '24')) if TARDE else max(25.0, (y / h - 0.5) * 180))
     hacia = mathutils.Vector((math.cos(alt) * math.cos(deseado), math.cos(alt) * math.sin(deseado), math.sin(alt)))
     sol = bpy.data.lights.new('sol', 'SUN')
-    sol.energy = 3.2
+    sol.energy = float(arg('--fuerza-sol', '6.0')) if TARDE else 3.2
     sol.angle = math.radians(0.8)
-    sol.color = (1.0, 0.94, 0.86)
+    sol.color = (1.0, 0.68, 0.42) if TARDE else (1.0, 0.94, 0.86)
     so = bpy.data.objects.new('sol', sol)
     so.rotation_euler = (-hacia).to_track_quat('-Z', 'Y').to_euler()
     scene.collection.objects.link(so)
     log('sol del HDRI a', round(math.degrees(sol_hdri)), '° · altura', round((y / h - 0.5) * 180), '°')
 
-if TARDE:
+if TARDE and not ATARDECER:
     # cielo físico (Nishita): el sol a ~9° sobre el horizonte, de lado sobre la fachada; la atmósfera
     # pone el dorado. Un sol de verdad en la misma dirección da las sombras largas y nítidas.
     fx, fy = math.sin(facade), -math.cos(facade)
@@ -925,10 +928,10 @@ cy.sample_clamp_indirect = 8.0
 scene.render.use_persistent_data = True
 try:
     scene.view_settings.view_transform = 'AgX'
-    scene.view_settings.look = 'AgX - Medium High Contrast'
+    scene.view_settings.look = 'AgX - Punchy' if TARDE else 'AgX - Medium High Contrast'
 except Exception as e:
     log('look:', e)
-scene.view_settings.exposure = float(arg('--exposicion', '0.6' if NOCHE else '1.0' if TARDE else '0.25'))
+scene.view_settings.exposure = float(arg('--exposicion', '0.6' if NOCHE else '0.45' if TARDE else '0.25'))
 
 orient = CAMARAS['orients'][ORIENT]
 scene.render.resolution_x = orient['w']
@@ -941,7 +944,7 @@ scene.render.image_settings.quality = 92
 mundo.mist_settings.start = 160 if TARDE else 110
 mundo.mist_settings.depth = 750
 mundo.mist_settings.falloff = 'QUADRATIC'
-neblina = (0.025, 0.03, 0.045) if NOCHE else (0.74, 0.76, 0.78) if TARDE else (0.70, 0.74, 0.78)
+neblina = (0.025, 0.03, 0.045) if NOCHE else (0.72, 0.78, 0.88) if TARDE else (0.70, 0.74, 0.78)
 try:
     bpy.context.view_layer.use_pass_mist = True
     arbol_c = bpy.data.node_groups.new('neblina', 'CompositorNodeTree')
@@ -951,7 +954,7 @@ try:
     mix.data_type = 'RGBA'
     fuerza = arbol_c.nodes.new('ShaderNodeMath')
     fuerza.operation = 'MULTIPLY'
-    fuerza.inputs[1].default_value = 0.4 if NOCHE else 0.7 if TARDE else 0.5
+    fuerza.inputs[1].default_value = 0.4 if NOCHE else 0.3 if TARDE else 0.5
     arbol_c.interface.new_socket('Image', in_out='OUTPUT', socket_type='NodeSocketColor')
     salida_n = arbol_c.nodes.new('NodeGroupOutput')
     arbol_c.links.new(rl.outputs['Mist'], fuerza.inputs[0])
