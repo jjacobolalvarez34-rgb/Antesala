@@ -72,6 +72,8 @@ Exteriores realistas (Jacobo, 2026-12-10 noche: "la mejora que más quiero… qu
   - [x] Niebla Alta, vista guiada horizontal de día: foto de Google Flow sobre el render (gratis) y video de llegada hecho en Flow al revés (el dron se aleja de la foto buena y se invierte con ffmpeg); pisos 1 a 6 vueltos a marcar sobre la foto (2026-12-16)
   - [ ] Niebla Alta de noche en Flow (misma foto de noche con el interior encendido + video al revés); mientras, la horizontal no tiene botón de noche
   - [ ] Niebla Alta vertical (celular) en Flow con el mismo truco; hoy el celular sigue con el render de Blender
+  - [x] Al señalar un piso se encienden sus ventanas y el contorno sigue la perspectiva (`windows` en el manifiesto de la vista guiada, opcional); velo más fuerte detrás del nombre del hotel (2026-12-16)
+  - [ ] Marcar las ventanas también en Cénit y en la vertical cuando tengan foto de Flow
   - [ ] Descargar de Flow la foto en 2K (hoy 1344×756, se ve algo suave en pantalla grande)
   - [ ] Cénit con el mismo método
 - [ ] Colab: interiores y La Pradera corriendo (2026-12-15); al final suben a Kaggle `antesala-salida`; bajar e importar con `importar_renders.py`

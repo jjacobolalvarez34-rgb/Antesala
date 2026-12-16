@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { AnimatePresence, motion, useMotionValue, useTransform, type Transition } from 'motion/react';
 import { ArrowLeft, ChevronDown, ChevronUp, Maximize2, Minimize2, Moon, RotateCcw, Sun, X } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 
 import { Gallery } from '@/components/gallery/Gallery';
 import { useLang, useRoutes, useT } from '@/components/i18n/Lang';
@@ -462,9 +462,12 @@ export function GuidedView({ data, offer }: { data: GuidedData; offer?: Offer })
             ? {
                 left: 0,
                 bottom: 0,
-                width: 720,
-                height: 360,
-                background: `radial-gradient(ellipse at 0% 100%, ${night ? 'rgb(20 20 22 / 0.75)' : 'rgb(244 241 234 / 0.85)'} 0%, transparent 70%)`,
+                // más fuerte y más ancho desde que la llegada es foto (Jacobo 2026-12-16: "el texto se pierde")
+                width: 860,
+                height: 440,
+                background: night
+                  ? 'radial-gradient(ellipse at 0% 100%, rgb(20 20 22 / 0.85) 0%, rgb(20 20 22 / 0.7) 35%, transparent 72%)'
+                  : 'radial-gradient(ellipse at 0% 100%, rgb(244 241 234 / 0.95) 0%, rgb(244 241 234 / 0.82) 35%, transparent 72%)',
               }
             : {
                 left: 0,
@@ -583,6 +586,7 @@ function Building({
 }) {
   const tr = useT();
   const videoRef = useRef<HTMLVideoElement>(null);
+  const glowId = `luz${useId().replace(/:/g, '')}`;
   const [hover, setHover] = useState<string | null>(null);
   const [pressedId, setPressed] = useState<string | null>(null);
   const pressed = active ? pressedId : null;
@@ -722,6 +726,33 @@ function Building({
               />
             );
           })()}
+          {/* las ventanas del piso se encienden, como si prendieran las luces (Jacobo 2026-12-16: "un efecto
+              solo en las ventanas… bien definido en la perspectiva"). Solo si el manifiesto las trae */}
+          {orient.windows ? (
+            <>
+              <defs>
+                <filter id={glowId} x="-20%" y="-20%" width="140%" height="140%">
+                  <feGaussianBlur stdDeviation={orient.w / 260} />
+                </filter>
+              </defs>
+              {bands.map((l) => {
+                const ws = orient.windows?.[l.id];
+                if (!ws?.length) return null;
+                const on = hover === l.id || pressed === l.id;
+                const d = ws.map((w) => toPath(w, orient.w, orient.h)).join('');
+                return (
+                  <g
+                    key={`luz-${l.id}`}
+                    className="pointer-events-none transition-opacity duration-500 ease-out"
+                    style={{ opacity: on ? 1 : 0, mixBlendMode: 'screen' }}
+                  >
+                    <path d={d} fill="#ffb45c" fillOpacity={0.55} filter={`url(#${glowId})`} />
+                    <path d={d} fill="#ffd79a" fillOpacity={0.42} />
+                  </g>
+                );
+              })}
+            </>
+          ) : null}
           {bands.map((l) => {
             const on = hover === l.id || pressed === l.id;
             const d = toPath(orient.floors![l.id]!, orient.w, orient.h);
@@ -731,7 +762,7 @@ function Building({
                 d={d}
                 className="cursor-pointer transition-[fill-opacity,stroke-opacity] duration-500 ease-out"
                 fill="#ffd9a0"
-                fillOpacity={on ? 0.1 : 0}
+                fillOpacity={on ? (orient.windows ? 0.04 : 0.1) : 0}
                 stroke="#d2b88c"
                 strokeOpacity={on ? 0.7 : 0}
                 strokeWidth={1}
