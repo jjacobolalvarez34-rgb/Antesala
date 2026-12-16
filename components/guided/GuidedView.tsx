@@ -667,7 +667,17 @@ function Building({
           <DayNight day={orient.pisos} night={orient.night?.pisos} isNight={night} style={cover ? undefined : { maskImage: mask }} />
         </div>
         {/* si no hay video (o se salta), la torre entra cuando cargó su foto */}
-        <img src={night && orient.night?.pisos ? orient.night.pisos : orient.pisos} alt="" hidden onLoad={() => setStillReady(true)} />
+        {/* si la foto ya cargó antes de que React se enganchara (caché, máquina lenta), onLoad no llega:
+            se mira al montar (Jacobo 2026-12-16: la torre se quedaba gris) */}
+        <img
+          src={night && orient.night?.pisos ? orient.night.pisos : orient.pisos}
+          alt=""
+          hidden
+          ref={(el) => {
+            if (el?.complete && el.naturalWidth) setStillReady(true);
+          }}
+          onLoad={() => setStillReady(true)}
+        />
         {video ? (
           <motion.video
             key={video}
