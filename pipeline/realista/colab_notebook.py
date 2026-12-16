@@ -23,6 +23,7 @@ def code(t):
 PASTO = os.environ.get('PASTO', '1.5')
 RADIO = os.environ.get('RADIO', '160')
 NOMBRE = os.environ.get('NOMBRE', 'antesala_render')
+SALTAR = os.environ.get('SALTAR', '')
 
 celdas = [
     md(
@@ -57,7 +58,7 @@ celdas = [
     code(
         '# 3 · La corrida: una GPU, la salida en Drive. Se puede volver a correr: salta lo que ya está.\n'
         '!ENTRADA=/content/entrada TRABAJO=/content/trabajo SALIDA=/content/drive/MyDrive/antesala-render/out '
-        f'GPUS=0 HORAS=12 PASTO={PASTO} RADIO={RADIO} EXTERIOR=/content/exterior.py python -u /content/render_todo.py 2>&1 | tee -a /content/drive/MyDrive/antesala-render/corrida.txt'
+        f'SALTAR={SALTAR} GPUS=0 HORAS=12 PASTO={PASTO} RADIO={RADIO} EXTERIOR=/content/exterior.py python -u /content/render_todo.py 2>&1 | tee -a /content/drive/MyDrive/antesala-render/corrida.txt'
     ),
 ]
 

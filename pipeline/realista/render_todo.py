@@ -175,6 +175,9 @@ else:
 
 # lo que ya terminó en una sesión anterior no se repite (los exteriores ya se filtraron por cuadro)
 trabajos = [t for t in trabajos if t[1].startswith('ext-') or not os.path.exists(f'{OUT}/hechos/{t[1]}')]
+# SALTAR=ext (o ext,pradera…): deja por fuera los trabajos que empiezan así (2026-12-15: el exterior se rehace)
+SALTAR = [s for s in os.environ.get('SALTAR', '').split(',') if s]
+trabajos = [t for t in trabajos if not any(t[1].startswith(s) for s in SALTAR)]
 trabajos.sort(key=lambda t: t[0])
 print(len(trabajos), 'trabajos:', [t[1] for t in trabajos], flush=True)
 
