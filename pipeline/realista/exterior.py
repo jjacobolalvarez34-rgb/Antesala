@@ -21,6 +21,7 @@ Uso (Blender 5.x):
 """
 
 import json
+import os
 import math
 import pathlib
 import random
@@ -45,6 +46,11 @@ SALIDA = pathlib.Path(arg('--salida')).resolve()
 ORIENT = arg('--orient', 'h')
 MOMENTO = arg('--momento', 'dia')
 NOCHE = MOMENTO == 'noche'
+# el día es un atardecer dorado (Jacobo, 2026-12-15: "la iluminación que lo hace ver wow", como los
+# shaders de Minecraft y la imagen de Cénit): cielo físico con el sol bajo, ventanas encendidas y brillo.
+# --cielo hdri vuelve al cielo de foto de mediodía de antes.
+TARDE = not NOCHE and arg('--cielo', 'tarde') == 'tarde'
+LUCES = NOCHE or TARDE
 MUESTRAS = int(arg('--muestras', '128'))
 ESCALA = int(arg('--escala', '100'))
 FACHADA = arg('--fachada', 'ladrillo')
@@ -243,18 +249,43 @@ M = {
     'marquesina': mat_liso('marquesina', lin('#2d261f'), rugosidad=0.4, metal=0.6),
     'puerta': mat_liso('puerta', lin('#1f2224'), rugosidad=0.3, metal=0.7),
     'materas': mat_pbr('materas', 'concreto', metros=1.0, tinte=lin('#4a4744')),
-    'aplique': mat_liso('aplique', lin('#f3e3c8'), emision=(CALIDO, 12.0 if NOCHE else 0.0)),
+    'aplique': mat_liso('aplique', lin('#f3e3c8'), emision=(CALIDO, 12.0 if NOCHE else 6.0 if TARDE else 0.0)),
     # el piso
     'asfalto': mat_pbr('asfalto', 'asfalto', metros=4.0, tinte=(0.75, 0.75, 0.75) if not NOCHE else (0.45, 0.45, 0.47), rugosidad=0.12 if NOCHE else None),
     'suelo': mat_pbr('suelo', 'asfalto', metros=5.0, tinte=(0.6, 0.6, 0.6), rugosidad=0.2 if NOCHE else None),
     'anden': mat_pbr('anden', 'anden', metros=2.5),
-    'pasto': mat_pbr('pasto', 'pasto', metros=2.0, tinte=(0.85, 0.95, 0.8)),
-    'parque': mat_pbr('parque', 'pasto', metros=2.5, tinte=(0.8, 0.9, 0.75)),
+    'pasto': mat_pbr('pasto', 'cesped' if (ASSETS / 'texturas' / 'cesped').exists() else 'pasto', metros=2.0, tinte=(0.9, 1.0, 0.85)),
+    'parque': mat_pbr('parque', 'cesped' if (ASSETS / 'texturas' / 'cesped').exists() else 'pasto', metros=2.5, tinte=(0.85, 0.97, 0.8)),
     'raya': mat_liso('raya', (0.8, 0.8, 0.78), rugosidad=0.55),
     'techo-vecino': mat_pbr('techo-vecino', 'concreto', metros=4.0, tinte=lin('#8b867e')),
     'poste': mat_liso('poste', lin('#2c2e30'), rugosidad=0.45, metal=0.7),
-    'farol': mat_liso('farol', lin('#d9d4c8'), rugosidad=0.3, emision=((1.0, 0.78, 0.5), 25.0 if NOCHE else 0.0)),
+    'farol': mat_liso('farol', lin('#d9d4c8'), rugosidad=0.3, emision=((1.0, 0.78, 0.5), 25.0 if NOCHE else 10.0 if TARDE else 0.0)),
 }
+
+
+def mat_vecino_foto(clave):
+    """fachada de un vecino con foto de ambientCG (2026-12-15, Jacobo: "las ventanas de los edificios se
+    ven mal"): ventanas, marcos y balcones de verdad. La versión cambia con la hora: A apagada (día),
+    B con algunas encendidas (tarde), C de noche; las encendidas brillan con su mapa de emisión."""
+    tipo = 'ladrillo' if clave == 'vecino_ladrillo' else 'concreto'
+    vers = 'c' if NOCHE else 'b' if TARDE else 'a'
+    k = f'fachada_{tipo}_{vers}'
+    if not (ASSETS / 'texturas' / k / 'diff.jpg').exists():
+        return None
+    m = mat_pbr(f'vecino-{k}', k, metros=13.0, normal=1.0)
+    nt = m.node_tree
+    bsdf = nt.nodes['Principled BSDF']
+    emis = textura(k, 'emis')
+    if emis and vers != 'a':
+        d = next(n for n in nt.nodes if n.type == 'TEX_IMAGE' and n.image == textura(k, 'diff'))
+        t = nt.nodes.new('ShaderNodeTexImage')
+        t.image = emis
+        t.projection = 'BOX'
+        t.projection_blend = 0.25
+        nt.links.new(d.inputs['Vector'].links[0].from_socket, t.inputs['Vector'])
+        nt.links.new(t.outputs['Color'], bsdf.inputs['Emission Color'])
+        bsdf.inputs['Emission Strength'].default_value = 6.0 if NOCHE else 0.7
+    return m
 
 
 def mat_vecino(mat_viejo, clave):
@@ -327,12 +358,12 @@ def mat_vecino(mat_viejo, clave):
     vid.inputs['Roughness'].default_value = 0.06
     vid.inputs['Metallic'].default_value = 0.0
     vid.inputs['Coat Weight'].default_value = 0.0
-    if NOCHE and emis:
+    if LUCES and emis:
         t = nt.nodes.new('ShaderNodeTexImage')
         t.image = emis
         nt.links.new(uv.outputs['UV'], t.inputs['Vector'])
         nt.links.new(t.outputs['Color'], vid.inputs['Emission Color'])
-        vid.inputs['Emission Strength'].default_value = 9.0
+        vid.inputs['Emission Strength'].default_value = 9.0 if NOCHE else 1.2
     mx = nt.nodes.new('ShaderNodeMixShader')
     out = nt.nodes['Material Output']
     nt.links.new(ventana, mx.inputs['Fac'])
@@ -437,14 +468,22 @@ for o in list(bpy.data.objects):
         # fachadas de los vecinos (dos materiales: el de ladrillo y el de estuco)
         if mat.name not in vecino_mats:
             clave = 'vecino_ladrillo' if len(vecino_mats) == 0 else 'vecino_estuco'
-            vecino_mats[mat.name] = mat_vecino(mat, clave)
+            vecino_mats[mat.name] = mat_vecino_foto(clave) or mat_vecino(mat, clave)
         nuevo = vecino_mats[mat.name]
     elif len(o.data.color_attributes) and tam.x > 500:
-        # los cerros: color de vértice, mate
+        # los cerros: color de vértice, mate. No dan sombra: con el sol bajo de la tarde tapaban la luz de
+        # toda la escena (son decorado del horizonte)
         cerros.append(o)
+        o.visible_shadow = False
         for n in mat.node_tree.nodes:
             if n.type == 'BSDF_PRINCIPLED':
                 n.inputs['Roughness'].default_value = 1.0
+                if TARDE:
+                    # silueta lejana azulada (Jacobo: "parecen de juguete"): sin el verde plano del visor;
+                    # la neblina de la distancia hace el resto
+                    for l in list(n.inputs['Base Color'].links):
+                        mat.node_tree.links.remove(l)
+                    n.inputs['Base Color'].default_value = (0.16, 0.2, 0.2, 1)
         continue
     else:
         sin_reconocer[nombre] = (o.name, [round(x, 3) for x in c] if c else None, tiene_imagen(mat))
@@ -460,7 +499,7 @@ for m in list(bpy.data.materials):
             b = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
             t = next(n for n in m.node_tree.nodes if n.type == 'TEX_IMAGE')
             m.node_tree.links.new(t.outputs['Color'], b.inputs['Emission Color'])
-            b.inputs['Emission Strength'].default_value = 4.0 if NOCHE else 0.0
+            b.inputs['Emission Strength'].default_value = 4.0 if NOCHE else 2.0 if TARDE else 0.0
 
 for o in borrar:
     bpy.data.objects.remove(o, do_unlink=True)
@@ -496,14 +535,15 @@ def coleccion_arbol(nombre):
 
 
 arboles = []
-for nombre in ('jacaranda_tree', 'island_tree_02', 'island_tree_01', 'searsia_lucida'):
+# frondosos primero (Jacobo: "los árboles se ven secos"); si no están, los de antes
+for nombre in ('tree_small_02', 'island_tree_01', 'jacaranda_tree') if (ASSETS / 'arboles' / 'tree_small_02').exists() else ('jacaranda_tree', 'island_tree_02', 'island_tree_01', 'searsia_lucida'):
     try:
         arboles.append(coleccion_arbol(nombre))
     except Exception as e:  # sin el árbol, se sigue sin él (regla 2)
         log('árbol', nombre, 'falló:', e)
 CENTRO = mathutils.Vector(((huella[0].x + huella[1].x) / 2, (huella[0].y + huella[1].y) / 2, 0)) if huella else mathutils.Vector()
 if arboles:
-    pesos = [0.4, 0.25, 0.2, 0.15][: len(arboles)]
+    pesos = ([0.45, 0.3, 0.25] if len(arboles) == 3 else [0.4, 0.25, 0.2, 0.15])[: len(arboles)]
     for k, (lo, hi) in enumerate(troncos):
         col, alto = random.choices(arboles, weights=pesos)[0]
         # el alto del árbol del visor: el tronco es como 40 % del árbol
@@ -625,8 +665,21 @@ try:
     matas = grupo_de(['shrub_01', 'shrub_02', 'shrub_03', 'shrub_04'], 'matas')
     flores = grupo_de(['periwinkle_plant', 'flower_gazania'], 'flores')
     regar(prados, pasto, PASTO, escala=(0.7, 1.3), radio=RADIO, semilla=11, nombre='pasto')
-    regar(prados, matas, 0.06, escala=(0.6, 1.4), radio=RADIO, semilla=21, nombre='matas')
-    regar(prados, flores, 0.12, escala=(0.8, 1.6), radio=RADIO * 0.6, semilla=31, nombre='flores')
+    # un parque cuidado, no un lote (Jacobo: "en vez de pasto seco, un parque… que se vea premium")
+    regar(prados, matas, 0.14, escala=(0.7, 1.5), radio=RADIO, semilla=21, nombre='matas')
+    regar(prados, flores, 0.35, escala=(0.9, 1.7), radio=RADIO * 0.7, semilla=31, nombre='flores')
+    try:
+        # árboles de parque en los prados (zonas verdes vivas, no lotes)
+        if (ASSETS / 'arboles' / 'tree_small_02').exists():
+            arbolitos = grupo_de(['tree_small_02', 'island_tree_01'], 'arbolitos')
+            regar(prados, arbolitos, 0.0016, escala=(0.45, 0.75), radio=RADIO, semilla=61, nombre='arbolitos')
+    except Exception as e:
+        log('sin arbolitos:', e)
+    try:
+        bancas = grupo_de(['painted_wooden_bench'], 'bancas')
+        regar(prados, bancas, 0.004, escala=(1.0, 1.0), radio=RADIO * 0.6, semilla=51, nombre='bancas')
+    except Exception as e:
+        log('sin bancas:', e)
     log('prados regados:', len(prados), 'objetos')
 except Exception as e:
     log('sin riego:', e)
@@ -711,7 +764,7 @@ try:
     # faroles bajos en los parques (de día se ven como postes oscuros)
     bol = malla('bolardo', [(mathutils.Vector((0, 0, 0.45)), mathutils.Vector((1, 0, 0)), 0.14, 0.14, 0.9)], M['poste'])
     tapa = malla('bolardo-luz', [(mathutils.Vector((0, 0, 0.96)), mathutils.Vector((1, 0, 0)), 0.18, 0.18, 0.12)],
-                 mat_liso('bolardo-luz', (0.95, 0.9, 0.8), emision=((1.0, 0.75, 0.45), 30.0 if NOCHE else 0.0)))
+                 mat_liso('bolardo-luz', (0.95, 0.9, 0.8), emision=((1.0, 0.75, 0.45), 30.0 if NOCHE else 12.0 if TARDE else 0.0)))
     tapa.parent = bol
     grupo = bpy.data.collections.new('grupo-bolardos')
     scene.collection.children.link(grupo)
@@ -745,7 +798,7 @@ fondo.inputs['Strength'].default_value = 0.5 if NOCHE else 0.75
 # el sol del HDRI, de lado sobre la fachada principal (3/4, para que se lea el volumen): se busca el
 # píxel más brillante y se gira el cielo
 facade = CAMARAS['facade']  # azimut de la fachada en three.js (desde +z hacia +x)
-if not NOCHE:
+if not NOCHE and not TARDE:
     import numpy as np
 
     img = env.image
@@ -773,7 +826,35 @@ if not NOCHE:
     scene.collection.objects.link(so)
     log('sol del HDRI a', round(math.degrees(sol_hdri)), '° · altura', round((y / h - 0.5) * 180), '°')
 
-if NOCHE and huella:
+if TARDE:
+    # cielo físico (Nishita): el sol a ~9° sobre el horizonte, de lado sobre la fachada; la atmósfera
+    # pone el dorado. Un sol de verdad en la misma dirección da las sombras largas y nítidas.
+    fx, fy = math.sin(facade), -math.cos(facade)
+    deseado = math.atan2(fy, fx) + math.radians(-float(arg('--giro-sol', '30')))
+    alt = math.radians(float(arg('--sol', '24')))  # la prueba que le gustó a Jacobo (2026-12-15)
+    cielo = wn.nodes.new('ShaderNodeTexSky')
+    # Blender 5: MULTIPLE_SCATTERING (antes NISHITA)
+    tipos = [i.identifier for i in cielo.bl_rna.properties['sky_type'].enum_items]
+    cielo.sky_type = next(x for x in ('MULTIPLE_SCATTERING', 'NISHITA', 'SINGLE_SCATTERING') if x in tipos)
+    for k, v in (('sun_disc', False), ('sun_elevation', alt), ('sun_rotation', deseado + math.pi / 2),
+                 ('altitude', 2600.0), ('air_density', 1.0), ('aerosol_density', 2.5), ('dust_density', 2.5), ('ozone_density', 1.0)):
+        try:
+            setattr(cielo, k, v)
+        except Exception as e:
+            log('cielo', k, e)
+    wn.links.new(cielo.outputs['Color'], fondo.inputs['Color'])
+    fondo.inputs['Strength'].default_value = float(arg('--fuerza-cielo', '0.1'))
+    hacia = mathutils.Vector((math.cos(alt) * math.cos(deseado), math.cos(alt) * math.sin(deseado), math.sin(alt)))
+    sol = bpy.data.lights.new('sol', 'SUN')
+    sol.energy = float(arg('--fuerza-sol', '6.0'))
+    sol.angle = math.radians(0.6)
+    sol.color = (1.0, 0.6, 0.34)
+    so = bpy.data.objects.new('sol', sol)
+    so.rotation_euler = (-hacia).to_track_quat('-Z', 'Y').to_euler()
+    scene.collection.objects.link(so)
+    log('atardecer: sol a', round(math.degrees(alt)), '°')
+
+if LUCES and huella:
     # el interior encendido: una luz de área cálida bajo cada losa
     zs = sorted(set(round(z, 2) for z in pisos_z))
     tope = zs[-1] + 3.1
@@ -784,7 +865,7 @@ if NOCHE and huella:
         luz.shape = 'RECTANGLE'
         luz.size = (hi.x - lo.x) * 0.92
         luz.size_y = (hi.y - lo.y) * 0.92
-        luz.energy = 2200
+        luz.energy = 2200 if NOCHE else 700
         luz.color = (1.0, 0.8, 0.6)
         o = bpy.data.objects.new(f'piso-{i}', luz)
         o.location = ((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, techo)
@@ -847,7 +928,7 @@ try:
     scene.view_settings.look = 'AgX - Medium High Contrast'
 except Exception as e:
     log('look:', e)
-scene.view_settings.exposure = 0.25 if not NOCHE else 0.6
+scene.view_settings.exposure = float(arg('--exposicion', '0.6' if NOCHE else '1.0' if TARDE else '0.25'))
 
 orient = CAMARAS['orients'][ORIENT]
 scene.render.resolution_x = orient['w']
@@ -857,10 +938,10 @@ scene.render.image_settings.file_format = 'JPEG'
 scene.render.image_settings.quality = 92
 
 # la neblina (Niebla Alta: la sabana a 2.600 m), con la distancia
-mundo.mist_settings.start = 110
+mundo.mist_settings.start = 160 if TARDE else 110
 mundo.mist_settings.depth = 750
 mundo.mist_settings.falloff = 'QUADRATIC'
-neblina = (0.70, 0.74, 0.78) if not NOCHE else (0.025, 0.03, 0.045)
+neblina = (0.025, 0.03, 0.045) if NOCHE else (0.74, 0.76, 0.78) if TARDE else (0.70, 0.74, 0.78)
 try:
     bpy.context.view_layer.use_pass_mist = True
     arbol_c = bpy.data.node_groups.new('neblina', 'CompositorNodeTree')
@@ -870,14 +951,48 @@ try:
     mix.data_type = 'RGBA'
     fuerza = arbol_c.nodes.new('ShaderNodeMath')
     fuerza.operation = 'MULTIPLY'
-    fuerza.inputs[1].default_value = 0.5 if not NOCHE else 0.4
+    fuerza.inputs[1].default_value = 0.4 if NOCHE else 0.7 if TARDE else 0.5
     arbol_c.interface.new_socket('Image', in_out='OUTPUT', socket_type='NodeSocketColor')
     salida_n = arbol_c.nodes.new('NodeGroupOutput')
     arbol_c.links.new(rl.outputs['Mist'], fuerza.inputs[0])
     arbol_c.links.new(fuerza.outputs[0], mix.inputs['Factor'])
     arbol_c.links.new(rl.outputs['Image'], mix.inputs['A'])
     mix.inputs['B'].default_value = (*neblina, 1)
-    arbol_c.links.new(mix.outputs['Result'], salida_n.inputs[0])
+    final = mix.outputs['Result']
+    # el brillo alrededor de las luces y del cielo (bloom), como los shaders de los juegos
+    # el bloom de Blender 5.2 dejaba la imagen en negro: solo con --bloom 1
+    if LUCES and arg('--bloom', '0') == '1':
+        try:
+            gl = arbol_c.nodes.new('CompositorNodeGlare')
+            # Blender 5: el tipo y la calidad son entradas (menús); antes, propiedades del nodo
+            for k, v in (('Type', 'Bloom'), ('Quality', 'High')):
+                try:
+                    if k in gl.inputs:
+                        gl.inputs[k].default_value = v
+                    else:
+                        setattr(gl, {'Type': 'glare_type', 'Quality': 'quality'}[k], v.upper())
+                except Exception as e:
+                    log('glare', k, e)
+            for k, v in (('Threshold', 1.0), ('Strength', 0.6 if TARDE else 0.8), ('Size', 0.6)):
+                if k in gl.inputs:
+                    gl.inputs[k].default_value = v
+            arbol_c.links.new(final, gl.inputs['Image'])
+            # Blender 5: la salida Image del nodo dejaba solo los brillos (todo lo demás negro); se suma
+            # el brillo (salida Glare) a la imagen
+            if 'Glare' in gl.outputs:
+                suma = arbol_c.nodes.new('ShaderNodeMix')
+                suma.data_type = 'RGBA'
+                suma.blend_type = 'ADD'
+                suma.inputs['Factor'].default_value = 1.0
+                arbol_c.links.new(final, suma.inputs['A'])
+                arbol_c.links.new(gl.outputs['Glare'], suma.inputs['B'])
+                final = suma.outputs['Result']
+            else:
+                final = gl.outputs['Image']
+            log('bloom listo')
+        except Exception as e:
+            log('sin bloom:', e)
+    arbol_c.links.new(final, salida_n.inputs[0])
     log('neblina lista')
 except Exception as e:
     log('sin neblina:', e)
@@ -895,6 +1010,29 @@ def b(v):
     """three.js (y arriba) → Blender (z arriba)"""
     return mathutils.Vector((v[0], -v[2], v[1]))
 
+
+if os.environ.get('BLEND'):
+    # la escena armada, para probar la luz sin volver a armarla (pruebas en el PC)
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(os.environ['BLEND']))
+    log('guardada', os.environ['BLEND'])
+    sys.exit(0)
+
+if os.environ.get('DIAG'):
+    # ¿qué tapa el sol? rayos desde el suelo cerca del edificio hacia el sol
+    dg = bpy.context.evaluated_depsgraph_get()
+    s = next((o for o in scene.objects if o.type == 'LIGHT' and o.data.type == 'SUN'), None)
+    if s:
+        hacia_sol = s.rotation_euler.to_matrix() @ mathutils.Vector((0, 0, 1))
+        log('sol hacia', [round(x, 2) for x in hacia_sol])
+        for dx in (-20, 0, 20):
+            for dy in (-20, 0, 20):
+                o0 = CENTRO + mathutils.Vector((dx, dy, 1.0))
+                hit, loc, nor, idx, ob, _ = scene.ray_cast(dg, o0, hacia_sol)
+                log('rayo', dx, dy, '→', ob.name if hit else 'cielo', ob.material_slots[0].material.name if hit and ob.material_slots else '', [round(x) for x in loc] if hit else '')
+    big = sorted([o for o in scene.objects if o.type == 'MESH'], key=lambda o: -max(o.dimensions))[:8]
+    for o in big:
+        log('grande', o.name, [round(x) for x in o.dimensions], o.material_slots[0].material.name if o.material_slots else None, o.visible_shadow)
+    sys.exit(0)
 
 SALIDA.mkdir(parents=True, exist_ok=True)
 for i in CUADROS:

@@ -6,11 +6,12 @@ Uso: python pipeline/realista/assets_polyhaven.py [--res 2k]
 """
 
 import json
+import os
 import pathlib
 import sys
 import urllib.request
 
-RAIZ = pathlib.Path(__file__).resolve().parents[2] / '.tmp' / 'realista' / 'assets'
+RAIZ = pathlib.Path(os.environ['ASSETS']) if os.environ.get('ASSETS') else pathlib.Path(__file__).resolve().parents[2] / '.tmp' / 'realista' / 'assets'
 UA = {'User-Agent': 'antesala-pipeline'}
 
 CIELOS = {
@@ -28,7 +29,8 @@ TEXTURAS = {
     'vecino_ladrillo': 'red_bricks_04',
     'vecino_estuco': 'plastered_wall_02',
 }
-ARBOLES = ['jacaranda_tree', 'island_tree_02', 'island_tree_01', 'searsia_lucida']
+# frondosos (2026-12-15, Jacobo: "los árboles se ven secos"): fuera searsia_lucida e island_tree_02
+ARBOLES = ['tree_small_02', 'island_tree_01', 'jacaranda_tree']
 # lo que llena los prados y los parques (exterior.py los riega con nodos de geometría)
 MATAS = ['grass_bermuda_01', 'shrub_01', 'shrub_02', 'shrub_03', 'shrub_04', 'periwinkle_plant', 'flower_gazania', 'painted_wooden_bench']
 # los mapas que usa exterior.py
