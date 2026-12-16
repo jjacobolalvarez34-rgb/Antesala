@@ -31,8 +31,14 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 - La sección de precios de la portada es ahora "Lo que hacemos": siete servicios, del 360° al edificio completo en 3D, cada uno con su ejemplo y "Se cotiza", más el piloto fundador (D-120). Revisada con capturas a 390 y 1440.
 - Colab: Jacobo subió el notebook nuevo en la cuenta de siempre (perfil "I") y bajó los tres paquetes de Kaggle; arranca la corrida.
 
+- Primer exterior de Colab (Niebla Alta de día, 35 min por 19 cuadros): Jacobo, "genuinamente está feo". Cerros de juguete, neblina verde, vecinos con ventanas de puntitos, pasto seco y luz plana. Se paró la corrida de exteriores; Colab sigue solo con interiores y La Pradera (`SALTAR=ext`, notebook `antesala_render_interiores.ipynb`) y al final sube la salida a Kaggle (`antesala-salida`, privado) para bajarla desde aquí.
+- Exterior rehecho, probado en el PC con cuadros pequeños (`.tmp/trabajo/tarde/`): toma de tarde con cielo de foto con nubes doradas (evening_road_01), sol a 24° cálido y de frente, fachadas de foto de ambientCG en los vecinos (A día, B tarde, C noche), césped, parque con matas, flores, bancas y árboles, árboles frondosos (tree_small_02), cerros como silueta sin sombra, AgX Punchy, ladrillo con más relieve y vidrio que refleja. Se encontraron: el cielo físico de Blender 5.2 se llama MULTIPLE_SCATTERING, los cerros tapaban el sol y el bloom (Glare) de 5.2 dejaba la imagen en negro (apagado).
+- Importador de la corrida (`importar_renders.py`): video de llegada interpolado con ffmpeg si solo hay uno de cada cuatro cuadros (probado, sin fantasmas).
+- Higgsfield: 2 créditos. Imagen 2, video Kling con primer y último cuadro 6,25. Se va a probar Google Flow (Nano Banana gratis) con la base de Blender: `.tmp/trabajo/flow/`.
+
 **Siguiente**
-- Ver el primer `f071.jpg` de Niebla Alta de día y decidir si sigue la corrida.
+- Jacobo prueba Flow con `flow/niebla-alta-h/f071.jpg` y `flow/instrucciones.txt`. Si el resultado sirve, las imágenes clave salen con IA sobre la base de Blender (cuidando que los pisos queden en su sitio, regla 9) y el video de llegada con Kling (créditos) o Blender.
+- Bajar `antesala-salida` de Kaggle cuando Colab termine e importarla.
 
 ---
 
