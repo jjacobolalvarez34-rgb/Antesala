@@ -60,6 +60,19 @@ celdas = [
         '!ENTRADA=/content/entrada TRABAJO=/content/trabajo SALIDA=/content/drive/MyDrive/antesala-render/out '
         f'SALTAR={SALTAR} GPUS=0 HORAS=12 PASTO={PASTO} RADIO={RADIO} EXTERIOR=/content/exterior.py python -u /content/render_todo.py 2>&1 | tee -a /content/drive/MyDrive/antesala-render/corrida.txt'
     ),
+    code(
+        '# 4 · Avisar a Claude: sube la salida al dataset privado jacobolopez34/antesala-salida de Kaggle.\n'
+        '# Claude lo revisa desde el PC y lo descarga apenas aparece. Se puede volver a correr (crea una versión nueva).\n'
+        'import json, os, shutil, subprocess\n'
+        'os.makedirs("/content/subir", exist_ok=True)\n'
+        'shutil.make_archive("/content/subir/salida", "zip", "/content/drive/MyDrive/antesala-render/out")\n'
+        'json.dump({"title": "antesala-salida", "id": "jacobolopez34/antesala-salida", "licenses": [{"name": "other"}]},\n'
+        '          open("/content/subir/dataset-metadata.json", "w"))\n'
+        'r = subprocess.run("kaggle datasets version -p /content/subir -m listo -q", shell=True)\n'
+        'if r.returncode != 0:\n'
+        '    subprocess.run("kaggle datasets create -p /content/subir -q", shell=True)\n'
+        'print("SUBIDO: avísele a Claude")'
+    ),
 ]
 
 nb = {

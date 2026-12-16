@@ -25,6 +25,20 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 
 ---
 
+## 2026-12-16 · Llegada de Niebla Alta con Google Flow
+
+**Hecho**
+- Jacobo pasó el render de Blender (f071) por Google Flow: la foto quedó al nivel de la de Cénit (luz de atardecer, cerros, vecinos de ladrillo, parque con gente) y conserva el edificio: primer piso, 4 de ladrillo, penthouse, pérgola y letrero.
+- Video de llegada: con inicio y fin distintos Flow fundía dos ángulos (edificio fantasma). Funcionó pedir solo el inicio (la foto buena) con el dron alejándose y la escena quieta, e invertirlo con ffmpeg: termina exacto en la foto (diferencia media 7/255, sin corrimiento).
+- Vista guiada horizontal de Niebla Alta: video y foto nuevos, 1344×756, pisos 1 a 6 marcados de nuevo; se quitó la noche horizontal (era de otra cámara). Revisado a 1440 con Chrome: el piso 3 cae sobre la tercera franja de ladrillo.
+- Cuaderno de Colab con la celda 4 que sube la salida a Kaggle `antesala-salida`; Colab corriendo interiores desde las 17:40.
+
+**Siguiente**
+- Noche y vertical en Flow; foto en 2K; Cénit con el mismo método; bajar e importar lo de Colab.
+
+**Nota**
+- El navegador de pruebas (chrome-headless-shell) no reproduce H.264: para la vista guiada hay que capturar con `channel: 'chrome'`.
+
 ## 2026-12-15 · Portada sin precios: "Lo que hacemos" · Colab corriendo
 
 **Hecho**

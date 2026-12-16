@@ -69,6 +69,11 @@ Exteriores realistas (Jacobo, 2026-12-10 noche: "la mejora que más quiero… qu
 - [ ] **Exterior al nivel de la foto de Cénit de Higgsfield** (Jacobo, 2026-12-15: "esa es la calidad que quiero"). Blender da la base (edificio, pisos y cámara exactos); la IA la vuelve foto con parques, luces y gente. Probar Google Flow gratis con `.tmp/trabajo/flow/`; video de llegada con Kling primer/último cuadro (6,25 créditos) o Blender
   - [x] Exterior de tarde rehecho en Blender (cielo con nubes, fachadas de foto, parque, árboles frondosos, cerros en neblina)
   - [ ] Parque diseñado en Blender (caminos curvos, setos, fuente, bolardos), si la IA no alcanza
+  - [x] Niebla Alta, vista guiada horizontal de día: foto de Google Flow sobre el render (gratis) y video de llegada hecho en Flow al revés (el dron se aleja de la foto buena y se invierte con ffmpeg); pisos 1 a 6 vueltos a marcar sobre la foto (2026-12-16)
+  - [ ] Niebla Alta de noche en Flow (misma foto de noche con el interior encendido + video al revés); mientras, la horizontal no tiene botón de noche
+  - [ ] Niebla Alta vertical (celular) en Flow con el mismo truco; hoy el celular sigue con el render de Blender
+  - [ ] Descargar de Flow la foto en 2K (hoy 1344×756, se ve algo suave en pantalla grande)
+  - [ ] Cénit con el mismo método
 - [ ] Colab: interiores y La Pradera corriendo (2026-12-15); al final suben a Kaggle `antesala-salida`; bajar e importar con `importar_renders.py`
 - [ ] Ejemplo del edificio completo en 3D en "Lo que hacemos" (hoy dice "Ejemplo muy pronto"): cuando estén los renders realistas de los exteriores
 - [-] (2026-12-10, Jacobo: "no me gusta… no la apruebo") Rediseño guardado de la portada por tipo de lugar (`PorLugar`, `TextoVivo`): descartado
