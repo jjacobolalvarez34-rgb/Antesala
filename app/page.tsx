@@ -1,20 +1,17 @@
 /* eslint-disable @next/next/no-img-element -- fotos estáticas livianas en public/demo */
-import type { Metadata, Viewport } from 'next';
+import type { Metadata, Route, Viewport } from 'next';
 import Link from 'next/link';
 
 import { AntesalaLogo } from '@/components/brand/AntesalaLogo';
 import { PlanSvg } from '@/components/plan/PlanSvg';
 import { Intro, INTRO_PREPAINT } from '@/components/producto/Intro';
 import { TEMA_PREPAINT } from '@/components/producto/tema';
-import { PreciosPorNicho } from '@/components/producto/PreciosPorNicho';
-import { PriceCalculator } from '@/components/producto/PriceCalculator';
 import { Nav, QuoteForm, RecorridoConAviso, ReplayIntro } from '@/components/producto/Interactivos';
 import s from '@/components/producto/landing.module.css';
 import a360 from '@/components/producto/antesala360.module.css';
 import type { RecorridoData } from '@/components/producto/Recorrido';
 import { SavingsCalculator } from '@/components/producto/SavingsCalculator';
 import { ANTESALA } from '@/lib/antesala';
-import { PRECIO_360 } from '@/lib/antesala360';
 import { mediaUrl } from '@/lib/media';
 import { getHotelBundle } from '@/lib/content';
 import { getLoteo } from '@/lib/lotes';
@@ -59,6 +56,48 @@ function MamutMark({ className }: { className?: string }) {
   );
 }
 
+/**
+ * Lo que hacemos (2026-12-15, Jacobo): en la portada ya no van precios; cada servicio con su
+ * ejemplo y "se cotiza". Del más sencillo (360°) al edificio completo en 3D. Los valores siguen
+ * en lib/pricing.ts para las propuestas.
+ */
+const SERVICIOS: { t: string; d: string; ej?: { href: Route; label: string } }[] = [
+  {
+    t: 'Recorrido 360°',
+    d: 'Su negocio visto por dentro, listo para Instagram, WhatsApp y Google Maps. Para restaurantes, cafés, gimnasios, consultorios y tiendas.',
+    ej: { href: '/360' as Route, label: 'Ver Antesala 360°' },
+  },
+  {
+    t: 'Página web',
+    d: 'Portada, espacios, servicios, ubicación, políticas y reserva por WhatsApp, con su dominio. Para el lugar que no tiene página.',
+    ej: { href: routes.hotel('frailejon'), label: 'Ver ejemplo' },
+  },
+  {
+    t: 'Sus espacios, para escoger y reservar',
+    d: 'Cada habitación o espacio con fotos, plano y precio, y el botón de reservar directo a su WhatsApp o su motor.',
+    ej: { href: routes.hotel('niebla-alta'), label: 'Ver ejemplo' },
+  },
+  {
+    t: 'Salón con montajes en 360°',
+    d: 'El salón montado para boda, empresa o fiesta, sin ir. Con el plano, las fechas libres y la consulta por WhatsApp.',
+    ej: { href: routes.salon('casa-almendro'), label: 'Ver ejemplo' },
+  },
+  {
+    t: 'Espacios en 3D fotorrealista',
+    d: 'Imágenes realistas de un espacio, aunque todavía no exista: para preventa, remodelaciones o categorías nuevas.',
+    ej: { href: routes.proyecto('cenit'), label: 'Ver ejemplo' },
+  },
+  {
+    t: 'Terreno o loteo en 3D',
+    d: 'El terreno desde arriba: dónde queda cada domo, cabaña o lote, con su vista, su área y su precio.',
+    ej: { href: routes.lotes('pradera'), label: 'Ver ejemplo' },
+  },
+  {
+    t: 'El edificio completo en 3D',
+    d: 'Su edificio o su proyecto modelado entero: se recorre por fuera, se escoge el piso y la unidad, y se ve lo vendido y lo disponible.',
+  },
+];
+
 const FOUNDER_MSG = 'Hola, quiero ser hotel fundador de Antesala. Mi hotel es: ';
 
 const FAQ = [
@@ -76,13 +115,13 @@ const FAQ = [
   },
   {
     q: '¿Quién toma las fotos?',
-    a: 'Podemos usar su material si tiene la calidad. El 360° con captura en sitio está en los extras ($150.000 por espacio); la fotografía profesional y el dron se cotizan aparte.',
+    a: 'Podemos usar su material si tiene la calidad. El 360° con captura en sitio, la fotografía profesional y el dron se cotizan según su lugar.',
   },
   {
     q: '¿Qué pasa si cancelo?',
     a: 'Las condiciones de permanencia y salida quedan escritas en cada propuesta. Las fotos y planos que usted entregó siguen siendo suyos.',
   },
-  { q: '¿Puedo actualizar las fotos?', a: 'Sí. Los cambios de precios o fotos están dentro de la mensualidad; un tipo de espacio nuevo se suma a precio de lista.' },
+  { q: '¿Puedo actualizar las fotos?', a: 'Sí. Los cambios de precios o fotos están dentro de la mensualidad; un tipo de espacio nuevo se cotiza aparte.' },
   { q: '¿Sirve para glampings y constructoras?', a: 'Sí. En un glamping se muestra el mapa del terreno y cada domo o cabaña; en una constructora, la torre con sus apartamentos disponibles y vendidos.' },
   {
     q: '¿Mide las reservas?',
@@ -382,7 +421,7 @@ export default async function Home() {
               <div className={s.kicker}>Antesala 360°</div>
               <h2 style={{ marginTop: 22 }}>Su negocio, visto por dentro.</h2>
               <p className={s.lead}>
-                Para restaurantes, cafés, gimnasios, consultorios y tiendas: un recorrido 360° listo para Instagram, WhatsApp y Google Maps, en pocos días. Desde {formatCOP(PRECIO_360)}, pago único.
+                Para restaurantes, cafés, gimnasios, consultorios y tiendas: un recorrido 360° listo para Instagram, WhatsApp y Google Maps, en pocos días y con un solo pago.
               </p>
               <div className={s.forWhoActs} style={{ marginTop: 28 }}>
                 <Link className={`${s.btn} ${s.solid}`} href="/360">
@@ -556,21 +595,34 @@ export default async function Home() {
           </div>
         </section>
 
-        {/* 6 · Precios: modelo por piezas (D-103) */}
+        {/* 6 · Lo que hacemos (2026-12-15): sin precios en la portada, cada servicio con su ejemplo y "se cotiza" */}
         <section className={`${s.blk} ${s.alt}`} id="precios">
           <div className={s.wrap}>
             <div className={`${s.secHead} ${s.reveal}`}>
-              <div className={s.kicker}>Precios</div>
-              <h2>Lo que cuesta, según su lugar.</h2>
-              <p className={s.lead}>Un pago para armarlo y una mensualidad para mantenerlo. Escoja su tipo de lugar.</p>
+              <div className={s.kicker}>Lo que hacemos</div>
+              <h2>Desde un 360° hasta su edificio en 3D.</h2>
+              <p className={s.lead}>Cada lugar es distinto: le armamos una propuesta con lo que necesita. Un pago para armarlo y una mensualidad para mantenerlo.</p>
             </div>
 
-            <div className={s.reveal}>
-              <PreciosPorNicho />
-            </div>
-
-            <div className={`${s.calcRow} ${s.reveal}`}>
-              <div className={s.founder}>
+            <ol className={`${s.servicios} ${s.reveal}`}>
+              {SERVICIOS.map((x, i) => (
+                <li key={x.t} className={s.servicio}>
+                  <div className={s.servicioTop}>
+                    <span className={s.servicioN}>{String(i + 1).padStart(2, '0')}</span>
+                    <span className={s.cotiza}>Se cotiza</span>
+                  </div>
+                  <h3>{x.t}</h3>
+                  <p>{x.d}</p>
+                  {x.ej ? (
+                    <Link className={s.servicioEj} href={x.ej.href} target="_blank" rel="noopener">
+                      {x.ej.label} <span className={s.arr}>→</span>
+                    </Link>
+                  ) : (
+                    <span className={`${s.servicioEj} ${s.pronto}`}>Ejemplo muy pronto</span>
+                  )}
+                </li>
+              ))}
+              <li className={s.founder}>
                 <span className={s.starTag}>Piloto fundador</span>
                 <h3>Buscamos los primeros 3 lugares.</h3>
                 <ul>
@@ -585,14 +637,18 @@ export default async function Home() {
                 >
                   Quiero ser fundador <span className={s.arr}>→</span>
                 </a>
-              </div>
-              <PriceCalculator whatsapp={ANTESALA.whatsapp} />
+              </li>
+            </ol>
+
+            <div className={`${s.forWhoActs} ${s.reveal}`} style={{ marginTop: 36 }}>
+              <a className={`${s.btn} ${s.solid}`} href="#cotizar">
+                Pedir mi cotización <span className={s.arr}>→</span>
+              </a>
             </div>
 
             <ul className={`${s.conditions} ${s.reveal}`}>
               <li>Pago 50 % al aprobar la propuesta y 50 % al entregar.</li>
-              <li>El plazo de entrega depende del número de tipos de espacio y se acuerda en la propuesta.</li>
-              <li>Valores en pesos colombianos.</li>
+              <li>El plazo de entrega depende de lo que se haga y se acuerda en la propuesta.</li>
             </ul>
           </div>
         </section>

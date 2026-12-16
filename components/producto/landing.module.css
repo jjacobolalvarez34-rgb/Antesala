@@ -2570,3 +2570,76 @@
   cursor: pointer;
   font: inherit;
 }
+
+/* Lo que hacemos (2026-12-15): servicios con ejemplo y "se cotiza", sin precios */
+.servicios {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+.servicio {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border: 1px solid var(--line);
+  background: var(--noche);
+  padding: 24px 26px 26px;
+  border-radius: 2px;
+  transition: border-color 0.3s var(--ease);
+}
+.servicio:hover {
+  border-color: var(--champ);
+}
+.servicioTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.servicioN {
+  font: italic 30px/1 var(--f-it);
+  color: var(--bisel);
+}
+.cotiza {
+  font: 500 10px/1 var(--f-body);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--champ);
+  border: 1px solid var(--line);
+  padding: 6px 8px;
+}
+.servicio h3 {
+  margin: 4px 0 0;
+  font-size: 21px;
+}
+.servicio p {
+  margin: 0;
+  color: var(--txt-2);
+  font-size: 15.5px;
+  flex: 1;
+}
+.servicioEj {
+  align-self: flex-start;
+  margin-top: 6px;
+  font: 500 13px/1 var(--f-body);
+  letter-spacing: 0.08em;
+  color: var(--luz);
+  text-decoration: none;
+  border-bottom: 1px solid var(--champ);
+  padding-bottom: 6px;
+}
+.servicioEj:hover {
+  color: var(--champ);
+}
+.pronto {
+  color: var(--txt-3);
+  border-bottom-color: var(--line-2);
+  font-style: italic;
+}
+@media (max-width: 760px) {
+  .servicios {
+    grid-template-columns: 1fr;
+  }
+}

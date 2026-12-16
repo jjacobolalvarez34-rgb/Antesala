@@ -25,6 +25,17 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 
 ---
 
+## 2026-12-15 · Portada sin precios: "Lo que hacemos" · Colab corriendo
+
+**Hecho**
+- La sección de precios de la portada es ahora "Lo que hacemos": siete servicios, del 360° al edificio completo en 3D, cada uno con su ejemplo y "Se cotiza", más el piloto fundador (D-120). Revisada con capturas a 390 y 1440.
+- Colab: Jacobo subió el notebook nuevo en la cuenta de siempre (perfil "I") y bajó los tres paquetes de Kaggle; arranca la corrida.
+
+**Siguiente**
+- Ver el primer `f071.jpg` de Niebla Alta de día y decidir si sigue la corrida.
+
+---
+
 ## 2026-12-11/12 · Antesala 360°, exterior realista y la corrida grande de Kaggle
 
 **Hecho**
