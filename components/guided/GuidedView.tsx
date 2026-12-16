@@ -367,8 +367,10 @@ export function GuidedView({ data, offer }: { data: GuidedData; offer?: Offer })
       })()
     : '50% 50%';
   const bg = level ? (night ? data.backgroundNight : data.background) : night ? data.skyNight : data.sky;
-  // sobre la torre de día y las plantas de día, texto oscuro; de noche, claro
-  const dark = !night;
+  // sobre la torre de día y las plantas de día, texto oscuro; de noche, claro. Si la torre es una foto, claro
+  // también de día, sobre una sombra suave (Jacobo 2026-12-16: el velo claro "estorba mucho el wow")
+  const photo = !!orient?.photo && !level;
+  const dark = !night && !photo;
 
   const toggleNight = () => {
     setNight(!night);
@@ -465,9 +467,11 @@ export function GuidedView({ data, offer }: { data: GuidedData; offer?: Offer })
                 // más fuerte y más ancho desde que la llegada es foto (Jacobo 2026-12-16: "el texto se pierde")
                 width: 860,
                 height: 440,
-                background: night
-                  ? 'radial-gradient(ellipse at 0% 100%, rgb(20 20 22 / 0.85) 0%, rgb(20 20 22 / 0.7) 35%, transparent 72%)'
-                  : 'radial-gradient(ellipse at 0% 100%, rgb(244 241 234 / 0.95) 0%, rgb(244 241 234 / 0.82) 35%, transparent 72%)',
+                background: photo
+                  ? 'radial-gradient(ellipse at 0% 100%, rgb(12 12 14 / 0.5) 0%, rgb(12 12 14 / 0.22) 40%, transparent 70%)'
+                  : night
+                    ? 'radial-gradient(ellipse at 0% 100%, rgb(20 20 22 / 0.85) 0%, rgb(20 20 22 / 0.7) 35%, transparent 72%)'
+                    : 'radial-gradient(ellipse at 0% 100%, rgb(244 241 234 / 0.95) 0%, rgb(244 241 234 / 0.82) 35%, transparent 72%)',
               }
             : {
                 left: 0,
@@ -716,13 +720,15 @@ function Building({
           {(() => {
             const id = hover ?? pressed;
             const lit = id && orient.floors?.[id] ? toPath(orient.floors[id]!, orient.w, orient.h) : null;
+            // con ventanas, sin recuadro: todo baja parejo y solo se encienden las ventanas (Jacobo 2026-12-16)
+            const glass = !!orient.windows;
             return (
               <path
-                d={`M0 0H${orient.w}V${orient.h}H0Z${lit ?? ''}`}
+                d={`M0 0H${orient.w}V${orient.h}H0Z${glass ? '' : (lit ?? '')}`}
                 fillRule="evenodd"
                 fill="#0b0b0d"
                 className="pointer-events-none transition-opacity duration-500 ease-out"
-                style={{ opacity: lit ? 0.42 : 0 }}
+                style={{ opacity: lit ? (glass ? 0.3 : 0.42) : 0 }}
               />
             );
           })()}
@@ -762,9 +768,9 @@ function Building({
                 d={d}
                 className="cursor-pointer transition-[fill-opacity,stroke-opacity] duration-500 ease-out"
                 fill="#ffd9a0"
-                fillOpacity={on ? (orient.windows ? 0.04 : 0.1) : 0}
+                fillOpacity={on && !orient.windows ? 0.1 : 0}
                 stroke="#d2b88c"
-                strokeOpacity={on ? 0.7 : 0}
+                strokeOpacity={on && !orient.windows ? 0.7 : 0}
                 strokeWidth={1}
                 vectorEffect="non-scaling-stroke"
                 onPointerEnter={() => {
