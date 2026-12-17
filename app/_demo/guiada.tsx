@@ -34,6 +34,7 @@ export async function GuiadaPage({ params }: DemoProps<{ hotel: string }>, lang:
     o?.pisos,
     o?.night?.video,
     o?.night?.pisos,
+    o?.lit,
     ...Object.values(o?.levels ?? {}).flatMap((l) => [l.img, l.night]),
   ]);
   const spinSrcs = Object.values(manifest.spin ?? {}).flatMap((sp) => sp.frames.map((f) => f.img));
@@ -47,6 +48,7 @@ export async function GuiadaPage({ params }: DemoProps<{ hotel: string }>, lang:
       ...o,
       video: url(o.video),
       pisos: url(o.pisos),
+      lit: url(o.lit),
       night: o.night ? { video: url(o.night.video), pisos: url(o.night.pisos) } : undefined,
       levels: Object.fromEntries(Object.entries(o.levels ?? {}).map(([id, l]) => [id, { ...l, img: url(l.img)!, night: url(l.night) }])),
     };

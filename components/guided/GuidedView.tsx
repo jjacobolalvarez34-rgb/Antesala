@@ -721,7 +721,7 @@ function Building({
             const id = hover ?? pressed;
             const lit = id && orient.floors?.[id] ? toPath(orient.floors[id]!, orient.w, orient.h) : null;
             // con ventanas, sin recuadro: todo baja parejo y solo se encienden las ventanas (Jacobo 2026-12-16)
-            const glass = !!orient.windows;
+            const glass = !!orient.lit;
             return (
               <path
                 d={`M0 0H${orient.w}V${orient.h}H0Z${glass ? '' : (lit ?? '')}`}
@@ -733,32 +733,32 @@ function Building({
             );
           })()}
           {/* las ventanas del piso se encienden, como si prendieran las luces (Jacobo 2026-12-16: "un efecto
-              solo en las ventanas… bien definido en la perspectiva"). Solo si el manifiesto las trae */}
-          {orient.windows ? (
-            <>
-              <defs>
-                <filter id={glowId} x="-20%" y="-20%" width="140%" height="140%">
-                  <feGaussianBlur stdDeviation={orient.w / 260} />
-                </filter>
-              </defs>
-              {bands.map((l) => {
-                const ws = orient.windows?.[l.id];
-                if (!ws?.length) return null;
+              solo en las ventanas… bien definido en la perspectiva"). La misma foto con las ventanas encendidas
+              (pipeline), recortada al piso: cambian solo los vidrios, con su interior y sus marcos */}
+          {orient.lit
+            ? bands.map((l) => {
                 const on = hover === l.id || pressed === l.id;
-                const d = ws.map((w) => toPath(w, orient.w, orient.h)).join('');
+                const clip = `${glowId}-${l.id}`;
                 return (
-                  <g
-                    key={`luz-${l.id}`}
-                    className="pointer-events-none transition-opacity duration-500 ease-out"
-                    style={{ opacity: on ? 1 : 0, mixBlendMode: 'screen' }}
-                  >
-                    <path d={d} fill="#ffb45c" fillOpacity={0.55} filter={`url(#${glowId})`} />
-                    <path d={d} fill="#ffd79a" fillOpacity={0.42} />
+                  <g key={`luz-${l.id}`} className="pointer-events-none">
+                    <clipPath id={clip}>
+                      <path d={toPath(orient.floors![l.id]!, orient.w, orient.h)} />
+                    </clipPath>
+                    <image
+                      href={orient.lit}
+                      x={0}
+                      y={0}
+                      width={orient.w}
+                      height={orient.h}
+                      preserveAspectRatio="none"
+                      clipPath={`url(#${clip})`}
+                      className="transition-opacity duration-500 ease-out"
+                      style={{ opacity: on ? 1 : 0 }}
+                    />
                   </g>
                 );
-              })}
-            </>
-          ) : null}
+              })
+            : null}
           {bands.map((l) => {
             const on = hover === l.id || pressed === l.id;
             const d = toPath(orient.floors![l.id]!, orient.w, orient.h);
@@ -768,9 +768,9 @@ function Building({
                 d={d}
                 className="cursor-pointer transition-[fill-opacity,stroke-opacity] duration-500 ease-out"
                 fill="#ffd9a0"
-                fillOpacity={on && !orient.windows ? 0.1 : 0}
+                fillOpacity={on && !orient.lit ? 0.1 : 0}
                 stroke="#d2b88c"
-                strokeOpacity={on && !orient.windows ? 0.7 : 0}
+                strokeOpacity={on && !orient.lit ? 0.7 : 0}
                 strokeWidth={1}
                 vectorEffect="non-scaling-stroke"
                 onPointerEnter={() => {
@@ -1095,16 +1095,18 @@ function Floor({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, scale: 0.9, rotate: 5, transition: { duration: 0.5, ease: EASE } }}
     >
-      {/* mientras la planta baja: un cristal esmerilado con un brillo que pasa (antes, el espacio vacío
-          parecía que no cargaba nada; Jacobo 2026-11-29, en el gimnasio) */}
+      {/* mientras la planta baja: una pastilla con un brillo que pasa (antes, el espacio vacío parecía que no
+          cargaba nada; Jacobo 2026-11-29, en el gimnasio) */}
       {shot && planReadyFor !== shot.img && !spin3d ? (
         <div
           role="status"
-          className="pointer-events-none absolute z-[1] grid place-items-center overflow-hidden rounded-3xl border border-white/30 bg-white/25 shadow-[0_24px_60px_-30px_rgb(0_0_0/0.35)] backdrop-blur-xl"
-          style={{ left: area.l + (area.r - area.l) * 0.08, top: area.t + (area.b - area.t) * 0.12, width: (area.r - area.l) * 0.84, height: (area.b - area.t) * 0.7 }}
+          className="pointer-events-none absolute z-[1] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full bg-ink/80 px-5 py-2.5 shadow-[0_14px_40px_-16px_rgb(0_0_0/0.6)] backdrop-blur-md"
+          // una pastilla pequeña en el centro (antes, un cristal grande y borroso encima de la foto; Jacobo
+          // 2026-12-16: "se ve mal")
+          style={{ left: (area.l + area.r) / 2, top: (area.t + area.b) / 2 }}
         >
-          <span aria-hidden className="cristal-brillo absolute inset-0" />
-          <span className={cn('relative text-xs font-medium tracking-[0.2em] uppercase', dark ? 'text-bone/80' : 'text-ink/60')}>
+          <span aria-hidden className="cristal-brillo absolute inset-0 opacity-40" />
+          <span className="relative text-xs font-medium tracking-[0.2em] whitespace-nowrap text-bone/85 uppercase">
             {tr(data.terrain ? 'Cargando el mapa…' : 'Cargando el piso…')}
           </span>
         </div>

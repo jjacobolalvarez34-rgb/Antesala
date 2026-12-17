@@ -14,8 +14,10 @@ export interface GuidedOrient {
   floors?: Record<string, P2[]>;
   /** la toma de los pisos es una foto (no un render liso): textos claros sobre una sombra suave */
   photo?: boolean;
-  /** opcional: las ventanas de cada piso en la misma toma; al señalar un piso se encienden (si faltan, solo el contorno) */
+  /** opcional: las ventanas de cada piso en la misma toma (con ellas el pipeline arma `lit`) */
   windows?: Record<string, P2[][]>;
+  /** opcional: la misma toma con las ventanas encendidas; al señalar un piso se ve solo en ese piso (si falta, el contorno) */
+  lit?: string;
   /** de noche: la misma toma (los mismos contornos), otra luz */
   night?: { video?: string; pisos?: string };
   /** un piso por imagen, solo la planta sobre fondo liso, con el contorno de cada espacio */
