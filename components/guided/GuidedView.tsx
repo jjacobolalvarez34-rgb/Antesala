@@ -769,9 +769,9 @@ function Building({
                 className="cursor-pointer transition-[fill-opacity,stroke-opacity] duration-500 ease-out"
                 fill="#ffd9a0"
                 fillOpacity={on && !orient.lit ? 0.1 : 0}
-                stroke="#d2b88c"
-                strokeOpacity={on && !orient.lit ? 0.7 : 0}
-                strokeWidth={1}
+                stroke="#f1dcb4"
+                strokeOpacity={on && !orient.lit ? 0.9 : 0}
+                strokeWidth={1.5}
                 vectorEffect="non-scaling-stroke"
                 onPointerEnter={() => {
                   setHover(l.id);
