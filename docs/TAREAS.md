@@ -82,6 +82,12 @@ Exteriores realistas (Jacobo, 2026-12-10 noche: "la mejora que más quiero… qu
 - [ ] Ejemplo del edificio completo en 3D en "Lo que hacemos" (hoy dice "Ejemplo muy pronto"): cuando estén los renders realistas de los exteriores
 - [-] (2026-12-10, Jacobo: "no me gusta… no la apruebo") Rediseño guardado de la portada por tipo de lugar (`PorLugar`, `TextoVivo`): descartado
 - [x] **"Ver dónde queda" más visible en todas las demos** (Jacobo, 2026-12-12: "que se note más… que se entienda que es algo especial", sin competir con "Elige tu habitación"): pastilla de vidrio con una luz que recorre el borde, el ícono 3D en un círculo que late y "El edificio en 3D" o "El terreno en 3D" debajo (`.boton-recorrido` en `globals.css`), en la portada, la barra de arriba, junto al texto del hotel y encima de las habitaciones
+- [ ] **Portada nueva: la página es una antesala** (Jacobo, 2026-12-17, D-122; guion en `docs/PORTADA-NUEVA.md`)
+  - [x] Guion cuadro por cuadro (fusión de recorrido y "escoja su puerta")
+  - [ ] Ajustar el guion con Jacobo
+  - [ ] Prototipo de los primeros 10 segundos en `/portada-nueva` (rendija, llegada, puerta, vestíbulo)
+  - [ ] Producir: video de llegada vertical y que termine frente a la puerta; el vestíbulo; videos cortos de cada demo
+  - [ ] Detrás de cada puerta (demo en vivo por sector) y la recepción; modo ligero; inglés
 - [ ] **Portada de Antesala: introducción animada, relativamente cinematográfica, que presente el producto en general** (Jacobo, 2026-12-10: "algo animado así relativamente cinematográfico, pero que dé una introducción más acorde a la generalidad del producto"). Proponer con capturas antes de subir
 
 Cénit:
