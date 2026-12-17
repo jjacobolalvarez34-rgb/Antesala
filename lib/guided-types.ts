@@ -70,7 +70,7 @@ export interface GuidedSpace {
     height?: number;
     tier?: 'premium';
   }[];
-  pano?: { url: string; yaw?: number };
+  pano?: { url: string; yaw?: number; hotspots?: { yaw: number; pitch: number; label: string; target?: string }[] };
 }
 
 export interface GuidedUnit {

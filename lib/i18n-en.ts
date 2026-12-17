@@ -603,4 +603,14 @@ export const EN: Record<string, string> = {
   'La casa es un ejemplo para imaginar el lote: no viene incluida. Imagen ilustrativa.': 'The house is an example to help you picture the lot: it is not included. Illustrative image.',
   'Imagen satelital: la zona aproximada de {name} y {lugar}': 'Satellite image: the approximate area of {name} and {lugar}',
   'Imagen satelital de la zona aproximada de {name} y los lugares cercanos': 'Satellite image of the approximate area of {name} and nearby places',
+  // panel de la unidad en la guiada (components/hotel/UnidadVistas.tsx)
+  Fotos: 'Photos',
+  Siguiente: 'Next',
+  'Cómo verla': 'How to see it',
+  'Verla en 3D': 'See it in 3D',
+  'Ver las fotos': 'See the photos',
+  'Recorrerla en 360°': 'Walk through it in 360°',
+  'Toque un espacio para ver sus fotos': 'Tap a space to see its photos',
+  'Toque un espacio para entrar; adentro pasa de uno a otro.': 'Tap a space to go in; inside, move from one to the next.',
+  'Ver {x} en 360°': 'See {x} in 360°',
 };

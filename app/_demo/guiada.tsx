@@ -78,7 +78,7 @@ export async function GuiadaPage({ params }: DemoProps<{ hotel: string }>, lang:
             height: m.height,
             tier: m.tier,
           })),
-        pano: pano ? { url: mediaUrl(hotel.slug, pano.src), yaw: pano.yaw } : undefined,
+        pano: pano ? { url: mediaUrl(hotel.slug, pano.src), yaw: pano.yaw, hotspots: pano.hotspots ?? [] } : undefined,
       };
     });
     planData[u.plan] = { geometry, spaces };

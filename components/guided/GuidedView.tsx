@@ -8,16 +8,13 @@ import { AnimatePresence, motion, useMotionValue, useTransform, type Transition 
 import { ArrowLeft, ChevronDown, ChevronUp, Maximize2, Minimize2, Moon, RotateCcw, Sun, X } from 'lucide-react';
 import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 
-import { Gallery } from '@/components/gallery/Gallery';
 import { useLang, useRoutes, useT } from '@/components/i18n/Lang';
 import { LangSwitch } from '@/components/i18n/LangSwitch';
 import { ModeSwitch } from '@/components/hotel/TourChooser';
 import { GestureHint } from '@/components/motion/GestureHint';
 import { ScrollHint } from '@/components/motion/ScrollHint';
 import { SpinPlan } from './SpinPlan';
-import { PanoButton } from '@/components/pano/PanoButton';
-import { PlanOr3d } from '@/components/hotel/PlanOr3d';
-import { PlanSvg } from '@/components/plan/PlanSvg';
+import { UnidadVistas } from '@/components/hotel/UnidadVistas';
 import type { GuidedData, GuidedLevel, GuidedOrient, GuidedUnit, P2 } from '@/lib/guided-types';
 import { formatArea, formatPrice, offerTexts, pluralize } from '@/lib/hotel';
 import { polygonLabelPoint } from '@/lib/plan';
@@ -1492,9 +1489,6 @@ function UnitPanel({ data, unit, offer, onClose }: { data: GuidedData; unit: Gui
   const routes = useRoutes();
   const o = offerTexts(offer, lang);
   const plan = unit.plan ? data.plans[unit.plan] : undefined;
-  const first = plan?.spaces.find((s) => s.photos.length || s.pano) ?? plan?.spaces[0];
-  const [spaceId, setSpaceId] = useState(first?.id ?? null);
-  const space = plan?.spaces.find((s) => s.id === spaceId);
 
   return (
     <div className="p-5 md:p-6">
@@ -1525,68 +1519,22 @@ function UnitPanel({ data, unit, offer, onClose }: { data: GuidedData; unit: Gui
       {unit.view ? <p className="mt-2 text-sm text-pretty text-ink/80">{unit.view}</p> : null}
 
       {plan ? (
-        // la planta, o la maqueta 3D de la unidad sola (el domo, con su cúpula) sin salir del guiado
-        <PlanOr3d
-          terrain={data.terrain}
-          building={false}
-          room={{
-            plan: plan.geometry,
-            spaces: plan.spaces.map((s) => ({ id: s.id, name: s.name, type: s.type })),
-            realista: unit.realista,
-            hrefs: {},
-            dome: unit.noun === 'domo',
-            onPick: setSpaceId,
-          }}
-        >
-        <div className="papel mt-5 rounded-2xl border border-border bg-secondary p-3">
-          <PlanSvg
-            geometry={plan.geometry}
-            spaces={plan.spaces.map((s) => ({
-              id: s.id,
-              name: s.name,
-              areaM2: s.areaM2,
-              href: routes.espacio(data.slug, unit.id, s.id),
-              outdoor: s.outdoor,
-            }))}
-            selectedId={spaceId ?? undefined}
-            onPick={setSpaceId}
-            title={tr('Plano de {x}, {a}', { x: unit.name, a: formatArea(unit.areaM2) })}
-            className="mx-auto max-w-[17rem] md:max-w-sm"
-          />
-        </div>
-        </PlanOr3d>
-      ) : null}
-
-      {space ? (
-        <div className="mt-5">
-          <div className="flex items-baseline justify-between gap-3">
-            <p className="font-display text-xl">{space.name}</p>
-            {space.areaM2 ? <p className="text-xs text-muted-foreground">{formatArea(space.areaM2)}</p> : null}
-          </div>
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={space.id}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.25 }}
-            >
-              {space.photos.length ? <Gallery items={space.photos} title={space.name} className="mt-3" /> : null}
-              {space.pano ? (
-                <PanoButton
-                  url={space.pano.url}
-                  yaw={space.pano.yaw}
-                  title={space.name}
-                  spaces={plan?.spaces.flatMap((sp) => (sp.pano ? [{ title: sp.name, url: sp.pano.url, yaw: sp.pano.yaw }] : []))}
-                  className="mt-3 w-full justify-center"
-                />
-              ) : null}
-              {!space.photos.length && !space.pano ? (
-                <p className="mt-2 text-sm text-muted-foreground">{tr('Aún no hay fotos de este espacio.')}</p>
-              ) : null}
-            </motion.div>
-          </AnimatePresence>
-        </div>
+        // plano · 3D | fotos · 360°, en una sola fila y de corrido (Jacobo, 2026-12-16)
+        <UnidadVistas
+          titulo={unit.name}
+          geometry={plan.geometry}
+          spaces={plan.spaces}
+          planSpaces={plan.spaces.map((s) => ({
+            id: s.id,
+            name: s.name,
+            areaM2: s.areaM2,
+            href: routes.espacio(data.slug, unit.id, s.id),
+            outdoor: s.outdoor,
+          }))}
+          planTitle={tr('Plano de {x}, {a}', { x: unit.name, a: formatArea(unit.areaM2) })}
+          room={{ realista: unit.realista, hrefs: {}, dome: unit.noun === 'domo' }}
+          start3d={data.terrain}
+        />
       ) : null}
     </div>
   );

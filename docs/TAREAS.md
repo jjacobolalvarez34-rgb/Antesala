@@ -72,10 +72,12 @@ Exteriores realistas (Jacobo, 2026-12-10 noche: "la mejora que más quiero… qu
   - [x] Niebla Alta, vista guiada horizontal de día: foto de Google Flow sobre el render (gratis) y video de llegada hecho en Flow al revés (el dron se aleja de la foto buena y se invierte con ffmpeg); pisos 1 a 6 vueltos a marcar sobre la foto (2026-12-16)
   - [ ] Niebla Alta de noche en Flow (misma foto de noche con el interior encendido + video al revés); mientras, la horizontal no tiene botón de noche
   - [ ] Niebla Alta vertical (celular) en Flow con el mismo truco; hoy el celular sigue con el render de Blender
-  - [x] Al señalar un piso se encienden sus ventanas y el contorno sigue la perspectiva (`windows` en el manifiesto de la vista guiada, opcional); velo más fuerte detrás del nombre del hotel (2026-12-16)
-  - [ ] Marcar las ventanas también en Cénit y en la vertical cuando tengan foto de Flow
+  - [x] ~~Ventanas encendidas~~ (Jacobo: "quita las luces de las ventanas"): al señalar un piso se ilumina el piso entero, con el borde por las franjas blancas de concreto y en perspectiva; carga del piso en una pastilla pequeña (2026-12-16)
+  - [ ] Foto en más resolución: Jacobo sube la calidad de `flow-1.jpg` y la pasa (se cambia `pisos-h.jpg` y `w`/`h` del manifiesto)
   - [ ] Descargar de Flow la foto en 2K (hoy 1344×756, se ve algo suave en pantalla grande)
   - [ ] Cénit con el mismo método
+- [x] **Panel de la unidad en la guiada en una sola fila** (Jacobo, 2026-12-16): Plano · 3D | Fotos · 360°, con pastilla que se desliza y la vista nueva abriéndose desde el centro (la puerta del landing); "Siguiente" lleva de una a otra; fotos de todos los espacios seguidas (sin botones por espacio); 360° como en el libre: se toca un espacio y adentro se pasa de uno a otro (`components/hotel/UnidadVistas.tsx`)
+- [ ] Colab: los interiores tardan 73-86 min cada uno (la GPU usa 1 GB: revisar si Cycles cae a la CPU) y la sesión gratis dura poco; 201 y 402 listos el 2026-12-16
 - [ ] Colab: interiores y La Pradera corriendo (2026-12-15); al final suben a Kaggle `antesala-salida`; bajar e importar con `importar_renders.py`
 - [ ] Ejemplo del edificio completo en 3D en "Lo que hacemos" (hoy dice "Ejemplo muy pronto"): cuando estén los renders realistas de los exteriores
 - [-] (2026-12-10, Jacobo: "no me gusta… no la apruebo") Rediseño guardado de la portada por tipo de lugar (`PorLugar`, `TextoVivo`): descartado

@@ -25,6 +25,21 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 
 ---
 
+## 2026-12-16 (noche) · Panel de la unidad y pisos de Niebla Alta
+
+**Hecho**
+- Panel de la unidad en la vista guiada rehecho (`components/hotel/UnidadVistas.tsx`, reemplaza a `PlanOr3d` + la sección por espacio): una sola fila Plano · 3D | Fotos · 360° con la pastilla deslizándose; la vista nueva se abre del centro a los lados con una rendija de luz (la puerta del landing); abajo, "Siguiente" lleva a la próxima vista. Las fotos de todos los espacios van seguidas con el nombre y un botón 360° por espacio; la pestaña 360° muestra los espacios en tarjetas y abre `Recorrido360` (como en el libre). Tocar un espacio en el plano lleva a sus fotos; doble toque en la maqueta abre su 360°. Se filtran las capturas viejas (`renders/`) si hay fotos buenas. Los 360° de la guiada ahora traen sus puntos de paso (`hotspots`).
+- Pisos de la vista guiada horizontal: sin luces de ventanas; el piso entero se ilumina con el borde por las franjas blancas del concreto.
+- Revisado con Chrome a 1366 y 390.
+
+**Problemas / bloqueos**
+- Colab: 201 en 73 min y 402 en 86 min; la sesión gratis avisó que podía durar 40 min más. Jacobo detiene la celda 3 y corre la 4 para subir lo hecho; el cuaderno retoma sin repetir.
+
+**Siguiente sesión**
+- Empezar por: bajar de Kaggle `antesala-salida`, importar 201 y 402 y revisar por qué el render tarda tanto (posible CPU en vez de GPU).
+
+---
+
 ## 2026-12-16 · Llegada de Niebla Alta con Google Flow
 
 **Hecho**
