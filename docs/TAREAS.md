@@ -77,7 +77,7 @@ Exteriores realistas (Jacobo, 2026-12-10 noche: "la mejora que más quiero… qu
   - [ ] Descargar de Flow la foto en 2K (hoy 1344×756, se ve algo suave en pantalla grande)
   - [ ] Cénit con el mismo método
 - [x] **Panel de la unidad en la guiada en una sola fila** (Jacobo, 2026-12-16): Plano · 3D | Fotos · 360°, con pastilla que se desliza y la vista nueva abriéndose desde el centro (la puerta del landing); "Siguiente" lleva de una a otra; fotos de todos los espacios seguidas (sin botones por espacio); 360° como en el libre: se toca un espacio y adentro se pasa de uno a otro (`components/hotel/UnidadVistas.tsx`)
-- [ ] Colab: los interiores tardan 73-86 min cada uno (la GPU usa 1 GB: revisar si Cycles cae a la CPU) y la sesión gratis dura poco; 201 y 402 listos el 2026-12-16
+- [x] Colab: interiores 201, 402 y casi 601 bajados de Drive (2026-12-16). **No se importan:** salen iguales a los de hoy y algo peores (cielo sin nubes, cojines como cajas); 73-86 min cada uno para nada. Interiores mejores: probar Flow sobre los renders de hoy, como con el exterior
 - [ ] Colab: interiores y La Pradera corriendo (2026-12-15); al final suben a Kaggle `antesala-salida`; bajar e importar con `importar_renders.py`
 - [ ] Ejemplo del edificio completo en 3D en "Lo que hacemos" (hoy dice "Ejemplo muy pronto"): cuando estén los renders realistas de los exteriores
 - [-] (2026-12-10, Jacobo: "no me gusta… no la apruebo") Rediseño guardado de la portada por tipo de lugar (`PorLugar`, `TextoVivo`): descartado
