@@ -268,6 +268,56 @@ const RED_FRAG = /* glsl */ `
   void main() { gl_FragColor = vec4(uColor, 0.16 * vA); }
 `;
 
+/**
+ * La estructura del fondo: una cuadrícula de paneles (en la bóveda y en el piso de afuera) con
+ * algunas celdas encendidas que respiran despacio. Aditiva: suma luz sobre la noche.
+ */
+const GRILLA_VERT = /* glsl */ `
+  varying vec2 vGrid;
+  varying vec3 vWorld;
+  uniform vec2 uCells;
+  uniform float uWorld;
+  void main() {
+    vec4 wp = modelMatrix * vec4(position, 1.0);
+    vWorld = wp.xyz;
+    // en la bóveda la cuadrícula va por uv; en el piso, por x-z del mundo
+    vGrid = uWorld > 0.5 ? wp.xz / uCells : uv * uCells;
+    gl_Position = projectionMatrix * viewMatrix * wp;
+  }
+`;
+const GRILLA_FRAG = /* glsl */ `
+  uniform float uTime;
+  uniform float uWorld;
+  uniform float uHW;
+  uniform vec3 uCam;
+  varying vec2 vGrid;
+  varying vec3 vWorld;
+  float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  void main() {
+    vec2 id = floor(vGrid);
+    vec2 f = fract(vGrid);
+    float b = min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y));
+    vec2 fw = fwidth(vGrid);
+    float w = max(fw.x, fw.y);
+    float linea = 1.0 - smoothstep(0.0, w * 1.5 + 0.012, b);
+    // cuando las celdas se ven muy chicas, la cuadrícula se apaga (sin parpadeo)
+    float lejos = 1.0 - smoothstep(0.12, 0.45, w);
+    float h = hash(id);
+    float vivo = step(0.962, h) * (0.55 + 0.45 * sin(uTime * (0.25 + h * 0.7) + h * 40.0));
+    float vidrio = step(0.86, h) * 0.22;
+    vec3 c = vec3(0.11, 0.15, 0.26) * linea * 0.9 + vec3(0.09, 0.12, 0.21) * vidrio + vec3(1.0, 0.86, 0.62) * vivo * 0.3;
+    c *= lejos;
+    if (uWorld > 0.5) {
+      // piso: no dentro del pasillo, y se pierde con la distancia
+      c *= smoothstep(uHW + 30.0, uHW + 160.0, abs(vWorld.x));
+      c *= smoothstep(5200.0, 900.0, distance(vWorld.xz, uCam.xz));
+    } else {
+      c *= smoothstep(-2600.0, 600.0, vWorld.y);
+    }
+    gl_FragColor = vec4(c, 1.0);
+  }
+`;
+
 function lineaMat(uni: Record<string, THREE.IUniform>, alpha: number) {
   return new THREE.ShaderMaterial({
     uniforms: { ...uni, uColor: { value: CHAMP.clone().multiplyScalar(0.6) }, uLineA: { value: alpha } },
@@ -559,6 +609,89 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
     return { porFoto, redUni };
   }
 
+  // la estructura del fondo: bóveda, piso de paneles y una capa de vidrios oscuros
+  const estructura = crearEstructura();
+  function crearEstructura() {
+    const zA = o.ZSTART + 2200;
+    const zB = o.ZEND - 2200;
+    const largoE = zA - zB;
+    const R = 3300;
+    const celda = (2 * Math.PI * R) / 170;
+    const grillaMat = (cells: THREE.Vector2, world: boolean) =>
+      track(
+        new THREE.ShaderMaterial({
+          uniforms: {
+            uTime: { value: 0 },
+            uCells: { value: cells },
+            uWorld: { value: world ? 1 : 0 },
+            uHW: { value: o.HW },
+            uCam: { value: new THREE.Vector3() },
+          },
+          vertexShader: GRILLA_VERT,
+          fragmentShader: GRILLA_FRAG,
+          transparent: true,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+          side: THREE.DoubleSide,
+        }),
+      );
+    // la bóveda: un cilindro enorme a lo largo del pasillo
+    const boveda = new THREE.Mesh(
+      track(new THREE.CylinderGeometry(R, R, largoE, 120, 1, true)),
+      grillaMat(new THREE.Vector2(170, Math.round(largoE / celda)), false),
+    );
+    boveda.rotation.x = Math.PI / 2;
+    boveda.position.set(0, 0, (zA + zB) / 2);
+    boveda.renderOrder = -2;
+    mundo.add(boveda);
+    // el piso de paneles, afuera del pasillo
+    const pisoG = new THREE.Mesh(track(new THREE.PlaneGeometry(14000, largoE)), grillaMat(new THREE.Vector2(130, 130), true));
+    pisoG.rotation.x = -Math.PI / 2;
+    pisoG.position.set(0, piso + 0.4, (zA + zB) / 2);
+    pisoG.renderOrder = -1;
+    mundo.add(pisoG);
+    // la capa intermedia: vidrios oscuros con el borde encendido, entre la memoria y la bóveda
+    const n = o.movil ? 200 : 480;
+    const geo = track(new THREE.PlaneGeometry(1, 1));
+    const uni = { uMap: { value: null as THREE.Texture | null }, uReady: { value: 0 }, uTime: { value: 0 } };
+    const im = new THREE.InstancedMesh(
+      geo,
+      track(new THREE.ShaderMaterial({ uniforms: uni, vertexShader: CAMPO_VERT, fragmentShader: CAMPO_FRAG, transparent: true, depthWrite: false, side: THREE.DoubleSide })),
+      n,
+    );
+    im.frustumCulled = false;
+    const rect = new Float32Array(n * 4);
+    const seed = new Float32Array(n);
+    const shade = new Float32Array(n);
+    const d = new THREE.Object3D();
+    for (let j = 0; j < n; j++) {
+      // alrededor del eje del pasillo, a los lados y arriba (no debajo del piso)
+      const ang = -0.35 + Math.random() * (Math.PI + 0.7);
+      const r = 1700 + Math.random() * 1300;
+      const x = Math.cos(ang) * r;
+      const y = Math.max(piso + 60, Math.sin(ang) * r);
+      const z = zB + 1200 + Math.random() * (largoE - 2400);
+      const sz = 30 + Math.random() * Math.random() * 110;
+      d.position.set(x, y, z);
+      d.lookAt(0, y * 0.4, z);
+      d.rotateZ((Math.random() - 0.5) * 0.4);
+      d.scale.set(sz, sz * (0.6 + Math.random() * 0.5), 1);
+      d.updateMatrix();
+      im.setMatrixAt(j, d.matrix);
+      rect.set([0, 0, 1, 1], j * 4);
+      seed[j] = Math.random();
+      shade[j] = 0.25 + Math.random() * 0.4;
+    }
+    im.geometry = track(geo.clone());
+    im.geometry.setAttribute('aRect', new THREE.InstancedBufferAttribute(rect, 4));
+    im.geometry.setAttribute('aSeed', new THREE.InstancedBufferAttribute(seed, 1));
+    im.geometry.setAttribute('aShade', new THREE.InstancedBufferAttribute(shade, 1));
+    im.renderOrder = -1;
+    mundo.add(im);
+    const mats = [boveda.material, pisoG.material] as THREE.ShaderMaterial[];
+    return { mats, uni };
+  }
+
   // el fondo: la rendija que se abre en una pared de luz
   const rendijaMat = track(new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, 2.3, 1.85), toneMapped: false }));
   const rendija = new THREE.Mesh(track(new THREE.PlaneGeometry(6, o.H * 0.86)), rendijaMat);
@@ -616,6 +749,11 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
     for (const r of recuerdos) r.uni.uTime.value = t;
     for (const c of campo.porFoto) c.uni.uTime.value = t;
     campo.redUni.uTime.value = t;
+    estructura.uni.uTime.value = t;
+    for (const m of estructura.mats) {
+      m.uniforms.uTime!.value = t;
+      (m.uniforms.uCam!.value as THREE.Vector3).copy(camera.position);
+    }
     composer.render();
     raf = requestAnimationFrame(loop);
   };
