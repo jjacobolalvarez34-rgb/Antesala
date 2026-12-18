@@ -7,7 +7,6 @@ import { Volume2, VolumeX } from 'lucide-react';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 
 import { AntesalaLogo, AntesalaSymbol } from '@/components/brand/AntesalaLogo';
-import { ANTESALA, antesalaWhatsApp } from '@/lib/antesala';
 import { routes } from '@/lib/routes';
 
 import s from './portada.module.css';
@@ -194,23 +193,27 @@ export function Portada() {
         .fromTo(nombre.current, { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.9 }, 0.15)
         .to(rendija.current, { scaleY: 1, duration: 0.9, ease: 'power2.inOut' }, 0.25)
         .to(nombre.current, { autoAlpha: 0, duration: 0.5, ease: 'power2.in' }, 1.35)
-        .to(rendija.current, { scaleX: 6, duration: 0.5, ease: 'power2.in' }, 1.45)
-        .to(hojaL.current, { xPercent: -101, duration: 1.4, ease: 'power3.inOut' }, 1.75)
-        .to(hojaR.current, { xPercent: 101, duration: 1.4, ease: 'power3.inOut' }, 1.75)
-        .to(rendija.current, { opacity: 0, duration: 0.6 }, 1.9)
-        .fromTo(cam, { z: ZSTART + 260 }, { z: ZSTART, duration: 2.6, ease: 'power2.out', onUpdate: apply }, 1.75)
-        // la pregunta, como el primer cuadro de una película; después, la respuesta
+        // la pregunta, sobre el fondo liso (la puerta sigue cerrada), como el primer cuadro de una película
+        .to(rendija.current, { opacity: 0, duration: 0.6 }, 1.4)
         .fromTo(
           pregunta.current,
           { autoAlpha: 0, letterSpacing: '0.18em', filter: 'blur(8px)' },
           { autoAlpha: 1, letterSpacing: '0.01em', filter: 'blur(0px)', duration: 2.2, ease: 'power2.out' },
-          2.7,
+          1.7,
         )
-        .to(botonSonido.current, { autoAlpha: 1, duration: 0.8 }, 3.2)
-        .to(pregunta.current, { autoAlpha: 0, filter: 'blur(6px)', duration: 1.1, ease: 'power2.in' }, 6.4)
-        .to(marca.current, { autoAlpha: 1, duration: 0.8 }, 7.2)
-        .fromTo(lema.current, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 1.2 }, 7.3)
-        .to(pista.current, { autoAlpha: 1, duration: 0.8 }, 8.2)
+        .to(botonSonido.current, { autoAlpha: 1, duration: 0.8 }, 2.3)
+        .to(pregunta.current, { autoAlpha: 0, filter: 'blur(6px)', duration: 1, ease: 'power2.in' }, 5.6)
+        // la rendija vuelve y la puerta se abre sobre el pasillo
+        .to(rendija.current, { opacity: 1, duration: 0.5 }, 6.4)
+        .to(rendija.current, { scaleX: 6, duration: 0.5, ease: 'power2.in' }, 6.6)
+        .add(() => sonido.current?.puerta(), 6.9)
+        .to(hojaL.current, { xPercent: -101, duration: 1.4, ease: 'power3.inOut' }, 6.9)
+        .to(hojaR.current, { xPercent: 101, duration: 1.4, ease: 'power3.inOut' }, 6.9)
+        .to(rendija.current, { opacity: 0, duration: 0.6 }, 7.05)
+        .fromTo(cam, { z: ZSTART + 260 }, { z: ZSTART, duration: 2.6, ease: 'power2.out', onUpdate: apply }, 6.9)
+        .to(marca.current, { autoAlpha: 1, duration: 0.8 }, 7.7)
+        .fromTo(lema.current, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 1.2 }, 7.9)
+        .to(pista.current, { autoAlpha: 1, duration: 0.8 }, 8.8)
         .add(() => {
           introDone = true;
         });
@@ -264,8 +267,9 @@ export function Portada() {
       const span = r.height - window.innerHeight;
       target = span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 0;
     };
-    const skip = () => {
-      if (introDone) return;
+    const skip = (e?: Event) => {
+      // tocar "Activar sonido" no salta la intro
+      if (introDone || (e?.target instanceof Element && e.target.closest('button'))) return;
       intro?.progress(1);
       introDone = true;
     };
@@ -317,7 +321,7 @@ export function Portada() {
   const largoFinal = LAST - D / 2 - ZEND;
 
   return (
-    <main className={s.root}>
+    <div id="pasillo" className={s.root}>
       <section ref={sec} className={s.escena} aria-label="El pasillo">
         <div ref={stage} className={s.stage}>
           <div ref={world} className={s.mundo}>
@@ -461,24 +465,6 @@ export function Portada() {
         </div>
       </section>
 
-      {/* la recepción (borrador) */}
-      <section className={s.recepcion}>
-        <p className={s.kicker}>La recepción</p>
-        <h2>Hagamos la visita de su lugar.</h2>
-        <p className={s.recTxt}>
-          Un hotel, un glamping, una torre en preventa, un salón o un lote: sus clientes llegan, lo recorren, escogen su espacio con
-          su precio y reservan o separan directo. Se cotiza según el lugar.
-        </p>
-        <div className={s.recBtns}>
-          <a className={s.btnSolid} href={antesalaWhatsApp('Hola, quiero ver cómo se vería mi lugar en Antesala.')} target="_blank" rel="noopener">
-            Hablemos por WhatsApp
-          </a>
-          <Link className={s.btnLine} href="/">
-            Ver la página actual
-          </Link>
-        </div>
-        <p className={s.firma}>Un producto de {ANTESALA.brandOwner}</p>
-      </section>
-    </main>
+    </div>
   );
 }

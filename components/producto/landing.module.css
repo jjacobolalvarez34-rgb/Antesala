@@ -195,7 +195,14 @@
   border-bottom: 1px solid transparent;
   transition:
     background 0.3s,
-    border-color 0.3s;
+    border-color 0.3s,
+    opacity 0.4s,
+    translate 0.4s;
+}
+.navOculto {
+  opacity: 0;
+  translate: 0 -100%;
+  pointer-events: none;
 }
 .navSolid {
   background: rgb(11 18 36 / 0.96);

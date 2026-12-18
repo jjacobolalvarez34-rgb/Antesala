@@ -94,8 +94,10 @@ export function doorTo(target: HTMLElement, hash: string) {
 }
 
 /** Barra superior: transparente sobre el escenario, sólida al bajar. */
-export function Nav() {
+export function Nav({ aparecerDespues }: { aparecerDespues?: string } = {}) {
   const [solid, setSolid] = useState(false);
+  // en la portada nueva el menú espera a que termine el pasillo (no tapa la escena)
+  const [oculto, setOculto] = useState(!!aparecerDespues);
   // sobre el plano de papel (modo ligero) la barra va siempre sólida
   const ligero = useModo() === 'ligero';
   // transparente solo arriba del todo: al bajar, los textos de los pasos pasan
@@ -121,6 +123,10 @@ export function Nav() {
       raf = requestAnimationFrame(() => {
         raf = 0;
         setSolid(window.scrollY > 24);
+        if (aparecerDespues) {
+          const el = document.getElementById(aparecerDespues);
+          setOculto(!!el && el.getBoundingClientRect().bottom > 80);
+        }
       });
     };
     on();
@@ -129,9 +135,9 @@ export function Nav() {
       window.removeEventListener('scroll', on);
       if (raf) cancelAnimationFrame(raf);
     };
-  }, []);
+  }, [aparecerDespues]);
   return (
-    <header className={`${s.nav} ${solid || ligero ? s.navSolid : ''}`}>
+    <header className={`${s.nav} ${solid || ligero ? s.navSolid : ''} ${oculto ? s.navOculto : ''}`}>
       <Link href="/" aria-label="Antesala, inicio">
         <AntesalaLogo tone="oscuro" symbolClassName="h-7 w-auto" wordClassName="text-[0.8rem]" />
       </Link>
