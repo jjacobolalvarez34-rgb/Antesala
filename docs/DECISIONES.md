@@ -775,3 +775,11 @@ Un salón de eventos no se vende por habitaciones sino montado para cada evento.
 - **Contexto:** Jacobo y su hermano: "la distribución está terrible"; el 360° de Blender abría mirando 90° corrido y los botones de espacio en espacio caían en la pared; tocar la maqueta sin querer metía al visitante a un espacio.
 - **Decisión:** (1) la página de la unidad empieza con las fotos pasando solas y "Ver en 360°", y al lado el 3D o el plano; en el celular el 3D se abre aparte para no adueñarse del dedo. (2) Los 360° de Blender giran −90° al pintarse (`panoGiro`; los SVG de `panos.mjs` no) y sus puertas se calculan en `lib/content.ts` desde `eye`, el punto donde Blender puso la cámara (el más despejado del espacio, no el centro); un 360° con `hotspots` guardados los conserva. (3) En la maqueta, el primer toque marca el espacio y el segundo entra. (4) Los títulos de los hoteles van sin cursiva (la de Italiana era inclinada por el navegador); La Pradera conserva la suya (D-113). (5) Cénit, solo guiado. (6) La zona de las parcelaciones es una escalera de acercamientos que termina en la foto de los lotes, con transición de cuadritos (D-115 sigue: imagen estática, no GL JS).
 
+## D-125 · La visita arranca con una entrada de sonido (2026-12-18)
+
+**Contexto.** La pregunta del inicio se veía trabada (en PC y en celular) y el botón "Activar sonido" quedaba muy grande en el celular. Jacobo propuso preguntar antes de empezar.
+
+**Decisión.** `/portada-nueva` abre con una pantalla negra: logo, "Esta visita tiene sonido", "Entrar con sonido" y "Entrar sin sonido". La intro (pregunta → ANTESALA → puerta) arranca al escoger; mientras tanto el 3D carga detrás y no dibuja hasta que el negro se va. Bajar con el scroll también entra, sin sonido. Después, el botón de sonido queda pequeño (solo ícono en el celular).
+
+**Por qué.** La experiencia es con sonido y el navegador solo deja sonar después de un toque: el toque de entrada lo resuelve sin botones encima de la escena. Además la carga pesada (shaders, texturas) pasa antes de la pregunta, que era lo que la trababa.
+

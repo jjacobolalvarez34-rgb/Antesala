@@ -25,6 +25,26 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 
 ---
 
+## 2026-12-18 · Portada nueva: etapa 2, cielo y entrada con sonido
+
+**Hecho**
+- Etapa 2 del pasillo: los paneles tienen cuerpo (cubitos con cara de foto, canto de luz y vidrio atrás), se arman en oleada por columnas, destellan y suenan al encajar (`sonido.panel()`); la red de líneas lleva pulsos de datos. La cámara respira un poco aunque no se mueva el scroll.
+- Fondo (Jacobo: "se ve vacío", "un muro al final", "tipo Oblivion"): sin bóveda ni muro; cielo con horizonte de luz cálida, bruma y estrellas; piso infinito con la cuadrícula entera y una onda de escaneo que avanza.
+- Cada recuerdo se arma más despacio y con más scroll (la escena pasó a 2100svh). Se probó bajar el brillo y se devolvió (a Jacobo le gusta); luego un ajuste fino: bloom 0,8 (0,62 en celular), el destello ya no es una mancha blanca y cada foto se baja según qué tan clara es (el glamping, la más clara, baja más).
+- Entrada antes de empezar: logo, "Esta visita tiene sonido", "Entrar con sonido" / "Entrar sin sonido". Mientras tanto carga el 3D detrás; bajar con el scroll también entra (sin sonido).
+- La intro ya no se traba al salir el texto: la pregunta anima solo opacidad y escala (sin desenfoque ni espaciado animado), el 3D no dibuja mientras la pantalla está en negro, los textos van en su propia capa y se quitaron los `backdrop-filter`.
+- Indicación de scroll explícita: "Baje con el mouse para recorrer el pasillo" (PC) y "Deslice el dedo hacia arriba" (celular), en una píldora que late. El lema tiene una sombra abajo y se lee. Botón de sonido solo ícono en el celular. Sin "Puerta 1, Puerta 2".
+- Al compartir `/` y `/portada-nueva` sale el logo (`public/og/antesala-logo.jpg`, 1200×630, azul de la marca).
+
+**Decisiones** (detalle en DECISIONES.md)
+- D-125: la visita arranca con una entrada de sonido (con / sin) antes de la pregunta.
+
+**Problemas / bloqueos**
+- En las capturas (SwiftShader) la intro corre lenta en PC; la fluidez real la revisa Jacobo en su navegador y en el celular.
+
+**Siguiente sesión**
+- Empezar por: lo que diga Jacobo de la entrada, la intro y el brillo; luego la etapa 3 (luz), etapa 4 (ritmo de cámara) y la red de líneas del celular.
+
 ## 2026-12-18 · Portada nueva: pasillo de recuerdos en código
 
 **Hecho**

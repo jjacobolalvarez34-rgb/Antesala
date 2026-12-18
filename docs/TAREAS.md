@@ -97,10 +97,15 @@ Exteriores realistas (Jacobo, 2026-12-10 noche: "la mejora que más quiero… qu
   - [x] Pregunta sola sobre negro con letra de tráiler, luego ANTESALA y la puerta (2026-12-18)
   - [x] Memoria de fondo (paneles con pedazos de las fotos) y estructura tenue del fondo (bóveda, piso, vidrios) (2026-12-18)
   - [x] Textos de las puertas más grandes y con contraste; ya no quedan encimados (2026-12-18)
-  - [ ] Pasillo, etapa 2: paneles con cuerpo (cubitos con grosor), armado en oleada, destello y sonido al encajar
+  - [x] Pasillo, etapa 2: paneles con cuerpo (cubitos con grosor), armado en oleada, destello y sonido al encajar (2026-12-18)
+  - [x] Fondo: cielo con horizonte de luz, piso infinito con escaneo, pulsos en las redes, cámara que respira; sin bóveda ni muro (2026-12-18)
+  - [x] Armado más lento (más scroll); brillo de vuelta y ajuste fino (destello suave, fotos claras como el glamping bajan solas) (2026-12-18)
+  - [x] Entrada con / sin sonido antes de la pregunta; intro sin trabas; indicación de scroll en PC y celular; sin "Puerta N"; lema legible (2026-12-18, D-125)
+  - [x] Imagen al compartir `/` y `/portada-nueva`: el logo (2026-12-18)
   - [ ] Pasillo, etapa 3: luz (haces en la niebla, el recuerdo ilumina piso y paredes, la rendija del fondo como fuente)
   - [ ] Pasillo, etapa 4: ritmo de cámara (paso, giro, pausa frente al recuerdo, balanceo leve)
   - [ ] Pasillo, etapa 5: pulido (grano, color, viñeta) y rendimiento en celular real
+  - [ ] Revisar en un celular real que la intro y la entrada no se traben (aquí solo hay SwiftShader)
   - [ ] Pasillo en celular: la red de líneas se ve como rayones largos (pocos paneles); revisar
   - [ ] Portada nueva: cuadro 4 (detrás de cada puerta, la demo en vivo) y la recepción completa
   - [ ] Portada nueva: llegada vertical para celular y que termine frente a la puerta (Higgsfield, preguntar antes de gastar)
