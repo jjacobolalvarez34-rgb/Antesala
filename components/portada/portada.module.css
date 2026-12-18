@@ -72,6 +72,8 @@
   left: 0;
   top: 0;
   overflow: hidden;
+  /* gira sobre su esquina: el transform ya lo centra (translate -50 %) */
+  transform-origin: 0 0;
 }
 /* la niebla: cada grupo escribe --sombra según la distancia a la cámara */
 .pared::after,
