@@ -166,6 +166,7 @@ export function Portada() {
     const rampa = (x: number) => Math.min(1, Math.max(0, x));
     // para el sonido: qué puertas ya pasaron el punto de abrir
     const abiertas = PUERTAS.map(() => false);
+    const tandas = PUERTAS.map(() => 0);
     let finAbierta = false;
     let persp = 900;
 
@@ -207,6 +208,10 @@ export function Portada() {
         if (f) f.style.opacity = String(1 - Math.min(1, l.a / 30));
         if (l.a > 8 && !abiertas[i]) sonido.current?.puerta();
         abiertas[i] = l.a > 8;
+        // los paneles suenan al encajar (o al soltarse), en tandas
+        const tanda = Math.floor(l.a / 7);
+        if (tanda !== tandas[i] && l.a > 0 && l.a < 100) sonido.current?.panel();
+        tandas[i] = tanda;
       });
       if (fin.a > 6 && !finAbierta) sonido.current?.final();
       finAbierta = fin.a > 6;

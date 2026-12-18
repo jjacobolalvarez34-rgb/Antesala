@@ -131,6 +131,24 @@ export class Sonido {
     o.stop(t + 0.8);
   }
 
+  /** un panel encaja en su lugar: un clic de cristal, corto y agudo */
+  panel() {
+    if (!this.on || !this.ctx || !this.master) return;
+    const ctx = this.ctx;
+    const t = ctx.currentTime;
+    const o = ctx.createOscillator();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(1500 + Math.random() * 1100, t);
+    o.frequency.exponentialRampToValueAtTime(820, t + 0.14);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.045, t + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+    o.connect(g).connect(this.master);
+    o.start(t);
+    o.stop(t + 0.25);
+  }
+
   /** la puerta del fondo: el acorde se abre hacia la luz */
   final() {
     if (!this.on || !this.ctx || !this.master || !this.filtro) return;

@@ -71,13 +71,16 @@ const MOVER = /* glsl */ `
 const VERT = /* glsl */ `
   ${MOVER}
   attribute vec2 aLocal;
+  attribute float aCara;
   uniform vec4 uCrop;
   varying vec2 vUv;
   varying vec2 vLocal;
+  varying float vCara;
   void main() {
     vec3 p = mover(position - aCenter);
     vUv = uCrop.xy + uv * uCrop.zw;
     vLocal = aLocal;
+    vCara = aCara;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
   }
 `;
@@ -89,28 +92,54 @@ const FRAG = /* glsl */ `
   varying vec2 vUv;
   varying vec2 vLocal;
   varying float vT;
+  varying float vCara;
   void main() {
     float k = 1.0 - vT;
-    vec3 c = texture2D(uMap, vUv).rgb * uReady * uGain * mix(0.4, 1.0, vT);
-    // el borde de cada panel se enciende mientras está suelto
-    float b = min(min(vLocal.x, 1.0 - vLocal.x), min(vLocal.y, 1.0 - vLocal.y));
-    float borde = 1.0 - smoothstep(0.0, 0.07, b);
-    c += vec3(1.0, 0.86, 0.62) * (borde * 0.9 + 0.1) * k;
+    vec3 oro = vec3(1.0, 0.86, 0.62);
+    vec3 c;
+    if (vCara > 1.5) {
+      // la cara de atrás: vidrio oscuro
+      c = vec3(0.03, 0.04, 0.07) + oro * 0.12 * k;
+    } else if (vCara > 0.5) {
+      // los cantos: luz mientras el panel vuela, casi nada cuando encaja
+      c = oro * (0.06 + 1.1 * k);
+    } else {
+      c = texture2D(uMap, vUv).rgb * uReady * uGain * mix(0.4, 1.0, vT);
+      // el borde de cada panel se enciende mientras está suelto
+      float b = min(min(vLocal.x, 1.0 - vLocal.x), min(vLocal.y, 1.0 - vLocal.y));
+      float borde = 1.0 - smoothstep(0.0, 0.07, b);
+      c += oro * (borde * 0.9 + 0.1) * k;
+    }
+    // el destello al encajar
+    float fl = smoothstep(0.8, 0.95, vT) * (1.0 - smoothstep(0.95, 1.0, vT));
+    c += vec3(1.0, 0.93, 0.8) * fl * 1.3;
     gl_FragColor = vec4(c, mix(uMinA, 1.0, vT));
   }
 `;
 const LINEA_VERT = /* glsl */ `
   ${MOVER}
+  attribute float aT;
+  varying float vU;
+  varying float vS;
   void main() {
     vec3 p = mover(vec3(0.0));
+    vU = aT;
+    vS = fract(aCenter.x * 0.013 + aCenter.y * 0.007 + aDelay * 3.1);
     gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
   }
 `;
 const LINEA_FRAG = /* glsl */ `
   uniform vec3 uColor;
   uniform float uLineA;
+  uniform float uTime;
   varying float vT;
-  void main() { gl_FragColor = vec4(uColor, (1.0 - vT) * uLineA); }
+  varying float vU;
+  varying float vS;
+  void main() {
+    // un pulso de luz que viaja por la línea, como un dato
+    float pulso = smoothstep(0.14, 0.0, abs(vU - fract(uTime * 0.5 + vS)));
+    gl_FragColor = vec4(uColor * (1.0 + pulso * 1.5), (1.0 - vT) * uLineA * (0.55 + 1.6 * pulso));
+  }
 `;
 
 /**
@@ -131,11 +160,11 @@ function paneles(w: number, h: number, cols: number, rows: number, prof: number)
       const i = r * cols + c;
       const cx = -w / 2 + (c + 0.5) * tw;
       const cy = -h / 2 + (r + 0.5) * th;
-      const dist = Math.hypot((c + 0.5) / cols - 0.5, (r + 0.5) / rows - 0.5);
       C.set([cx, cy, 0], i * 3);
       const e = 0.5 + rnd() * 1.3;
       S.set([cx * e + (rnd() - 0.5) * tw * 2, cy * e + (rnd() - 0.5) * th * 2, -(150 + rnd() * prof)], i * 3);
-      Dl[i] = Math.min(0.45, dist * 0.55 + rnd() * 0.12);
+      // oleada: el recuerdo se arma barriendo de un lado al otro
+      Dl[i] = Math.min(0.45, 0.4 * ((c + 0.5) / cols) * 0.8 + 0.4 * ((r + 0.5) / rows) * 0.2 + rnd() * 0.05);
       Sp.set([(rnd() - 0.5) * 1.8, (rnd() - 0.5) * 1.8], i * 2);
     }
   }
@@ -159,33 +188,60 @@ function paneles(w: number, h: number, cols: number, rows: number, prof: number)
     return g;
   };
 
-  // los paneles
+  // los paneles: cubitos con grosor (cara con la foto, cantos de luz y vidrio atrás)
+  const e = Math.min(tw, th) * 0.22;
   const idx: number[] = [];
   const pos: number[] = [];
   const uv: number[] = [];
   const loc: number[] = [];
-  const esquinas = [
+  const cara: number[] = [];
+  const quad = (t: number, v: [number, number, number][], uvs: [number, number][], ls: [number, number][], k: number) => {
+    for (const j of [0, 1, 2, 0, 2, 3]) {
+      idx.push(t);
+      pos.push(...v[j]!);
+      uv.push(...uvs[j]!);
+      loc.push(...ls[j]!);
+      cara.push(k);
+    }
+  };
+  const L: [number, number][] = [
     [0, 0],
     [1, 0],
     [1, 1],
-    [0, 0],
-    [1, 1],
     [0, 1],
-  ] as const;
+  ];
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
-      for (const [lx, ly] of esquinas) {
-        idx.push(r * cols + c);
-        pos.push(-w / 2 + (c + lx) * tw, -h / 2 + (r + ly) * th, 0);
-        uv.push((c + lx) / cols, (r + ly) / rows);
-        loc.push(lx, ly);
-      }
+      const t = r * cols + c;
+      const x0 = -w / 2 + c * tw;
+      const y0 = -h / 2 + r * th;
+      const x1 = x0 + tw;
+      const y1 = y0 + th;
+      const u0 = c / cols;
+      const v0 = r / rows;
+      const u1 = (c + 1) / cols;
+      const v1 = (r + 1) / rows;
+      const f = e / 2;
+      const uvF: [number, number][] = [
+        [u0, v0],
+        [u1, v0],
+        [u1, v1],
+        [u0, v1],
+      ];
+      // frente (z+), atrás (z-) y los cuatro cantos
+      quad(t, [[x0, y0, f], [x1, y0, f], [x1, y1, f], [x0, y1, f]], uvF, L, 0);
+      quad(t, [[x1, y0, -f], [x0, y0, -f], [x0, y1, -f], [x1, y1, -f]], uvF, L, 2);
+      quad(t, [[x0, y0, -f], [x1, y0, -f], [x1, y0, f], [x0, y0, f]], uvF, L, 1);
+      quad(t, [[x1, y1, -f], [x0, y1, -f], [x0, y1, f], [x1, y1, f]], uvF, L, 1);
+      quad(t, [[x0, y1, -f], [x0, y0, -f], [x0, y0, f], [x0, y1, f]], uvF, L, 1);
+      quad(t, [[x1, y0, -f], [x1, y1, -f], [x1, y1, f], [x1, y0, f]], uvF, L, 1);
     }
   }
   const panel = new THREE.BufferGeometry();
   panel.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   panel.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   panel.setAttribute('aLocal', new THREE.Float32BufferAttribute(loc, 2));
+  panel.setAttribute('aCara', new THREE.Float32BufferAttribute(cara, 1));
   conAtributos(panel, idx);
 
   // la red: cada panel con su vecino de la derecha y el de abajo, y a veces en diagonal (triángulos)
@@ -203,6 +259,7 @@ function paneles(w: number, h: number, cols: number, rows: number, prof: number)
   }
   const lineas = new THREE.BufferGeometry();
   lineas.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(li.length * 3), 3));
+  lineas.setAttribute('aT', new THREE.Float32BufferAttribute(li.map((_, k) => k % 2), 1));
   conAtributos(lineas, li);
   return { panel, lineas };
 }
@@ -251,9 +308,15 @@ const CAMPO_FRAG = /* glsl */ `
 `;
 const RED_VERT = /* glsl */ `
   attribute float aSeed;
+  attribute float aT;
+  attribute float aLinea;
   uniform float uTime;
   varying float vA;
+  varying float vU;
+  varying float vL;
   void main() {
+    vU = aT;
+    vL = aLinea;
     vec4 wp = modelMatrix * vec4(position, 1.0);
     wp.y += sin(uTime * 0.35 + aSeed * 6.2831) * 10.0;
     wp.x += cos(uTime * 0.27 + aSeed * 12.0) * 6.0;
@@ -264,8 +327,15 @@ const RED_VERT = /* glsl */ `
 `;
 const RED_FRAG = /* glsl */ `
   uniform vec3 uColor;
+  uniform float uTime;
   varying float vA;
-  void main() { gl_FragColor = vec4(uColor, 0.16 * vA); }
+  varying float vU;
+  varying float vL;
+  void main() {
+    // datos que viajan por la red, cada línea a su ritmo
+    float pulso = smoothstep(0.1, 0.0, abs(vU - fract(uTime * (0.18 + vL * 0.25) + vL * 7.0)));
+    gl_FragColor = vec4(uColor * (1.0 + pulso * 2.0), (0.13 + 0.6 * pulso) * vA);
+  }
 `;
 
 /**
@@ -310,13 +380,47 @@ const GRILLA_FRAG = /* glsl */ `
     vec3 c = vec3(0.10, 0.13, 0.22) * linea * 0.32 + vec3(0.06, 0.08, 0.14) * vidrio * 0.12 + vec3(1.0, 0.86, 0.62) * vivo * 0.2;
     c *= lejos * smoothstep(9500.0, 3400.0, distance(vWorld, uCam));
     if (uWorld > 0.5) {
-      // piso: no dentro del pasillo, y se pierde con la distancia
-      c *= smoothstep(uHW + 30.0, uHW + 160.0, abs(vWorld.x));
-      c *= smoothstep(5200.0, 900.0, distance(vWorld.xz, uCam.xz)) * 1.6;
+      // piso entero (también el pasillo, más tenue), que se pierde con la distancia
+      c *= mix(0.45, 1.0, smoothstep(uHW - 40.0, uHW + 200.0, abs(vWorld.x)));
+      // una onda de escaneo que corre hacia el fondo
+      float frente = uCam.z - mod(uTime * 520.0, 5200.0);
+      float onda = exp(-pow((vWorld.z - frente) / 70.0, 2.0));
+      c += vec3(1.0, 0.86, 0.62) * onda * (linea * 0.5 + 0.04) * lejos;
+      c *= smoothstep(6500.0, 900.0, distance(vWorld.xz, uCam.xz)) * 1.6;
     } else {
       c *= smoothstep(-2400.0, 1200.0, vWorld.y);
     }
     gl_FragColor = vec4(c * uFuerza, 1.0);
+  }
+`;
+
+/** El cielo: noche arriba y, en el horizonte, una franja de luz cálida y bruma (más hacia el fondo del pasillo). */
+const CIELO_VERT = /* glsl */ `
+  varying vec3 vDir;
+  void main() {
+    vDir = position;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+const CIELO_FRAG = /* glsl */ `
+  uniform float uTime;
+  varying vec3 vDir;
+  float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  void main() {
+    vec3 d = normalize(vDir);
+    float h = d.y;
+    vec3 alto = vec3(0.008, 0.014, 0.034);
+    vec3 medio = vec3(0.035, 0.05, 0.09);
+    vec3 c = mix(medio, alto, smoothstep(0.0, 0.55, h));
+    float hacia = smoothstep(-0.3, 1.0, -d.z);
+    // el horizonte: una franja de luz y bruma, más fuerte al fondo del pasillo
+    c += vec3(0.42, 0.33, 0.24) * exp(-abs(h) * 11.0) * (0.25 + 0.75 * hacia);
+    c += vec3(0.16, 0.13, 0.11) * exp(-abs(h) * 3.0) * hacia * 0.6;
+    // estrellas muy finas
+    vec2 g = vec2(atan(d.x, d.z) * 180.0, h * 180.0);
+    float s = step(0.9965, hash(floor(g))) * smoothstep(0.05, 0.4, h);
+    c += vec3(0.8, 0.85, 1.0) * s * (0.5 + 0.5 * sin(uTime * 1.3 + hash(floor(g) + 3.0) * 40.0)) * 0.6;
+    gl_FragColor = vec4(c, 1.0);
   }
 `;
 
@@ -348,6 +452,7 @@ function textoPunto() {
 }
 
 export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
+  const desechos0: { dispose: () => void }[] = [];
   const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
   const dpr = Math.min(window.devicePixelRatio || 1, o.movil ? 1.25 : 1.5);
   renderer.setPixelRatio(dpr);
@@ -359,16 +464,26 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
   container.appendChild(canvas);
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(NOCHE, 0.00042);
-  const camera = new THREE.PerspectiveCamera(50, container.clientWidth / container.clientHeight, 1, 9000);
+  // la niebla se funde con la bruma del horizonte: lo lejano se aclara (profundidad)
+  scene.fog = new THREE.FogExp2(new THREE.Color(0.05, 0.055, 0.08), 0.00034);
+  const camera = new THREE.PerspectiveCamera(50, container.clientWidth / container.clientHeight, 1, 16000);
   camera.rotation.order = 'YXZ';
 
   const mundo = new THREE.Group();
   scene.add(mundo);
+  // el cielo, pegado a la cámara (siempre infinito)
+  const cieloUni = { uTime: { value: 0 } };
+  const cielo = new THREE.Mesh(
+    new THREE.SphereGeometry(12000, 48, 24),
+    new THREE.ShaderMaterial({ uniforms: cieloUni, vertexShader: CIELO_VERT, fragmentShader: CIELO_FRAG, side: THREE.BackSide, depthWrite: false, fog: false }),
+  );
+  cielo.renderOrder = -10;
+  scene.add(cielo);
+  desechos0.push(cielo.geometry, cielo.material as THREE.Material);
   const piso = -o.H / 2;
   const largo = o.ZSTART + 600 - (o.ZEND - 600);
   const zc = (o.ZSTART + 600 + o.ZEND - 600) / 2;
-  const desechos: { dispose: () => void }[] = [];
+  const desechos: { dispose: () => void }[] = [...desechos0];
   const track = <T extends { dispose: () => void }>(x: T) => {
     desechos.push(x);
     return x;
@@ -376,7 +491,7 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
 
   // el piso: espejo de agua oscuro (en el celular, solo brillo, sin el segundo render)
   if (!o.movil) {
-    const espejo = new Reflector(track(new THREE.PlaneGeometry(o.HW * 6, largo)), {
+    const espejo = new Reflector(track(new THREE.PlaneGeometry(30000, largo + 20000)), {
       textureWidth: Math.round(container.clientWidth * dpr * 0.5),
       textureHeight: Math.round(container.clientHeight * dpr * 0.5),
       color: 0x8a8f9c,
@@ -387,8 +502,8 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
     desechos.push({ dispose: () => espejo.dispose() });
   }
   const velo = new THREE.Mesh(
-    track(new THREE.PlaneGeometry(o.HW * 6, largo)),
-    track(new THREE.MeshBasicMaterial({ color: NOCHE, transparent: true, opacity: o.movil ? 1 : 0.78 })),
+    track(new THREE.PlaneGeometry(30000, largo + 20000)),
+    track(new THREE.MeshBasicMaterial({ color: NOCHE, transparent: true, opacity: o.movil ? 0.96 : 0.72 })),
   );
   velo.rotation.x = -Math.PI / 2;
   velo.position.set(0, piso, zc);
@@ -489,7 +604,8 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
       }
     });
     const mat = track(
-      new THREE.ShaderMaterial({ uniforms: uni, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, side: THREE.DoubleSide }),
+      // con profundidad: la cara de atrás de cada cubito no tapa la foto
+      new THREE.ShaderMaterial({ uniforms: uni, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: true, side: THREE.DoubleSide }),
     );
     // los paneles sueltos salen de su caja: que three.js no los recorte por fuera de cámara
     const pm = new THREE.Mesh(geo.panel, mat);
@@ -585,6 +701,8 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
     // la red: cada panel con sus dos vecinos más cercanos
     const pos: number[] = [];
     const sd: number[] = [];
+    const tt: number[] = [];
+    const ln: number[] = [];
     for (let i = 0; i < centros.length; i++) {
       const a = centros[i]!;
       const cerca = centros
@@ -596,11 +714,16 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
         const b = centros[j]!;
         pos.push(a.x, a.y, a.z, b.x, b.y, b.z);
         sd.push(a.s, b.s);
+        tt.push(0, 1);
+        const l = rnd();
+        ln.push(l, l);
       }
     }
     const rg = track(new THREE.BufferGeometry());
     rg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     rg.setAttribute('aSeed', new THREE.Float32BufferAttribute(sd, 1));
+    rg.setAttribute('aT', new THREE.Float32BufferAttribute(tt, 1));
+    rg.setAttribute('aLinea', new THREE.Float32BufferAttribute(ln, 1));
     const redUni = { uTime: { value: 0 }, uColor: { value: CHAMP.clone().multiplyScalar(0.7) } };
     const red = new THREE.LineSegments(
       rg,
@@ -617,8 +740,6 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
     const zA = o.ZSTART + 2200;
     const zB = o.ZEND - 2200;
     const largoE = zA - zB;
-    const R = 3300;
-    const celda = (2 * Math.PI * R) / 170;
     const grillaMat = (cells: THREE.Vector2, world: boolean) =>
       track(
         new THREE.ShaderMaterial({
@@ -639,17 +760,8 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
           side: THREE.DoubleSide,
         }),
       );
-    // la bóveda: un cilindro enorme a lo largo del pasillo
-    const boveda = new THREE.Mesh(
-      track(new THREE.CylinderGeometry(R, R, largoE, 120, 1, true)),
-      grillaMat(new THREE.Vector2(170, Math.round(largoE / celda)), false),
-    );
-    boveda.rotation.x = Math.PI / 2;
-    boveda.position.set(0, 0, (zA + zB) / 2);
-    boveda.renderOrder = -2;
-    mundo.add(boveda);
     // el piso de paneles, afuera del pasillo
-    const pisoG = new THREE.Mesh(track(new THREE.PlaneGeometry(14000, largoE)), grillaMat(new THREE.Vector2(130, 130), true));
+    const pisoG = new THREE.Mesh(track(new THREE.PlaneGeometry(30000, largoE + 12000)), grillaMat(new THREE.Vector2(130, 130), true));
     pisoG.rotation.x = -Math.PI / 2;
     pisoG.position.set(0, piso + 0.4, (zA + zB) / 2);
     pisoG.renderOrder = -1;
@@ -692,7 +804,7 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
     im.geometry.setAttribute('aShade', new THREE.InstancedBufferAttribute(shade, 1));
     im.renderOrder = -1;
     mundo.add(im);
-    const mats = [boveda.material, pisoG.material] as THREE.ShaderMaterial[];
+    const mats = [pisoG.material] as THREE.ShaderMaterial[];
     return { mats, uni };
   }
 
@@ -725,9 +837,20 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
     polvoMat.uniforms.uScale!.value = h * dpr * 0.5;
   };
 
+  const t0 = performance.now();
+  // la cámara respira un poco aunque no se mueva el scroll
+  const base = { x: 0, y: 0, z: 0, ry: 0 };
+  const poner = (t: number) => {
+    camera.position.set(base.x + Math.sin(t * 0.45) * 3.5, base.y + Math.sin(t * 0.63) * 2.6, base.z);
+    camera.rotation.set(Math.sin(t * 0.37) * 0.004, base.ry + Math.sin(t * 0.29) * 0.006, Math.sin(t * 0.31) * 0.003);
+    cielo.position.copy(camera.position);
+  };
   const update = (cam: Camara, progreso: number[], fin: number) => {
-    camera.position.set(cam.x, -cam.y, cam.z);
-    camera.rotation.set(0, (-cam.yaw * Math.PI) / 180, 0);
+    base.x = cam.x;
+    base.y = -cam.y;
+    base.z = cam.z;
+    base.ry = (-cam.yaw * Math.PI) / 180;
+    poner((performance.now() - t0) / 1000);
     progreso.forEach((p, i) => {
       const r = recuerdos[i];
       if (!r) return;
@@ -744,7 +867,6 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
   // dibuja mientras se ve (el polvo flota aunque no se mueva el scroll)
   let raf = 0;
   let visible = true;
-  const t0 = performance.now();
   const loop = () => {
     raf = 0;
     if (!visible || document.hidden) return;
@@ -754,6 +876,8 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
     for (const c of campo.porFoto) c.uni.uTime.value = t;
     campo.redUni.uTime.value = t;
     estructura.uni.uTime.value = t;
+    cieloUni.uTime.value = t;
+    poner(t);
     for (const m of estructura.mats) {
       m.uniforms.uTime!.value = t;
       (m.uniforms.uCam!.value as THREE.Vector3).copy(camera.position);
