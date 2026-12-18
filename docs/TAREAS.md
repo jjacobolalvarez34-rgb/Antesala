@@ -89,6 +89,7 @@ Exteriores realistas (Jacobo, 2026-12-10 noche: "la mejora que más quiero… qu
 - [ ] **Portada nueva: la página es una antesala** (Jacobo, 2026-12-17, D-122; guion en `docs/PORTADA-NUEVA.md`)
   - [x] Guion cuadro por cuadro (fusión de recorrido y "escoja su puerta")
   - [ ] Ajustar el guion con Jacobo
+  - [x] Vista guiada: botón "← Inicio" arriba a la izquierda en todas (Cénit vuelve a /p/cenit; los hoteles a su entrada). Pedido de Jacobo 2026-12-17
   - [x] Prototipo de los primeros 10 segundos en `/portada-nueva` (rendija, llegada, puerta, vestíbulo, recepción en borrador). La llegada se reproduce sola (4 s); el scroll mueve pisos, acercamiento y puerta
   - [ ] Portada nueva: cuadro 4 (detrás de cada puerta, la demo en vivo) y la recepción completa
   - [ ] Portada nueva: llegada vertical para celular y que termine frente a la puerta (Higgsfield, preguntar antes de gastar)
