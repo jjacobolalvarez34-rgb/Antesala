@@ -91,6 +91,8 @@ Exteriores realistas (Jacobo, 2026-12-10 noche: "la mejora que más quiero… qu
   - [ ] Ajustar el guion con Jacobo
   - [x] Vista guiada: botón "← Inicio" arriba a la izquierda en todas (Cénit vuelve a /p/cenit; los hoteles a su entrada). Pedido de Jacobo 2026-12-17
   - [x] Prototipo de los primeros 10 segundos en `/portada-nueva` (rendija, llegada, puerta, vestíbulo, recepción en borrador). La llegada se reproduce sola (4 s); el scroll mueve pisos, acercamiento y puerta
+  - [x] Portada nueva como pasillo de puertas (Jacobo eligió "pasillo" sobre "una puerta, muchos lugares" y "del mapa al lugar"). La versión en CSS 3D es la maqueta: fija encuadres y tiempos
+  - [ ] Portada nueva: pasar el pasillo por Higgsfield (foto real del pasillo + video de la caminata), usando la maqueta como guía. Preguntar antes de gastar
   - [ ] Portada nueva: cuadro 4 (detrás de cada puerta, la demo en vivo) y la recepción completa
   - [ ] Portada nueva: llegada vertical para celular y que termine frente a la puerta (Higgsfield, preguntar antes de gastar)
   - [ ] Portada nueva: el video de la portada va a R2 antes de pasarla a `/`
