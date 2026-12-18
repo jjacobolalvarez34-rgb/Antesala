@@ -10,7 +10,7 @@ const DESCRIPTION =
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
-  ...shareMeta('antesala', TITLE, 'Sus clientes conocen su lugar por dentro, escogen su espacio y reservan o separan directo. Mire las demos: hotel, glamping, preventa y salón.'),
+  ...shareMeta('antesala-logo', TITLE, 'Sus clientes conocen su lugar por dentro, escogen su espacio y reservan o separan directo. Mire las demos: hotel, glamping, preventa y salón.'),
 };
 
 export const viewport: Viewport = { themeColor: '#111B33' };

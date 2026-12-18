@@ -114,7 +114,8 @@ const FRAG = /* glsl */ `
     }
     // el destello al encajar
     float fl = smoothstep(0.8, 0.95, vT) * (1.0 - smoothstep(0.95, 1.0, vT));
-    c += vec3(1.0, 0.93, 0.8) * fl * 1.1;
+    // el destello: un brillo sobre la foto, no una mancha blanca que la queme
+    c += c * fl * 0.5 + vec3(1.0, 0.9, 0.72) * fl * 0.18;
     gl_FragColor = vec4(c, mix(uMinA, 1.0, vT));
   }
 `;
