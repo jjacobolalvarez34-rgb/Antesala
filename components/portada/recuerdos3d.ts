@@ -211,7 +211,7 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
   const pp = new Float32Array(nPolvo * 3);
   const seed = new Float32Array(nPolvo);
   for (let i = 0; i < nPolvo; i++) {
-    pp[i * 3] = (Math.random() - 0.5) * o.HW * 3.2;
+    pp[i * 3] = (Math.random() - 0.5) * o.HW * 1.7; // dentro del pasillo: detrás de las paredes se vería a través de las fotos
     pp[i * 3 + 1] = piso + Math.random() * (o.H + 200);
     pp[i * 3 + 2] = o.ZEND + Math.random() * (o.ZSTART + 400 - o.ZEND);
     seed[i] = Math.random();
@@ -232,9 +232,9 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
           p.y = uFloor + mod(p.y - uFloor + uTime * (6.0 + aSeed * 10.0), uH);
           p.x += sin(uTime * 0.3 + aSeed * 30.0) * 18.0;
           vec4 mv = modelViewMatrix * vec4(p, 1.0);
-          gl_PointSize = (2.0 + aSeed * 5.0) * uScale / -mv.z;
+          gl_PointSize = min((2.0 + aSeed * 5.0) * uScale / -mv.z, 14.0 * uScale / 900.0);
           vA = 0.35 + 0.65 * sin(uTime * (0.6 + aSeed) + aSeed * 50.0) * 0.5 + 0.3;
-          vA *= smoothstep(3800.0, 600.0, -mv.z);
+          vA *= smoothstep(3800.0, 600.0, -mv.z) * smoothstep(90.0, 320.0, -mv.z); // ni lejos ni pegado a la cámara
           gl_Position = projectionMatrix * mv;
         }`,
       fragmentShader: /* glsl */ `
