@@ -13,16 +13,26 @@ parecidas a cualquier página de agencia. Antesala vende conocer un lugar sin ir
 Idea central: el nombre es literalmente "la antesala" y el logo es una rendija de luz, una puerta entreabierta.
 Toda la página se mueve con esa puerta.
 
-## El guion (fusión A + B)
+## El guion (versión 2, 2026-12-17: el pasillo de puertas)
+
+La primera versión abría con la llegada a Niebla Alta. Jacobo: "si lo hacemos solo del edificio al inicio
+estamos incurriendo en el mismo problema, algo muy específico". Se eligió **el pasillo de puertas** (sobre
+"una puerta, muchos lugares" y "del mapa al lugar").
 
 | # | Cuadro | Qué pasa | Qué dice |
 |---|---|---|---|
-| 0 | **Se enciende la rendija** (0-2 s, sin tocar) | Negro. La rendija del logo se prende en el centro y se abre hacia los lados: aparece el edificio de noche, con el dron acercándose (video de llegada). | "Antesala" y, al abrir, "Su lugar, antes de llegar." |
-| 1 | **La llegada** (scroll) | El scroll mueve el video: el dron baja hacia la entrada. Al pasar, los pisos se encienden uno por uno, como en la vista guiada. | Una frase por tramo, corta: "Sus clientes lo conocen antes de ir." · "Piso por piso." · "Hasta la puerta." |
-| 2 | **La puerta** | El video termina frente a la entrada. Al seguir bajando, las dos hojas se abren con la luz (la puerta del landing actual, ahora como paso del recorrido, no como transición). | Nada: solo la luz. |
-| 3 | **El vestíbulo** (B) | Adentro, cuatro puertas altas en fila, cada una con la rendija encendida. Al pasar el cursor o el dedo, la puerta se entreabre y deja ver lo que hay detrás (un video corto de la demo). | "¿Qué lugar tiene?" · Hotel o glamping · Proyecto en preventa · Salón de eventos · Local o lote |
-| 4 | **Detrás de su puerta** | Se cruza la puerta (acercamiento + rendija) y la página se arma para ese lugar: la demo en vivo dentro de la página para tocarla (un piso, una habitación, su 360°) y, al lado, lo que gana ese negocio. | Por sector: reservas directas sin comisión / la sala de ventas en el celular del comprador / el montaje y la fecha libre / el lugar en 360°. |
-| 5 | **La recepción** | Al fondo, un mostrador: qué incluye, "se cotiza", WhatsApp, quién está detrás (Jacobo y Mamut Herd). Siempre a mano "Otra puerta" para volver al vestíbulo. | "¿Cómo se vería el suyo?" |
+| 0 | **La pregunta** (sin tocar) | Negro, la rendija del logo se enciende con "Antesala". Sobre el fondo liso (la puerta cerrada) aparece la pregunta, como el primer cuadro de una película. Botón pequeño "Activar sonido" arriba a la derecha. | "¿Qué hace que alguien cruce una puerta?" |
+| 1 | **La puerta** | La rendija vuelve y las dos hojas se abren sobre un pasillo oscuro (con sonido, si está activo). | "Saber lo que hay detrás." · "Antesala: sus clientes conocen su lugar antes de ir." |
+| 2 | **El pasillo** (scroll) | Se camina por el pasillo; bajo cada puerta cerrada se escapa luz. En cada puerta la cámara gira, la puerta se abre y adentro hay un lugar: glamping, hotel, torre en preventa, salón, lote. | Una frase por puerta y "Entrar a <demo> →". |
+| 3 | **El fondo** | Al final, la puerta doble se abre a la luz. | "¿Qué hay detrás de la suya?" |
+| 4 | **La página de siempre** | Después del pasillo sigue la página completa (para quién, 360°, demos, precios, Mamut Herd, preguntas, cotizar). El menú aparece al salir del pasillo. | |
+
+- El pasillo en CSS 3D es la **maqueta**: fija encuadres y tiempos. La escena final se hace en Higgsfield
+  (foto real del pasillo + video de la caminata), preguntando antes de gastar.
+- El sonido se hace en el navegador (Web Audio, `components/portada/sonido.ts`): acorde grave de fondo, un soplo
+  al abrir cada puerta y un crescendo en la puerta del fondo. Sin archivos.
+- La página completa vive en `components/producto/Landing.tsx`: `/` la usa con la intro y el edificio 3D, y
+  `/portada-nueva` con el pasillo (`pasillo`).
 
 ## Reglas para esta página
 

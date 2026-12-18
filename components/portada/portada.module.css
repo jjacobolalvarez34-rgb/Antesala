@@ -209,6 +209,13 @@
   color: var(--txt-2);
   font-size: clamp(15px, 1.4vw, 19px);
 }
+/* la pregunta y las frases de cada puerta van en cursiva normal, no en las mayúsculas del sitio */
+.pregunta h2,
+.texto h2,
+.finTxt h2 {
+  text-transform: none;
+  letter-spacing: 0.01em;
+}
 /* la pregunta del inicio, como el primer cuadro de una película */
 .pregunta {
   position: absolute;
