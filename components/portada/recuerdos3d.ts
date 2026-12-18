@@ -374,7 +374,8 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
     );
     // los paneles sueltos salen de su caja: que three.js no los recorte por fuera de cámara
     const pm = new THREE.Mesh(geo.panel, mat);
-    const pl = new THREE.LineSegments(geo.lineas, track(lineaMat(uni, 0.45)));
+    const lineas = track(lineaMat(uni, 0.06));
+    const pl = new THREE.LineSegments(geo.lineas, lineas);
     pm.frustumCulled = pl.frustumCulled = false;
     grupo.add(pm, pl);
     // el marco de luz
@@ -400,7 +401,7 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
     charco.position.set(0, piso + o.DY + 2, 70);
     grupo.add(charco);
     mundo.add(grupo);
-    return { uni, marcoMat };
+    return { uni, marcoMat, lineas };
   });
 
   // el fondo: la rendija que se abre en una pared de luz
@@ -439,6 +440,8 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
       const r = recuerdos[i];
       if (!r) return;
       r.uni.uProgress.value = p;
+      // la red casi no se ve en reposo; se enciende mientras el recuerdo se arma o se desarma
+      r.lineas.uniforms.uLineA!.value = 0.06 + 0.5 * Math.sin(Math.PI * Math.min(1, p));
       r.marcoMat.color.copy(CHAMP).multiplyScalar(0.45 + 0.75 * p);
     });
     const f = Math.min(1, fin);
