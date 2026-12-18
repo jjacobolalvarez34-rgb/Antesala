@@ -3,416 +3,412 @@
 /* eslint-disable @next/next/no-img-element -- fotos estáticas livianas en public/demo */
 import gsap from 'gsap';
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 
 import { AntesalaLogo, AntesalaSymbol } from '@/components/brand/AntesalaLogo';
-import { useModo } from '@/components/producto/modo';
 import { ANTESALA, antesalaWhatsApp } from '@/lib/antesala';
 import { routes } from '@/lib/routes';
 
 import s from './portada.module.css';
 
-export type PortadaPiso = { id: string; pts: [number, number][] };
-
 /**
- * Portada nueva (D-122, docs/PORTADA-NUEVA.md): la página es una antesala.
- * 0. Se enciende la rendija y la puerta se abre sobre la llegada (video, una sola vez).
- * 1. El scroll baja por la fachada: los pisos se encienden uno por uno.
- * 2. Acercamiento a la entrada; las hojas se cierran con la luz y se abren al vestíbulo.
- * 3. El vestíbulo: cuatro puertas, una por tipo de lugar; cada una se entreabre por turnos.
+ * Portada nueva (D-122, docs/PORTADA-NUEVA.md): la página es una antesala, un pasillo de puertas.
+ * 0. La rendija se enciende y la puerta se abre sobre el pasillo.
+ * 1. El scroll camina por el pasillo. En cada puerta la cámara gira, la puerta se abre y adentro
+ *    hay un lugar distinto (glamping, hotel, preventa, salón, lote), con su frase y su demo.
+ * 2. Al fondo, la puerta doble se abre con la luz: la recepción.
  *
- * Rendimiento: el scroll no pasa por React. Un requestAnimationFrame suaviza el avance y
- * mueve una línea de tiempo GSAP en pausa (regla 8: GSAP para cámara y escenas).
- * Modo ligero: sin video; la fachada entra con un acercamiento lento.
+ * Todo es CSS 3D (sin video ni three.js), así que es igual de liviano en cualquier equipo.
+ * El scroll no pasa por React: un requestAnimationFrame suaviza el avance y mueve una línea de
+ * tiempo GSAP en pausa (regla 8), que escribe la cámara y las hojas directo en el DOM.
  */
 
 const PUERTAS = [
   {
-    nombre: 'Hotel o glamping',
-    gana: 'Reservas directas, sin comisión',
+    tipo: 'Glamping',
+    frase: 'Un glamping en el páramo.',
+    gana: 'Su huésped ve el domo, la vista y la noche antes de reservar.',
+    demo: 'Frailejón',
+    img: '/demo/frailejon-domo-960.webp',
+    href: routes.hotel('frailejon'),
+  },
+  {
+    tipo: 'Hotel',
+    frase: 'Un hotel en la ciudad.',
+    gana: 'Escoge su habitación piso por piso y reserva directo, sin comisión.',
     demo: 'Niebla Alta',
     img: '/demo/niebla-sala-960.webp',
     href: routes.guiada('niebla-alta'),
   },
   {
-    nombre: 'Proyecto en preventa',
-    gana: 'La sala de ventas en el celular',
+    tipo: 'Proyecto en preventa',
+    frase: 'Una torre que aún no existe.',
+    gana: 'El comprador recorre su apartamento y lo separa desde el celular.',
     demo: 'Cénit',
     img: '/demo/cenit-noche-960.webp',
     href: routes.proyecto('cenit'),
   },
   {
-    nombre: 'Salón de eventos',
-    gana: 'El montaje y la fecha libre',
+    tipo: 'Salón de eventos',
+    frase: 'Un salón para la boda.',
+    gana: 'Los novios ven el montaje y la fecha libre antes de visitarlo.',
     demo: 'Casa Almendro',
-    img: '/demo/casa-almendro-salon-arco.webp',
+    img: '/demo/casa-almendro-boda-960.webp',
     href: routes.salon('casa-almendro'),
   },
   {
-    nombre: 'Local o lote',
-    gana: 'Cada lote, con su precio',
+    tipo: 'Lotes',
+    frase: 'Un lote en el campo.',
+    gana: 'Cada lote con su precio, su vista y si está disponible.',
     demo: 'La Pradera',
     img: '/demo/pradera-plano-960.webp',
     href: routes.lotes('pradera'),
   },
 ];
 
-const FRASES = ['Sus clientes lo conocen antes de ir.', 'Piso por piso.', 'Hasta la puerta.'];
+// el pasillo, en px del mundo (y crece hacia abajo, z hacia la cámara)
+const HW = 380; // media anchura
+const H = 520; // alto (piso en +260, techo en -260)
+const DW = 250; // puerta
+const DH = 400;
+const DY = H / 2 - DH / 2; // centro de la puerta
+const D = 780; // entre puertas
+const Z0 = -720;
+const doorZ = (i: number) => Z0 - i * D;
+const side = (i: number) => (i % 2 === 0 ? -1 : 1); // izquierda, derecha, izquierda…
+const LAST = doorZ(PUERTAS.length - 1);
+const ZEND = LAST - 1100; // la pared del fondo
+const ZSTART = 120;
+const EW = 340; // puerta del fondo (doble)
+const EH = 440;
 
-const polyPoints = (pts: [number, number][]) => pts.map(([x, y]) => `${(x * 16).toFixed(3)},${(y * 9).toFixed(3)}`).join(' ');
+type V3 = { x?: number; y?: number; z?: number; ry?: number; rx?: number };
+const place = ({ x = 0, y = 0, z = 0, ry = 0, rx = 0 }: V3) =>
+  `translate3d(${x}px,${y}px,${z}px) rotateY(${ry}deg) rotateX(${rx}deg) translate(-50%,-50%)`;
 
-export function Portada({ pisos }: { pisos: PortadaPiso[] }) {
-  const modo = useModo();
-  const ligero = modo === 'ligero';
+/** un plano del mundo, centrado en su posición */
+function P({ w, h, at, className = '', style, children }: { w: number; h: number; at: V3; className?: string; style?: CSSProperties; children?: ReactNode }) {
+  return (
+    <div className={`${s.plano} ${className}`} style={{ width: w, height: h, transform: place(at), ...style }}>
+      {children}
+    </div>
+  );
+}
+
+/** pared lateral (sin hueco) de largo `len` centrada en z */
+const Pared = ({ sd, z, len }: { sd: number; z: number; len: number }) => (
+  <P w={len} h={H} at={{ x: sd * HW, z, ry: -sd * 90 }} className={s.pared} />
+);
+
+export function Portada() {
   const sec = useRef<HTMLElement>(null);
-  const frame = useRef<HTMLDivElement>(null);
-  const vidWrap = useRef<HTMLDivElement>(null);
-  const vid = useRef<HTMLVideoElement>(null);
-  const polys = useRef<(SVGPolygonElement | null)[]>([]);
-  const frases = useRef<(HTMLParagraphElement | null)[]>([]);
+  const stage = useRef<HTMLDivElement>(null);
+  const world = useRef<HTMLDivElement>(null);
+  const grupos = useRef<(HTMLDivElement | null)[]>([]);
+  const hojas = useRef<(HTMLDivElement | null)[]>([]);
+  const fugas = useRef<(HTMLDivElement | null)[]>([]);
+  const finL = useRef<HTMLDivElement>(null);
+  const finR = useRef<HTMLDivElement>(null);
+  const finRendija = useRef<HTMLDivElement>(null);
+  const finGrupo = useRef<HTMLDivElement>(null);
+  const textos = useRef<(HTMLDivElement | null)[]>([]);
   const lema = useRef<HTMLDivElement>(null);
   const marca = useRef<HTMLDivElement>(null);
-  const aviso = useRef<HTMLDivElement>(null);
   const pista = useRef<HTMLDivElement>(null);
+  const luz = useRef<HTMLDivElement>(null);
+  const finTxt = useRef<HTMLDivElement>(null);
   const hojaL = useRef<HTMLDivElement>(null);
   const hojaR = useRef<HTMLDivElement>(null);
   const rendija = useRef<HTMLDivElement>(null);
   const nombre = useRef<HTMLDivElement>(null);
-  const vest = useRef<HTMLDivElement>(null);
-  const vestIn = useRef<(HTMLElement | null)[]>([]);
-  const [videoSrc, setVideoSrc] = useState<string | null>(null);
-  const [abierta, setAbierta] = useState(-1);
-  const [enVest, setEnVest] = useState(false);
-  const hover = useRef(false);
 
-  // video según la pantalla (1080p en computador, 720p en celular)
   useEffect(() => {
-    if (ligero || modo === null) return;
-    const t = window.setTimeout(
-      () => setVideoSrc(window.innerWidth >= 900 ? '/demo/guiada/niebla-alta/llegada-h.mp4' : '/demo/portada/llegada-1280.mp4'),
-      0,
-    );
-    return () => window.clearTimeout(t);
-  }, [ligero, modo]);
+    const cam = { x: 0, y: 0, z: ZSTART, yaw: 0 };
+    const leaf = PUERTAS.map(() => ({ a: 0 }));
+    const fin = { a: 0 };
+    let persp = 900;
 
-  // 0 · la rendija se enciende y la puerta se abre sobre la llegada
-  // 1-3 · el scroll mueve la escena
-  useEffect(() => {
-    if (modo === null) return;
+    const hinge = (i: number) => {
+      const sd = side(i);
+      // izquierda: bisagra en el borde cercano; derecha: en el lejano (la hoja abre hacia el cuarto)
+      return { x: sd * (HW - 1), z: doorZ(i) + (sd < 0 ? DW / 2 : -DW / 2), ry: -sd * 90 };
+    };
+    const apply = () => {
+      const w = world.current;
+      if (!w) return;
+      w.style.transform = `translateZ(${persp}px) rotateY(${cam.yaw}deg) translate3d(${-cam.x}px,${-cam.y}px,${-cam.z}px)`;
+      leaf.forEach((l, i) => {
+        const h = hojas.current[i];
+        const f = fugas.current[i];
+        const g = hinge(i);
+        if (h) h.style.transform = `translate3d(${g.x}px,${DY}px,${g.z}px) rotateY(${g.ry + l.a}deg) translate(0,-50%)`;
+        if (f) f.style.opacity = String(1 - Math.min(1, l.a / 30));
+      });
+      if (finL.current) finL.current.style.transform = `translate3d(${-EW / 2}px,${H / 2 - EH / 2}px,${ZEND + 1}px) rotateY(${-fin.a}deg) translate(0,-50%)`;
+      if (finR.current) finR.current.style.transform = `translate3d(${EW / 2}px,${H / 2 - EH / 2}px,${ZEND + 1}px) rotateY(${180 + fin.a}deg) translate(0,-50%)`;
+      // niebla: lo lejano se oscurece
+      grupos.current.forEach((el, i) => {
+        if (!el) return;
+        const dz = Math.abs(doorZ(i) - cam.z);
+        el.style.setProperty('--sombra', String(Math.min(0.9, Math.max(0, (dz - 600) / 2400))));
+      });
+      finGrupo.current?.style.setProperty('--sombra', String(Math.min(0.85, Math.max(0, (Math.abs(ZEND - cam.z) - 700) / 2600))));
+    };
+
+    const measure = () => {
+      persp = 0.9 * Math.min(window.innerWidth, 1.15 * window.innerHeight);
+      if (stage.current) stage.current.style.perspective = `${persp}px`;
+    };
+    measure();
+
     let introDone = false;
     let intro: gsap.core.Timeline | null = null;
     let tl: gsap.core.Timeline | null = null;
     const ctx = gsap.context(() => {
+      // 0 · la rendija se enciende y la puerta se abre sobre el pasillo
       intro = gsap
         .timeline({ defaults: { ease: 'power3.out' } })
-        .set(hojaL.current, { xPercent: 0 })
-        .set(hojaR.current, { xPercent: 0 })
+        .set([hojaL.current, hojaR.current], { xPercent: 0 })
         .set(rendija.current, { scaleY: 0, scaleX: 1, opacity: 1 })
-        .set([lema.current, marca.current, aviso.current, pista.current], {
-          autoAlpha: 0,
-        })
+        .set([lema.current, marca.current, pista.current], { autoAlpha: 0 })
         .fromTo(nombre.current, { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.9 }, 0.15)
         .to(rendija.current, { scaleY: 1, duration: 0.9, ease: 'power2.inOut' }, 0.25)
         .to(nombre.current, { autoAlpha: 0, duration: 0.5, ease: 'power2.in' }, 1.35)
         .to(rendija.current, { scaleX: 6, duration: 0.5, ease: 'power2.in' }, 1.45)
-        .add(() => {
-          const v = vid.current;
-          if (v) {
-            v.currentTime = 0;
-            void v.play().catch(() => gsap.to(vidWrap.current, { autoAlpha: 0, duration: 0.6 }));
-          }
-        }, 1.75)
         .to(hojaL.current, { xPercent: -101, duration: 1.4, ease: 'power3.inOut' }, 1.75)
         .to(hojaR.current, { xPercent: 101, duration: 1.4, ease: 'power3.inOut' }, 1.75)
         .to(rendija.current, { opacity: 0, duration: 0.6 }, 1.9)
-        .fromTo(
-          frame.current,
-          { scale: ligero ? 1.18 : 1.04 },
-          {
-            scale: 1,
-            duration: ligero ? 4.5 : 2.2,
-            ease: 'power2.out',
-            clearProps: 'scale',
-          },
-          1.75,
-        )
-        .to(marca.current, { autoAlpha: 1, duration: 0.8 }, 2.6)
-        .fromTo(lema.current, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 1.1 }, 2.7)
-        .to(aviso.current, { autoAlpha: 1, duration: 0.8 }, 3.2)
-        .to(pista.current, { autoAlpha: 1, duration: 0.8 }, ligero ? 3.6 : 5.6)
+        .fromTo(cam, { z: ZSTART + 260 }, { z: ZSTART, duration: 2.6, ease: 'power2.out', onUpdate: apply }, 1.75)
+        .to(marca.current, { autoAlpha: 1, duration: 0.8 }, 2.5)
+        .fromTo(lema.current, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 1.1 }, 2.6)
+        .to(pista.current, { autoAlpha: 1, duration: 0.8 }, 3.4)
         .add(() => {
           introDone = true;
         });
 
-      // la escena del scroll (0 → 100)
-      const t = gsap.timeline({ paused: true, defaults: { ease: 'none' } });
-      t.to(vidWrap.current, { autoAlpha: 0, duration: 6 }, 0);
-      t.to(lema.current, { autoAlpha: 0, y: -10, duration: 5 }, 0);
-      t.to(pista.current, { autoAlpha: 0, duration: 3 }, 0);
-      const frase = (i: number, a: number, b: number) => {
-        const el = frases.current[i] ?? null;
+      // 1-2 · el recorrido (cada puerta: caminar, girar, abrir, mirar, volver)
+      const t = gsap.timeline({ paused: true, defaults: { ease: 'power2.inOut' }, onUpdate: apply });
+      t.to([lema.current, pista.current], { autoAlpha: 0, y: -10, duration: 3, ease: 'power1.in' }, 0);
+      let at = 0;
+      PUERTAS.forEach((_, i) => {
+        const sd = side(i);
+        const vh = window.innerHeight;
+        // de frente, la puerta ocupa ~80 % del alto (y no más del ancho)
+        const d = Math.max(250, (DH * persp) / (0.8 * vh));
+        t.to(cam, { z: doorZ(i), x: 0, y: 0, yaw: 0, duration: 8 }, at);
+        at += 8;
+        t.to(cam, { yaw: 90 * sd, x: sd * (HW - d), y: DY, duration: 5 }, at);
+        t.to(leaf[i]!, { a: 100, duration: 5, ease: 'power2.inOut' }, at + 3);
         t.fromTo(
-          el,
-          { autoAlpha: 0, y: 16 },
-          {
-            autoAlpha: 1,
-            y: 0,
-            duration: 4,
-            ease: 'power2.out',
-            immediateRender: false,
-          },
-          a,
+          textos.current[i] ?? null,
+          { autoAlpha: 0, y: 18 },
+          { autoAlpha: 1, y: 0, duration: 3, ease: 'power2.out', immediateRender: false },
+          at + 5,
         );
-        t.to(el, { autoAlpha: 0, y: -10, duration: 3, ease: 'power2.in' }, b);
-      };
-      frase(0, 4, 24);
-      frase(1, 28, 46);
-      frase(2, 52, 69);
-      // los pisos se encienden de arriba hacia abajo; el último (la entrada) queda prendido
-      const n = polys.current.length;
-      polys.current.forEach((p, i) => {
-        if (!p) return;
-        const a = 10 + (i * 36) / Math.max(n, 1);
-        t.fromTo(
-          p,
-          { fillOpacity: 0, strokeOpacity: 0 },
-          {
-            fillOpacity: 0.46,
-            strokeOpacity: 1,
-            duration: 3,
-            ease: 'power2.out',
-            immediateRender: false,
-          },
-          a,
-        );
-        if (i < n - 1) t.to(p, { fillOpacity: 0.1, strokeOpacity: 0.5, duration: 4 }, a + 5);
+        at += 8;
+        t.to(cam, { x: sd * (HW - d * 0.86), duration: 6, ease: 'none' }, at);
+        at += 6;
+        t.to(textos.current[i] ?? null, { autoAlpha: 0, y: -12, duration: 2, ease: 'power1.in' }, at);
+        t.to(cam, { yaw: 0, x: 0, y: 0, duration: 5 }, at + 1);
+        at += 5;
       });
-      t.to(polys.current.slice(0, -1), { fillOpacity: 0, strokeOpacity: 0, duration: 6 }, 48);
-      t.to(polys.current.slice(-1), { fillOpacity: 0, strokeOpacity: 0, duration: 6 }, 62);
-      // acercamiento a la entrada
-      t.fromTo(
-        frame.current,
-        { scale: 1 },
-        {
-          scale: window.innerWidth < 700 ? 1.65 : 2.7,
-          duration: 24,
-          ease: 'power2.inOut',
-          immediateRender: false,
-        },
-        48,
-      );
-      t.to([marca.current, aviso.current], { autoAlpha: 0, duration: 4 }, 64);
-      // la puerta: las hojas se cierran con la luz y se abren al vestíbulo
-      t.fromTo(hojaL.current, { xPercent: -101 }, { xPercent: 0, duration: 9, ease: 'power2.in', immediateRender: false }, 66);
-      t.fromTo(hojaR.current, { xPercent: 101 }, { xPercent: 0, duration: 9, ease: 'power2.in', immediateRender: false }, 66);
-      t.fromTo(rendija.current, { opacity: 0, scaleY: 1, scaleX: 1 }, { opacity: 1, duration: 3, immediateRender: false }, 73);
-      t.set(frame.current, { autoAlpha: 0 }, 76);
-      t.fromTo(vest.current, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.1, immediateRender: false }, 76);
-      t.to(rendija.current, { scaleX: 10, duration: 5, ease: 'power2.in' }, 77);
-      t.to(hojaL.current, { xPercent: -101, duration: 11, ease: 'power3.inOut' }, 79);
-      t.to(hojaR.current, { xPercent: 101, duration: 11, ease: 'power3.inOut' }, 79);
-      t.to(rendija.current, { opacity: 0, duration: 4 }, 82);
-      t.fromTo(
-        vestIn.current,
-        { autoAlpha: 0, y: 24 },
-        {
-          autoAlpha: 1,
-          y: 0,
-          duration: 6,
-          stagger: 1.2,
-          ease: 'power2.out',
-          immediateRender: false,
-        },
-        84,
-      );
-      t.to({}, { duration: 6 }, 94);
+      // al fondo, la puerta doble se abre con la luz
+      t.to(cam, { z: ZEND + 760, duration: 10 }, at);
+      at += 10;
+      t.fromTo(finRendija.current, { opacity: 0.35 }, { opacity: 1, duration: 3, immediateRender: false }, at - 3);
+      t.to(fin, { a: 95, duration: 7 }, at);
+      t.to(finRendija.current, { opacity: 0, duration: 3 }, at + 2);
+      t.to(cam, { z: ZEND + 60, duration: 10, ease: 'power2.in' }, at + 3);
+      t.fromTo(luz.current, { autoAlpha: 0 }, { autoAlpha: 1, duration: 5, ease: 'power1.in', immediateRender: false }, at + 8);
+      t.fromTo(finTxt.current, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 4, ease: 'power2.out', immediateRender: false }, at + 12);
+      t.to({}, { duration: 5 }, at + 16);
       tl = t;
     });
 
     let target = 0;
     let cur = 0;
     let raf = 0;
-    const measure = () => {
+    const read = () => {
       const el = sec.current;
       if (!el) return;
       const r = el.getBoundingClientRect();
       const span = r.height - window.innerHeight;
       target = span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 0;
     };
+    const skip = () => {
+      if (introDone) return;
+      intro?.progress(1);
+      introDone = true;
+    };
     const tick = () => {
       raf = 0;
       if (!introDone) {
-        if (target > 0.004) {
-          intro?.progress(1);
-          introDone = true;
-        } else return;
+        if (target > 0.002) skip();
+        else return;
       }
-      cur += (target - cur) * 0.14;
-      if (Math.abs(target - cur) < 0.0004) cur = target;
+      cur += (target - cur) * 0.12;
+      if (Math.abs(target - cur) < 0.0002) cur = target;
       tl?.progress(cur);
-      setEnVest(cur > 0.84);
       if (cur !== target) raf = requestAnimationFrame(tick);
     };
     const onScroll = () => {
-      measure();
+      read();
       if (!raf) raf = requestAnimationFrame(tick);
     };
-    const skip = () => {
-      if (!introDone) {
-        intro?.progress(1);
-        introDone = true;
-      }
+    const onResize = () => {
+      measure();
+      apply();
+      onScroll();
     };
-    measure();
+    read();
     cur = target;
-    if (target > 0.004) skip();
+    apply();
+    if (target > 0.002) {
+      skip();
+      (tl as gsap.core.Timeline | null)?.progress(cur);
+    }
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
+    window.addEventListener('resize', onResize);
     window.addEventListener('keydown', skip);
     const el = sec.current;
     el?.addEventListener('pointerdown', skip);
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
+      window.removeEventListener('resize', onResize);
       window.removeEventListener('keydown', skip);
       el?.removeEventListener('pointerdown', skip);
       ctx.revert();
     };
-  }, [modo, ligero]);
+  }, []);
 
-  // en el vestíbulo las puertas se entreabren por turnos (guía la vista); el cursor manda
-  useEffect(() => {
-    if (!enVest) return;
-    let i = 0;
-    const open = () => {
-      if (hover.current) return;
-      setAbierta(i % PUERTAS.length);
-      i += 1;
-    };
-    const t0 = window.setTimeout(open, 900);
-    const iv = window.setInterval(open, 2400);
-    return () => {
-      window.clearTimeout(t0);
-      window.clearInterval(iv);
-      setAbierta(-1);
-    };
-  }, [enVest]);
+  const largoInicio = ZSTART + 200 - (Z0 + D / 2);
+  const largoFinal = LAST - D / 2 - ZEND;
 
   return (
     <main className={s.root}>
-      <section ref={sec} className={s.escena} aria-label="La llegada">
-        <div className={s.stage}>
-          <div ref={frame} className={s.frame}>
-            <img
-              className={s.media}
-              src="/demo/portada/fachada-2560.webp"
-              srcSet="/demo/portada/fachada-1280.webp 1280w, /demo/portada/fachada-2560.webp 2560w"
-              sizes="(max-width: 900px) 1500px, 100vw"
-              alt="Niebla Alta de noche, un apartahotel de seis pisos en una esquina de Bogotá"
-              fetchPriority="high"
-            />
-            {!ligero && (
-              <div ref={vidWrap} className={s.vidWrap}>
-                {videoSrc && (
-                  <video
-                    ref={vid}
-                    className={s.media}
-                    src={videoSrc}
-                    poster="/demo/portada/llegada-poster.webp"
-                    muted
-                    playsInline
-                    preload="auto"
-                    aria-hidden="true"
-                  />
-                )}
+      <section ref={sec} className={s.escena} aria-label="El pasillo">
+        <div ref={stage} className={s.stage}>
+          <div ref={world} className={s.mundo}>
+            {/* piso y techo */}
+            <P w={HW * 2} h={ZSTART + 200 - ZEND} at={{ y: H / 2, z: (ZSTART + 200 + ZEND) / 2, rx: 90 }} className={s.piso} />
+            <P w={HW * 2} h={ZSTART + 200 - ZEND} at={{ y: -H / 2, z: (ZSTART + 200 + ZEND) / 2, rx: -90 }} className={s.techo} />
+
+            {/* tramo de entrada y tramo final, sin puertas */}
+            {[-1, 1].map((sd) => (
+              <div key={sd} className={s.grupo}>
+                <Pared sd={sd} z={Z0 + D / 2 + largoInicio / 2} len={largoInicio} />
+                <Pared sd={sd} z={LAST - D / 2 - largoFinal / 2} len={largoFinal} />
               </div>
-            )}
-            <svg className={s.pisos} viewBox="0 0 16 9" preserveAspectRatio="none" aria-hidden="true">
-              {pisos.map((p, i) => (
-                <polygon
-                  key={p.id}
+            ))}
+
+            {PUERTAS.map((p, i) => {
+              const sd = side(i);
+              const z = doorZ(i);
+              const ry = -sd * 90;
+              const tramo = (D - DW) / 2;
+              return (
+                <div
+                  key={p.tipo}
                   ref={(el) => {
-                    polys.current[i] = el;
+                    grupos.current[i] = el;
                   }}
-                  points={polyPoints(p.pts)}
-                  className={s.piso}
-                  fillOpacity={0}
-                  strokeOpacity={0}
-                />
-              ))}
-            </svg>
+                  className={s.grupo}
+                >
+                  {/* el cuarto: la foto detrás del hueco */}
+                  <P w={760} h={860} at={{ x: sd * (HW + 320), y: DY, z, ry }} className={s.cuarto}>
+                    <img src={p.img} alt="" loading={i < 2 ? 'eager' : 'lazy'} />
+                  </P>
+                  {/* la pared con el hueco de la puerta */}
+                  <P w={tramo} h={H} at={{ x: sd * HW, z: z + DW / 2 + tramo / 2, ry }} className={s.pared} />
+                  <P w={tramo} h={H} at={{ x: sd * HW, z: z - DW / 2 - tramo / 2, ry }} className={s.pared} />
+                  <P w={DW} h={H - DH} at={{ x: sd * HW, y: -H / 2 + (H - DH) / 2, z, ry }} className={s.pared} />
+                  <P w={DW + 26} h={DH + 13} at={{ x: sd * (HW - 2), y: DY - 6.5, z, ry }} className={s.marco} />
+                  {/* la pared de enfrente */}
+                  <Pared sd={-sd} z={z} len={D} />
+                  {/* luz que se escapa: por la ranura y por debajo */}
+                  <div
+                    ref={(el) => {
+                      fugas.current[i] = el;
+                    }}
+                    className={s.grupo}
+                  >
+                    <P w={3} h={DH - 24} at={{ x: sd * (HW - 2), y: DY, z: z + (sd < 0 ? -DW / 2 + 2 : DW / 2 - 2), ry }} className={s.fuga} />
+                    <P w={90} h={DW} at={{ x: sd * (HW - 45), y: H / 2 - 1, z, rx: 90 }} className={s.fugaPiso} />
+                  </div>
+                  {/* la hoja (gira sobre la bisagra; el transform lo escribe el JS) */}
+                  <div
+                    ref={(el) => {
+                      hojas.current[i] = el;
+                    }}
+                    className={`${s.plano} ${s.hoja3d}`}
+                    style={{ width: DW, height: DH }}
+                  >
+                    <span className={s.pomo} />
+                  </div>
+                </div>
+              );
+            })}
+
+            {/* el fondo: pared con la puerta doble y la luz detrás */}
+            <div ref={finGrupo} className={s.grupo}>
+              <P w={2400} h={1800} at={{ y: 0, z: ZEND - 400 }} className={s.luzFondo} />
+              <P w={HW - EW / 2} h={H} at={{ x: -HW + (HW - EW / 2) / 2, z: ZEND }} className={s.pared} />
+              <P w={HW - EW / 2} h={H} at={{ x: HW - (HW - EW / 2) / 2, z: ZEND }} className={s.pared} />
+              <P w={EW} h={H - EH} at={{ y: -H / 2 + (H - EH) / 2, z: ZEND }} className={s.pared} />
+              <div ref={finL} className={`${s.plano} ${s.hoja3d}`} style={{ width: EW / 2, height: EH }} />
+              <div ref={finR} className={`${s.plano} ${s.hoja3d}`} style={{ width: EW / 2, height: EH }} />
+              <P w={3} h={EH - 40} at={{ y: H / 2 - EH / 2, z: ZEND + 2 }} className={s.rendijaFin}>
+                <div ref={finRendija} className={s.rendijaFinLuz} />
+              </P>
+            </div>
           </div>
-          <div className={s.sombra} aria-hidden="true" />
+
+          <div className={s.vineta} aria-hidden="true" />
 
           <div ref={marca} className={s.marca}>
             <AntesalaLogo symbolClassName="h-8 w-auto" wordClassName="text-[15px]" />
           </div>
-          <div ref={aviso} className={s.aviso}>
-            Niebla Alta · hotel ficticio · imagen ilustrativa
-          </div>
 
           <div ref={lema} className={s.lema}>
+            <p className={s.kicker}>La visita antes de llegar</p>
             <h1>
-              Su lugar,
+              Sus clientes conocen su lugar
               <br />
-              <em>antes de llegar.</em>
+              <em>antes de ir.</em>
             </h1>
           </div>
-          {FRASES.map((f, i) => (
-            <p
-              key={f}
-              ref={(el) => {
-                frases.current[i] = el;
-              }}
-              className={s.frase}
-            >
-              {f}
-            </p>
-          ))}
           <div ref={pista} className={s.pista} aria-hidden="true">
-            <span>Baje</span>
+            <span>Recorra el pasillo</span>
             <i />
           </div>
 
-          {/* 3 · el vestíbulo */}
-          <div ref={vest} className={s.vest}>
+          {PUERTAS.map((p, i) => (
             <div
-              className={s.vestHead}
+              key={p.tipo}
               ref={(el) => {
-                vestIn.current[0] = el;
+                textos.current[i] = el;
               }}
+              className={s.texto}
             >
-              <p className={s.kicker}>El vestíbulo</p>
-              <h2>¿Qué lugar tiene?</h2>
+              <p className={s.kicker}>
+                Puerta {i + 1} · {p.tipo}
+              </p>
+              <h2>{p.frase}</h2>
+              <p className={s.gana}>{p.gana}</p>
+              <Link href={p.href} className={s.entrar}>
+                Entrar a {p.demo} <em>→</em>
+              </Link>
             </div>
-            <ul className={s.puertas} onPointerEnter={() => (hover.current = true)} onPointerLeave={() => (hover.current = false)}>
-              {PUERTAS.map((p, i) => (
-                <li
-                  key={p.nombre}
-                  ref={(el) => {
-                    vestIn.current[i + 1] = el;
-                  }}
-                >
-                  <Link href={p.href} className={s.puerta} data-abierta={abierta === i || undefined} onPointerEnter={() => setAbierta(i)}>
-                    <span className={s.vano}>
-                      <img src={p.img} alt="" loading="lazy" className={s.detras} />
-                      <span className={s.hojaPL} />
-                      <span className={s.hojaPR} />
-                      <span className={s.rendijaP} />
-                    </span>
-                    <span className={s.nombreP}>{p.nombre}</span>
-                    <span className={s.gana}>{p.gana}</span>
-                    <span className={s.demo}>
-                      {p.demo} <em>→</em>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+          ))}
+
+          <div ref={luz} className={s.luz} aria-hidden="true" />
+          <div ref={finTxt} className={s.finTxt}>
+            <p className={s.kicker}>Al fondo del pasillo</p>
+            <h2>¿Qué hay detrás de la suya?</h2>
           </div>
 
-          {/* la puerta (0 y 2) */}
+          {/* la puerta de la intro */}
           <div ref={hojaL} className={`${s.hoja} ${s.hojaL}`} aria-hidden="true" />
           <div ref={hojaR} className={`${s.hoja} ${s.hojaR}`} aria-hidden="true" />
           <div ref={rendija} className={s.rendija} aria-hidden="true" />
@@ -423,21 +419,16 @@ export function Portada({ pisos }: { pisos: PortadaPiso[] }) {
         </div>
       </section>
 
-      {/* 5 · la recepción (borrador: el cuadro 4 viene después) */}
+      {/* la recepción (borrador) */}
       <section className={s.recepcion}>
         <p className={s.kicker}>La recepción</p>
-        <h2>¿Cómo se vería el suyo?</h2>
+        <h2>Hagamos la visita de su lugar.</h2>
         <p className={s.recTxt}>
-          Hacemos la visita de su lugar: la llegada, cada piso, cada espacio con su precio y su 360°, y la reserva o la separación directa.
-          Se cotiza según el lugar.
+          Un hotel, un glamping, una torre en preventa, un salón o un lote: sus clientes llegan, lo recorren, escogen su espacio con
+          su precio y reservan o separan directo. Se cotiza según el lugar.
         </p>
         <div className={s.recBtns}>
-          <a
-            className={s.btnSolid}
-            href={antesalaWhatsApp('Hola, quiero ver cómo se vería mi lugar en Antesala.')}
-            target="_blank"
-            rel="noopener"
-          >
+          <a className={s.btnSolid} href={antesalaWhatsApp('Hola, quiero ver cómo se vería mi lugar en Antesala.')} target="_blank" rel="noopener">
             Hablemos por WhatsApp
           </a>
           <Link className={s.btnLine} href="/">
