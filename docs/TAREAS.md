@@ -73,8 +73,8 @@ Exteriores realistas (Jacobo, 2026-12-10 noche: "la mejora que más quiero… qu
   - [ ] Niebla Alta de noche en Flow (misma foto de noche con el interior encendido + video al revés); mientras, la horizontal no tiene botón de noche
   - [ ] Niebla Alta vertical (celular) en Flow con el mismo truco; hoy el celular sigue con el render de Blender
   - [x] ~~Ventanas encendidas~~ (Jacobo: "quita las luces de las ventanas"): al señalar un piso se ilumina el piso entero, con el borde por las franjas blancas de concreto y en perspectiva; carga del piso en una pastilla pequeña (2026-12-16)
-  - [ ] Foto en más resolución: Jacobo sube la calidad de `flow-1.jpg` y la pasa (se cambia `pisos-h.jpg` y `w`/`h` del manifiesto)
-  - [ ] Descargar de Flow la foto en 2K (hoy 1344×756, se ve algo suave en pantalla grande)
+  - [x] Foto en más resolución (hecho con Higgsfield a 4K, 2026-12-17): Jacobo sube la calidad de `flow-1.jpg` y la pasa (se cambia `pisos-h.jpg` y `w`/`h` del manifiesto)
+  - [x] ~~Descargar de Flow la foto en 2K~~ (se subió a 4K en Higgsfield, 2026-12-17) (hoy 1344×756, se ve algo suave en pantalla grande)
   - [x] Niebla Alta horizontal: foto 4K (Higgsfield, 2 créditos), video de llegada en 1080p (0,8) y piso 1 medido de nuevo sobre la 4K (2026-12-17)
   - [x] Cénit horizontal: llegada de noche desde la foto de Higgsfield (video de Hailuo al revés, 6 créditos + 1080p), foto 4K y los 15 pisos marcados de nuevo; sin botón de noche en la horizontal (2026-12-17)
   - [ ] Cénit: el letrero de la foto dice "CANY" en vez de Cénit (regla 9): corregirlo en la imagen
