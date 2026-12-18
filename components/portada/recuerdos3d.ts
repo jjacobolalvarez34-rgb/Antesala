@@ -444,6 +444,8 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
     const lineas = track(lineaMat(uni, 0.06));
     const pl = new THREE.LineSegments(geo.lineas, lineas);
     pm.frustumCulled = pl.frustumCulled = false;
+    // el recuerdo se dibuja después de la memoria de fondo: la tapa
+    pm.renderOrder = pl.renderOrder = 5;
     grupo.add(pm, pl);
     // el marco de luz
     const marcoMat = track(new THREE.MeshBasicMaterial({ color: CHAMP.clone().multiplyScalar(0.75), toneMapped: false, transparent: true }));
@@ -457,6 +459,7 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
     ] as const) {
       const m = new THREE.Mesh(track(new THREE.PlaneGeometry(w, h)), marcoMat);
       m.position.set(x, y, -2);
+      m.renderOrder = 6;
       grupo.add(m);
     }
     // una luz en el piso, frente al recuerdo

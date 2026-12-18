@@ -191,7 +191,7 @@ export function Portada() {
         el.style.transform = `translateY(${(1 - ent) * 18 - sal * 12}px)`;
       });
       // el lema se va con los primeros pasos (antes de eso lo maneja la intro)
-      if (tt > 0) {
+      if (tt > 0 || introDone) {
         const op = 1 - rampa(tt / 3);
         for (const el of [lema.current, pista.current]) {
           if (!el) continue;
