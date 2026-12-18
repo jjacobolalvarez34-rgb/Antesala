@@ -21,7 +21,9 @@ import { Sonido } from './sonido';
  *    hay un lugar distinto (glamping, hotel, preventa, salón, lote), con su frase y su demo.
  * 2. Al fondo, la puerta doble se abre con la luz: la recepción.
  *
- * Todo es CSS 3D (sin video ni three.js), así que es igual de liviano en cualquier equipo.
+ * Con WebGL (modo cine) lo dibuja recuerdos3d.ts: el video del pasillo avanza con el scroll y en
+ * cada puerta se rompe en paneles; la cámara gira y el recuerdo se arma. Sin WebGL o en modo ligero
+ * queda la maqueta CSS 3D de este archivo.
  * El scroll no pasa por React: un requestAnimationFrame suaviza el avance y mueve una línea de
  * tiempo GSAP en pausa (regla 8), que escribe la cámara y las hojas directo en el DOM.
  */
@@ -78,6 +80,9 @@ const DY = H / 2 - DH / 2; // centro de la puerta
 const D = 780; // entre puertas
 const Z0 = -720;
 const doorZ = (i: number) => Z0 - i * D;
+// el video del pasillo (Higgsfield, 6 s, todos los cuadros clave): dónde para en cada puerta
+const VIDEO = { src: '/demo/portada/pasillo.mp4', fin: 5.8 };
+const tVideo = (i: number) => 0.5 + i * 1.12;
 const side = (i: number) => (i % 2 === 0 ? -1 : 1); // izquierda, derecha, izquierda…
 const LAST = doorZ(PUERTAS.length - 1);
 const ZEND = LAST - 1100; // la pared del fondo
@@ -135,6 +140,7 @@ export function Portada() {
   const hojaR = useRef<HTMLDivElement>(null);
   const rendija = useRef<HTMLDivElement>(null);
   const nombre = useRef<HTMLDivElement>(null);
+  const negro = useRef<HTMLDivElement>(null);
   const pregunta = useRef<HTMLDivElement>(null);
   const botonSonido = useRef<HTMLButtonElement>(null);
   const sonido = useRef<Sonido | null>(null);
@@ -156,6 +162,8 @@ export function Portada() {
     const cam = { x: 0, y: 0, z: ZSTART, yaw: 0 };
     const leaf = PUERTAS.map(() => ({ a: 0 }));
     const fin = { a: 0 };
+    // el video del pasillo: segundo actual y cuánto se ha roto en paneles
+    const vid = { t: 0, s: 0 };
     // para el sonido: qué puertas ya pasaron el punto de abrir
     const abiertas = PUERTAS.map(() => false);
     let finAbierta = false;
@@ -170,7 +178,7 @@ export function Portada() {
       const w = world.current;
       if (!w) return;
       w.style.transform = `translateZ(${persp}px) rotateY(${cam.yaw}deg) translate3d(${-cam.x}px,${-cam.y}px,${-cam.z}px)`;
-      motor.current?.update(cam, leaf.map((l) => l.a / 100), fin.a / 95);
+      motor.current?.update(cam, leaf.map((l) => l.a / 100), fin.a / 95, vid);
       leaf.forEach((l, i) => {
         const h = hojas.current[i];
         const f = fugas.current[i];
@@ -210,31 +218,32 @@ export function Portada() {
         .timeline({ defaults: { ease: 'power3.out' } })
         .set([hojaL.current, hojaR.current], { xPercent: 0 })
         .set(rendija.current, { scaleY: 0, scaleX: 1, opacity: 1 })
-        .set([lema.current, marca.current, pista.current, pregunta.current, botonSonido.current], { autoAlpha: 0 })
-        .fromTo(nombre.current, { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.9 }, 0.15)
-        .to(rendija.current, { scaleY: 1, duration: 0.9, ease: 'power2.inOut' }, 0.25)
-        .to(nombre.current, { autoAlpha: 0, duration: 0.5, ease: 'power2.in' }, 1.35)
-        // la pregunta, sobre el fondo liso (la puerta sigue cerrada), como el primer cuadro de una película
-        .to(rendija.current, { opacity: 0, duration: 0.6 }, 1.4)
+        .set(negro.current, { autoAlpha: 1 })
+        .set([lema.current, marca.current, pista.current, pregunta.current, botonSonido.current, nombre.current], { autoAlpha: 0 })
+        // primero la pregunta, sola sobre negro, como el primer cuadro de un tráiler
         .fromTo(
           pregunta.current,
-          { autoAlpha: 0, letterSpacing: '0.18em', filter: 'blur(8px)' },
-          { autoAlpha: 1, letterSpacing: '0.01em', filter: 'blur(0px)', duration: 2.2, ease: 'power2.out' },
-          1.7,
+          { autoAlpha: 0, letterSpacing: '0.42em', filter: 'blur(8px)' },
+          { autoAlpha: 1, letterSpacing: '0.2em', filter: 'blur(0px)', duration: 2.6, ease: 'power2.out' },
+          0.4,
         )
-        .to(botonSonido.current, { autoAlpha: 1, duration: 0.8 }, 2.3)
-        .to(pregunta.current, { autoAlpha: 0, filter: 'blur(6px)', duration: 1, ease: 'power2.in' }, 5.6)
-        // la rendija vuelve y la puerta se abre sobre el pasillo
-        .to(rendija.current, { opacity: 1, duration: 0.5 }, 6.4)
-        .to(rendija.current, { scaleX: 6, duration: 0.5, ease: 'power2.in' }, 6.6)
-        .add(() => sonido.current?.puerta(), 6.9)
-        .to(hojaL.current, { xPercent: -101, duration: 1.4, ease: 'power3.inOut' }, 6.9)
-        .to(hojaR.current, { xPercent: 101, duration: 1.4, ease: 'power3.inOut' }, 6.9)
-        .to(rendija.current, { opacity: 0, duration: 0.6 }, 7.05)
-        .fromTo(cam, { z: ZSTART + 260 }, { z: ZSTART, duration: 2.6, ease: 'power2.out', onUpdate: apply }, 6.9)
-        .to(marca.current, { autoAlpha: 1, duration: 0.8 }, 7.7)
-        .fromTo(lema.current, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 1.2 }, 7.9)
-        .to(pista.current, { autoAlpha: 1, duration: 0.8 }, 8.8)
+        .to(botonSonido.current, { autoAlpha: 1, duration: 0.8 }, 1.2)
+        .to(pregunta.current, { autoAlpha: 0, filter: 'blur(6px)', duration: 1, ease: 'power2.in' }, 4.6)
+        // luego la puerta de Antesala: el negro se va, el nombre y la rendija se encienden
+        .to(negro.current, { autoAlpha: 0, duration: 1.1, ease: 'power1.inOut' }, 5.4)
+        .fromTo(nombre.current, { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.9 }, 5.7)
+        .to(rendija.current, { scaleY: 1, duration: 0.9, ease: 'power2.inOut' }, 5.8)
+        .to(nombre.current, { autoAlpha: 0, duration: 0.5, ease: 'power2.in' }, 7.0)
+        // y se abre sobre el pasillo
+        .to(rendija.current, { scaleX: 6, duration: 0.5, ease: 'power2.in' }, 7.2)
+        .add(() => sonido.current?.puerta(), 7.5)
+        .to(hojaL.current, { xPercent: -101, duration: 1.4, ease: 'power3.inOut' }, 7.5)
+        .to(hojaR.current, { xPercent: 101, duration: 1.4, ease: 'power3.inOut' }, 7.5)
+        .to(rendija.current, { opacity: 0, duration: 0.6 }, 7.65)
+        .fromTo(cam, { z: ZSTART + 260 }, { z: ZSTART, duration: 2.6, ease: 'power2.out', onUpdate: apply }, 7.5)
+        .to(marca.current, { autoAlpha: 1, duration: 0.8 }, 8.3)
+        .fromTo(lema.current, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 1.2 }, 8.5)
+        .to(pista.current, { autoAlpha: 1, duration: 0.8 }, 9.4)
         .add(() => {
           introDone = true;
         });
@@ -249,26 +258,36 @@ export function Portada() {
         // de frente, el recuerdo cabe en la pantalla (~80 % del ancho o ~70 % del alto) y queda un poco arriba del texto
         const mem = memoria();
         const d = Math.max(220, (DH * persp) / (0.8 * vh), (mem.w * persp) / (0.82 * window.innerWidth), (mem.h * persp) / (0.7 * vh));
+        // caminar: el video avanza hasta la puerta
         t.to(cam, { z: doorZ(i), x: 0, y: 0, yaw: 0, duration: 8 }, at);
+        t.to(vid, { t: tVideo(i), duration: 8, ease: 'sine.inOut' }, at);
         at += 8;
-        t.to(cam, { yaw: 90 * sd, x: sd * (HW - d), y: DY + mem.h * 0.14, duration: 5 }, at);
-        t.to(leaf[i]!, { a: 100, duration: 5, ease: 'power2.inOut' }, at + 3);
+        // el cuadro se rompe en paneles, la cámara gira y el recuerdo se arma despacio
+        t.to(vid, { s: 1, duration: 4, ease: 'power2.in' }, at);
+        t.to(cam, { yaw: 90 * sd, x: sd * (HW - d), y: DY + mem.h * 0.14, duration: 6 }, at + 1.5);
+        t.to(leaf[i]!, { a: 100, duration: 10, ease: 'power1.inOut' }, at + 2.5);
         t.fromTo(
           textos.current[i] ?? null,
           { autoAlpha: 0, y: 18 },
           { autoAlpha: 1, y: 0, duration: 3, ease: 'power2.out', immediateRender: false },
-          at + 5,
+          at + 10,
         );
-        at += 8;
+        at += 13;
         t.to(cam, { x: sd * (HW - d * 0.86), duration: 6, ease: 'none' }, at);
         at += 6;
+        // volver: el recuerdo se desarma, la cámara regresa y los paneles vuelven a ser el video
         t.to(textos.current[i] ?? null, { autoAlpha: 0, y: -12, duration: 2, ease: 'power1.in' }, at);
-        t.to(cam, { yaw: 0, x: 0, y: 0, duration: 5 }, at + 1);
-        at += 5;
+        t.to(leaf[i]!, { a: 0, duration: 6, ease: 'power1.in' }, at + 0.5);
+        t.to(cam, { yaw: 0, x: 0, y: 0, duration: 6 }, at + 1.5);
+        t.to(vid, { s: 0, duration: 4.5, ease: 'power2.out' }, at + 4.5);
+        at += 9;
       });
       // al fondo, la puerta doble se abre con la luz
       t.to(cam, { z: ZEND + 760, duration: 10 }, at);
+      t.to(vid, { t: VIDEO.fin, duration: 10, ease: 'sine.inOut' }, at);
       at += 10;
+      // el video se rompe por última vez y queda la rendija del fondo
+      t.to(vid, { s: 1, duration: 4, ease: 'power2.in' }, at - 1.5);
       t.fromTo(finRendija.current, { opacity: 0.35 }, { opacity: 1, duration: 3, immediateRender: false }, at - 3);
       t.to(fin, { a: 95, duration: 7 }, at);
       t.to(finRendija.current, { opacity: 0, duration: 3 }, at + 2);
@@ -358,6 +377,7 @@ export function Portada() {
           ZEND,
           mem: memoria(),
           movil: window.innerWidth < 760,
+          video: VIDEO.src,
         });
       } catch {
         return; // sin 3D queda la maqueta CSS
@@ -469,6 +489,7 @@ export function Portada() {
             </h1>
             <p className={s.respuesta}>Donde sus clientes conocen su lugar antes de ir.</p>
           </div>
+          <div ref={negro} className={s.negro} aria-hidden="true" />
           <div ref={pregunta} className={s.pregunta}>
             <h2>¿Y si sus clientes pudieran entrar antes de llegar?</h2>
           </div>

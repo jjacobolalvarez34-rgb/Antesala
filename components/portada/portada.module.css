@@ -39,7 +39,7 @@
 /* el escenario: la sección es alta y el escenario queda fijo mientras se baja */
 .escena {
   position: relative;
-  height: 1300svh;
+  height: 1650svh;
 }
 .stage {
   position: sticky;
@@ -215,7 +215,6 @@
   font-size: clamp(15px, 1.4vw, 19px);
 }
 /* la pregunta y las frases de cada puerta van en cursiva normal, no en las mayúsculas del sitio */
-.pregunta h2,
 .texto h2,
 .finTxt h2 {
   text-transform: none;
@@ -225,21 +224,34 @@
 .pregunta {
   position: absolute;
   inset: 0;
-  z-index: 9;
+  z-index: 10;
   display: grid;
   place-items: center;
   padding: 0 28px;
   pointer-events: none;
   visibility: hidden;
 }
+/* letra de tráiler: mayúsculas romanas (Cinzel, la del logo), muy espaciadas */
 .pregunta h2 {
-  margin: 0;
-  max-width: 16ch;
+  margin: 0 -0.2em 0 0;
+  max-width: 24ch;
   text-align: center;
-  font: italic 400 clamp(34px, 5.4vw, 80px) / 1.08 var(--f-title);
+  font: 400 clamp(19px, 2.7vw, 40px) / 1.7 var(--font-cinzel), serif;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
   color: var(--luz);
   text-wrap: balance;
-  text-shadow: 0 0 40px rgb(242 232 214 / 0.25);
+  text-shadow:
+    0 0 24px rgb(242 232 214 / 0.35),
+    0 0 80px rgb(210 184 140 / 0.18);
+}
+/* el negro de la pregunta, antes de la puerta */
+.negro {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  background: #000;
+  pointer-events: none;
 }
 /* activar el sonido: pequeño, arriba a la derecha */
 .sonido {

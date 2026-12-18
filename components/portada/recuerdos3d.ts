@@ -19,7 +19,8 @@ import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
 
 export type Camara = { x: number; y: number; z: number; yaw: number };
 export type Escena3D = {
-  update: (cam: Camara, recuerdos: number[], fin: number) => void;
+  /** video: t = segundo del video del pasillo; s = cuánto se ha roto en paneles (0 entero, 1 roto) */
+  update: (cam: Camara, recuerdos: number[], fin: number, video?: { t: number; s: number }) => void;
   resize: (persp: number) => void;
   dispose: () => void;
 };
@@ -35,102 +36,199 @@ export type Opciones = {
   ZEND: number;
   mem: { w: number; h: number };
   movil: boolean;
+  /** el video del pasillo (todos los cuadros clave, para moverlo con el scroll) */
+  video?: string;
 };
 
 const CHAMP = new THREE.Color(1.9, 1.55, 1.05); // > 1: brilla con el bloom
 const NOCHE = new THREE.Color('#05070d');
 
-const VERT = /* glsl */ `
+/**
+ * Paneles (como las transiciones del Animus de Assassin's Creed): la imagen se parte en una
+ * cuadrícula de paneles cuadrados que se separan en profundidad, se inclinan un poco y quedan unidos
+ * por una red de líneas de luz. uProgress 1 = la imagen armada; 0 = los paneles sueltos.
+ */
+const MOVER = /* glsl */ `
   attribute vec3 aCenter;
   attribute vec3 aScatter;
   attribute float aDelay;
-  attribute float aSpin;
+  attribute vec2 aSpin;
   uniform float uProgress;
   uniform float uTime;
-  uniform vec4 uCrop;
-  varying vec2 vUv;
+  uniform float uDrift;
   varying float vT;
-  void main() {
+  vec3 mover(vec3 local) {
     float t = clamp((uProgress - aDelay) / 0.55, 0.0, 1.0);
     t = t * t * (3.0 - 2.0 * t);
-    vec3 local = position - aCenter;
-    float ang = (1.0 - t) * aSpin * 6.2831;
-    float c = cos(ang), s = sin(ang);
-    local.xz = mat2(c, -s, s, c) * local.xz;
-    local *= mix(0.55, 1.0, t);
-    vec3 drift = vec3(sin(uTime * 0.6 + aDelay * 40.0), cos(uTime * 0.5 + aSpin * 30.0), sin(uTime * 0.4 + aSpin * 17.0)) * 14.0 * (1.0 - t);
-    vec3 p = aCenter + local + (aScatter + drift) * (1.0 - t);
-    vUv = uCrop.xy + uv * uCrop.zw;
     vT = t;
+    float k = 1.0 - t;
+    float ax = aSpin.x * k;
+    float ay = aSpin.y * k;
+    local.yz = mat2(cos(ax), -sin(ax), sin(ax), cos(ax)) * local.yz;
+    local.xz = mat2(cos(ay), -sin(ay), sin(ay), cos(ay)) * local.xz;
+    local *= mix(0.84, 1.0, t);
+    vec3 drift = vec3(sin(uTime * 0.6 + aDelay * 40.0), cos(uTime * 0.5 + aSpin.x * 30.0), sin(uTime * 0.4 + aSpin.y * 17.0)) * uDrift * k;
+    return aCenter + local + (aScatter + drift) * k;
+  }
+`;
+const VERT = /* glsl */ `
+  ${MOVER}
+  attribute vec2 aLocal;
+  uniform vec4 uCrop;
+  varying vec2 vUv;
+  varying vec2 vLocal;
+  void main() {
+    vec3 p = mover(position - aCenter);
+    vUv = uCrop.xy + uv * uCrop.zw;
+    vLocal = aLocal;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
   }
 `;
 const FRAG = /* glsl */ `
   uniform sampler2D uMap;
   uniform float uReady;
+  uniform float uGain;
+  uniform float uMinA;
   varying vec2 vUv;
+  varying vec2 vLocal;
   varying float vT;
   void main() {
-    // La foto se queda por debajo del umbral del bloom: brillan las luces, no el cielo.
-    vec3 c = texture2D(uMap, vUv).rgb * uReady * 0.86;
-    vec3 glow = vec3(1.0, 0.86, 0.62) * (1.0 - vT) * 0.55;
-    float a = mix(0.42, 1.0, vT);
-    gl_FragColor = vec4(c * mix(0.35, 1.0, vT) + glow, a);
+    float k = 1.0 - vT;
+    vec3 c = texture2D(uMap, vUv).rgb * uReady * uGain * mix(0.4, 1.0, vT);
+    // el borde de cada panel se enciende mientras está suelto
+    float b = min(min(vLocal.x, 1.0 - vLocal.x), min(vLocal.y, 1.0 - vLocal.y));
+    float borde = 1.0 - smoothstep(0.0, 0.07, b);
+    c += vec3(1.0, 0.86, 0.62) * (borde * 0.9 + 0.1) * k;
+    gl_FragColor = vec4(c, mix(uMinA, 1.0, vT));
   }
 `;
+const LINEA_VERT = /* glsl */ `
+  ${MOVER}
+  void main() {
+    vec3 p = mover(vec3(0.0));
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+  }
+`;
+const LINEA_FRAG = /* glsl */ `
+  uniform vec3 uColor;
+  uniform float uLineA;
+  varying float vT;
+  void main() { gl_FragColor = vec4(uColor, (1.0 - vT) * uLineA); }
+`;
 
-/** la foto partida en fragmentos: una sola geometría (una llamada de dibujo por recuerdo) */
-function fragmentos(w: number, h: number, cols: number, rows: number) {
+type Tipo = 'recuerdo' | 'pantalla';
+
+/**
+ * La cuadrícula de paneles y su red de líneas (una llamada de dibujo cada una).
+ * recuerdo: los paneles sueltos flotan fuera del pasillo, detrás de la pared (z < 0), y llegan de
+ * la orilla al centro. pantalla: el cuadro del video se rompe del centro hacia afuera y los paneles
+ * se abren en profundidad (prof = cuánto).
+ */
+function paneles(w: number, h: number, cols: number, rows: number, tipo: Tipo, prof: number) {
   const n = cols * rows;
-  const pos = new Float32Array(n * 6 * 3);
-  const uv = new Float32Array(n * 6 * 2);
-  const center = new Float32Array(n * 6 * 3);
-  const scatter = new Float32Array(n * 6 * 3);
-  const delay = new Float32Array(n * 6);
-  const spin = new Float32Array(n * 6);
   const tw = w / cols;
   const th = h / rows;
-  let k = 0;
+  const C = new Float32Array(n * 3);
+  const S = new Float32Array(n * 3);
+  const Dl = new Float32Array(n);
+  const Sp = new Float32Array(n * 2);
+  const rnd = Math.random;
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
-      const x0 = -w / 2 + c * tw;
-      const y0 = -h / 2 + r * th;
-      const cx = x0 + tw / 2;
-      const cy = y0 + th / 2;
-      const u0 = c / cols;
-      const v0 = r / rows;
-      const sc = [(Math.random() - 0.5) * w * 1.1, (Math.random() - 0.5) * h * 1.2, 40 + Math.random() * 380];
-      // de la orilla hacia el centro: los fragmentos de afuera llegan después
+      const i = r * cols + c;
+      const cx = -w / 2 + (c + 0.5) * tw;
+      const cy = -h / 2 + (r + 0.5) * th;
       const dist = Math.hypot((c + 0.5) / cols - 0.5, (r + 0.5) / rows - 0.5);
-      const dl = Math.min(0.45, dist * 0.55 + Math.random() * 0.12);
-      const sp = (Math.random() - 0.5) * 0.9;
-      const quad: [number, number, number, number][] = [
-        [x0, y0, u0, v0],
-        [x0 + tw, y0, u0 + 1 / cols, v0],
-        [x0 + tw, y0 + th, u0 + 1 / cols, v0 + 1 / rows],
-        [x0, y0, u0, v0],
-        [x0 + tw, y0 + th, u0 + 1 / cols, v0 + 1 / rows],
-        [x0, y0 + th, u0, v0 + 1 / rows],
-      ];
-      for (const [x, y, u, v] of quad) {
-        pos.set([x, y, 0], k * 3);
-        uv.set([u, v], k * 2);
-        center.set([cx, cy, 0], k * 3);
-        scatter.set(sc, k * 3);
-        delay[k] = dl;
-        spin[k] = sp;
-        k++;
+      C.set([cx, cy, 0], i * 3);
+      if (tipo === 'recuerdo') {
+        const e = 0.5 + rnd() * 1.3;
+        S.set([cx * e + (rnd() - 0.5) * tw * 2, cy * e + (rnd() - 0.5) * th * 2, -(150 + rnd() * prof)], i * 3);
+        Dl[i] = Math.min(0.45, dist * 0.55 + rnd() * 0.12);
+      } else {
+        const e = 0.4 + rnd() * 1.4;
+        S.set([cx * e + (rnd() - 0.5) * tw * 2, cy * e + (rnd() - 0.5) * th * 2, (rnd() - 0.6) * prof], i * 3);
+        Dl[i] = Math.min(0.45, Math.max(0, (0.72 - dist) * 0.55 + rnd() * 0.14));
+      }
+      Sp.set([(rnd() - 0.5) * 1.8, (rnd() - 0.5) * 1.8], i * 2);
+    }
+  }
+  const conAtributos = (g: THREE.BufferGeometry, idx: number[]) => {
+    const m = idx.length;
+    const a3 = (src: Float32Array) => {
+      const out = new Float32Array(m * 3);
+      idx.forEach((t, k) => out.set(src.subarray(t * 3, t * 3 + 3), k * 3));
+      return out;
+    };
+    const sp = new Float32Array(m * 2);
+    const dl = new Float32Array(m);
+    idx.forEach((t, k) => {
+      sp.set(Sp.subarray(t * 2, t * 2 + 2), k * 2);
+      dl[k] = Dl[t]!;
+    });
+    g.setAttribute('aCenter', new THREE.BufferAttribute(a3(C), 3));
+    g.setAttribute('aScatter', new THREE.BufferAttribute(a3(S), 3));
+    g.setAttribute('aDelay', new THREE.BufferAttribute(dl, 1));
+    g.setAttribute('aSpin', new THREE.BufferAttribute(sp, 2));
+    return g;
+  };
+
+  // los paneles
+  const idx: number[] = [];
+  const pos: number[] = [];
+  const uv: number[] = [];
+  const loc: number[] = [];
+  const esquinas = [
+    [0, 0],
+    [1, 0],
+    [1, 1],
+    [0, 0],
+    [1, 1],
+    [0, 1],
+  ] as const;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      for (const [lx, ly] of esquinas) {
+        idx.push(r * cols + c);
+        pos.push(-w / 2 + (c + lx) * tw, -h / 2 + (r + ly) * th, 0);
+        uv.push((c + lx) / cols, (r + ly) / rows);
+        loc.push(lx, ly);
       }
     }
   }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-  g.setAttribute('aCenter', new THREE.BufferAttribute(center, 3));
-  g.setAttribute('aScatter', new THREE.BufferAttribute(scatter, 3));
-  g.setAttribute('aDelay', new THREE.BufferAttribute(delay, 1));
-  g.setAttribute('aSpin', new THREE.BufferAttribute(spin, 1));
-  return g;
+  const panel = new THREE.BufferGeometry();
+  panel.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  panel.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  panel.setAttribute('aLocal', new THREE.Float32BufferAttribute(loc, 2));
+  conAtributos(panel, idx);
+
+  // la red: cada panel con su vecino de la derecha y el de abajo, y a veces en diagonal (triángulos)
+  const li: number[] = [];
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const i = r * cols + c;
+      if (c + 1 < cols) li.push(i, i + 1);
+      if (r + 1 < rows) li.push(i, i + cols);
+      if (r + 1 < rows && rnd() < 0.4) {
+        if (c + 1 < cols && rnd() < 0.5) li.push(i, i + cols + 1);
+        else if (c > 0) li.push(i, i + cols - 1);
+      }
+    }
+  }
+  const lineas = new THREE.BufferGeometry();
+  lineas.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(li.length * 3), 3));
+  conAtributos(lineas, li);
+  return { panel, lineas };
+}
+
+function lineaMat(uni: Record<string, THREE.IUniform>, alpha: number) {
+  return new THREE.ShaderMaterial({
+    uniforms: { ...uni, uColor: { value: CHAMP.clone().multiplyScalar(0.6) }, uLineA: { value: alpha } },
+    vertexShader: LINEA_VERT,
+    fragmentShader: LINEA_FRAG,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
 }
 
 /** un punto suave para el polvo */
@@ -165,6 +263,10 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
   const camera = new THREE.PerspectiveCamera(50, container.clientWidth / container.clientHeight, 1, 9000);
   camera.rotation.order = 'YXZ';
 
+  // todo lo del pasillo en código; el video va aparte, pegado a la cámara
+  const mundo = new THREE.Group();
+  scene.add(mundo);
+  scene.add(camera);
   const piso = -o.H / 2;
   const largo = o.ZSTART + 600 - (o.ZEND - 600);
   const zc = (o.ZSTART + 600 + o.ZEND - 600) / 2;
@@ -183,7 +285,7 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
     });
     espejo.rotation.x = -Math.PI / 2;
     espejo.position.set(0, piso - 0.5, zc);
-    scene.add(espejo);
+    mundo.add(espejo);
     desechos.push({ dispose: () => espejo.dispose() });
   }
   const velo = new THREE.Mesh(
@@ -192,7 +294,7 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
   );
   velo.rotation.x = -Math.PI / 2;
   velo.position.set(0, piso, zc);
-  scene.add(velo);
+  mundo.add(velo);
 
   // los rieles de luz y la rendija del techo
   const luzMat = track(new THREE.MeshBasicMaterial({ color: CHAMP, toneMapped: false, fog: true }));
@@ -200,11 +302,11 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
   for (const sd of [-1, 1]) {
     const m = new THREE.Mesh(riel, luzMat);
     m.position.set(sd * o.HW, piso + 1, zc);
-    scene.add(m);
+    mundo.add(m);
   }
   const techo = new THREE.Mesh(track(new THREE.BoxGeometry(3, 2, largo)), luzMat);
   techo.position.set(0, o.H / 2 + 40, zc);
-  scene.add(techo);
+  mundo.add(techo);
 
   // el polvo iluminado
   const nPolvo = o.movil ? 550 : 1500;
@@ -246,22 +348,27 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
       blending: THREE.AdditiveBlending,
     }),
   );
-  scene.add(new THREE.Points(polvoG, polvoMat));
+  mundo.add(new THREE.Points(polvoG, polvoMat));
 
   // los recuerdos: la foto en fragmentos dentro de un marco de luz
   const loader = new THREE.TextureLoader();
   const cols = o.movil ? 10 : 16;
   const rows = Math.max(6, Math.round((cols * o.mem.h) / o.mem.w));
-  const geo = track(fragmentos(o.mem.w, o.mem.h, cols, rows));
   const recuerdos = o.puertas.map((p, i) => {
     const grupo = new THREE.Group();
     grupo.position.set(p.side * o.HW, -o.DY, p.z);
     grupo.rotation.y = -p.side * (Math.PI / 2);
+    const geo = paneles(o.mem.w, o.mem.h, cols, rows, 'recuerdo', 900);
+    track(geo.panel);
+    track(geo.lineas);
     const uni = {
       uMap: { value: null as THREE.Texture | null },
       uProgress: { value: 0 },
       uTime: { value: 0 },
       uReady: { value: 0 },
+      uDrift: { value: 10 },
+      uGain: { value: 0.92 },
+      uMinA: { value: 0.3 },
       uCrop: { value: new THREE.Vector4(0, 0, 1, 1) },
     };
     loader.load(o.fotos[i]!, (tex) => {
@@ -280,7 +387,11 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
     const mat = track(
       new THREE.ShaderMaterial({ uniforms: uni, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, side: THREE.DoubleSide }),
     );
-    grupo.add(new THREE.Mesh(geo, mat));
+    // los paneles sueltos salen de su caja: que three.js no los recorte por fuera de cámara
+    const pm = new THREE.Mesh(geo.panel, mat);
+    const pl = new THREE.LineSegments(geo.lineas, track(lineaMat(uni, 0.45)));
+    pm.frustumCulled = pl.frustumCulled = false;
+    grupo.add(pm, pl);
     // el marco de luz
     const marcoMat = track(new THREE.MeshBasicMaterial({ color: CHAMP.clone().multiplyScalar(0.75), toneMapped: false, transparent: true }));
     const mw = o.mem.w + 28;
@@ -303,7 +414,7 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
     charco.rotation.x = -Math.PI / 2;
     charco.position.set(0, piso + o.DY + 2, 70);
     grupo.add(charco);
-    scene.add(grupo);
+    mundo.add(grupo);
     return { uni, marcoMat };
   });
 
@@ -311,7 +422,83 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
   const rendijaMat = track(new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, 2.3, 1.85), toneMapped: false }));
   const rendija = new THREE.Mesh(track(new THREE.PlaneGeometry(6, o.H * 0.86)), rendijaMat);
   rendija.position.set(0, -o.H * 0.05, o.ZEND);
-  scene.add(rendija);
+  mundo.add(rendija);
+
+  // el video del pasillo, pegado a la cámara: en cada puerta su cuadro se rompe en paneles
+  const DIST = 100;
+  let video: HTMLVideoElement | null = null;
+  let vListo = false;
+  let deseado = 0;
+  const pedir = () => {
+    if (!video || !vListo || video.seeking) return;
+    const t = Math.min(Math.max(0, deseado), (video.duration || 6) - 0.05);
+    if (Math.abs(video.currentTime - t) > 0.02) video.currentTime = t;
+  };
+  const pantalla = new THREE.Group();
+  pantalla.position.z = -DIST;
+  pantalla.visible = false;
+  camera.add(pantalla);
+  const pUni = {
+    uMap: { value: null as THREE.Texture | null },
+    uProgress: { value: 1 },
+    uTime: { value: 0 },
+    uReady: { value: 1 },
+    uDrift: { value: 1.5 },
+    uGain: { value: 1 },
+    uMinA: { value: 0 },
+    uCrop: { value: new THREE.Vector4(0, 0, 1, 1) },
+  };
+  const pMat = track(new THREE.ShaderMaterial({ uniforms: pUni, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, depthTest: false }));
+  const pLin = track(lineaMat(pUni, 0));
+  pLin.depthTest = false;
+  let pGeo: ReturnType<typeof paneles> | null = null;
+  const armarPantalla = () => {
+    pantalla.clear();
+    pGeo?.panel.dispose();
+    pGeo?.lineas.dispose();
+    const ph = 2 * DIST * Math.tan((camera.fov * Math.PI) / 360) * 1.02;
+    const pw = ph * camera.aspect;
+    const pc = o.movil ? 9 : 22;
+    pGeo = paneles(pw, ph, pc, Math.max(4, Math.round((pc * ph) / pw)), 'pantalla', DIST * 1.6);
+    const m = new THREE.Mesh(pGeo.panel, pMat);
+    const l = new THREE.LineSegments(pGeo.lineas, pLin);
+    m.renderOrder = l.renderOrder = 10;
+    m.frustumCulled = l.frustumCulled = false;
+    pantalla.add(m, l);
+    // el video cubre la pantalla sin deformarse
+    if (video?.videoWidth) {
+      const va = video.videoWidth / video.videoHeight;
+      const sa = pw / ph;
+      if (va > sa) pUni.uCrop.value.set((1 - sa / va) / 2, 0, sa / va, 1);
+      else pUni.uCrop.value.set(0, (1 - va / sa) / 2, 1, va / sa);
+    }
+  };
+  if (o.video) {
+    const v = document.createElement('video');
+    v.muted = true;
+    v.playsInline = true;
+    v.preload = 'auto';
+    v.src = o.video;
+    const tex = track(new THREE.Texture(v));
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.minFilter = THREE.LinearFilter;
+    tex.generateMipmaps = false;
+    pUni.uMap.value = tex;
+    v.addEventListener('loadeddata', () => {
+      vListo = true;
+      tex.needsUpdate = true;
+      armarPantalla();
+      pedir();
+    });
+    v.addEventListener('seeked', () => {
+      tex.needsUpdate = true;
+      pedir();
+    });
+    // en iPhone el video no carga cuadros hasta que se le da play
+    void v.play().then(() => v.pause(), () => undefined);
+    video = v;
+  }
+  let vidS = 0;
 
   // el brillo (bloom)
   const composer = new EffectComposer(renderer);
@@ -332,10 +519,22 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
     // el mismo campo de visión que la maqueta CSS (perspectiva p en px)
     camera.fov = (2 * Math.atan(h / 2 / persp) * 180) / Math.PI;
     camera.updateProjectionMatrix();
+    if (vListo) armarPantalla();
     polvoMat.uniforms.uScale!.value = h * dpr * 0.5;
   };
 
-  const update = (cam: Camara, progreso: number[], fin: number) => {
+  const update = (cam: Camara, progreso: number[], fin: number, vid?: { t: number; s: number }) => {
+    if (vid && video) {
+      deseado = vid.t;
+      vidS = vid.s;
+      pedir();
+      pUni.uProgress.value = 1 - vid.s;
+      // la red de líneas se ve mientras los paneles vuelan
+      pLin.uniforms.uLineA!.value = 0.6 * Math.sin(Math.PI * Math.min(1, vid.s));
+    }
+    // con el video entero, el pasillo en código no se ve (y no se dibuja)
+    pantalla.visible = vListo && vidS < 0.999;
+    mundo.visible = !vListo || vidS > 0.001;
     camera.position.set(cam.x, -cam.y, cam.z);
     camera.rotation.set(0, (-cam.yaw * Math.PI) / 180, 0);
     progreso.forEach((p, i) => {
@@ -359,6 +558,7 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
     const t = (performance.now() - t0) / 1000;
     polvoMat.uniforms.uTime!.value = t;
     for (const r of recuerdos) r.uni.uTime.value = t;
+    pUni.uTime.value = t;
     composer.render();
     raf = requestAnimationFrame(loop);
   };
@@ -381,6 +581,12 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
       io.disconnect();
       document.removeEventListener('visibilitychange', onVis);
       for (const d of desechos) d.dispose();
+      pGeo?.panel.dispose();
+      pGeo?.lineas.dispose();
+      if (video) {
+        video.removeAttribute('src');
+        video.load();
+      }
       composer.dispose();
       renderer.dispose();
       canvas.remove();
