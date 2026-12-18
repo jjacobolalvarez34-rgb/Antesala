@@ -11,6 +11,7 @@ import { Nav, QuoteForm, RecorridoConAviso, ReplayIntro } from '@/components/pro
 import s from '@/components/producto/landing.module.css';
 import a360 from '@/components/producto/antesala360.module.css';
 import type { RecorridoData } from '@/components/producto/Recorrido';
+import { Flujo } from '@/components/producto/Flujo';
 import { SavingsCalculator } from '@/components/producto/SavingsCalculator';
 import { ANTESALA } from '@/lib/antesala';
 import { mediaUrl } from '@/lib/media';
@@ -559,21 +560,15 @@ export async function Landing({ pasillo }: { pasillo?: ReactNode } = {}) {
               <div className={s.kicker}>Cómo trabajamos</div>
               <h2>De su lugar a su visita.</h2>
             </div>
-            <ol className={`${s.flow} ${s.reveal}`}>
-              {[
-                ['Diagnóstico', 'Vemos su lugar, sus espacios y su forma de vender.'],
-                ['Captura', 'Fotos, 360° y planos. O trabajamos con su material.'],
-                ['Producción', 'Fotos, 360° y 3D de cada espacio, y el recorrido completo.'],
-                ['Revisión y publicación', 'Usted revisa una versión de prueba antes de salir.'],
-                ['Mantenimiento', 'Alojamiento, cambios de contenido y soporte cada mes.'],
-              ].map(([t, d], i) => (
-                <li key={t}>
-                  <span className={s.flowN}>0{i + 1}</span>
-                  <b>{t}</b>
-                  <span>{d}</span>
-                </li>
-              ))}
-            </ol>
+            <Flujo
+              pasos={[
+                ['Vemos', 'Su lugar y cómo lo vende.'],
+                ['Capturamos', 'Fotos, 360° y planos, o su material.'],
+                ['Producimos', 'Cada espacio en fotos, 360° y 3D.'],
+                ['Publicamos', 'Usted lo aprueba antes de salir.'],
+                ['Mantenemos', 'Alojamiento, cambios y soporte.'],
+              ]}
+            />
             <div className={`${s.need} ${s.reveal}`}>
               <div>
                 <h3>Qué necesitamos de su lugar</h3>
@@ -582,11 +577,11 @@ export async function Landing({ pasillo }: { pasillo?: ReactNode } = {}) {
                 </p>
               </div>
               <ul>
-                <li>Planos o medidas de los espacios.</li>
-                <li>Acceso para la captura, o sus fotos si tienen la calidad.</li>
+                <li>Planos o medidas.</li>
+                <li>Entrar a tomar fotos, o las suyas.</li>
                 <li>Su logo y sus colores.</li>
-                <li>El enlace de su motor de reservas o su WhatsApp.</li>
-                <li>Quien maneje su dominio, para agregar un registro.</li>
+                <li>Su WhatsApp o su motor de reservas.</li>
+                <li>Acceso a su dominio.</li>
               </ul>
             </div>
           </div>
