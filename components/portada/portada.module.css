@@ -51,6 +51,11 @@
   perspective-origin: 50% 50%;
 }
 
+/* el pasillo de recuerdos (three.js) va detrás de todo lo demás */
+.lienzo {
+  position: absolute;
+  inset: 0;
+}
 /* ---------------------------------------------------------------- el mundo en 3D */
 .mundo {
   position: absolute;

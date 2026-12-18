@@ -7,9 +7,11 @@ import { Volume2, VolumeX } from 'lucide-react';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 
 import { AntesalaLogo, AntesalaSymbol } from '@/components/brand/AntesalaLogo';
+import { useModo } from '@/components/producto/modo';
 import { routes } from '@/lib/routes';
 
 import s from './portada.module.css';
+import type { Escena3D } from './recuerdos3d';
 import { Sonido } from './sonido';
 
 /**
@@ -83,6 +85,17 @@ const ZSTART = 120;
 const EW = 340; // puerta del fondo (doble)
 const EH = 440;
 
+/** el recuerdo en 3D: apaisado en pantallas anchas, vertical en el celular */
+const memoria = () => (window.innerWidth >= window.innerHeight ? { w: 560, h: 350 } : { w: 300, h: 430 });
+const hayWebGL = () => {
+  try {
+    const c = document.createElement('canvas');
+    return !!(c.getContext('webgl2') ?? c.getContext('webgl'));
+  } catch {
+    return false;
+  }
+};
+
 type V3 = { x?: number; y?: number; z?: number; ry?: number; rx?: number };
 const place = ({ x = 0, y = 0, z = 0, ry = 0, rx = 0 }: V3) =>
   `translate3d(${x}px,${y}px,${z}px) rotateY(${ry}deg) rotateX(${rx}deg) translate(-50%,-50%)`;
@@ -125,6 +138,11 @@ export function Portada() {
   const pregunta = useRef<HTMLDivElement>(null);
   const botonSonido = useRef<HTMLButtonElement>(null);
   const sonido = useRef<Sonido | null>(null);
+  const lienzo = useRef<HTMLDivElement>(null);
+  const motor = useRef<Escena3D | null>(null);
+  // lo que el motor 3D necesita del efecto principal (se llena allí)
+  const puente = useRef<{ apply: () => void; persp: () => number } | null>(null);
+  const modo = useModo();
   const [conSonido, setConSonido] = useState(false);
 
   const toggleSonido = () => {
@@ -152,6 +170,7 @@ export function Portada() {
       const w = world.current;
       if (!w) return;
       w.style.transform = `translateZ(${persp}px) rotateY(${cam.yaw}deg) translate3d(${-cam.x}px,${-cam.y}px,${-cam.z}px)`;
+      motor.current?.update(cam, leaf.map((l) => l.a / 100), fin.a / 95);
       leaf.forEach((l, i) => {
         const h = hojas.current[i];
         const f = fugas.current[i];
@@ -177,8 +196,10 @@ export function Portada() {
     const measure = () => {
       persp = 0.9 * Math.min(window.innerWidth, 1.15 * window.innerHeight);
       if (stage.current) stage.current.style.perspective = `${persp}px`;
+      motor.current?.resize(persp);
     };
     measure();
+    puente.current = { apply, persp: () => persp };
 
     let introDone = false;
     let intro: gsap.core.Timeline | null = null;
@@ -225,11 +246,12 @@ export function Portada() {
       PUERTAS.forEach((_, i) => {
         const sd = side(i);
         const vh = window.innerHeight;
-        // de frente, la puerta ocupa ~80 % del alto (y no más del ancho)
-        const d = Math.max(250, (DH * persp) / (0.8 * vh));
+        // de frente, el recuerdo cabe en la pantalla (~80 % del ancho o ~70 % del alto) y queda un poco arriba del texto
+        const mem = memoria();
+        const d = Math.max(220, (DH * persp) / (0.8 * vh), (mem.w * persp) / (0.82 * window.innerWidth), (mem.h * persp) / (0.7 * vh));
         t.to(cam, { z: doorZ(i), x: 0, y: 0, yaw: 0, duration: 8 }, at);
         at += 8;
-        t.to(cam, { yaw: 90 * sd, x: sd * (HW - d), y: DY, duration: 5 }, at);
+        t.to(cam, { yaw: 90 * sd, x: sd * (HW - d), y: DY + mem.h * 0.14, duration: 5 }, at);
         t.to(leaf[i]!, { a: 100, duration: 5, ease: 'power2.inOut' }, at + 3);
         t.fromTo(
           textos.current[i] ?? null,
@@ -317,6 +339,41 @@ export function Portada() {
     };
   }, []);
 
+  // el pasillo de recuerdos en 3D (three.js, aparte): solo con WebGL y fuera del modo ligero
+  useEffect(() => {
+    if (modo !== 'cine' || !hayWebGL()) return;
+    let vivo = true;
+    const css = world.current;
+    void import('./recuerdos3d').then(({ crearEscena }) => {
+      const cont = lienzo.current;
+      if (!vivo || !cont) return;
+      try {
+        motor.current = crearEscena(cont, {
+          fotos: PUERTAS.map((p) => p.img),
+          puertas: PUERTAS.map((_, i) => ({ z: doorZ(i), side: side(i) })),
+          HW,
+          DY,
+          H,
+          ZSTART,
+          ZEND,
+          mem: memoria(),
+          movil: window.innerWidth < 760,
+        });
+      } catch {
+        return; // sin 3D queda la maqueta CSS
+      }
+      if (css) css.style.display = 'none';
+      motor.current.resize(puente.current?.persp() ?? 900);
+      puente.current?.apply();
+    });
+    return () => {
+      vivo = false;
+      motor.current?.dispose();
+      motor.current = null;
+      if (css) css.style.display = '';
+    };
+  }, [modo]);
+
   const largoInicio = ZSTART + 200 - (Z0 + D / 2);
   const largoFinal = LAST - D / 2 - ZEND;
 
@@ -324,6 +381,7 @@ export function Portada() {
     <div id="pasillo" className={s.root}>
       <section ref={sec} className={s.escena} aria-label="El pasillo">
         <div ref={stage} className={s.stage}>
+          <div ref={lienzo} className={s.lienzo} aria-hidden="true" />
           <div ref={world} className={s.mundo}>
             {/* piso y techo */}
             <P w={HW * 2} h={ZSTART + 200 - ZEND} at={{ y: H / 2, z: (ZSTART + 200 + ZEND) / 2, rx: 90 }} className={s.piso} />
