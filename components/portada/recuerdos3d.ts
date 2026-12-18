@@ -299,20 +299,21 @@ const GRILLA_FRAG = /* glsl */ `
     float b = min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y));
     vec2 fw = fwidth(vGrid);
     float w = max(fw.x, fw.y);
-    float linea = 1.0 - smoothstep(0.0, w * 1.5 + 0.012, b);
+    float linea = 1.0 - smoothstep(0.0, w * 1.1 + 0.006, b);
     // cuando las celdas se ven muy chicas, la cuadrícula se apaga (sin parpadeo)
     float lejos = 1.0 - smoothstep(0.12, 0.45, w);
     float h = hash(id);
-    float vivo = step(0.962, h) * (0.55 + 0.45 * sin(uTime * (0.25 + h * 0.7) + h * 40.0));
-    float vidrio = step(0.86, h) * 0.22;
-    vec3 c = vec3(0.11, 0.15, 0.26) * linea * 0.9 + vec3(0.09, 0.12, 0.21) * vidrio + vec3(1.0, 0.86, 0.62) * vivo * 0.3;
-    c *= lejos;
+    float vivo = step(0.955, h) * (0.5 + 0.5 * sin(uTime * (0.25 + h * 0.7) + h * 40.0));
+    float vidrio = step(0.86, h);
+    // un susurro de estructura: líneas tenues, vidrios apenas, algunas celdas doradas que respiran
+    vec3 c = vec3(0.10, 0.13, 0.22) * linea * 0.32 + vec3(0.06, 0.08, 0.14) * vidrio * 0.12 + vec3(1.0, 0.86, 0.62) * vivo * 0.2;
+    c *= lejos * smoothstep(9500.0, 3400.0, distance(vWorld, uCam));
     if (uWorld > 0.5) {
       // piso: no dentro del pasillo, y se pierde con la distancia
       c *= smoothstep(uHW + 30.0, uHW + 160.0, abs(vWorld.x));
-      c *= smoothstep(5200.0, 900.0, distance(vWorld.xz, uCam.xz));
+      c *= smoothstep(5200.0, 900.0, distance(vWorld.xz, uCam.xz)) * 1.6;
     } else {
-      c *= smoothstep(-2600.0, 600.0, vWorld.y);
+      c *= smoothstep(-2400.0, 1200.0, vWorld.y);
     }
     gl_FragColor = vec4(c, 1.0);
   }
