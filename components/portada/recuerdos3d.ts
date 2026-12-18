@@ -484,6 +484,11 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
     tex.minFilter = THREE.LinearFilter;
     tex.generateMipmaps = false;
     pUni.uMap.value = tex;
+    // three.js reserva la textura con video.width/height (atributos, 0 por defecto): se ponen los reales
+    v.addEventListener('loadedmetadata', () => {
+      v.width = v.videoWidth;
+      v.height = v.videoHeight;
+    });
     v.addEventListener('loadeddata', () => {
       vListo = true;
       tex.needsUpdate = true;
@@ -491,7 +496,7 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
       pedir();
     });
     v.addEventListener('seeked', () => {
-      tex.needsUpdate = true;
+      if (v.readyState >= 2) tex.needsUpdate = true;
       pedir();
     });
     // en iPhone el video no carga cuadros hasta que se le da play
