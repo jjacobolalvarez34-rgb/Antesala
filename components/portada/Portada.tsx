@@ -285,11 +285,12 @@ export function Portada() {
         // caminar hasta la puerta
         t.to(cam, { z: doorZ(i), x: 0, y: 0, yaw: 0, duration: 8 }, at);
         at += 8;
-        // girar: el recuerdo se arma despacio, panel por panel, desde fuera del pasillo
+        // girar: el recuerdo se arma muy despacio, panel por panel, desde fuera del pasillo
+        // (pide bastante scroll para que se alcance a ver cómo encaja cada panel)
         t.to(cam, { yaw: 90 * sd, x: sd * (HW - d), y: DY + mem.h * 0.14, duration: 6 }, at);
-        t.to(leaf[i]!, { a: 100, duration: 10, ease: 'power1.inOut' }, at + 1);
-        const entra = at + 8.5;
-        at += 11.5;
+        t.to(leaf[i]!, { a: 100, duration: 24, ease: 'sine.inOut' }, at + 1.5);
+        const entra = at + 22;
+        at += 25.5;
         t.to(cam, { x: sd * (HW - d * 0.86), duration: 6, ease: 'none' }, at);
         at += 6;
         // volver: el recuerdo se desarma y la cámara regresa al pasillo
