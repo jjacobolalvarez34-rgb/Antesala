@@ -3,13 +3,15 @@
 /* eslint-disable @next/next/no-img-element -- fotos estáticas livianas en public/demo */
 import gsap from 'gsap';
 import Link from 'next/link';
-import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { Volume2, VolumeX } from 'lucide-react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 
 import { AntesalaLogo, AntesalaSymbol } from '@/components/brand/AntesalaLogo';
 import { ANTESALA, antesalaWhatsApp } from '@/lib/antesala';
 import { routes } from '@/lib/routes';
 
 import s from './portada.module.css';
+import { Sonido } from './sonido';
 
 /**
  * Portada nueva (D-122, docs/PORTADA-NUEVA.md): la página es una antesala, un pasillo de puertas.
@@ -121,11 +123,25 @@ export function Portada() {
   const hojaR = useRef<HTMLDivElement>(null);
   const rendija = useRef<HTMLDivElement>(null);
   const nombre = useRef<HTMLDivElement>(null);
+  const pregunta = useRef<HTMLDivElement>(null);
+  const botonSonido = useRef<HTMLButtonElement>(null);
+  const sonido = useRef<Sonido | null>(null);
+  const [conSonido, setConSonido] = useState(false);
+
+  const toggleSonido = () => {
+    sonido.current ??= new Sonido();
+    if (sonido.current.on) sonido.current.silenciar();
+    else sonido.current.activar();
+    setConSonido(sonido.current.on);
+  };
 
   useEffect(() => {
     const cam = { x: 0, y: 0, z: ZSTART, yaw: 0 };
     const leaf = PUERTAS.map(() => ({ a: 0 }));
     const fin = { a: 0 };
+    // para el sonido: qué puertas ya pasaron el punto de abrir
+    const abiertas = PUERTAS.map(() => false);
+    let finAbierta = false;
     let persp = 900;
 
     const hinge = (i: number) => {
@@ -143,7 +159,11 @@ export function Portada() {
         const g = hinge(i);
         if (h) h.style.transform = `translate3d(${g.x}px,${DY}px,${g.z}px) rotateY(${g.ry + l.a}deg) translate(0,-50%)`;
         if (f) f.style.opacity = String(1 - Math.min(1, l.a / 30));
+        if (l.a > 8 && !abiertas[i]) sonido.current?.puerta();
+        abiertas[i] = l.a > 8;
       });
+      if (fin.a > 6 && !finAbierta) sonido.current?.final();
+      finAbierta = fin.a > 6;
       if (finL.current) finL.current.style.transform = `translate3d(${-EW / 2}px,${H / 2 - EH / 2}px,${ZEND + 1}px) rotateY(${-fin.a}deg) translate(0,-50%)`;
       if (finR.current) finR.current.style.transform = `translate3d(${EW / 2}px,${H / 2 - EH / 2}px,${ZEND + 1}px) rotateY(${180 + fin.a}deg) translate(0,-50%)`;
       // niebla: lo lejano se oscurece
@@ -170,7 +190,7 @@ export function Portada() {
         .timeline({ defaults: { ease: 'power3.out' } })
         .set([hojaL.current, hojaR.current], { xPercent: 0 })
         .set(rendija.current, { scaleY: 0, scaleX: 1, opacity: 1 })
-        .set([lema.current, marca.current, pista.current], { autoAlpha: 0 })
+        .set([lema.current, marca.current, pista.current, pregunta.current, botonSonido.current], { autoAlpha: 0 })
         .fromTo(nombre.current, { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.9 }, 0.15)
         .to(rendija.current, { scaleY: 1, duration: 0.9, ease: 'power2.inOut' }, 0.25)
         .to(nombre.current, { autoAlpha: 0, duration: 0.5, ease: 'power2.in' }, 1.35)
@@ -179,9 +199,18 @@ export function Portada() {
         .to(hojaR.current, { xPercent: 101, duration: 1.4, ease: 'power3.inOut' }, 1.75)
         .to(rendija.current, { opacity: 0, duration: 0.6 }, 1.9)
         .fromTo(cam, { z: ZSTART + 260 }, { z: ZSTART, duration: 2.6, ease: 'power2.out', onUpdate: apply }, 1.75)
-        .to(marca.current, { autoAlpha: 1, duration: 0.8 }, 2.5)
-        .fromTo(lema.current, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 1.1 }, 2.6)
-        .to(pista.current, { autoAlpha: 1, duration: 0.8 }, 3.4)
+        // la pregunta, como el primer cuadro de una película; después, la respuesta
+        .fromTo(
+          pregunta.current,
+          { autoAlpha: 0, letterSpacing: '0.18em', filter: 'blur(8px)' },
+          { autoAlpha: 1, letterSpacing: '0.01em', filter: 'blur(0px)', duration: 2.2, ease: 'power2.out' },
+          2.7,
+        )
+        .to(botonSonido.current, { autoAlpha: 1, duration: 0.8 }, 3.2)
+        .to(pregunta.current, { autoAlpha: 0, filter: 'blur(6px)', duration: 1.1, ease: 'power2.in' }, 6.4)
+        .to(marca.current, { autoAlpha: 1, duration: 0.8 }, 7.2)
+        .fromTo(lema.current, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 1.2 }, 7.3)
+        .to(pista.current, { autoAlpha: 1, duration: 0.8 }, 8.2)
         .add(() => {
           introDone = true;
         });
@@ -279,6 +308,8 @@ export function Portada() {
       window.removeEventListener('keydown', skip);
       el?.removeEventListener('pointerdown', skip);
       ctx.revert();
+      sonido.current?.cerrar();
+      sonido.current = null;
     };
   }, []);
 
@@ -371,13 +402,24 @@ export function Portada() {
           </div>
 
           <div ref={lema} className={s.lema}>
-            <p className={s.kicker}>La visita antes de llegar</p>
             <h1>
-              Sus clientes conocen su lugar
-              <br />
-              <em>antes de ir.</em>
+              Saber lo que hay <em>detrás.</em>
             </h1>
+            <p className={s.respuesta}>Antesala: sus clientes conocen su lugar antes de ir.</p>
           </div>
+          <div ref={pregunta} className={s.pregunta}>
+            <h2>¿Qué hace que alguien cruce una puerta?</h2>
+          </div>
+          <button
+            ref={botonSonido}
+            type="button"
+            onClick={toggleSonido}
+            aria-pressed={conSonido}
+            className={s.sonido}
+          >
+            {conSonido ? <Volume2 aria-hidden className="size-4" strokeWidth={1.5} /> : <VolumeX aria-hidden className="size-4" strokeWidth={1.5} />}
+            <span>{conSonido ? 'Silenciar' : 'Activar sonido'}</span>
+          </button>
           <div ref={pista} className={s.pista} aria-hidden="true">
             <span>Recorra el pasillo</span>
             <i />
