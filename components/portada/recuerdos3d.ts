@@ -207,6 +207,67 @@ function paneles(w: number, h: number, cols: number, rows: number, prof: number)
   return { panel, lineas };
 }
 
+/**
+ * La memoria de fondo: muchos paneles grandes que flotan fuera del pasillo, cada uno con un pedazo
+ * de alguna foto, unidos por una red tenue. Instanciados: una llamada de dibujo por foto.
+ */
+const CAMPO_VERT = /* glsl */ `
+  attribute vec4 aRect;
+  attribute float aSeed;
+  attribute float aShade;
+  uniform float uTime;
+  varying vec2 vUv;
+  varying vec2 vLocal;
+  varying float vA;
+  varying float vShade;
+  void main() {
+    vec4 wp = modelMatrix * instanceMatrix * vec4(position, 1.0);
+    wp.y += sin(uTime * 0.35 + aSeed * 6.2831) * 10.0;
+    wp.x += cos(uTime * 0.27 + aSeed * 12.0) * 6.0;
+    vec4 mv = viewMatrix * wp;
+    float d = -mv.z;
+    vA = smoothstep(5600.0, 1300.0, d) * smoothstep(80.0, 320.0, d);
+    vUv = aRect.xy + uv * aRect.zw;
+    vLocal = uv;
+    vShade = aShade;
+    gl_Position = projectionMatrix * mv;
+  }
+`;
+const CAMPO_FRAG = /* glsl */ `
+  uniform sampler2D uMap;
+  uniform float uReady;
+  varying vec2 vUv;
+  varying vec2 vLocal;
+  varying float vA;
+  varying float vShade;
+  void main() {
+    vec3 c = texture2D(uMap, vUv).rgb * uReady * vShade;
+    float b = min(min(vLocal.x, 1.0 - vLocal.x), min(vLocal.y, 1.0 - vLocal.y));
+    c += vec3(1.0, 0.86, 0.62) * (1.0 - smoothstep(0.0, 0.035, b)) * 0.55;
+    // lejos se funde con la noche
+    c = mix(vec3(0.02, 0.03, 0.06), c, vA);
+    gl_FragColor = vec4(c, (0.25 + 0.6 * vShade) * vA);
+  }
+`;
+const RED_VERT = /* glsl */ `
+  attribute float aSeed;
+  uniform float uTime;
+  varying float vA;
+  void main() {
+    vec4 wp = modelMatrix * vec4(position, 1.0);
+    wp.y += sin(uTime * 0.35 + aSeed * 6.2831) * 10.0;
+    wp.x += cos(uTime * 0.27 + aSeed * 12.0) * 6.0;
+    vec4 mv = viewMatrix * wp;
+    vA = smoothstep(5000.0, 1100.0, -mv.z) * smoothstep(80.0, 320.0, -mv.z);
+    gl_Position = projectionMatrix * mv;
+  }
+`;
+const RED_FRAG = /* glsl */ `
+  uniform vec3 uColor;
+  varying float vA;
+  void main() { gl_FragColor = vec4(uColor, 0.16 * vA); }
+`;
+
 function lineaMat(uni: Record<string, THREE.IUniform>, alpha: number) {
   return new THREE.ShaderMaterial({
     uniforms: { ...uni, uColor: { value: CHAMP.clone().multiplyScalar(0.6) }, uLineA: { value: alpha } },
@@ -337,7 +398,8 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
 
   // los recuerdos: la foto en fragmentos dentro de un marco de luz
   const loader = new THREE.TextureLoader();
-  const cols = o.movil ? 10 : 16;
+  // paneles grandes (~60 px de lado en el recuerdo)
+  const cols = o.movil ? 6 : 9;
   const rows = Math.max(6, Math.round((cols * o.mem.h) / o.mem.w));
   const recuerdos = o.puertas.map((p, i) => {
     const grupo = new THREE.Group();
@@ -368,6 +430,11 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
       else uni.uCrop.value.set(0, (1 - ar / mr) / 2, 1, ar / mr);
       uni.uMap.value = tex;
       uni.uReady.value = 1;
+      const c = campo.porFoto[i];
+      if (c) {
+        c.uni.uMap.value = tex;
+        c.uni.uReady.value = 1;
+      }
     });
     const mat = track(
       new THREE.ShaderMaterial({ uniforms: uni, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, side: THREE.DoubleSide }),
@@ -403,6 +470,91 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
     mundo.add(grupo);
     return { uni, marcoMat, lineas };
   });
+
+  // la memoria de fondo
+  const campo = crearCampo();
+  function crearCampo() {
+    const rnd = Math.random;
+    const total = o.movil ? 120 : 280;
+    const zMin = o.ZEND - 500;
+    const zMax = o.ZSTART + 500;
+    const centros: { x: number; y: number; z: number; s: number }[] = [];
+    const porFoto = o.fotos.map((_, k) => {
+      const n = Math.ceil(total / o.fotos.length);
+      const geo = track(new THREE.PlaneGeometry(1, 1));
+      const uni = { uMap: { value: null as THREE.Texture | null }, uReady: { value: 0 }, uTime: { value: 0 } };
+      const mat = track(
+        new THREE.ShaderMaterial({ uniforms: uni, vertexShader: CAMPO_VERT, fragmentShader: CAMPO_FRAG, transparent: true, depthWrite: false, side: THREE.DoubleSide }),
+      );
+      const im = new THREE.InstancedMesh(geo, mat, n);
+      im.frustumCulled = false;
+      const rect = new Float32Array(n * 4);
+      const seed = new Float32Array(n);
+      const shade = new Float32Array(n);
+      const d = new THREE.Object3D();
+      for (let j = 0; j < n; j++) {
+        const s = (o.movil ? 50 : 70) + rnd() * rnd() * (o.movil ? 170 : 260);
+        const arriba = rnd() < 0.22;
+        let x: number, y: number;
+        if (arriba) {
+          x = (rnd() - 0.5) * 2 * (o.HW + 700);
+          y = o.H / 2 + 160 + rnd() * 900;
+          d.rotation.set(Math.PI / 2 + (rnd() - 0.5) * 0.7, 0, (rnd() - 0.5) * 0.6);
+        } else {
+          const sd = rnd() < 0.5 ? -1 : 1;
+          x = sd * (o.HW + 140 + Math.pow(rnd(), 0.8) * 1400);
+          y = piso + 40 + rnd() * 1300;
+          d.rotation.set((rnd() - 0.5) * 0.3, -sd * (Math.PI / 2) + (rnd() - 0.5) * 1.0, (rnd() - 0.5) * 0.2);
+        }
+        const z = zMin + rnd() * (zMax - zMin);
+        const h = s * (0.62 + rnd() * 0.4);
+        d.position.set(x, y, z);
+        d.scale.set(s, h, 1);
+        d.updateMatrix();
+        im.setMatrixAt(j, d.matrix);
+        const cw = 0.16 + rnd() * 0.3;
+        const ch = Math.min(1, cw * 1.6 * (h / s));
+        rect.set([rnd() * (1 - cw), rnd() * (1 - ch), cw, ch], j * 4);
+        seed[j] = rnd();
+        shade[j] = 0.3 + rnd() * 0.45;
+        centros.push({ x, y, z, s: seed[j]! });
+      }
+      im.geometry = geo.clone();
+      track(im.geometry);
+      im.geometry.setAttribute('aRect', new THREE.InstancedBufferAttribute(rect, 4));
+      im.geometry.setAttribute('aSeed', new THREE.InstancedBufferAttribute(seed, 1));
+      im.geometry.setAttribute('aShade', new THREE.InstancedBufferAttribute(shade, 1));
+      mundo.add(im);
+      return { uni, k };
+    });
+    // la red: cada panel con sus dos vecinos más cercanos
+    const pos: number[] = [];
+    const sd: number[] = [];
+    for (let i = 0; i < centros.length; i++) {
+      const a = centros[i]!;
+      const cerca = centros
+        .map((b, j) => ({ j, d: (a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2 }))
+        .filter((e) => e.j !== i)
+        .sort((p, q) => p.d - q.d)
+        .slice(0, 2);
+      for (const { j } of cerca) {
+        const b = centros[j]!;
+        pos.push(a.x, a.y, a.z, b.x, b.y, b.z);
+        sd.push(a.s, b.s);
+      }
+    }
+    const rg = track(new THREE.BufferGeometry());
+    rg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    rg.setAttribute('aSeed', new THREE.Float32BufferAttribute(sd, 1));
+    const redUni = { uTime: { value: 0 }, uColor: { value: CHAMP.clone().multiplyScalar(0.7) } };
+    const red = new THREE.LineSegments(
+      rg,
+      track(new THREE.ShaderMaterial({ uniforms: redUni, vertexShader: RED_VERT, fragmentShader: RED_FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })),
+    );
+    red.frustumCulled = false;
+    mundo.add(red);
+    return { porFoto, redUni };
+  }
 
   // el fondo: la rendija que se abre en una pared de luz
   const rendijaMat = track(new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, 2.3, 1.85), toneMapped: false }));
@@ -459,6 +611,8 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
     const t = (performance.now() - t0) / 1000;
     polvoMat.uniforms.uTime!.value = t;
     for (const r of recuerdos) r.uni.uTime.value = t;
+    for (const c of campo.porFoto) c.uni.uTime.value = t;
+    campo.redUni.uTime.value = t;
     composer.render();
     raf = requestAnimationFrame(loop);
   };

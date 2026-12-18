@@ -159,6 +159,11 @@ export function Portada() {
     const cam = { x: 0, y: 0, z: ZSTART, yaw: 0 };
     const leaf = PUERTAS.map(() => ({ a: 0 }));
     const fin = { a: 0 };
+    // cuándo se ve cada texto (en tiempo de la línea de tiempo): entra de a→b, sale de c→d.
+    // Se calcula en apply() en vez de con tweens, así ningún texto queda pegado al subir o bajar rápido.
+    const ventanas: { a: number; b: number; c: number; d: number }[] = [];
+    let linea: gsap.core.Timeline | null = null;
+    const rampa = (x: number) => Math.min(1, Math.max(0, x));
     // para el sonido: qué puertas ya pasaron el punto de abrir
     const abiertas = PUERTAS.map(() => false);
     let finAbierta = false;
@@ -174,6 +179,26 @@ export function Portada() {
       if (!w) return;
       w.style.transform = `translateZ(${persp}px) rotateY(${cam.yaw}deg) translate3d(${-cam.x}px,${-cam.y}px,${-cam.z}px)`;
       motor.current?.update(cam, leaf.map((l) => l.a / 100), fin.a / 95);
+      const tt = linea?.time() ?? 0;
+      ventanas.forEach((v, i) => {
+        const el = textos.current[i];
+        if (!el) return;
+        const ent = rampa((tt - v.a) / (v.b - v.a));
+        const sal = rampa((tt - v.c) / (v.d - v.c));
+        const op = ent * (1 - sal);
+        el.style.opacity = String(op);
+        el.style.visibility = op > 0.001 ? 'visible' : 'hidden';
+        el.style.transform = `translateY(${(1 - ent) * 18 - sal * 12}px)`;
+      });
+      // el lema se va con los primeros pasos (antes de eso lo maneja la intro)
+      if (tt > 0) {
+        const op = 1 - rampa(tt / 3);
+        for (const el of [lema.current, pista.current]) {
+          if (!el) continue;
+          el.style.opacity = String(op);
+          el.style.visibility = op > 0.001 ? 'visible' : 'hidden';
+        }
+      }
       leaf.forEach((l, i) => {
         const h = hojas.current[i];
         const f = fugas.current[i];
@@ -245,7 +270,6 @@ export function Portada() {
 
       // 1-2 · el recorrido (cada puerta: caminar, girar, abrir, mirar, volver)
       const t = gsap.timeline({ paused: true, defaults: { ease: 'power2.inOut' }, onUpdate: apply });
-      t.to([lema.current, pista.current], { autoAlpha: 0, y: -10, duration: 3, ease: 'power1.in' }, 0);
       let at = 0;
       PUERTAS.forEach((_, i) => {
         const sd = side(i);
@@ -259,17 +283,12 @@ export function Portada() {
         // girar: el recuerdo se arma despacio, panel por panel, desde fuera del pasillo
         t.to(cam, { yaw: 90 * sd, x: sd * (HW - d), y: DY + mem.h * 0.14, duration: 6 }, at);
         t.to(leaf[i]!, { a: 100, duration: 10, ease: 'power1.inOut' }, at + 1);
-        t.fromTo(
-          textos.current[i] ?? null,
-          { autoAlpha: 0, y: 18 },
-          { autoAlpha: 1, y: 0, duration: 3, ease: 'power2.out', immediateRender: false },
-          at + 8.5,
-        );
+        const entra = at + 8.5;
         at += 11.5;
         t.to(cam, { x: sd * (HW - d * 0.86), duration: 6, ease: 'none' }, at);
         at += 6;
         // volver: el recuerdo se desarma y la cámara regresa al pasillo
-        t.to(textos.current[i] ?? null, { autoAlpha: 0, y: -12, duration: 2, ease: 'power1.in' }, at);
+        ventanas[i] = { a: entra, b: entra + 3, c: at, d: at + 2 };
         t.to(leaf[i]!, { a: 0, duration: 6, ease: 'power1.in' }, at + 0.5);
         t.to(cam, { yaw: 0, x: 0, y: 0, duration: 6 }, at + 1.5);
         at += 7.5;
@@ -285,6 +304,7 @@ export function Portada() {
       t.fromTo(finTxt.current, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 4, ease: 'power2.out', immediateRender: false }, at + 12);
       t.to({}, { duration: 5 }, at + 16);
       tl = t;
+      linea = t;
     });
 
     let target = 0;

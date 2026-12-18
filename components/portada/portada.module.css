@@ -323,31 +323,46 @@
   position: absolute;
   inset: auto 0 0;
   z-index: 3;
-  padding: 80px max(22px, 5vw) max(26px, 5vh);
-  background: linear-gradient(0deg, rgb(4 6 11 / 0.92) 0%, rgb(4 6 11 / 0.7) 55%, rgb(4 6 11 / 0) 100%);
+  padding: 120px max(22px, 5vw) max(28px, 5.5vh);
+  background: linear-gradient(0deg, rgb(3 5 10 / 0.96) 0%, rgb(3 5 10 / 0.86) 50%, rgb(3 5 10 / 0) 100%);
   visibility: hidden;
+}
+/* los textos de cada puerta: grandes y con contraste, que se lean sin detenerse */
+.texto .kicker {
+  font-size: 12.5px;
+  color: var(--champ);
+  text-shadow: 0 0 18px rgb(210 184 140 / 0.45);
 }
 .texto h2 {
   margin: 12px 0 0;
   max-width: 18ch;
-  font: italic 400 clamp(30px, 4.2vw, 60px) / 1.06 var(--f-title);
+  font: italic 400 clamp(36px, 5.2vw, 78px) / 1.02 var(--f-title);
+  color: #fff;
   text-wrap: balance;
+  text-shadow:
+    0 2px 30px rgb(0 0 0 / 0.65),
+    0 0 50px rgb(242 232 214 / 0.18);
 }
 .gana {
   max-width: 44ch;
-  margin: 10px 0 0;
-  color: var(--txt-2);
-  font-size: clamp(15px, 1.3vw, 18px);
+  margin: 12px 0 0;
+  color: rgb(242 236 226 / 0.92);
+  font-size: clamp(16px, 1.45vw, 20px);
   line-height: 1.45;
   text-wrap: pretty;
+  text-shadow: 0 1px 16px rgb(0 0 0 / 0.7);
 }
 .entrar {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   min-height: 44px;
-  margin-top: 10px;
-  font: 500 11.5px/1 var(--f-body);
+  margin-top: 16px;
+  padding: 0 20px;
+  border: 1px solid rgb(210 184 140 / 0.6);
+  border-radius: 999px;
+  background: rgb(210 184 140 / 0.1);
+  font: 500 12px/1 var(--f-body);
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--champ) !important;
