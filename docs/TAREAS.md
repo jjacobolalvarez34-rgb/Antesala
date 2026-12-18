@@ -92,11 +92,19 @@ Exteriores realistas (Jacobo, 2026-12-10 noche: "la mejora que más quiero… qu
   - [x] Vista guiada: botón "← Inicio" arriba a la izquierda en todas (Cénit vuelve a /p/cenit; los hoteles a su entrada). Pedido de Jacobo 2026-12-17
   - [x] Prototipo de los primeros 10 segundos en `/portada-nueva` (rendija, llegada, puerta, vestíbulo, recepción en borrador). La llegada se reproduce sola (4 s); el scroll mueve pisos, acercamiento y puerta
   - [x] Portada nueva como pasillo de puertas (Jacobo eligió "pasillo" sobre "una puerta, muchos lugares" y "del mapa al lugar"). La versión en CSS 3D es la maqueta: fija encuadres y tiempos
-  - [ ] Portada nueva: redefinir con Jacobo el final del pasillo (2026-12-18): giros en Higgsfield (video de la caminata + foto de cada puerta de frente) o puertas que se abren de lado sin girar
-  - [ ] Portada nueva: pasar el pasillo por Higgsfield (foto real del pasillo + video de la caminata), usando la maqueta como guía. Preguntar antes de gastar
+  - [x] Portada nueva: final del pasillo redefinido (2026-12-18, D-124): pasillo de recuerdos en three.js con giros; el recuerdo se arma en paneles
+  - [x] ~~Pasar el pasillo por Higgsfield~~: se hizo (foto + video, 8,68 créditos) y se descartó; queda en código (D-124)
+  - [x] Pregunta sola sobre negro con letra de tráiler, luego ANTESALA y la puerta (2026-12-18)
+  - [x] Memoria de fondo (paneles con pedazos de las fotos) y estructura tenue del fondo (bóveda, piso, vidrios) (2026-12-18)
+  - [x] Textos de las puertas más grandes y con contraste; ya no quedan encimados (2026-12-18)
+  - [ ] Pasillo, etapa 2: paneles con cuerpo (cubitos con grosor), armado en oleada, destello y sonido al encajar
+  - [ ] Pasillo, etapa 3: luz (haces en la niebla, el recuerdo ilumina piso y paredes, la rendija del fondo como fuente)
+  - [ ] Pasillo, etapa 4: ritmo de cámara (paso, giro, pausa frente al recuerdo, balanceo leve)
+  - [ ] Pasillo, etapa 5: pulido (grano, color, viñeta) y rendimiento en celular real
+  - [ ] Pasillo en celular: la red de líneas se ve como rayones largos (pocos paneles); revisar
   - [ ] Portada nueva: cuadro 4 (detrás de cada puerta, la demo en vivo) y la recepción completa
   - [ ] Portada nueva: llegada vertical para celular y que termine frente a la puerta (Higgsfield, preguntar antes de gastar)
-  - [ ] Portada nueva: el video de la portada va a R2 antes de pasarla a `/`
+  - [x] ~~El video de la portada va a R2~~: ya no hay video en la portada (D-124)
   - [ ] Producir: video de llegada vertical y que termine frente a la puerta; el vestíbulo; videos cortos de cada demo
   - [ ] Detrás de cada puerta (demo en vivo por sector) y la recepción; modo ligero; inglés
 - [ ] **Portada de Antesala: introducción animada, relativamente cinematográfica, que presente el producto en general** (Jacobo, 2026-12-10: "algo animado así relativamente cinematográfico, pero que dé una introducción más acorde a la generalidad del producto"). Proponer con capturas antes de subir

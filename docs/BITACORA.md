@@ -25,6 +25,26 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 
 ---
 
+## 2026-12-18 · Portada nueva: pasillo de recuerdos en código
+
+**Hecho**
+- Pasillo de recuerdos en three.js (`components/portada/recuerdos3d.ts`): rieles de luz, línea en el techo, piso que refleja, polvo, bloom; en cada puerta la cámara gira y el recuerdo se arma despacio en paneles cuadrados con borde dorado y una red de líneas (tipo Animus) desde fuera del pasillo; al volver se desarma. Sin WebGL o en modo ligero queda la maqueta CSS.
+- Memoria de fondo: ~280 paneles (120 en celular) con pedazos de las cinco fotos, a distintas profundidades, unidos por una red tenue. Estructura del fondo: bóveda de paneles con celdas doradas que respiran, piso de paneles afuera del pasillo y una capa de vidrios oscuros.
+- Intro: la pregunta primero, sola sobre negro, en Cinzel espaciado (letra de tráiler); luego ANTESALA, la rendija y la puerta.
+- Textos de cada puerta más grandes y con contraste; "Entrar a …" como botón. La visibilidad de los textos se calcula del scroll (antes quedaba "Un glamping…" encima de "Esta es la antesala").
+- Higgsfield (8,68 créditos, quedan 1,32): foto del pasillo de hotel boutique (Nano Banana 2), video Hailuo 6 s y 1080p. Se probó como base que se rompe en paneles; descartado por Jacobo (no se siente que se camina). Archivos en `.tmp/trabajo/portada/hf-pasillo*`.
+
+**Decisiones** (detalle en DECISIONES.md)
+- D-124: el pasillo es de recuerdos y se hace en código, sin video; se mejora por etapas.
+
+**Problemas / bloqueos**
+- Fotos quemadas al acercarse: era el polvo aditivo detrás de las paredes (se veía a través de la foto). Arreglado.
+- Video en negro: three.js reservaba la textura con `video.width` (0). Arreglado antes de descartar el video.
+- No se puede medir la fluidez aquí (el T440p no tiene GPU; las capturas usan SwiftShader). Jacobo lo revisa en su navegador.
+
+**Siguiente sesión**
+- Empezar por: lo que diga Jacobo de la memoria de fondo y la bóveda; luego la etapa 2 (paneles con cuerpo: cubitos, oleada, destello y sonido al encajar), luz y ritmo de cámara. Revisar fluidez en un celular real.
+
 ## 2026-12-17 · Portada nueva (pasillo de puertas), Cénit y vueltas a Antesala
 
 **Hecho**
