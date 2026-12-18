@@ -102,7 +102,7 @@ const FRAG = /* glsl */ `
       c = vec3(0.03, 0.04, 0.07) + oro * 0.12 * k;
     } else if (vCara > 0.5) {
       // los cantos: luz mientras el panel vuela, casi nada cuando encaja
-      c = oro * (0.06 + 1.1 * k);
+      c = oro * (0.06 + 0.75 * k);
     } else {
       c = texture2D(uMap, vUv).rgb * uReady * uGain * mix(0.4, 1.0, vT);
       // el borde de cada panel se enciende mientras está suelto
@@ -112,7 +112,7 @@ const FRAG = /* glsl */ `
     }
     // el destello al encajar
     float fl = smoothstep(0.8, 0.95, vT) * (1.0 - smoothstep(0.95, 1.0, vT));
-    c += vec3(1.0, 0.93, 0.8) * fl * 1.3;
+    c += vec3(1.0, 0.93, 0.8) * fl * 0.55;
     gl_FragColor = vec4(c, mix(uMinA, 1.0, vT));
   }
 `;
@@ -385,7 +385,7 @@ const GRILLA_FRAG = /* glsl */ `
       // una onda de escaneo que corre hacia el fondo
       float frente = uCam.z - mod(uTime * 520.0, 5200.0);
       float onda = exp(-pow((vWorld.z - frente) / 70.0, 2.0));
-      c += vec3(1.0, 0.86, 0.62) * onda * (linea * 0.5 + 0.04) * lejos;
+      c += vec3(1.0, 0.86, 0.62) * onda * (linea * 0.25 + 0.015) * lejos;
       c *= smoothstep(6500.0, 900.0, distance(vWorld.xz, uCam.xz)) * 1.6;
     } else {
       c *= smoothstep(-2400.0, 1200.0, vWorld.y);
@@ -410,12 +410,12 @@ const CIELO_FRAG = /* glsl */ `
     vec3 d = normalize(vDir);
     float h = d.y;
     vec3 alto = vec3(0.008, 0.014, 0.034);
-    vec3 medio = vec3(0.035, 0.05, 0.09);
+    vec3 medio = vec3(0.025, 0.036, 0.07);
     vec3 c = mix(medio, alto, smoothstep(0.0, 0.55, h));
     float hacia = smoothstep(-0.3, 1.0, -d.z);
     // el horizonte: una franja de luz y bruma, más fuerte al fondo del pasillo
-    c += vec3(0.42, 0.33, 0.24) * exp(-abs(h) * 11.0) * (0.25 + 0.75 * hacia);
-    c += vec3(0.16, 0.13, 0.11) * exp(-abs(h) * 3.0) * hacia * 0.6;
+    c += vec3(0.3, 0.24, 0.18) * exp(-abs(h) * 12.0) * (0.25 + 0.75 * hacia);
+    c += vec3(0.1, 0.085, 0.075) * exp(-abs(h) * 3.5) * hacia * 0.6;
     // estrellas muy finas
     vec2 g = vec2(atan(d.x, d.z) * 180.0, h * 180.0);
     float s = step(0.9965, hash(floor(g))) * smoothstep(0.05, 0.4, h);
@@ -465,7 +465,7 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
 
   const scene = new THREE.Scene();
   // la niebla se funde con la bruma del horizonte: lo lejano se aclara (profundidad)
-  scene.fog = new THREE.FogExp2(new THREE.Color(0.05, 0.055, 0.08), 0.00034);
+  scene.fog = new THREE.FogExp2(new THREE.Color(0.035, 0.04, 0.06), 0.00034);
   const camera = new THREE.PerspectiveCamera(50, container.clientWidth / container.clientHeight, 1, 16000);
   camera.rotation.order = 'YXZ';
 
@@ -494,7 +494,7 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
     const espejo = new Reflector(track(new THREE.PlaneGeometry(30000, largo + 20000)), {
       textureWidth: Math.round(container.clientWidth * dpr * 0.5),
       textureHeight: Math.round(container.clientHeight * dpr * 0.5),
-      color: 0x8a8f9c,
+      color: 0x6f7480,
     });
     espejo.rotation.x = -Math.PI / 2;
     espejo.position.set(0, piso - 0.5, zc);
@@ -818,7 +818,7 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
   // el brillo (bloom)
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(container.clientWidth, container.clientHeight), o.movil ? 0.7 : 0.9, 0.55, 0.9);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(container.clientWidth, container.clientHeight), o.movil ? 0.6 : 0.7, 0.45, 0.9);
   if (o.movil) bloom.resolution.set(container.clientWidth / 2, container.clientHeight / 2);
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
@@ -857,7 +857,7 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
       r.uni.uProgress.value = p;
       // la red casi no se ve en reposo; se enciende mientras el recuerdo se arma o se desarma
       r.lineas.uniforms.uLineA!.value = 0.06 + 0.5 * Math.sin(Math.PI * Math.min(1, p));
-      r.marcoMat.color.copy(CHAMP).multiplyScalar(0.45 + 0.75 * p);
+      r.marcoMat.color.copy(CHAMP).multiplyScalar(0.45 + 0.4 * p);
     });
     const f = Math.min(1, fin);
     rendija.scale.x = 1 + f * f * 220;
