@@ -89,7 +89,10 @@ Exteriores realistas (Jacobo, 2026-12-10 noche: "la mejora que más quiero… qu
 - [ ] **Portada nueva: la página es una antesala** (Jacobo, 2026-12-17, D-122; guion en `docs/PORTADA-NUEVA.md`)
   - [x] Guion cuadro por cuadro (fusión de recorrido y "escoja su puerta")
   - [ ] Ajustar el guion con Jacobo
-  - [ ] Prototipo de los primeros 10 segundos en `/portada-nueva` (rendija, llegada, puerta, vestíbulo)
+  - [x] Prototipo de los primeros 10 segundos en `/portada-nueva` (rendija, llegada, puerta, vestíbulo, recepción en borrador). La llegada se reproduce sola (4 s); el scroll mueve pisos, acercamiento y puerta
+  - [ ] Portada nueva: cuadro 4 (detrás de cada puerta, la demo en vivo) y la recepción completa
+  - [ ] Portada nueva: llegada vertical para celular y que termine frente a la puerta (Higgsfield, preguntar antes de gastar)
+  - [ ] Portada nueva: el video de la portada va a R2 antes de pasarla a `/`
   - [ ] Producir: video de llegada vertical y que termine frente a la puerta; el vestíbulo; videos cortos de cada demo
   - [ ] Detrás de cada puerta (demo en vivo por sector) y la recepción; modo ligero; inglés
 - [ ] **Portada de Antesala: introducción animada, relativamente cinematográfica, que presente el producto en general** (Jacobo, 2026-12-10: "algo animado así relativamente cinematográfico, pero que dé una introducción más acorde a la generalidad del producto"). Proponer con capturas antes de subir
