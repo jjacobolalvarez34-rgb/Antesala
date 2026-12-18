@@ -11,6 +11,7 @@ import { medioLote } from '@/lib/lotes-tema';
 import { type Lang, t } from '@/lib/i18n';
 import { lotesVars, temaLotes } from '@/lib/lotes-tema';
 import { urlZona, type VistaZona } from '@/lib/mapa-zona';
+import { VolverAntesala } from '@/components/brand/VolverAntesala';
 
 // el 360° de cada vista (el mismo visor de los salones), solo si existe y solo en el navegador
 const Visor360 = dynamic(() => import('@/components/salon/MontajeViewer').then((m) => m.MontajeViewer), { ssr: false });
@@ -426,7 +427,10 @@ function Entrada({ p, url, libres, desde, areaMin }: { p: Loteo; url?: string; l
       ) : null}
       <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgb(10_16_12/0.55)_0%,transparent_28%,transparent_45%,rgb(10_16_12/0.88)_100%)]" />
 
-      <p className="lotes-sube absolute inset-x-0 top-0 pt-4 pr-28 pl-5 text-left font-[family-name:var(--l-mono)] lg:px-10 text-[10.5px] tracking-[0.14em] uppercase opacity-90 [--d:0.4s]">{p.notice}</p>
+      <div className="lotes-sube absolute inset-x-0 top-0 flex flex-col items-start gap-1 pt-2.5 pr-28 pl-3.5 [--d:0.4s] lg:px-9">
+        <VolverAntesala srLabel={lang === 'en' ? ': back to the Antesala page' : undefined} />
+        <p className="pl-1.5 text-left font-[family-name:var(--l-mono)] text-[10.5px] tracking-[0.14em] uppercase opacity-90">{p.notice}</p>
+      </div>
       {/* ES · EN (D-094): la misma página en el otro idioma */}
       <nav aria-label={tr("Idioma")} className="lotes-sube absolute top-3 right-3 flex rounded-[4px] border border-white/30 bg-black/30 p-0.5 font-[family-name:var(--l-mono)] text-[11px] backdrop-blur-md [--d:0.4s]">
         {(['es', 'en'] as const).map((l) => (

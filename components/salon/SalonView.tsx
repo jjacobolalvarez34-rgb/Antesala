@@ -1,6 +1,8 @@
 "use client";
 
 import { ChevronLeft, ChevronRight, MessageCircle } from "lucide-react";
+
+import { VolverAntesala } from "@/components/brand/VolverAntesala";
 import { useMemo, useState } from "react";
 
 import { t, type Lang } from "@/lib/i18n";
@@ -25,7 +27,8 @@ export function SalonView({ salon, urls, lang = "es" }: { salon: Salon; urls: Re
 
   return (
     <main lang={lang} className="min-h-dvh bg-[#f4f1ea] text-[#1c1b19]">
-      <div className="flex items-center justify-center gap-3 bg-[#1c1b19] px-4 py-2 text-[11px] tracking-wide text-[#f4f1ea]/85">
+      <div className="flex items-center justify-between gap-3 bg-[#1c1b19] px-3 py-1 text-[11px] tracking-wide text-[#f4f1ea]/85 md:px-6">
+        <VolverAntesala srLabel={lang === "en" ? ": back to the Antesala page" : undefined} />
         <span className="min-w-0 text-center">{salon.notice}</span>
         {/* ES · EN (D-094): la misma página en el otro idioma */}
         <span className="flex shrink-0 gap-1" role="group" aria-label={lang === "en" ? "Language" : "Idioma"}>

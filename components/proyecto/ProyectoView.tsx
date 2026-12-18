@@ -5,6 +5,7 @@ import type { Route } from 'next';
 import { Box, ChevronDown, MessageCircle, Move3d, Rotate3d, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
+import { VolverAntesala } from '@/components/brand/VolverAntesala';
 import type { Proyecto, ProyectoUnit } from '@/lib/proyecto';
 import { temaDe, temaVars } from '@/lib/proyecto-tema';
 import type { PlanGeometry } from '@/lib/types';
@@ -78,7 +79,10 @@ function Vista({ p, urls, plans, guiada }: ViewProps) {
 
   return (
     <main style={tema} className="min-h-dvh bg-[color:var(--p-bg)] pb-24 text-[color:var(--p-ink)] md:pb-0">
-      <div className="border-b border-[color:var(--p-line)] px-4 py-2 text-center text-[11px] tracking-wide text-[color:var(--p-muted)]">{p.notice}</div>
+      <div className="grid grid-cols-[auto_1fr] items-center gap-3 border-b border-[color:var(--p-line)] px-3 py-1 text-[11px] tracking-wide text-[color:var(--p-muted)] md:grid-cols-[1fr_auto_1fr] md:px-6">
+        <VolverAntesala className="justify-self-start" />
+        <span className="min-w-0 text-center">{p.notice}</span>
+      </div>
 
       {/* portada: la torre de vidrio, cada ventana es una unidad */}
       <section className="relative flex min-h-[calc(100svh-34px)] flex-col overflow-hidden">
