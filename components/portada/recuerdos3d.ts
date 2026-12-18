@@ -71,7 +71,8 @@ const FRAG = /* glsl */ `
   varying vec2 vUv;
   varying float vT;
   void main() {
-    vec3 c = texture2D(uMap, vUv).rgb * uReady;
+    // La foto se queda por debajo del umbral del bloom: brillan las luces, no el cielo.
+    vec3 c = texture2D(uMap, vUv).rgb * uReady * 0.86;
     vec3 glow = vec3(1.0, 0.86, 0.62) * (1.0 - vT) * 0.55;
     float a = mix(0.42, 1.0, vT);
     gl_FragColor = vec4(c * mix(0.35, 1.0, vT) + glow, a);
@@ -281,7 +282,7 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
     );
     grupo.add(new THREE.Mesh(geo, mat));
     // el marco de luz
-    const marcoMat = track(new THREE.MeshBasicMaterial({ color: CHAMP.clone().multiplyScalar(0.55), toneMapped: false, transparent: true }));
+    const marcoMat = track(new THREE.MeshBasicMaterial({ color: CHAMP.clone().multiplyScalar(0.75), toneMapped: false, transparent: true }));
     const mw = o.mem.w + 28;
     const mh = o.mem.h + 28;
     for (const [w, h, x, y] of [
@@ -315,7 +316,7 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
   // el brillo (bloom)
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(container.clientWidth, container.clientHeight), o.movil ? 0.7 : 0.9, 0.55, 0.62);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(container.clientWidth, container.clientHeight), o.movil ? 0.7 : 0.9, 0.55, 0.9);
   if (o.movil) bloom.resolution.set(container.clientWidth / 2, container.clientHeight / 2);
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
