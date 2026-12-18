@@ -737,7 +737,7 @@ export async function Landing({ pasillo }: { pasillo?: ReactNode } = {}) {
               </p>
             </div>
             <nav className={s.footNav} aria-label="Pie de página">
-              <a href="#recorrido">Recorrido</a>
+              <a href={pasillo ? '#pasillo' : '#recorrido'}>Recorrido</a>
               <a href="#precios">Precios</a>
               <a href="#demos">Demos</a>
               <Link href="/360">Antesala 360°</Link>

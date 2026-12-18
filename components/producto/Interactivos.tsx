@@ -143,7 +143,8 @@ export function Nav({ aparecerDespues }: { aparecerDespues?: string } = {}) {
       </Link>
       <ul className={s.navLinks}>
         <li>
-          <a href="#recorrido">Recorrido</a>
+          {/* en la portada nueva el recorrido es el pasillo */}
+          <a href={aparecerDespues ? `#${aparecerDespues}` : '#recorrido'}>Recorrido</a>
         </li>
         <li>
           <a href="#demos">Demos</a>
@@ -161,7 +162,8 @@ export function Nav({ aparecerDespues }: { aparecerDespues?: string } = {}) {
       </ul>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <TemaToggle />
-        <ModoToggle />
+        {/* cine/ligero cambia el edificio 3D, que la portada nueva no tiene */}
+        {aparecerDespues ? null : <ModoToggle />}
         <a className={`${s.btn} ${s.solid} ${s.navCta}`} href="#cotizar" style={{ minHeight: 40, padding: '0 16px' }}>
           Cotizar
         </a>
