@@ -289,6 +289,7 @@ const GRILLA_FRAG = /* glsl */ `
   uniform float uTime;
   uniform float uWorld;
   uniform float uHW;
+  uniform float uFuerza;
   uniform vec3 uCam;
   varying vec2 vGrid;
   varying vec3 vWorld;
@@ -315,7 +316,7 @@ const GRILLA_FRAG = /* glsl */ `
     } else {
       c *= smoothstep(-2400.0, 1200.0, vWorld.y);
     }
-    gl_FragColor = vec4(c, 1.0);
+    gl_FragColor = vec4(c * uFuerza, 1.0);
   }
 `;
 
@@ -626,6 +627,8 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
             uCells: { value: cells },
             uWorld: { value: world ? 1 : 0 },
             uHW: { value: o.HW },
+            // en el celular la pantalla alta muestra más bóveda: más tenue
+            uFuerza: { value: o.movil ? 0.55 : 1 },
             uCam: { value: new THREE.Vector3() },
           },
           vertexShader: GRILLA_VERT,
