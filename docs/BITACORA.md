@@ -25,6 +25,26 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 
 ---
 
+## 2026-12-17 · Portada nueva (pasillo de puertas), Cénit y vueltas a Antesala
+
+**Hecho**
+- Cénit: el letrero de la foto 4K dice CÉNIT (antes "CANY").
+- Vista guiada: botón "← Inicio" arriba a la izquierda en todas (Cénit vuelve a `/p/cenit`, los hoteles a su entrada; la X también).
+- Preventa, salón y lotes: "← ANTESALA" en la franja de arriba, como ya tenían los hoteles (`components/brand/VolverAntesala.tsx`).
+- Portada nueva (`/portada-nueva`, noindex, sin enlaces): primero un prototipo con la llegada a Niebla Alta (descartado por Jacobo: "muy específico, el mismo problema"); luego **el pasillo de puertas** en CSS 3D (maqueta): pregunta sobre fondo liso ("¿Y si sus clientes pudieran entrar antes de llegar?"), la puerta se abre ("Esta es la antesala."), caminata por el pasillo, en cada puerta la cámara gira y se abre a un lugar (glamping, hotel, preventa, salón, lote) con su frase y su demo; al fondo la puerta doble con luz. Botón "Activar sonido" (Web Audio, sin archivos). Después del pasillo sigue la página de siempre, sin el edificio 3D, sin la calculadora de comisión y sin cine/ligero en el menú.
+- La portada pasó a un componente compartido (`components/producto/Landing.tsx`): `/` igual que antes, `/portada-nueva` con `pasillo`.
+- "Cómo trabajamos" (en las dos portadas): un verbo por paso, textos cortos y una línea de luz que enciende cada paso (`Flujo.tsx`); "Qué necesitamos" más corto.
+
+**Decisiones** (detalle en DECISIONES.md)
+- D-123: la portada nueva es un pasillo de puertas; la versión CSS es la maqueta y la escena final va por Higgsfield.
+
+**Problemas / bloqueos**
+- El servidor de desarrollo tarda más de 10 min en compilar en el T440p: se verificó en producción con Playwright (rutas sin enlaces).
+- Los giros de cámara del pasillo no salen en un solo video de IA; un video por puerta costaría unos 30 créditos.
+
+**Siguiente sesión**
+- Empezar por: redefinir con Jacobo el final del pasillo (cómo se hace en Higgsfield: video de la caminata + foto de cada puerta de frente, o puertas que se abren de lado sin girar). Hay 10 créditos; la primera pieza sería la foto real del pasillo (1,5) con `.tmp/trabajo/portada/maqueta/` como guía.
+
 ## 2026-12-16 (noche) · Panel de la unidad y pisos de Niebla Alta
 
 **Hecho**
