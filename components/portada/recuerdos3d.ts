@@ -21,6 +21,8 @@ export type Camara = { x: number; y: number; z: number; yaw: number };
 export type Escena3D = {
   update: (cam: Camara, recuerdos: number[], fin: number) => void;
   resize: (persp: number) => void;
+  /** true mientras la pantalla está en negro: no dibuja (deja el cuadro libre al texto) */
+  pausa: (v: boolean) => void;
   dispose: () => void;
 };
 export type Opciones = {
@@ -112,7 +114,7 @@ const FRAG = /* glsl */ `
     }
     // el destello al encajar
     float fl = smoothstep(0.8, 0.95, vT) * (1.0 - smoothstep(0.95, 1.0, vT));
-    c += vec3(1.0, 0.93, 0.8) * fl * 1.3;
+    c += vec3(1.0, 0.93, 0.8) * fl * 1.1;
     gl_FragColor = vec4(c, mix(uMinA, 1.0, vT));
   }
 `;
@@ -581,7 +583,7 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
       uTime: { value: 0 },
       uReady: { value: 0 },
       uDrift: { value: 10 },
-      uGain: { value: 0.92 },
+      uGain: { value: 0.82 },
       uMinA: { value: 0.3 },
       uCrop: { value: new THREE.Vector4(0, 0, 1, 1) },
     };
@@ -597,6 +599,22 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
       else uni.uCrop.value.set(0, (1 - ar / mr) / 2, 1, ar / mr);
       uni.uMap.value = tex;
       uni.uReady.value = 1;
+      // las fotos más claras se bajan un poco (si no, el brillo las lava)
+      try {
+        const cv = document.createElement('canvas');
+        cv.width = cv.height = 16;
+        const cx = cv.getContext('2d', { willReadFrequently: true });
+        if (cx) {
+          cx.drawImage(tex.image as CanvasImageSource, 0, 0, 16, 16);
+          const d = cx.getImageData(0, 0, 16, 16).data;
+          let l = 0;
+          for (let k = 0; k < d.length; k += 4) l += (0.2126 * d[k]! + 0.7152 * d[k + 1]! + 0.0722 * d[k + 2]!) / 255;
+          l /= d.length / 4;
+          uni.uGain.value = Math.min(0.84, Math.max(0.62, 0.3 / Math.max(l, 0.05)));
+        }
+      } catch {
+        // sin lectura de la imagen: se queda la ganancia de base
+      }
       const c = campo.porFoto[i];
       if (c) {
         c.uni.uMap.value = tex;
@@ -818,7 +836,7 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
   // el brillo (bloom)
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(container.clientWidth, container.clientHeight), o.movil ? 0.7 : 0.9, 0.55, 0.9);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(container.clientWidth, container.clientHeight), o.movil ? 0.62 : 0.8, 0.55, 0.9);
   if (o.movil) bloom.resolution.set(container.clientWidth / 2, container.clientHeight / 2);
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
@@ -867,9 +885,15 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
   // dibuja mientras se ve (el polvo flota aunque no se mueva el scroll)
   let raf = 0;
   let visible = true;
+  // en pausa mientras la pantalla está en negro (la entrada y la pregunta): el texto anima sin competir
+  let pausado = false;
+  let cuadros = 0;
   const loop = () => {
     raf = 0;
     if (!visible || document.hidden) return;
+    // los primeros cuadros sí se dibujan: compilan los shaders detrás del negro
+    if (pausado && cuadros > 3) return;
+    cuadros++;
     const t = (performance.now() - t0) / 1000;
     polvoMat.uniforms.uTime!.value = t;
     for (const r of recuerdos) r.uni.uTime.value = t;
@@ -896,8 +920,14 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
   document.addEventListener('visibilitychange', onVis);
   raf = requestAnimationFrame(loop);
 
+  const pausa = (v: boolean) => {
+    pausado = v;
+    if (!v && visible && !document.hidden && !raf) raf = requestAnimationFrame(loop);
+  };
+
   return {
     update,
+    pausa,
     resize,
     dispose: () => {
       cancelAnimationFrame(raf);

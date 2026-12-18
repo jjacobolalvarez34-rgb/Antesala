@@ -3,7 +3,7 @@
 /* eslint-disable @next/next/no-img-element -- fotos estáticas livianas en public/demo */
 import gsap from 'gsap';
 import Link from 'next/link';
-import { Volume2, VolumeX } from 'lucide-react';
+import { ChevronsUp, Mouse, Volume2, VolumeX } from 'lucide-react';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 
 import { AntesalaLogo, AntesalaSymbol } from '@/components/brand/AntesalaLogo';
@@ -138,6 +138,11 @@ export function Portada() {
   const rendija = useRef<HTMLDivElement>(null);
   const nombre = useRef<HTMLDivElement>(null);
   const negro = useRef<HTMLDivElement>(null);
+  const entrada = useRef<HTMLDivElement>(null);
+  // mientras la pantalla está en negro el 3D no dibuja: el texto anima sin trabarse
+  const enNegro = useRef(true);
+  // lo llena el efecto: arranca la intro con o sin sonido
+  const entrarRef = useRef<((conSonido: boolean) => void) | null>(null);
   const pregunta = useRef<HTMLDivElement>(null);
   const botonSonido = useRef<HTMLButtonElement>(null);
   const sonido = useRef<Sonido | null>(null);
@@ -235,26 +240,32 @@ export function Portada() {
     puente.current = { apply, persp: () => persp };
 
     let introDone = false;
+    // hasta que la persona elige (con o sin sonido) la intro espera; mientras, el 3D carga detrás
+    let adentro = false;
     let intro: gsap.core.Timeline | null = null;
     let tl: gsap.core.Timeline | null = null;
     const ctx = gsap.context(() => {
       // 0 · la rendija se enciende y la puerta se abre sobre el pasillo
       intro = gsap
-        .timeline({ defaults: { ease: 'power3.out' } })
+        .timeline({ paused: true, defaults: { ease: 'power3.out' } })
         .set([hojaL.current, hojaR.current], { xPercent: 0 })
         .set(rendija.current, { scaleY: 0, scaleX: 1, opacity: 1 })
         .set(negro.current, { autoAlpha: 1 })
         .set([lema.current, marca.current, pista.current, pregunta.current, botonSonido.current, nombre.current], { autoAlpha: 0 })
         // primero la pregunta, sola sobre negro, como el primer cuadro de un tráiler
-        .fromTo(
-          pregunta.current,
-          { autoAlpha: 0, letterSpacing: '0.42em', filter: 'blur(8px)' },
-          { autoAlpha: 1, letterSpacing: '0.2em', filter: 'blur(0px)', duration: 2.6, ease: 'power2.out' },
-          0.4,
-        )
+        // solo opacidad y escala (sin desenfoque ni espaciado animado): no se traba
+        .fromTo(pregunta.current, { autoAlpha: 0, scale: 1.06 }, { autoAlpha: 1, scale: 1, duration: 2.6, ease: 'power2.out' }, 0.4)
         .to(botonSonido.current, { autoAlpha: 1, duration: 0.8 }, 1.2)
-        .to(pregunta.current, { autoAlpha: 0, filter: 'blur(6px)', duration: 1, ease: 'power2.in' }, 4.6)
+        .to(pregunta.current, { autoAlpha: 0, scale: 0.98, duration: 1, ease: 'power2.in' }, 4.6)
         // luego la puerta de Antesala: el negro se va, el nombre y la rendija se encienden
+        .call(
+          () => {
+            enNegro.current = false;
+            motor.current?.pausa(false);
+          },
+          [],
+          5.2,
+        )
         .to(negro.current, { autoAlpha: 0, duration: 1.1, ease: 'power1.inOut' }, 5.4)
         .fromTo(nombre.current, { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.9 }, 5.7)
         .to(rendija.current, { scaleY: 1, duration: 0.9, ease: 'power2.inOut' }, 5.8)
@@ -324,10 +335,28 @@ export function Portada() {
       target = span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 0;
     };
     const skip = (e?: Event) => {
-      // tocar "Activar sonido" no salta la intro
+      // tocar un botón no salta la intro; antes de entrar, solo el scroll la salta
       if (introDone || (e?.target instanceof Element && e.target.closest('button'))) return;
+      if (e && !adentro) return;
+      adentro = true;
+      gsap.set(entrada.current, { autoAlpha: 0 });
+      enNegro.current = false;
+      motor.current?.pausa(false);
       intro?.progress(1);
       introDone = true;
+    };
+    entrarRef.current = (con: boolean) => {
+      if (adentro) return;
+      adentro = true;
+      if (con) {
+        sonido.current ??= new Sonido();
+        sonido.current.activar();
+        setConSonido(true);
+      }
+      gsap.to(entrada.current, { autoAlpha: 0, duration: 0.7, ease: 'power2.inOut' });
+      gsap.delayedCall(0.6, () => {
+        if (!introDone) intro?.play();
+      });
     };
     const tick = () => {
       raf = 0;
@@ -397,6 +426,7 @@ export function Portada() {
         return; // sin 3D queda la maqueta CSS
       }
       if (css) css.style.display = 'none';
+      motor.current.pausa(enNegro.current);
       motor.current.resize(puente.current?.persp() ?? 900);
       puente.current?.apply();
     });
@@ -504,6 +534,20 @@ export function Portada() {
             <p className={s.respuesta}>Donde sus clientes conocen su lugar antes de ir.</p>
           </div>
           <div ref={negro} className={s.negro} aria-hidden="true" />
+          {/* antes de empezar: con o sin sonido (y mientras tanto carga la escena) */}
+          <div ref={entrada} className={s.entrada}>
+            <AntesalaSymbol className={s.entradaSimbolo} />
+            <p>Esta visita tiene sonido</p>
+            <div className={s.entradaBotones}>
+              <button type="button" className={s.entradaSi} onClick={() => entrarRef.current?.(true)}>
+                <Volume2 aria-hidden className="size-4" strokeWidth={1.5} />
+                Entrar con sonido
+              </button>
+              <button type="button" className={s.entradaNo} onClick={() => entrarRef.current?.(false)}>
+                Entrar sin sonido
+              </button>
+            </div>
+          </div>
           <div ref={pregunta} className={s.pregunta}>
             <h2>¿Y si sus clientes pudieran entrar antes de llegar?</h2>
           </div>
@@ -513,12 +557,20 @@ export function Portada() {
             onClick={toggleSonido}
             aria-pressed={conSonido}
             className={s.sonido}
+            aria-label={conSonido ? 'Silenciar' : 'Activar sonido'}
           >
             {conSonido ? <Volume2 aria-hidden className="size-4" strokeWidth={1.5} /> : <VolumeX aria-hidden className="size-4" strokeWidth={1.5} />}
             <span>{conSonido ? 'Silenciar' : 'Activar sonido'}</span>
           </button>
           <div ref={pista} className={s.pista} aria-hidden="true">
-            <span>Recorra el pasillo</span>
+            <span className={s.pistaPc}>
+              <Mouse aria-hidden className="size-4" strokeWidth={1.5} />
+              Baje con el mouse para recorrer el pasillo
+            </span>
+            <span className={s.pistaMovil}>
+              <ChevronsUp aria-hidden className="size-4" strokeWidth={1.5} />
+              Deslice el dedo hacia arriba para recorrer
+            </span>
             <i />
           </div>
 
@@ -531,7 +583,7 @@ export function Portada() {
               className={s.texto}
             >
               <p className={s.kicker}>
-                Puerta {i + 1} · {p.tipo}
+                {p.tipo}
               </p>
               <h2>{p.frase}</h2>
               <p className={s.gana}>{p.gana}</p>
