@@ -19,8 +19,7 @@ import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
 
 export type Camara = { x: number; y: number; z: number; yaw: number };
 export type Escena3D = {
-  /** video: t = segundo del video del pasillo; s = cuánto se ha roto en paneles (0 entero, 1 roto) */
-  update: (cam: Camara, recuerdos: number[], fin: number, video?: { t: number; s: number }) => void;
+  update: (cam: Camara, recuerdos: number[], fin: number) => void;
   resize: (persp: number) => void;
   dispose: () => void;
 };
@@ -36,8 +35,6 @@ export type Opciones = {
   ZEND: number;
   mem: { w: number; h: number };
   movil: boolean;
-  /** el video del pasillo (todos los cuadros clave, para moverlo con el scroll) */
-  video?: string;
 };
 
 const CHAMP = new THREE.Color(1.9, 1.55, 1.05); // > 1: brilla con el bloom
@@ -116,15 +113,11 @@ const LINEA_FRAG = /* glsl */ `
   void main() { gl_FragColor = vec4(uColor, (1.0 - vT) * uLineA); }
 `;
 
-type Tipo = 'recuerdo' | 'pantalla';
-
 /**
- * La cuadrícula de paneles y su red de líneas (una llamada de dibujo cada una).
- * recuerdo: los paneles sueltos flotan fuera del pasillo, detrás de la pared (z < 0), y llegan de
- * la orilla al centro. pantalla: el cuadro del video se rompe del centro hacia afuera y los paneles
- * se abren en profundidad (prof = cuánto).
+ * La cuadrícula de paneles y su red de líneas (una llamada de dibujo cada una). Los paneles sueltos
+ * flotan fuera del pasillo, detrás de la pared (z < 0, hasta prof), y llegan de la orilla al centro.
  */
-function paneles(w: number, h: number, cols: number, rows: number, tipo: Tipo, prof: number) {
+function paneles(w: number, h: number, cols: number, rows: number, prof: number) {
   const n = cols * rows;
   const tw = w / cols;
   const th = h / rows;
@@ -140,15 +133,9 @@ function paneles(w: number, h: number, cols: number, rows: number, tipo: Tipo, p
       const cy = -h / 2 + (r + 0.5) * th;
       const dist = Math.hypot((c + 0.5) / cols - 0.5, (r + 0.5) / rows - 0.5);
       C.set([cx, cy, 0], i * 3);
-      if (tipo === 'recuerdo') {
-        const e = 0.5 + rnd() * 1.3;
-        S.set([cx * e + (rnd() - 0.5) * tw * 2, cy * e + (rnd() - 0.5) * th * 2, -(150 + rnd() * prof)], i * 3);
-        Dl[i] = Math.min(0.45, dist * 0.55 + rnd() * 0.12);
-      } else {
-        const e = 0.4 + rnd() * 1.4;
-        S.set([cx * e + (rnd() - 0.5) * tw * 2, cy * e + (rnd() - 0.5) * th * 2, (rnd() - 0.6) * prof], i * 3);
-        Dl[i] = Math.min(0.45, Math.max(0, (0.72 - dist) * 0.55 + rnd() * 0.14));
-      }
+      const e = 0.5 + rnd() * 1.3;
+      S.set([cx * e + (rnd() - 0.5) * tw * 2, cy * e + (rnd() - 0.5) * th * 2, -(150 + rnd() * prof)], i * 3);
+      Dl[i] = Math.min(0.45, dist * 0.55 + rnd() * 0.12);
       Sp.set([(rnd() - 0.5) * 1.8, (rnd() - 0.5) * 1.8], i * 2);
     }
   }
@@ -263,10 +250,8 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
   const camera = new THREE.PerspectiveCamera(50, container.clientWidth / container.clientHeight, 1, 9000);
   camera.rotation.order = 'YXZ';
 
-  // todo lo del pasillo en código; el video va aparte, pegado a la cámara
   const mundo = new THREE.Group();
   scene.add(mundo);
-  scene.add(camera);
   const piso = -o.H / 2;
   const largo = o.ZSTART + 600 - (o.ZEND - 600);
   const zc = (o.ZSTART + 600 + o.ZEND - 600) / 2;
@@ -358,7 +343,7 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
     const grupo = new THREE.Group();
     grupo.position.set(p.side * o.HW, -o.DY, p.z);
     grupo.rotation.y = -p.side * (Math.PI / 2);
-    const geo = paneles(o.mem.w, o.mem.h, cols, rows, 'recuerdo', 900);
+    const geo = paneles(o.mem.w, o.mem.h, cols, rows, 900);
     track(geo.panel);
     track(geo.lineas);
     const uni = {
@@ -424,94 +409,6 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
   rendija.position.set(0, -o.H * 0.05, o.ZEND);
   mundo.add(rendija);
 
-  // el video del pasillo, pegado a la cámara: en cada puerta su cuadro se rompe en paneles
-  const DIST = 100;
-  let video: HTMLVideoElement | null = null;
-  let vListo = false;
-  let deseado = 0;
-  const pedir = () => {
-    if (!video || !vListo || video.seeking) return;
-    const t = Math.min(Math.max(0, deseado), (video.duration || 6) - 0.05);
-    if (Math.abs(video.currentTime - t) > 0.02) video.currentTime = t;
-  };
-  const pantalla = new THREE.Group();
-  pantalla.position.z = -DIST;
-  pantalla.visible = false;
-  camera.add(pantalla);
-  const pUni = {
-    uMap: { value: null as THREE.Texture | null },
-    uProgress: { value: 1 },
-    uTime: { value: 0 },
-    uReady: { value: 1 },
-    uDrift: { value: 1.5 },
-    uGain: { value: 1 },
-    uMinA: { value: 0 },
-    uCrop: { value: new THREE.Vector4(0, 0, 1, 1) },
-  };
-  const pMat = track(new THREE.ShaderMaterial({ uniforms: pUni, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, depthTest: false }));
-  const pLin = track(lineaMat(pUni, 0));
-  pLin.depthTest = false;
-  let pGeo: ReturnType<typeof paneles> | null = null;
-  // el recorte del video que cubre la pantalla; zoom > 1 acerca hacia el fondo del pasillo
-  let base = new THREE.Vector4(0, 0, 1, 1);
-  const recortar = (zoom: number) => {
-    const w = base.z / zoom;
-    const h = base.w / zoom;
-    // el punto de fuga del pasillo está un poco arriba del centro del cuadro
-    pUni.uCrop.value.set(base.x + (base.z - w) * 0.5, base.y + (base.w - h) * 0.56, w, h);
-  };
-  const armarPantalla = () => {
-    pantalla.clear();
-    pGeo?.panel.dispose();
-    pGeo?.lineas.dispose();
-    const ph = 2 * DIST * Math.tan((camera.fov * Math.PI) / 360) * 1.02;
-    const pw = ph * camera.aspect;
-    const pc = o.movil ? 9 : 22;
-    pGeo = paneles(pw, ph, pc, Math.max(4, Math.round((pc * ph) / pw)), 'pantalla', DIST * 1.6);
-    const m = new THREE.Mesh(pGeo.panel, pMat);
-    const l = new THREE.LineSegments(pGeo.lineas, pLin);
-    m.renderOrder = l.renderOrder = 10;
-    m.frustumCulled = l.frustumCulled = false;
-    pantalla.add(m, l);
-    // el video cubre la pantalla sin deformarse
-    if (video?.videoWidth) {
-      const va = video.videoWidth / video.videoHeight;
-      const sa = pw / ph;
-      base = va > sa ? new THREE.Vector4((1 - sa / va) / 2, 0, sa / va, 1) : new THREE.Vector4(0, (1 - va / sa) / 2, 1, va / sa);
-      recortar(1);
-    }
-  };
-  if (o.video) {
-    const v = document.createElement('video');
-    v.muted = true;
-    v.playsInline = true;
-    v.preload = 'auto';
-    v.src = o.video;
-    const tex = track(new THREE.Texture(v));
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.minFilter = THREE.LinearFilter;
-    tex.generateMipmaps = false;
-    pUni.uMap.value = tex;
-    // three.js reserva la textura con video.width/height (atributos, 0 por defecto): se ponen los reales
-    v.addEventListener('loadedmetadata', () => {
-      v.width = v.videoWidth;
-      v.height = v.videoHeight;
-    });
-    v.addEventListener('loadeddata', () => {
-      vListo = true;
-      tex.needsUpdate = true;
-      armarPantalla();
-      pedir();
-    });
-    v.addEventListener('seeked', () => {
-      if (v.readyState >= 2) tex.needsUpdate = true;
-      pedir();
-    });
-    // en iPhone el video no carga cuadros hasta que se le da play
-    void v.play().then(() => v.pause(), () => undefined);
-    video = v;
-  }
-  let vidS = 0;
 
   // el brillo (bloom)
   const composer = new EffectComposer(renderer);
@@ -532,24 +429,10 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
     // el mismo campo de visión que la maqueta CSS (perspectiva p en px)
     camera.fov = (2 * Math.atan(h / 2 / persp) * 180) / Math.PI;
     camera.updateProjectionMatrix();
-    if (vListo) armarPantalla();
     polvoMat.uniforms.uScale!.value = h * dpr * 0.5;
   };
 
-  const update = (cam: Camara, progreso: number[], fin: number, vid?: { t: number; s: number }) => {
-    if (vid && video) {
-      deseado = vid.t;
-      vidS = vid.s;
-      pedir();
-      // un acercamiento leve a lo largo del tramo: suma sensación de avance
-      recortar(1 + 0.14 * Math.min(1, Math.max(0, vid.t / 5.8)));
-      pUni.uProgress.value = 1 - vid.s;
-      // la red de líneas se ve mientras los paneles vuelan
-      pLin.uniforms.uLineA!.value = 0.6 * Math.sin(Math.PI * Math.min(1, vid.s));
-    }
-    // con el video entero, el pasillo en código no se ve (y no se dibuja)
-    pantalla.visible = vListo && vidS < 0.999;
-    mundo.visible = !vListo || vidS > 0.001;
+  const update = (cam: Camara, progreso: number[], fin: number) => {
     camera.position.set(cam.x, -cam.y, cam.z);
     camera.rotation.set(0, (-cam.yaw * Math.PI) / 180, 0);
     progreso.forEach((p, i) => {
@@ -573,7 +456,6 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
     const t = (performance.now() - t0) / 1000;
     polvoMat.uniforms.uTime!.value = t;
     for (const r of recuerdos) r.uni.uTime.value = t;
-    pUni.uTime.value = t;
     composer.render();
     raf = requestAnimationFrame(loop);
   };
@@ -596,12 +478,6 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
       io.disconnect();
       document.removeEventListener('visibilitychange', onVis);
       for (const d of desechos) d.dispose();
-      pGeo?.panel.dispose();
-      pGeo?.lineas.dispose();
-      if (video) {
-        video.removeAttribute('src');
-        video.load();
-      }
       composer.dispose();
       renderer.dispose();
       canvas.remove();

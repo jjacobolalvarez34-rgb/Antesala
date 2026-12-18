@@ -39,7 +39,7 @@
 /* el escenario: la sección es alta y el escenario queda fijo mientras se baja */
 .escena {
   position: relative;
-  height: 1650svh;
+  height: 1500svh;
 }
 .stage {
   position: sticky;

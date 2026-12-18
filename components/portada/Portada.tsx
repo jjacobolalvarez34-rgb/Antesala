@@ -21,8 +21,8 @@ import { Sonido } from './sonido';
  *    hay un lugar distinto (glamping, hotel, preventa, salón, lote), con su frase y su demo.
  * 2. Al fondo, la puerta doble se abre con la luz: la recepción.
  *
- * Con WebGL (modo cine) lo dibuja recuerdos3d.ts: el video del pasillo avanza con el scroll y en
- * cada puerta se rompe en paneles; la cámara gira y el recuerdo se arma. Sin WebGL o en modo ligero
+ * Con WebGL (modo cine) lo dibuja recuerdos3d.ts: en cada puerta la cámara gira y el recuerdo se
+ * arma en paneles; al volver se desarma. Sin WebGL o en modo ligero
  * queda la maqueta CSS 3D de este archivo.
  * El scroll no pasa por React: un requestAnimationFrame suaviza el avance y mueve una línea de
  * tiempo GSAP en pausa (regla 8), que escribe la cámara y las hojas directo en el DOM.
@@ -80,10 +80,6 @@ const DY = H / 2 - DH / 2; // centro de la puerta
 const D = 780; // entre puertas
 const Z0 = -720;
 const doorZ = (i: number) => Z0 - i * D;
-// el video del pasillo (Higgsfield, 6 s, todos los cuadros clave): dónde para en cada puerta
-// Cada tramo lo recorre completo (en 6 s se pasa una puerta); en la puerta se rompe en paneles y,
-// mientras está roto, vuelve al principio: como el pasillo se repite, se siente que sigue.
-const VIDEO = { src: '/demo/portada/pasillo.mp4', fin: 5.8 };
 const side = (i: number) => (i % 2 === 0 ? -1 : 1); // izquierda, derecha, izquierda…
 const LAST = doorZ(PUERTAS.length - 1);
 const ZEND = LAST - 1100; // la pared del fondo
@@ -163,8 +159,6 @@ export function Portada() {
     const cam = { x: 0, y: 0, z: ZSTART, yaw: 0 };
     const leaf = PUERTAS.map(() => ({ a: 0 }));
     const fin = { a: 0 };
-    // el video del pasillo: segundo actual y cuánto se ha roto en paneles
-    const vid = { t: 0, s: 0 };
     // para el sonido: qué puertas ya pasaron el punto de abrir
     const abiertas = PUERTAS.map(() => false);
     let finAbierta = false;
@@ -179,7 +173,7 @@ export function Portada() {
       const w = world.current;
       if (!w) return;
       w.style.transform = `translateZ(${persp}px) rotateY(${cam.yaw}deg) translate3d(${-cam.x}px,${-cam.y}px,${-cam.z}px)`;
-      motor.current?.update(cam, leaf.map((l) => l.a / 100), fin.a / 95, vid);
+      motor.current?.update(cam, leaf.map((l) => l.a / 100), fin.a / 95);
       leaf.forEach((l, i) => {
         const h = hojas.current[i];
         const f = fugas.current[i];
@@ -259,38 +253,30 @@ export function Portada() {
         // de frente, el recuerdo cabe en la pantalla (~80 % del ancho o ~70 % del alto) y queda un poco arriba del texto
         const mem = memoria();
         const d = Math.max(220, (DH * persp) / (0.8 * vh), (mem.w * persp) / (0.82 * window.innerWidth), (mem.h * persp) / (0.7 * vh));
-        // caminar: el video avanza hasta la puerta
+        // caminar hasta la puerta
         t.to(cam, { z: doorZ(i), x: 0, y: 0, yaw: 0, duration: 8 }, at);
-        t.fromTo(vid, { t: 0 }, { t: VIDEO.fin, duration: 8, ease: 'sine.inOut', immediateRender: false }, at);
         at += 8;
-        // el cuadro se rompe en paneles, la cámara gira y el recuerdo se arma despacio
-        t.to(vid, { s: 1, duration: 4, ease: 'power2.in' }, at);
-        // ya roto (nadie lo ve), el video vuelve al principio para el tramo siguiente
-        t.set(vid, { t: 0 }, at + 5);
-        t.to(cam, { yaw: 90 * sd, x: sd * (HW - d), y: DY + mem.h * 0.14, duration: 6 }, at + 1.5);
-        t.to(leaf[i]!, { a: 100, duration: 10, ease: 'power1.inOut' }, at + 2.5);
+        // girar: el recuerdo se arma despacio, panel por panel, desde fuera del pasillo
+        t.to(cam, { yaw: 90 * sd, x: sd * (HW - d), y: DY + mem.h * 0.14, duration: 6 }, at);
+        t.to(leaf[i]!, { a: 100, duration: 10, ease: 'power1.inOut' }, at + 1);
         t.fromTo(
           textos.current[i] ?? null,
           { autoAlpha: 0, y: 18 },
           { autoAlpha: 1, y: 0, duration: 3, ease: 'power2.out', immediateRender: false },
-          at + 10,
+          at + 8.5,
         );
-        at += 13;
+        at += 11.5;
         t.to(cam, { x: sd * (HW - d * 0.86), duration: 6, ease: 'none' }, at);
         at += 6;
-        // volver: el recuerdo se desarma, la cámara regresa y los paneles vuelven a ser el video
+        // volver: el recuerdo se desarma y la cámara regresa al pasillo
         t.to(textos.current[i] ?? null, { autoAlpha: 0, y: -12, duration: 2, ease: 'power1.in' }, at);
         t.to(leaf[i]!, { a: 0, duration: 6, ease: 'power1.in' }, at + 0.5);
         t.to(cam, { yaw: 0, x: 0, y: 0, duration: 6 }, at + 1.5);
-        t.to(vid, { s: 0, duration: 4.5, ease: 'power2.out' }, at + 4.5);
-        at += 9;
+        at += 7.5;
       });
       // al fondo, la puerta doble se abre con la luz
       t.to(cam, { z: ZEND + 760, duration: 10 }, at);
-      t.fromTo(vid, { t: 0 }, { t: VIDEO.fin, duration: 10, ease: 'sine.inOut', immediateRender: false }, at);
       at += 10;
-      // el video se rompe por última vez y queda la rendija del fondo
-      t.to(vid, { s: 1, duration: 4, ease: 'power2.in' }, at - 1.5);
       t.fromTo(finRendija.current, { opacity: 0.35 }, { opacity: 1, duration: 3, immediateRender: false }, at - 3);
       t.to(fin, { a: 95, duration: 7 }, at);
       t.to(finRendija.current, { opacity: 0, duration: 3 }, at + 2);
@@ -380,7 +366,6 @@ export function Portada() {
           ZEND,
           mem: memoria(),
           movil: window.innerWidth < 760,
-          video: VIDEO.src,
         });
       } catch {
         return; // sin 3D queda la maqueta CSS
