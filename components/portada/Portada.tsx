@@ -407,12 +407,12 @@ export function Portada() {
 
           <div ref={lema} className={s.lema}>
             <h1>
-              Saber lo que hay <em>detrás.</em>
+              Esta es la <em>antesala.</em>
             </h1>
-            <p className={s.respuesta}>Antesala: sus clientes conocen su lugar antes de ir.</p>
+            <p className={s.respuesta}>Donde sus clientes conocen su lugar antes de ir.</p>
           </div>
           <div ref={pregunta} className={s.pregunta}>
-            <h2>¿Qué hace que alguien cruce una puerta?</h2>
+            <h2>¿Y si sus clientes pudieran entrar antes de llegar?</h2>
           </div>
           <button
             ref={botonSonido}

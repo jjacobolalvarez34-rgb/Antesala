@@ -21,11 +21,11 @@ estamos incurriendo en el mismo problema, algo muy específico". Se eligió **el
 
 | # | Cuadro | Qué pasa | Qué dice |
 |---|---|---|---|
-| 0 | **La pregunta** (sin tocar) | Negro, la rendija del logo se enciende con "Antesala". Sobre el fondo liso (la puerta cerrada) aparece la pregunta, como el primer cuadro de una película. Botón pequeño "Activar sonido" arriba a la derecha. | "¿Qué hace que alguien cruce una puerta?" |
-| 1 | **La puerta** | La rendija vuelve y las dos hojas se abren sobre un pasillo oscuro (con sonido, si está activo). | "Saber lo que hay detrás." · "Antesala: sus clientes conocen su lugar antes de ir." |
+| 0 | **La pregunta** (sin tocar) | Negro, la rendija del logo se enciende con "Antesala". Sobre el fondo liso (la puerta cerrada) aparece la pregunta, como el primer cuadro de una película. Botón pequeño "Activar sonido" arriba a la derecha. | "¿Y si sus clientes pudieran entrar antes de llegar?" (la primera, "¿Qué hace que alguien cruce una puerta?", no se entendía) |
+| 1 | **La puerta** | La rendija vuelve y las dos hojas se abren sobre un pasillo oscuro (con sonido, si está activo). | "Esta es la antesala." · "Donde sus clientes conocen su lugar antes de ir." |
 | 2 | **El pasillo** (scroll) | Se camina por el pasillo; bajo cada puerta cerrada se escapa luz. En cada puerta la cámara gira, la puerta se abre y adentro hay un lugar: glamping, hotel, torre en preventa, salón, lote. | Una frase por puerta y "Entrar a <demo> →". |
 | 3 | **El fondo** | Al final, la puerta doble se abre a la luz. | "¿Qué hay detrás de la suya?" |
-| 4 | **La página de siempre** | Después del pasillo sigue la página completa (para quién, 360°, demos, precios, Mamut Herd, preguntas, cotizar). El menú aparece al salir del pasillo. | |
+| 4 | **La página de siempre** | Después del pasillo sigue la página completa (para quién, 360°, demos, precios, Mamut Herd, preguntas, cotizar), sin la calculadora de comisión, que es solo de hoteles. El menú aparece al salir del pasillo. | |
 
 - El pasillo en CSS 3D es la **maqueta**: fija encuadres y tiempos. La escena final se hace en Higgsfield
   (foto real del pasillo + video de la caminata), preguntando antes de gastar.

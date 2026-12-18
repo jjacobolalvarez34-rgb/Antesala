@@ -541,11 +541,14 @@ export async function Landing({ pasillo }: { pasillo?: ReactNode } = {}) {
               </ul>
             </div>
 
-            <div className={`${s.calc} ${s.reveal}`}>
-              <div className={s.kicker}>Haga la cuenta</div>
-              <h3 style={{ margin: '18px 0 28px', fontSize: 24 }}>La comisión que deja de pagar.</h3>
-              <SavingsCalculator />
-            </div>
+            {/* la calculadora de comisión es solo de hoteles: la portada nueva habla de cualquier lugar (Jacobo 2026-12-17) */}
+            {pasillo ? null : (
+              <div className={`${s.calc} ${s.reveal}`}>
+                <div className={s.kicker}>Haga la cuenta</div>
+                <h3 style={{ margin: '18px 0 28px', fontSize: 24 }}>La comisión que deja de pagar.</h3>
+                <SavingsCalculator />
+              </div>
+            )}
           </div>
         </section>
 
