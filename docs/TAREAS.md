@@ -75,7 +75,11 @@ Exteriores realistas (Jacobo, 2026-12-10 noche: "la mejora que más quiero… qu
   - [x] ~~Ventanas encendidas~~ (Jacobo: "quita las luces de las ventanas"): al señalar un piso se ilumina el piso entero, con el borde por las franjas blancas de concreto y en perspectiva; carga del piso en una pastilla pequeña (2026-12-16)
   - [ ] Foto en más resolución: Jacobo sube la calidad de `flow-1.jpg` y la pasa (se cambia `pisos-h.jpg` y `w`/`h` del manifiesto)
   - [ ] Descargar de Flow la foto en 2K (hoy 1344×756, se ve algo suave en pantalla grande)
-  - [ ] Cénit con el mismo método
+  - [x] Niebla Alta horizontal: foto 4K (Higgsfield, 2 créditos), video de llegada en 1080p (0,8) y piso 1 medido de nuevo sobre la 4K (2026-12-17)
+  - [x] Cénit horizontal: llegada de noche desde la foto de Higgsfield (video de Hailuo al revés, 6 créditos + 1080p), foto 4K y los 15 pisos marcados de nuevo; sin botón de noche en la horizontal (2026-12-17)
+  - [ ] Cénit: el letrero de la foto dice "CANY" en vez de Cénit (regla 9): corregirlo en la imagen
+  - [ ] Cénit vertical (celular) con el mismo método
+  - [ ] **Terraza de Niebla Alta como nivel** (Jacobo, 2026-12-17: "falta un botón para la terraza"): nivel nuevo con plano, espacios (pérgola, bar) y su franja en la vista guiada
 - [x] **Panel de la unidad en la guiada en una sola fila** (Jacobo, 2026-12-16): Plano · 3D | Fotos · 360°, con pastilla que se desliza y la vista nueva abriéndose desde el centro (la puerta del landing); "Siguiente" lleva de una a otra; fotos de todos los espacios seguidas (sin botones por espacio); 360° como en el libre: se toca un espacio y adentro se pasa de uno a otro (`components/hotel/UnidadVistas.tsx`)
 - [x] Colab: interiores 201, 402 y casi 601 bajados de Drive (2026-12-16). **No se importan:** salen iguales a los de hoy y algo peores (cielo sin nubes, cojines como cajas); 73-86 min cada uno para nada. Interiores mejores: probar Flow sobre los renders de hoy, como con el exterior
 - [ ] Colab: interiores y La Pradera corriendo (2026-12-15); al final suben a Kaggle `antesala-salida`; bajar e importar con `importar_renders.py`
