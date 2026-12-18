@@ -8,6 +8,7 @@ import { getHotelBundle } from '@/lib/content';
 import { fileVersion, loadGuided } from '@/lib/guided';
 import type { GuidedData, GuidedSpace } from '@/lib/guided-types';
 import { findCategory, sortedLevels, unitPrice } from '@/lib/hotel';
+import { getProyecto } from '@/lib/proyecto';
 import { assetUrl, mediaUrl } from '@/lib/media';
 
 import type { DemoProps } from './types';
@@ -86,6 +87,7 @@ export async function GuiadaPage({ params }: DemoProps<{ hotel: string }>, lang:
 
   const data: GuidedData = {
     slug: hotel.slug,
+    proyecto: !!(await getProyecto(hotel.slug)),
     name: tokens.brand.name,
     place: [hotel.neighborhood, hotel.city].filter(Boolean).join(' · '),
     upper: tokens.look?.title === 'mayusculas',

@@ -2,6 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element -- imágenes prerenderizadas a la medida de la toma; next/image no aplica */
 
+import type { Route } from 'next';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { AnimatePresence, motion, useMotionValue, useTransform, type Transition } from 'motion/react';
@@ -245,6 +246,8 @@ export function GuidedView({ data, offer }: { data: GuidedData; offer?: Offer })
   const tr = useT();
   const lang = useLang();
   const routes = useRoutes();
+  // la página principal de la demo: la del proyecto (preventa) o la entrada del hotel
+  const home = data.proyecto ? (`/p/${data.slug}` as Route) : routes.hotel(data.slug);
   const o = offerTexts(offer, lang);
   const params = useSearchParams();
   const chrome = useChrome(params.get('u'));
@@ -411,8 +414,8 @@ export function GuidedView({ data, offer }: { data: GuidedData; offer?: Offer })
         </button>
       ) : null}
       <Link
-        href={routes.hotel(data.slug)}
-        aria-label={tr('Volver a la entrada')}
+        href={home}
+        aria-label={tr('Volver al inicio de la demo')}
         className="grid size-9 place-items-center rounded-full transition-colors hover:bg-bone/15"
       >
         <X aria-hidden className="size-4" strokeWidth={1.5} />
@@ -537,6 +540,25 @@ export function GuidedView({ data, offer }: { data: GuidedData; offer?: Offer })
 
       {/* controles: idioma, día o noche, cerrar (en el celular, solo en el edificio: arriba va el piso) */}
       <AnimatePresence>
+        {!level ? (
+          <motion.div
+            key="inicio"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.4 }}
+            className="pointer-events-none absolute top-4 left-4 md:top-6 md:left-8 lg:left-12"
+          >
+            <Link
+              href={home}
+              aria-label={tr('Volver al inicio de la demo')}
+              className="pointer-events-auto inline-flex min-h-11 items-center gap-2 rounded-full bg-ink/85 pr-5 pl-4 text-sm text-bone shadow-[0_10px_30px_-12px_rgb(0_0_0/0.5)] backdrop-blur-sm transition-colors hover:bg-ink"
+            >
+              <ArrowLeft aria-hidden className="size-4" strokeWidth={1.5} />
+              {tr('Inicio')}
+            </Link>
+          </motion.div>
+        ) : null}
         {chrome.desktop || !level ? (
           <motion.div
             key="controles"
@@ -958,6 +980,8 @@ function Floor({
   const single = data.levels.length === 1;
   const router = useRouter();
   const routes = useRoutes();
+  // la página principal de la demo: la del proyecto (preventa) o la entrada del hotel
+  const home = data.proyecto ? (`/p/${data.slug}` as Route) : routes.hotel(data.slug);
   const above = data.levels[idx - 1];
   const below = data.levels[idx + 1];
   const [seen, setSeen] = useState({ id: level.id, order: level.order, dir: 1 });
@@ -1284,7 +1308,7 @@ function Floor({
             <div className={cn(chrome.desktop ? '' : 'contents')}>
               <button
                 type="button"
-                onClick={() => (single ? router.push(routes.hotel(data.slug)) : go({}))}
+                onClick={() => (single ? router.push(home) : go({}))}
                 className={cn(
                   'inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-background/90 text-sm text-ink shadow-sm transition-colors hover:bg-background',
                   chrome.desktop ? 'px-4' : 'w-11 justify-center',

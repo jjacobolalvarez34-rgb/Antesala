@@ -102,6 +102,8 @@ export interface GuidedLevel {
 
 export interface GuidedData {
   slug: string;
+  /** es un proyecto en preventa: la página principal de la demo es la del proyecto, no la entrada del hotel */
+  proyecto: boolean;
   /** la marca del hotel, abajo a la izquierda */
   name: string;
   place: string;

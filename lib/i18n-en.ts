@@ -134,6 +134,8 @@ export const EN: Record<string, string> = {
   'Explorar el terreno': 'Explore the grounds',
   'Explorar el edificio': 'Explore the building',
   'Volver a la entrada': 'Back to the entrance',
+  Inicio: 'Home',
+  'Volver al inicio de la demo': 'Back to the demo home',
   'Volver a las habitaciones': 'Back to the rooms',
   'Ver el plano': 'See the floor plan',
   'Arrastra para mirar alrededor · rueda o dos dedos para acercarte': 'Drag to look around · scroll or pinch to zoom',
