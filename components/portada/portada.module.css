@@ -197,7 +197,8 @@
   right: 0;
   bottom: 0;
   z-index: 3;
-  padding: 140px max(22px, 5vw) max(84px, 13vh);
+  /* abajo deja lugar para la indicación de scroll */
+  padding: 140px max(22px, 5vw) max(100px, 14vh);
   /* una sombra de abajo para que el lema se lea sobre la escena clara */
   background: linear-gradient(0deg, rgb(3 5 10 / 0.88) 0%, rgb(3 5 10 / 0.6) 55%, rgb(3 5 10 / 0) 100%);
   pointer-events: none;
@@ -407,7 +408,8 @@
   }
   .pistaMovil {
     display: inline-flex !important;
-    max-width: calc(100vw - 40px);
+    white-space: nowrap;
+    letter-spacing: 0.14em;
   }
 }
 @keyframes pistaLuz {

@@ -569,7 +569,7 @@ export function Portada() {
             </span>
             <span className={s.pistaMovil}>
               <ChevronsUp aria-hidden className="size-4" strokeWidth={1.5} />
-              Deslice el dedo hacia arriba para recorrer
+              Deslice el dedo hacia arriba
             </span>
             <i />
           </div>
