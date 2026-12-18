@@ -81,8 +81,9 @@ const D = 780; // entre puertas
 const Z0 = -720;
 const doorZ = (i: number) => Z0 - i * D;
 // el video del pasillo (Higgsfield, 6 s, todos los cuadros clave): dónde para en cada puerta
+// Cada tramo lo recorre completo (en 6 s se pasa una puerta); en la puerta se rompe en paneles y,
+// mientras está roto, vuelve al principio: como el pasillo se repite, se siente que sigue.
 const VIDEO = { src: '/demo/portada/pasillo.mp4', fin: 5.8 };
-const tVideo = (i: number) => 0.5 + i * 1.12;
 const side = (i: number) => (i % 2 === 0 ? -1 : 1); // izquierda, derecha, izquierda…
 const LAST = doorZ(PUERTAS.length - 1);
 const ZEND = LAST - 1100; // la pared del fondo
@@ -260,10 +261,12 @@ export function Portada() {
         const d = Math.max(220, (DH * persp) / (0.8 * vh), (mem.w * persp) / (0.82 * window.innerWidth), (mem.h * persp) / (0.7 * vh));
         // caminar: el video avanza hasta la puerta
         t.to(cam, { z: doorZ(i), x: 0, y: 0, yaw: 0, duration: 8 }, at);
-        t.to(vid, { t: tVideo(i), duration: 8, ease: 'sine.inOut' }, at);
+        t.fromTo(vid, { t: 0 }, { t: VIDEO.fin, duration: 8, ease: 'sine.inOut', immediateRender: false }, at);
         at += 8;
         // el cuadro se rompe en paneles, la cámara gira y el recuerdo se arma despacio
         t.to(vid, { s: 1, duration: 4, ease: 'power2.in' }, at);
+        // ya roto (nadie lo ve), el video vuelve al principio para el tramo siguiente
+        t.set(vid, { t: 0 }, at + 5);
         t.to(cam, { yaw: 90 * sd, x: sd * (HW - d), y: DY + mem.h * 0.14, duration: 6 }, at + 1.5);
         t.to(leaf[i]!, { a: 100, duration: 10, ease: 'power1.inOut' }, at + 2.5);
         t.fromTo(
@@ -284,7 +287,7 @@ export function Portada() {
       });
       // al fondo, la puerta doble se abre con la luz
       t.to(cam, { z: ZEND + 760, duration: 10 }, at);
-      t.to(vid, { t: VIDEO.fin, duration: 10, ease: 'sine.inOut' }, at);
+      t.fromTo(vid, { t: 0 }, { t: VIDEO.fin, duration: 10, ease: 'sine.inOut', immediateRender: false }, at);
       at += 10;
       // el video se rompe por última vez y queda la rendija del fondo
       t.to(vid, { s: 1, duration: 4, ease: 'power2.in' }, at - 1.5);

@@ -452,6 +452,14 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
   const pLin = track(lineaMat(pUni, 0));
   pLin.depthTest = false;
   let pGeo: ReturnType<typeof paneles> | null = null;
+  // el recorte del video que cubre la pantalla; zoom > 1 acerca hacia el fondo del pasillo
+  let base = new THREE.Vector4(0, 0, 1, 1);
+  const recortar = (zoom: number) => {
+    const w = base.z / zoom;
+    const h = base.w / zoom;
+    // el punto de fuga del pasillo está un poco arriba del centro del cuadro
+    pUni.uCrop.value.set(base.x + (base.z - w) * 0.5, base.y + (base.w - h) * 0.56, w, h);
+  };
   const armarPantalla = () => {
     pantalla.clear();
     pGeo?.panel.dispose();
@@ -469,8 +477,8 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
     if (video?.videoWidth) {
       const va = video.videoWidth / video.videoHeight;
       const sa = pw / ph;
-      if (va > sa) pUni.uCrop.value.set((1 - sa / va) / 2, 0, sa / va, 1);
-      else pUni.uCrop.value.set(0, (1 - va / sa) / 2, 1, va / sa);
+      base = va > sa ? new THREE.Vector4((1 - sa / va) / 2, 0, sa / va, 1) : new THREE.Vector4(0, (1 - va / sa) / 2, 1, va / sa);
+      recortar(1);
     }
   };
   if (o.video) {
@@ -533,6 +541,8 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
       deseado = vid.t;
       vidS = vid.s;
       pedir();
+      // un acercamiento leve a lo largo del tramo: suma sensación de avance
+      recortar(1 + 0.14 * Math.min(1, Math.max(0, vid.t / 5.8)));
       pUni.uProgress.value = 1 - vid.s;
       // la red de líneas se ve mientras los paneles vuelan
       pLin.uniforms.uLineA!.value = 0.6 * Math.sin(Math.PI * Math.min(1, vid.s));
