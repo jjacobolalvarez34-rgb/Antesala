@@ -1445,7 +1445,7 @@
   },
   {
    "id": "bano-servicio",
-   "nombre": "Baño de servicio",
+   "nombre": "Baño",
    "medidas": "1,45 x 1,35",
    "puntos": [
     [
@@ -1491,7 +1491,7 @@
   },
   {
    "id": "dormitorio-principal",
-   "nombre": "Dormitorio principal",
+   "nombre": "Dormitorio",
    "medidas": "4,25 x 3,50",
    "puntos": [
     [
