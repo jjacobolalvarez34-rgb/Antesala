@@ -70,11 +70,11 @@ export default function Maqueta3D(props: MaquetaProps) {
       }}
     >
       <color attach="background" args={[NOCHE]} />
-      <ambientLight intensity={0.55} color="#fff8ee" />
-      <hemisphereLight args={['#f5f1e8', '#2a3352', 0.9]} />
+      <ambientLight intensity={0.85} color="#fff8ee" />
+      <hemisphereLight args={['#f5f1e8', '#2a3352', 1.0]} />
       <directionalLight
         position={[9, 16, 7]}
-        intensity={1.55}
+        intensity={1.4}
         castShadow
         shadow-mapSize={[props.movil ? 1024 : 2048, props.movil ? 1024 : 2048]}
         shadow-bias={-0.0004}
