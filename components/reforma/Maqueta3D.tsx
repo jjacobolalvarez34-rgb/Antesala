@@ -69,6 +69,8 @@ export default function Maqueta3D(props: MaquetaProps) {
       camera={{ fov: 35, near: 0.5, far: 400, position: [0, 60, 0.01] }}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.NoToneMapping;
+        // el plano se dibuja de izquierda a derecha con un plano de corte (la entrada)
+        gl.localClippingEnabled = true;
         // la casa no se mueve: la sombra se calcula solo cuando suben o bajan las paredes
         gl.shadowMap.autoUpdate = false;
       }}
@@ -228,7 +230,7 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
   const Z = useMemo(() => (y: number) => (y - L.cy) * S, [L]);
 
   // lo que anima GSAP: cuánto están levantadas las paredes y cuánto se ven los pisos
-  const estado = useRef({ levantado: 0.001, pisos: 0 });
+  const estado = useRef({ levantado: 0.001, pisos: 0, trazo: 0 });
 
   const geo = useMemo(() => {
     const muros: THREE.BufferGeometry[] = [];
@@ -312,14 +314,18 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
     [geo],
   );
 
+  // la entrada: deja ver solo lo que está a la izquierda de x = constante (GSAP la corre con estado.trazo)
+  const corte = useMemo(() => new THREE.Plane(new THREE.Vector3(-1, 0, 0), -1e3), []);
   const mat = useMemo(
     () => ({
       muro: new THREE.MeshStandardMaterial({
+        clippingPlanes: [corte],
         color: MARFIL,
         roughness: 0.92,
         metalness: 0,
       }),
       vidrio: new THREE.MeshStandardMaterial({
+        clippingPlanes: [corte],
         color: '#a9c1d2',
         roughness: 0.15,
         transparent: true,
@@ -327,11 +333,13 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
         depthWrite: false,
       }),
       marco: new THREE.MeshStandardMaterial({
+        clippingPlanes: [corte],
         color: '#141414',
         roughness: 0.5,
         metalness: 0.2,
       }),
       esmerilado: new THREE.MeshStandardMaterial({
+        clippingPlanes: [corte],
         color: '#e4ebee',
         emissive: '#aeb9c0',
         emissiveIntensity: 0.12,
@@ -341,18 +349,20 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
         depthWrite: false,
       }),
       sombra: new THREE.MeshBasicMaterial({
+        clippingPlanes: [corte],
         color: '#0a1124',
         transparent: true,
         opacity: 0.9,
       }),
       pie: new THREE.MeshBasicMaterial({
+        clippingPlanes: [corte],
         map: piePared(plano, L, X, Z),
         transparent: true,
         opacity: 0,
         depthWrite: false,
       }),
     }),
-    [plano, L, X, Z],
+    [plano, L, X, Z, corte],
   );
   const pisoMat = useMemo(
     () =>
@@ -417,7 +427,7 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
       lista.sort((a, b) => b.prio - a.prio);
       const puestos: DOMRect[] = [];
       for (const x of lista) {
-        const choca = x.chica || puestos.some((q) => x.r.left < q.right + 4 && x.r.right > q.left - 4 && x.r.top < q.bottom + 2 && x.r.bottom > q.top - 2);
+        const choca = x.chica || estado.current.trazo < 0.98 || puestos.some((q) => x.r.left < q.right + 4 && x.r.right > q.left - 4 && x.r.top < q.bottom + 2 && x.r.bottom > q.top - 2);
         // oculto también para el teclado: el foco no cae en un nombre invisible
         x.el.tabIndex = choca ? -1 : 0;
         if (choca) x.el.dataset.oculta = '';
@@ -428,6 +438,10 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
       }
     }
     const e = estado.current;
+    // un poco antes y un poco después de la casa, para que empiece vacía y termine entera
+    if (!geo.sombra.boundingBox) geo.sombra.computeBoundingBox();
+    const bb = geo.sombra.boundingBox!;
+    fijar(corte, { constant: e.trazo >= 0.999 ? 1e3 : bb.min.x - 0.1 + (bb.max.x - bb.min.x + 0.2) * e.trazo });
     if (Math.abs(e.levantado - ultimo.current) > 1e-4) {
       ultimo.current = e.levantado;
       fijar(gl.shadowMap, { needsUpdate: true });
@@ -550,7 +564,7 @@ function Camara({
   plano: PlanoReforma;
   X: (x: number) => number;
   Z: (y: number) => number;
-  estado: React.RefObject<{ levantado: number; pisos: number }>;
+  estado: React.RefObject<{ levantado: number; pisos: number; trazo: number }>;
   modo: Modo;
   enfocado: string | null;
   vista: number;
@@ -634,7 +648,7 @@ function Camara({
   useEffect(() => {
     const v = vistaCasa('plano');
     p.current = { ...v };
-    fijar(estado.current, { levantado: 0.001, pisos: 0 });
+    fijar(estado.current, { levantado: 0.001, pisos: 0, trazo: 0 });
     // solo al montar
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -645,7 +659,7 @@ function Camara({
     animando.current = true;
     if (ctl) fijar(ctl, { enabled: false });
     const tl = gsap.timeline({
-      delay: 0.7,
+      delay: 0.1,
       onComplete: () => {
         animando.current = false;
         listo.current = true;
@@ -658,9 +672,11 @@ function Camara({
         onListo();
       },
     });
-    tl.to(p.current, { ...d, duration: 3.1, ease: 'power2.inOut' }, 0)
-      .to(estado.current, { levantado: 1, duration: 2.6, ease: 'power3.inOut' }, 0.35)
-      .to(estado.current, { pisos: 1, duration: 1.4, ease: 'power1.out' }, 0.9);
+    // primero el plano se traza de izquierda a derecha y, sin pausa, la cámara se inclina y las paredes suben
+    tl.to(estado.current, { trazo: 1, duration: 1.5, ease: 'power1.inOut' }, 0)
+      .to(p.current, { ...d, duration: 3.1, ease: 'power2.inOut' }, 1.1)
+      .to(estado.current, { levantado: 1, duration: 2.6, ease: 'power3.inOut' }, 1.45)
+      .to(estado.current, { pisos: 1, duration: 1.4, ease: 'power1.out' }, 2.0);
     return () => {
       tl.kill();
     };

@@ -834,7 +834,7 @@
   background: var(--noche, #0e1730);
   cursor: pointer;
   /* sin JavaScript también se va sola; con JavaScript, data-fuera la quita al saltarla */
-  animation: introSale 0.7s ease-in 3.4s forwards;
+  animation: introSale 0.6s ease-in 1.9s forwards;
   transition:
     opacity 0.6s ease-in,
     visibility 0s linear 0.6s;
@@ -900,34 +900,18 @@
     display: none;
   }
 }
-.introPlano {
-  width: 100%;
-  max-height: 42svh;
-  margin-top: clamp(28px, 6svh, 56px);
+.introRaya {
+  width: 64px;
+  height: 1px;
+  margin-top: 22px;
+  background: var(--champan);
+  transform-origin: center;
+  scale: 0 1;
+  animation: introRaya 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.7s forwards;
 }
-.introPlano[data-vertical] {
-  max-height: 52svh;
-}
-.introPlano rect {
-  fill: var(--marfil);
-  fill-opacity: 0;
-  stroke: var(--marfil);
-  stroke-width: 1.2px;
-  vector-effect: non-scaling-stroke;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation:
-    introTraza 0.9s ease-out forwards,
-    introRelleno 0.5s ease-out 2.6s forwards;
-}
-@keyframes introTraza {
+@keyframes introRaya {
   to {
-    stroke-dashoffset: 0;
-  }
-}
-@keyframes introRelleno {
-  to {
-    fill-opacity: 0.9;
+    scale: 1 1;
   }
 }
 .introSaltar {
