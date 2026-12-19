@@ -168,7 +168,7 @@ export function ReformaView({ reforma }: { reforma: Reforma }) {
           <ArrowDown className="size-3.5" strokeWidth={1.5} aria-hidden />
         </a>
 
-        <IntroReforma plano={plano} titulo={reforma.titulo} subtitulo={reforma.subtitulo} fuera={!intro} onFin={finIntro} />
+        <IntroReforma plano={plano} titulo={reforma.titulo} subtitulo={reforma.subtitulo} fuera={!intro} vertical={movil} onFin={finIntro} />
 
         <PanelAmbiente ambiente={amb} fotos={fotosAmb} pares={paresAmb} onCerrar={cerrar} movil={movil} />
       </section>
