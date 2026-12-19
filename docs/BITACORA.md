@@ -28,6 +28,11 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 ## 2026-12-19 · Demo Zavalía 2000 para Núcleo (reforma desde un plano)
 
 **Hecho**
+- (09:00–10:30, con Jacobo despierto)
+  - Cénit en el celular mostraba la llegada de Blender: la vertical es ahora un recorte del video y la foto de Higgsfield, con los pisos pasados al recorte (sin la noche de Blender).
+  - Introducción corta de Zavalía (escogida por Jacobo entre tres): el nombre sobre azul y, al irse, la misma maqueta traza su plano de izquierda a derecha con un plano de corte y, sin pausa, se levanta. La primera versión dibujaba un plano SVG aparte y Jacobo vio el corte («no empata»); por eso el trazo va en el 3D. La intro espera a que la maqueta dibuje.
+  - Al escoger un ambiente, lo demás desaparece y queda solo ese en 3D (cuatro planos de corte que se cierran sobre él), como la unidad sola en los hoteles.
+  - Menos azul (Jacobo: «hay mucho azul»): el azul queda en el escenario, con luz detrás de la casa y cuadrícula de plano; «Antes y después» va sobre papel marfil con parejas numeradas y raya bronce; el pie, azul.
 - (08:40, pedido de Jacobo al ver la demo) Señal de que los ambientes se tocan: los nombres con fotos son una píldora con filete champán que late hasta el primer toque (en 2D, el piso se enciende); la ayuda pasa a una píldora con ícono de clic o de dedo, bajo el título (arriba al centro chocaba con «Balcón» y se perdía).
 - Portada nueva en pausa; se dio prioridad a la demo de Núcleo Constructora Boutique (docs/ZAVALIA.md).
 - Paso 1: `plano.png` → `content/reformas/zavalia/plano.json` (179 paredes, 13 ventanas, mamparas y 18 ambientes en cm, con nombres y medidas del plano). Se revisó en `/r/<clave>/debug`, encima del original.

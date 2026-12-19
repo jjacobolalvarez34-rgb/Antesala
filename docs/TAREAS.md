@@ -130,7 +130,9 @@ Exteriores realistas (Jacobo, 2026-12-10 noche: "la mejora que más quiero… qu
 - [ ] Si Núcleo confirma cuál es el baño de bano-1, moverlo en reforma.json (hoy: baño suite)
 - [ ] Fuentes por ruta (evaluado 2026-12-19, 03:00): el layout raíz precarga Inter, Cinzel y Bodoni para todo el sitio. En la página de reforma sobran Inter y Cinzel (~70 KB de ~1,2 MB). `next/font` precarga por fuente, no por página: arreglarlo es mover las fuentes a layouts por sección (portada, hoteles, `/l`, `/r`). Hacerlo con calma, no de noche.
 - [x] Señal de que los ambientes se tocan: píldora con filete y latido hasta el primer toque; ayuda con ícono bajo el título (Jacobo, 2026-12-19 08:40)
-- [ ] Introducción corta (Jacobo, 2026-12-19, escogida entre tres): título «Zavalía 2000» + subtítulo, el plano se dibuja línea por línea y de ahí sube la maqueta; se salta con un toque
+- [x] Introducción corta (Jacobo, 2026-12-19, escogida entre tres): el nombre y, detrás, la misma maqueta traza su plano y se levanta sin pausa; se salta con un toque o Escape
+- [x] Al escoger un ambiente, queda solo ese en 3D (Jacobo, 2026-12-19)
+- [x] Menos azul, más contraste: escenario con luz y cuadrícula; antes y después en papel marfil con parejas numeradas; pie azul (Jacobo, 2026-12-19)
 - Ajustes sugeridos por el otro Claude (Jacobo los pasó el 2026-12-19; saltar lo ya hecho):
   - [ ] Al acercar la cámara a un ambiente, que no quede debajo del título ni de la barra de botones (márgenes seguros o el título fuera del lienzo); revisar con capturas lo que ya hace `encuadre()`
   - [ ] Antes y después de la cocina: recortar las dos para que coincidan la campana y el horno a la misma altura; si no se puede, usar cocina-2.png como después
