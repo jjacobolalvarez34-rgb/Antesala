@@ -42,6 +42,7 @@ La Pradera, lo que falta (Jacobo, 2026-12-10):
 Exteriores realistas (Jacobo, 2026-12-10 noche: "la mejora que más quiero… que se vea muchísimo más realista, con iluminación… Niebla Alta y Cénit sobre todo"):
 - [ ] Guiado de Niebla Alta y Cénit renderizado en Blender (Kaggle) con las mismas cámaras del guiado: llegada (video), torre por pisos, día y noche; cielo HDRI, sol, reflejos, materiales reales, calle, árboles y vecinos. Los contornos de pisos y unidades no cambian (misma cámara, regla 9)
 - [ ] Cénit: que el exterior se parezca a su foto de noche con el parque
+- [x] Cénit en el celular (y en ventanas angostas) mostraba la llegada de Blender: ahora la vertical es un recorte del video y la foto de Higgsfield, con los pisos pasados al recorte (2026-12-19)
 - ~~Orden en Kaggle: 1) interiores (en cola), 2) exteriores Niebla Alta y Cénit, 3) La Pradera desde arriba REAL, 4) La Pradera lote por dentro, 5) Frailejón por fuera~~ → cambiado (2026-12-11, abajo)
 - [x] **Antesala 360° (Jacobo, 2026-12-11, se agrega sin quitar nada)**: producto aparte, más rápido y económico, para locales (restaurantes, cafés, bares, gimnasios, consultorios, spas, salones, tiendas, showrooms). Página `/360` (hero, ejemplo 360° con el visor existente, para quién, cómo funciona en 3 pasos, qué incluye, "Desde $390.000, pago único" en una constante (2026-12-12: $400.000 y hasta 5 espacios), botón a WhatsApp, "¿Necesita más?" → `/#demos`), sección corta en la portada antes de los demos, "360°" en el menú, metadatos e imagen para compartir. Capturas 390×844 y escritorio, visor cargando en celular, desplegar y pasar el enlace
   - [x] Ajustes (Jacobo, 2026-12-11): el visor con Salón de eventos, Jardín, Habitación (Cénit Hotel, porque la recepción de Niebla Alta no tiene 360°) y Domo; el arco del hero con el salón montado; la nota bajo el visor; "Una sola visita. Sin interrumpir su día." bajo el botón; sin animaciones de aparecer (en el celular dejaban bloques vacíos)
@@ -128,6 +129,14 @@ Exteriores realistas (Jacobo, 2026-12-10 noche: "la mejora que más quiero… qu
 - [ ] Jacobo: probar en su celular real (fluidez del levantado y del giro) y mandar el enlace
 - [ ] Si Núcleo confirma cuál es el baño de bano-1, moverlo en reforma.json (hoy: baño suite)
 - [ ] Fuentes por ruta (evaluado 2026-12-19, 03:00): el layout raíz precarga Inter, Cinzel y Bodoni para todo el sitio. En la página de reforma sobran Inter y Cinzel (~70 KB de ~1,2 MB). `next/font` precarga por fuente, no por página: arreglarlo es mover las fuentes a layouts por sección (portada, hoteles, `/l`, `/r`). Hacerlo con calma, no de noche.
+- [x] Señal de que los ambientes se tocan: píldora con filete y latido hasta el primer toque; ayuda con ícono bajo el título (Jacobo, 2026-12-19 08:40)
+- [ ] Introducción corta (Jacobo, 2026-12-19, escogida entre tres): título «Zavalía 2000» + subtítulo, el plano se dibuja línea por línea y de ahí sube la maqueta; se salta con un toque
+- Ajustes sugeridos por el otro Claude (Jacobo los pasó el 2026-12-19; saltar lo ya hecho):
+  - [ ] Al acercar la cámara a un ambiente, que no quede debajo del título ni de la barra de botones (márgenes seguros o el título fuera del lienzo); revisar con capturas lo que ya hace `encuadre()`
+  - [ ] Antes y después de la cocina: recortar las dos para que coincidan la campana y el horno a la misma altura; si no se puede, usar cocina-2.png como después
+  - [ ] Antes y después del baño: recortar las dos centrando el lavamanos hexagonal
+  - [ ] Portada corta arriba: comedor-2.png a lo ancho con el título encima; al bajar, el plano que se levanta; en el celular el plano sigue visible en la primera pantalla (choca con la introducción escogida: decidir con Jacobo si va una, otra o las dos)
+  - [ ] Revisar todo a 390×844 con capturas: panel de fotos, deslizador y botones, nada tapado ni cortado
 - [x] Rondas de autocrítica toda la noche: errores, pruebas de usuario en celular y PC, estándar de Antesala (Jacobo, 2026-12-19; hechas 00:30–05:30, detalle en la bitácora)
   - [ ] Pasillo en celular: la red de líneas se ve como rayones largos (pocos paneles); revisar
   - [ ] Portada nueva: cuadro 4 (detrás de cada puerta, la demo en vivo) y la recepción completa
