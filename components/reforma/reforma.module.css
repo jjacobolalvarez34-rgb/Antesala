@@ -26,6 +26,9 @@
 .lienzo {
   position: absolute !important;
   inset: 0;
+  /* los nombres (HTML de drei) quedan dentro de esta capa, debajo del título y los botones */
+  z-index: 0;
+  isolation: isolate;
 }
 .cargando {
   position: absolute;
@@ -306,9 +309,9 @@
     top: auto;
     left: 8px;
     right: 8px;
-    bottom: 8px;
+    bottom: 70px;
     width: auto;
-    height: 58svh;
+    height: 54svh;
   }
   .panelCab h2 {
     font-size: 26px;

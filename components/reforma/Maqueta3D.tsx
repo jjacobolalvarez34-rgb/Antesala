@@ -86,7 +86,7 @@ function fijar<T extends object>(o: T, v: Partial<T>) {
  * La distancia a la que la casa entera cabe en pantalla desde (polar, az), dejando libre arriba el
  * título y abajo los botones: se proyectan las esquinas de la caja y se busca por bisección.
  */
-function radioQueCabe(
+function encuadre(
   base: THREE.PerspectiveCamera,
   ancho: number,
   alto: number,
@@ -106,24 +106,48 @@ function radioQueCabe(
   const bottom = -1 + (2 * reservaAbajo) / alto;
   const lado = 1 - (2 * 14) / ancho;
   const v = new THREE.Vector3();
-  const cabe = (r: number) => {
-    v.setFromSphericalCoords(r, polar, az);
+  const objetivo = new THREE.Vector3();
+  const medir = (r: number) => {
+    v.setFromSphericalCoords(r, polar, az).add(objetivo);
     c.position.copy(v);
-    c.lookAt(0, 0, 0);
+    c.lookAt(objetivo);
     c.updateMatrixWorld();
-    return esquinas.every((e) => {
+    let x0 = Infinity;
+    let x1 = -Infinity;
+    let y0 = Infinity;
+    let y1 = -Infinity;
+    for (const e of esquinas) {
       const q = e.clone().project(c);
-      return q.z < 1 && Math.abs(q.x) <= lado && q.y <= top && q.y >= bottom;
-    });
+      x0 = Math.min(x0, q.x);
+      x1 = Math.max(x1, q.x);
+      y0 = Math.min(y0, q.y);
+      y1 = Math.max(y1, q.y);
+    }
+    return { x0, x1, y0, y1 };
   };
-  let lo = 2;
-  let hi = 400;
-  for (let i = 0; i < 28; i++) {
-    const m = (lo + hi) / 2;
-    if (cabe(m)) hi = m;
-    else lo = m;
+  let r = 40;
+  // dos vueltas: el tamaño que cabe en la franja libre, y luego se corre el objetivo para centrarla
+  for (let vuelta = 0; vuelta < 3; vuelta++) {
+    let lo = 2;
+    let hi = 400;
+    for (let i = 0; i < 26; i++) {
+      const m = (lo + hi) / 2;
+      const b = medir(m);
+      if (b.x1 - b.x0 <= 2 * lado && b.y1 - b.y0 <= top - bottom) hi = m;
+      else lo = m;
+    }
+    r = hi;
+    const b = medir(r);
+    const tanV = Math.tan(THREE.MathUtils.degToRad(c.fov / 2));
+    const tanH = tanV * c.aspect;
+    const derecha = new THREE.Vector3().setFromMatrixColumn(c.matrixWorld, 0);
+    const arriba = new THREE.Vector3().setFromMatrixColumn(c.matrixWorld, 1);
+    const dx = (b.x0 + b.x1) / 2;
+    const dy = (b.y0 + b.y1) / 2 - (top + bottom) / 2;
+    objetivo.addScaledVector(derecha, dx * r * tanH).addScaledVector(arriba, dy * r * tanV);
+    objetivo.y = 0;
   }
-  return hi;
+  return { r: r * 1.02, tx: objetivo.x, ty: 0, tz: objetivo.z };
 }
 
 /** Una caja a lo largo de un segmento (cm), de `s0` a `s1` m desde `a`, de `y0` a `y1` m de alto. */
@@ -382,7 +406,7 @@ function Camara({
     const polar = tipo === 'plano' ? 0.001 : vertical ? 0.78 : 0.88;
     const az = tipo === 'plano' ? az0 : az0 + (vertical ? 0.32 : 0.4);
     const plana = tipo === 'plano' ? new THREE.Box3(caja.min, new THREE.Vector3(caja.max.x, 0.01, caja.max.z)) : caja;
-    return { r: radioQueCabe(cam, size.width, size.height, plana, polar, az, arriba, abajo), polar, az, tx: 0, ty: 0, tz: 0 };
+    return { ...encuadre(cam, size.width, size.height, plana, polar, az, arriba, abajo), polar, az };
   };
 
   // lee dónde está la cámara ahora (por si el usuario la giró) antes de animar
@@ -470,7 +494,7 @@ function Camara({
     if (a) {
       const [cx, cy] = centro(a);
       const t = tamano(a);
-      const r = THREE.MathUtils.clamp(Math.hypot(t.w, t.h) * 1.7 + 4, 8, 20);
+      const r = movil ? THREE.MathUtils.clamp(Math.hypot(t.w, t.h) * 2.2 + 6, 13, 26) : THREE.MathUtils.clamp(Math.hypot(t.w, t.h) * 1.7 + 4, 9, 20);
       leer();
       ir({ r, polar: modo === 'plano' ? 0.001 : 0.86, az: modo === 'plano' ? az0 : p.current.az, tx: X(cx), ty: 0.6, tz: Z(cy) }, 1.4);
     } else {
