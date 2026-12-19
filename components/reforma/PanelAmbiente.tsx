@@ -1,7 +1,7 @@
 'use client';
 
 /* eslint-disable @next/next/no-img-element -- fotos webp livianas de public/demo, ya del tamaño justo */
-import { X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 
@@ -103,23 +103,34 @@ export function PanelAmbiente({
   );
 }
 
-/** Pantalla completa: las fotos en fila, se deslizan con el dedo (scroll-snap) o con las flechas. */
+/** Pantalla completa: las fotos en fila, se deslizan con el dedo (scroll-snap), con las flechas del teclado o con los botones. */
 function Pantalla({ fotos, inicio, onCerrar }: { fotos: FotoReforma[]; inicio: number; onCerrar: () => void }) {
   const fila = useRef<HTMLDivElement>(null);
+  const cerrar = useRef<HTMLButtonElement>(null);
+  const [actual, setActual] = useState(inicio);
+  const pasar = (d: number) => {
+    const f = fila.current;
+    if (f) f.scrollBy({ left: d * f.clientWidth, behavior: 'smooth' });
+  };
   useEffect(() => {
     const f = fila.current;
     if (f) f.scrollLeft = inicio * f.clientWidth;
+    // el foco entra al diálogo y vuelve a donde estaba al cerrar
+    const antes = document.activeElement as HTMLElement | null;
+    cerrar.current?.focus();
     const k = (e: KeyboardEvent) => {
-      if (!f) return;
-      if (e.key === 'ArrowRight') f.scrollBy({ left: f.clientWidth, behavior: 'smooth' });
-      if (e.key === 'ArrowLeft') f.scrollBy({ left: -f.clientWidth, behavior: 'smooth' });
+      if (e.key === 'ArrowRight') pasar(1);
+      if (e.key === 'ArrowLeft') pasar(-1);
     };
     window.addEventListener('keydown', k);
-    return () => window.removeEventListener('keydown', k);
+    return () => {
+      window.removeEventListener('keydown', k);
+      antes?.focus?.();
+    };
   }, [inicio]);
   return (
     <div className={s.pantalla} role="dialog" aria-modal="true" aria-label="Fotos en pantalla completa">
-      <div ref={fila} className={s.pantallaFila}>
+      <div ref={fila} className={s.pantallaFila} onScroll={(e) => setActual(Math.round(e.currentTarget.scrollLeft / Math.max(1, e.currentTarget.clientWidth)))}>
         {fotos.map((f) => (
           <figure key={f.id} className={s.pantallaFoto}>
             <img src={f.src} alt={f.alt} loading="lazy" decoding="async" />
@@ -127,7 +138,27 @@ function Pantalla({ fotos, inicio, onCerrar }: { fotos: FotoReforma[]; inicio: n
           </figure>
         ))}
       </div>
-      <button type="button" className={s.pantallaCerrar} onClick={onCerrar} aria-label="Cerrar">
+      {fotos.length > 1 && (
+        <>
+          <p className={s.pantallaCuenta} aria-live="polite">
+            {actual + 1} / {fotos.length}
+          </p>
+          <button type="button" className={s.pantallaFlecha} data-lado="izq" onClick={() => pasar(-1)} disabled={actual === 0} aria-label="Foto anterior">
+            <ChevronLeft className="size-6" strokeWidth={1.5} aria-hidden />
+          </button>
+          <button
+            type="button"
+            className={s.pantallaFlecha}
+            data-lado="der"
+            onClick={() => pasar(1)}
+            disabled={actual === fotos.length - 1}
+            aria-label="Foto siguiente"
+          >
+            <ChevronRight className="size-6" strokeWidth={1.5} aria-hidden />
+          </button>
+        </>
+      )}
+      <button ref={cerrar} type="button" className={s.pantallaCerrar} onClick={onCerrar} aria-label="Cerrar">
         <X className="size-6" strokeWidth={1.5} aria-hidden />
       </button>
     </div>

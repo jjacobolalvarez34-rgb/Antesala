@@ -418,6 +418,49 @@
   font-size: 13px;
   text-align: center;
 }
+.pantallaCuenta {
+  position: absolute;
+  top: max(26px, calc(env(safe-area-inset-top) + 12px));
+  left: 50%;
+  translate: -50% 0;
+  margin: 0;
+  color: rgb(241 238 231 / 0.7);
+  font:
+    500 12px var(--font-jost),
+    sans-serif;
+  letter-spacing: 0.18em;
+}
+/* las flechas solo con mouse: con el dedo se desliza */
+.pantallaFlecha {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  display: none;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 1px solid var(--linea);
+  border-radius: 999px;
+  background: rgb(14 23 48 / 0.8);
+  color: var(--marfil);
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+.pantallaFlecha[data-lado='izq'] {
+  left: 20px;
+}
+.pantallaFlecha[data-lado='der'] {
+  right: 20px;
+}
+.pantallaFlecha:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+@media (hover: hover) and (pointer: fine) {
+  .pantallaFlecha {
+    display: grid;
+  }
+}
 .pantallaCerrar {
   position: absolute;
   top: max(14px, env(safe-area-inset-top));
