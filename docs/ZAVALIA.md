@@ -10,6 +10,7 @@ Demo de venta para Núcleo Constructora Boutique (reformas integrales, Buenos Ai
 - **Hecho:** pasos 1, 2 y 3 completos. Letra Bodoni Moda (Jacobo). La persona de `comedor-3` va desenfocada. Vista previa al compartir: `og.jpg`, con las mamparas.
 - **Cómo se sacó el plano:** scripts en `pipeline/reforma-plano/zavalia/` (ext2–ext4, gen.py; el orden está en su LEEME). Las paredes se separan por gris (< 200), se limpian por tamaño de componente y se ajustan a rectángulos. Escala: 34,06 px/m en x y 32,66 px/m en y (el PNG no está a escala igual en los dos ejes). Para otra reforma, conviene volverlos un pipeline genérico (hoy las exclusiones y los ambientes son de este plano).
 - **Abierto:** el número de WhatsApp (hoy el de Antesala) y cuál es el baño de `bano-1`. La nota `porConfirmar` de `bano-1` es interna: no se muestra en la página, para no poner dudas frente a los clientes de Núcleo.
+- **Nombres de los ambientes:** son los del plano (o los del LEEME de Núcleo, como "dormitorio de servicio"), sin calificativos deducidos. Por eso hay tres "Dormitorio" y dos "Baño"; las medidas los distinguen.
 - **Revisado en producción (19-dic, madrugada):** PC, celular y sin WebGL sin errores; las 17 etiquetas montadas; el vaivén no saca la casa del encuadre; el panel del celular deja ver el ambiente; la pantalla completa se maneja con mouse, teclado y dedo.
 
 ## Lo que hay
