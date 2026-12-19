@@ -627,3 +627,10 @@
     sans-serif;
   font-style: normal;
 }
+/* a lo alto en el celular el plano queda chico: los nombres crecen para leerse (~11 px) */
+.plano2d[data-vertical] .nombre2d {
+  font-size: 66px;
+}
+.plano2d[data-vertical] .medidas2d {
+  font-size: 44px;
+}

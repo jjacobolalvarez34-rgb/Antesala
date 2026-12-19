@@ -2,7 +2,7 @@
 
 import type { PlanoReforma } from '@/lib/reforma-types';
 
-import { centro, limites } from './geo';
+import { areaM2, centro, limites, tamano } from './geo';
 import s from './reforma.module.css';
 
 /**
@@ -29,7 +29,7 @@ export function Plano2D({
   const caja = vertical ? [L.y0 - m, -(L.x1 + m), L.h + m * 2, L.w + m * 2] : [L.x0 - m, L.y0 - m, L.w + m * 2, L.h + m * 2];
   const giro = (x: number, y: number) => (vertical ? `rotate(90 ${x} ${y})` : undefined);
   return (
-    <svg className={s.plano2d} viewBox={caja.join(' ')} role="group" aria-label="Plano de la casa">
+    <svg className={s.plano2d} data-vertical={vertical || undefined} viewBox={caja.join(' ')} role="group" aria-label="Plano de la casa">
       <g transform={vertical ? 'rotate(-90)' : undefined}>
         {plano.ambientes.map((a) => {
           const on = activo === a.id;
@@ -57,14 +57,19 @@ export function Plano2D({
         ))}
         {plano.ambientes.map((a) => {
           if (!a.nombre) return null;
+          // como en la maqueta: los ambientes chicos sin fotos dicen su nombre solo al tocarlos
+          if (activo !== a.id && !conFotos.has(a.id) && areaM2(a) < (vertical ? 6 : 3.2)) return null;
           const [x, y] = centro(a);
+          // a lo alto, las franjas largas y angostas (comedor diario, hall) llevan el nombre a lo largo
+          const t = tamano(a);
+          const rot = vertical && t.w > t.h * 2.4 && areaM2(a) > t.w * t.h * 0.85 ? undefined : giro(x, y);
           return (
             <g key={a.id} className={s.nombre2d} data-on={activo === a.id || undefined} onClick={() => onToque(a.id)}>
-              <text x={x} y={y} textAnchor="middle" transform={giro(x, y)}>
+              <text x={x} y={y} textAnchor="middle" transform={rot}>
                 {a.nombre}
               </text>
               {activo === a.id && a.medidas && (
-                <text x={x} y={y + 34} textAnchor="middle" className={s.medidas2d} transform={giro(x, y)}>
+                <text x={x} y={y + (vertical ? 54 : 34)} textAnchor="middle" className={s.medidas2d} transform={rot}>
                   {a.medidas.replace(' x ', ' × ')} m
                 </text>
               )}
