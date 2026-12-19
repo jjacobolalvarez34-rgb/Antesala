@@ -38,6 +38,13 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
   - Sin WebGL, el plano 2D clicable (a lo alto en el celular).
 - Paso 3: sección "Antes y después" (6 parejas alineadas a mano con `pipeline/reforma.mjs`; la línea se mueve sola la primera vez) y botón fijo de WhatsApp.
 - En el celular, la maqueta no atrapa el dedo: arriba/abajo mueve la página, a los lados gira.
+- Ronda de autocrítica (madrugada):
+  - Faltaban nombres en la maqueta (Balcón y Living en el celular): drei los mudaba de contenedor al conectar los eventos. Ahora tienen destino fijo y los ambientes chicos quedan montados y ocultos.
+  - El giro automático sacaba la casa del encuadre: ahora es un vaivén lento. Más aire arriba (bajo la ayuda) y a los lados.
+  - En el celular, al abrir un ambiente casi no se veía la maqueta: el panel baja a 48svh y la cámara encuadra con la misma medida. El nombre encendido lleva fondo para leer las medidas sobre la pared.
+  - Plano 2D del celular (sin WebGL) legible: nombres más grandes, sin encimarse, y el comedor diario a lo largo de su franja.
+  - Sombras PCF con radio: three 0.187 quitó las "soft".
+  - Peso de la primera carga en el celular: ~1,2 MB (JS 525 KB, imágenes 498 KB, fuentes 155 KB).
 
 **Decisiones** (detalle en DECISIONES.md)
 - D-126: demo de reforma desde un plano, con enlace privado.
@@ -46,6 +53,7 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 - El PNG del plano no está a la misma escala en x y en y (~4 %): se usan dos escalas sacadas de las cotas.
 - Las parejas del living, el baño y el comedor diario se tomaron desde ángulos muy distintos: alinean solo en lo grueso.
 - La fluidez no se puede medir aquí (SwiftShader): falta un celular real.
+- Vercel activó su "Security Checkpoint" (403) contra esta red tras muchas consultas seguidas con curl. Se levantó solo en unos minutos; para esperar despliegues, consultar como mucho cada 45 s.
 
 **Siguiente sesión**
 - Empezar por: lo que diga Jacobo al verla en su celular; el número de WhatsApp; luego seguir la portada nueva (etapa 3).

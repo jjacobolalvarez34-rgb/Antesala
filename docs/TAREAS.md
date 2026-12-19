@@ -123,6 +123,7 @@ Exteriores realistas (Jacobo, 2026-12-10 noche: "la mejora que más quiero… qu
 - [x] Render de la maqueta: sombras del sol (estáticas) y sombra suave al pie de las paredes (2026-12-19)
 - [ ] Jacobo: probar en su celular real (fluidez del levantado y del giro) y mandar el enlace
 - [ ] Si Núcleo confirma cuál es el baño de bano-1, moverlo en reforma.json (hoy: baño suite)
+- [ ] Fuentes: el layout raíz precarga 5 archivos (155 KB) para todas las páginas; la de reforma solo usa Bodoni y Jost. Cargar por ruta.
 - [ ] Rondas de autocrítica toda la noche: errores, pruebas de usuario en celular y PC, estándar de Antesala (Jacobo, 2026-12-19)
   - [ ] Pasillo en celular: la red de líneas se ve como rayones largos (pocos paneles); revisar
   - [ ] Portada nueva: cuadro 4 (detrás de cada puerta, la demo en vivo) y la recepción completa
