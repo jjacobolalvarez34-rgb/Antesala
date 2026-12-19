@@ -722,3 +722,9 @@
     display: none;
   }
 }
+
+/* foco del teclado visible sobre el azul noche (el del navegador es azul y casi no se ve) */
+.root :focus-visible {
+  outline: 2px solid var(--champan);
+  outline-offset: 3px;
+}
