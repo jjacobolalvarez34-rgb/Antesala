@@ -2,7 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element -- fotos webp livianas de public/demo, ya del tamaño justo */
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useDragControls } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 
 import type { AmbienteReforma, FotoReforma, ParReforma } from '@/lib/reforma-types';
@@ -26,6 +26,8 @@ export function PanelAmbiente({
   onCerrar: () => void;
 }) {
   const [grande, setGrande] = useState<number | null>(null);
+  // en el celular el panel es una hoja que sube: se cierra también deslizándola hacia abajo desde el encabezado
+  const arrastre = useDragControls();
   const abierto = ambiente !== null;
 
   // Escape cierra (primero la pantalla completa)
@@ -56,9 +58,22 @@ export function PanelAmbiente({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 24 }}
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            drag="y"
+            dragListener={false}
+            dragControls={arrastre}
+            dragConstraints={{ top: 0, bottom: 0 }}
+            dragElastic={{ top: 0, bottom: 0.7 }}
+            onDragEnd={(_, info) => {
+              if (info.offset.y > 90 || info.velocity.y > 600) onCerrar();
+            }}
             aria-label={ambiente.nombre}
           >
-            <header className={s.panelCab}>
+            <header
+              className={s.panelCab}
+              onPointerDown={(e) => {
+                if (!(e.target as HTMLElement).closest('button')) arrastre.start(e);
+              }}
+            >
               <div>
                 <h2>{ambiente.nombre}</h2>
                 {ambiente.medidas && <p>{ambiente.medidas.replace(' x ', ' × ')} m</p>}

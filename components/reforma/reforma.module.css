@@ -362,6 +362,24 @@
   .panelCab h2 {
     font-size: 26px;
   }
+  /* la hoja se arrastra hacia abajo desde aquí: una barrita lo sugiere */
+  .panelCab {
+    position: relative;
+    padding-top: 24px;
+    touch-action: none;
+    cursor: grab;
+  }
+  .panelCab::before {
+    content: '';
+    position: absolute;
+    top: 9px;
+    left: 50%;
+    width: 38px;
+    height: 4px;
+    translate: -50% 0;
+    border-radius: 999px;
+    background: rgb(241 238 231 / 0.28);
+  }
   .controles {
     bottom: 62px;
   }
