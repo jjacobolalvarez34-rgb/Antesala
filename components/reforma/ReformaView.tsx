@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowDown, Box, Home, Map as MapIcon } from 'lucide-react';
+import { ArrowDown, Box, Home, Map as MapIcon, MousePointerClick, Pointer } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -84,7 +84,13 @@ export function ReformaView({ reforma }: { reforma: Reforma }) {
 
   return (
     <main className={s.root}>
-      <section className={s.escena} data-panel={(amb && !movil) || undefined} aria-label="La casa">
+      <section
+        className={s.escena}
+        data-panel={(amb && !movil) || undefined}
+        // hasta el primer toque, los ambientes con fotos laten para decir que se pueden abrir
+        data-invita={!tocado || undefined}
+        aria-label="La casa"
+      >
         <header className={s.cabecera}>
           <h1>{reforma.titulo}</h1>
           <p>
@@ -145,7 +151,12 @@ export function ReformaView({ reforma }: { reforma: Reforma }) {
         </div>
 
         <p className={s.pista} data-ver={(listo || webgl === false) && !tocado ? '' : undefined}>
-          {movil || tactil ? 'Toque un ambiente para verlo por dentro' : 'Pase el mouse por los ambientes y haga clic para ver las fotos'}
+          {movil || tactil ? (
+            <Pointer className={s.pistaIcono} strokeWidth={1.6} aria-hidden />
+          ) : (
+            <MousePointerClick className={s.pistaIcono} strokeWidth={1.6} aria-hidden />
+          )}
+          {movil || tactil ? 'Toque un ambiente para verlo por dentro' : 'Haga clic en un ambiente para verlo por dentro'}
         </p>
 
         <a href="#antes-y-despues" className={s.bajar}>

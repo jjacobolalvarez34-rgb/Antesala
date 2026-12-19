@@ -511,6 +511,7 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
                 data-oculta=""
                 tabIndex={-1}
                 data-on={on || undefined}
+                data-fotos={conFotos.has(a.id) || undefined}
                 onClick={() => onToque(a.id)}
                 onPointerEnter={() => setHover(a.id)}
                 onPointerLeave={() => setHover((h) => (h === a.id ? null : h))}

@@ -102,6 +102,39 @@
     opacity 0.3s;
   user-select: none;
 }
+/* los que tienen fotos se ven como botón: una píldora con filete champán, para que se entienda que se abren */
+.etiqueta[data-fotos] {
+  position: relative;
+  padding: 5px 10px;
+  background: rgb(14 23 48 / 0.46);
+  box-shadow: inset 0 0 0 1px rgb(210 184 140 / 0.5);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+.etiqueta[data-fotos]:hover {
+  box-shadow: inset 0 0 0 1px rgb(210 184 140 / 0.9);
+}
+/* hasta el primer toque, un anillo que late alrededor de cada uno */
+.escena[data-invita] .etiqueta[data-fotos]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 1px rgb(210 184 140 / 0.9);
+  animation: latido 2.6s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes latido {
+  0% {
+    opacity: 0.9;
+    scale: 1;
+  }
+  70%,
+  100% {
+    opacity: 0;
+    scale: 1.18 1.45;
+  }
+}
 .etiqueta[data-oculta] {
   opacity: 0;
   pointer-events: none;
@@ -201,14 +234,18 @@
   z-index: 4;
   translate: -50% 0;
   margin: 0;
-  padding: 8px 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px 9px 13px;
   border-radius: 999px;
-  background: rgb(14 23 48 / 0.7);
-  color: rgb(241 238 231 / 0.86);
+  background: rgb(14 23 48 / 0.82);
+  box-shadow: inset 0 0 0 1px rgb(210 184 140 / 0.45);
+  color: var(--marfil);
   font:
-    500 11px/1.3 var(--font-jost),
+    500 12px/1.3 var(--font-jost),
     sans-serif;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   text-align: center;
   white-space: nowrap;
   opacity: 0;
@@ -217,6 +254,22 @@
 }
 .pista[data-ver] {
   opacity: 1;
+}
+.pistaIcono {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  color: var(--champan);
+  animation: pulsa 1.6s ease-in-out infinite;
+}
+@keyframes pulsa {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 2px;
+  }
 }
 
 .bajar {
@@ -672,6 +725,16 @@
 }
 .piso2d[data-fotos] {
   cursor: pointer;
+  fill: rgb(210 184 140 / 0.3);
+}
+/* sin 3D, la misma invitación: los pisos con fotos se encienden suave hasta el primer toque */
+.escena[data-invita] .piso2d[data-fotos]:not(:hover) {
+  animation: latido2d 2.6s ease-in-out infinite;
+}
+@keyframes latido2d {
+  50% {
+    fill: rgb(210 184 140 / 0.55);
+  }
 }
 .piso2d:hover,
 .piso2d[data-on] {
@@ -713,6 +776,12 @@
 
 /* con el panel abierto (computador y tablet), los botones se centran en el espacio libre */
 @media (min-width: 761px) {
+  /* la ayuda, bajo el título y alineada con él: arriba al centro chocaba con los nombres de la maqueta */
+  .pista {
+    left: 22px;
+    top: 118px;
+    translate: none;
+  }
   /* sin WebGL: el plano queda debajo de la ayuda y, con el panel abierto, en el espacio libre */
   .plano2dCaja {
     top: 150px;
