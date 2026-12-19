@@ -125,4 +125,6 @@ export interface GuidedData {
   units: Record<string, GuidedUnit>;
   /** geometría del plano y espacios (con fotos y 360°) por clave de plano */
   plans: Record<string, { geometry: import('./types').PlanGeometry; spaces: GuidedSpace[] }>;
+  /** la planta 3D de cada piso (la del modo libre): el botón 3D de un piso la muestra (Jacobo 2026-12-19) */
+  levelPlans: Record<string, import('./level-plans').LevelPlanSource>;
 }

@@ -20,6 +20,7 @@ import { getHotelBundle, listHotelSlugs } from '@/lib/content';
 import { loadGuided } from '@/lib/guided';
 import { findCategory, findLevel, offerOf, priceFrom, sortedLevels, unitPrice, freeAlternative } from '@/lib/hotel';
 import { shareMeta } from '@/lib/og';
+import { levelPlanSources } from '@/lib/level-plans';
 import { mediaUrl } from '@/lib/media';
 import { tokensToStyle } from '@/lib/tokens';
 
@@ -156,33 +157,7 @@ export async function HotelLayout({ children, params }: DemoLayoutProps, lang: L
           occupied: u.occupied === true,
         })),
         // las plantas de piso (pesadas, con muebles) se piden aparte desde la escena (D-058)
-        levelPlanSources: Object.fromEntries(
-          hotel.levels.flatMap((l) => {
-            const plan = l.plan ? bundle.plans[l.plan] : undefined;
-            if (!plan || !l.plan) return [];
-            const spaces = plan.spaces.map((s) => {
-              const unit = hotel.units.find((u) => u.id === s.id && u.levelId === l.id);
-              const poi = hotel.site.pois.find((p) => p.id === s.id);
-              return {
-                id: s.id,
-                kind: unit ? ('unit' as const) : poi ? ('poi' as const) : ('other' as const),
-                name: unit?.name ?? poi?.name ?? s.label ?? s.id,
-                unitId: unit?.id,
-                occupied: unit?.occupied === true,
-              };
-            });
-            return [
-              [
-                l.id,
-                {
-                  url: mediaUrl(hotel.slug, l.plan),
-                  spaces,
-                  realista: l.realista ? mediaUrl(hotel.slug, l.realista) : undefined,
-                },
-              ],
-            ];
-          }),
-        ),
+        levelPlanSources: levelPlanSources(bundle),
         unitPlanOf,
         unitPlanTypes,
       }

@@ -8,6 +8,7 @@ import { getHotelBundle } from '@/lib/content';
 import { fileVersion, loadGuided } from '@/lib/guided';
 import type { GuidedData, GuidedSpace } from '@/lib/guided-types';
 import { findCategory, sortedLevels, unitPrice } from '@/lib/hotel';
+import { levelPlanSources } from '@/lib/level-plans';
 import { getProyecto } from '@/lib/proyecto';
 import { assetUrl, mediaUrl } from '@/lib/media';
 
@@ -129,6 +130,7 @@ export async function GuiadaPage({ params }: DemoProps<{ hotel: string }>, lang:
       ]),
     ),
     plans: planData,
+    levelPlans: levelPlanSources(bundle),
     spin: manifest.spin
       ? Object.fromEntries(Object.entries(manifest.spin).map(([id, sp]) => [id, { ...sp, frames: sp.frames.map((f) => ({ ...f, img: url(f.img)! })) }]))
       : undefined,

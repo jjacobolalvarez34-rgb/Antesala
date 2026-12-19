@@ -14,12 +14,16 @@ import { LangSwitch } from '@/components/i18n/LangSwitch';
 import { ModeSwitch } from '@/components/hotel/TourChooser';
 import { GestureHint } from '@/components/motion/GestureHint';
 import { ScrollHint } from '@/components/motion/ScrollHint';
+import dynamic from 'next/dynamic';
 import { SpinPlan } from './SpinPlan';
 import { UnidadVistas } from '@/components/hotel/UnidadVistas';
 import type { GuidedData, GuidedLevel, GuidedOrient, GuidedUnit, P2 } from '@/lib/guided-types';
 import { formatArea, formatPrice, offerTexts, pluralize } from '@/lib/hotel';
 import { polygonLabelPoint } from '@/lib/plan';
 import type { Offer } from '@/lib/types';
+
+// la planta 3D real (three.js) solo se baja si se pide el 3D de un piso
+const Piso3D = dynamic(() => import('./Piso3D'), { ssr: false });
 import { useTour } from '@/lib/store';
 import { cn } from '@/lib/utils';
 
@@ -972,6 +976,8 @@ function Floor({
   // la planta en 3D es opcional: por defecto la 2D, que es más liviana (Jacobo, 2026-11-27)
   const [spin3d, setSpin3d] = useState(false);
   const spinData = data.spin?.[level.id];
+  // el 3D de un piso es el modelo del modo libre si hay planta; si no, el giro de fotos
+  const planta3d = data.levelPlans?.[level.id];
   const sheetRef = useRef<HTMLDivElement>(null);
   const [sheetH, setSheetH] = useState(0);
 
@@ -1139,7 +1145,9 @@ function Floor({
       ) : null}
 
       {/* la planta: entra girando y se asienta */}
-      {spin3d && spinData ? (
+      {spin3d && planta3d ? (
+        <Piso3D key={`piso3d-${level.id}`} source={planta3d} area={area} onPick={pick} />
+      ) : spin3d && spinData ? (
         <SpinPlan
           key={`giro-${level.id}`}
           spin={spinData}
@@ -1356,9 +1364,9 @@ function Floor({
                 </motion.div>
               </AnimatePresence>
             </div>
-            {/* subir y bajar de piso, y la planta en 3D si hay tomas de giro */}
+            {/* subir y bajar de piso, y la planta en 3D (el modelo del modo libre, o las tomas de giro) */}
             <div className={cn('flex shrink-0 gap-1.5', chrome.desktop ? (short ? 'mt-2' : 'mt-5') : '')}>
-              {spinData ? (
+              {planta3d || spinData ? (
                 <button
                   type="button"
                   onClick={() => setSpin3d((v) => !v)}
