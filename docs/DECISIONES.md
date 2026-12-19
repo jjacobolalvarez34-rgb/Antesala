@@ -783,3 +783,11 @@ Un salón de eventos no se vende por habitaciones sino montado para cada evento.
 
 **Por qué.** La experiencia es con sonido y el navegador solo deja sonar después de un toque: el toque de entrada lo resuelve sin botones encima de la escena. Además la carga pesada (shaders, texturas) pasa antes de la pregunta, que era lo que la trababa.
 
+## D-126 · Demo de reforma desde un plano: Zavalía 2000 para Núcleo (2026-12-19)
+
+**Contexto.** Núcleo Constructora Boutique (reformas integrales, Buenos Aires) mandó un plano con medidas y fotos reales del antes y del después. Es la primera vez que una demo se arma desde el plano de un cliente.
+
+**Decisión.** Un visor genérico de reformas (`/r/<clave>`, contenido en `content/reformas/<slug>/`). El plano se pasa a datos de forma semiautomática: las paredes se separan por color del PNG, se ajustan a rectángulos y se pasan a cm con las cotas. Las ventanas son los huecos del contorno y las mamparas el tramo que Núcleo confirmó; todo se revisa en `/r/<clave>/debug`. La maqueta es three.js: el plano entra en 2D y en ~3 s las paredes suben a 2,6 m. Paredes marfil, piso cálido, sin techo ni muebles; lo único especial son las mamparas. Cada ambiente con fotos abre su panel, con el antes y después primero.
+
+**Por qué.** Es la experiencia de conocer la obra sin ir (regla 10), sin inventar nada: los nombres y medidas salen del plano y las fotos son de Núcleo. El enlace privado permite mandarlo sin que aparezca en Antesala. Letra Bodoni (Jacobo; Cormorant quedó fuera desde D-108). La persona de `comedor-3` va desenfocada; las fotos con marca de agua no se usan.
+

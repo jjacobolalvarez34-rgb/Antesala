@@ -180,6 +180,8 @@ Reglas (las comprueba `lib/content.ts`; cualquier fallo rompe el build):
 - Modo escena: `SceneLayer` marca `<html data-scene="on">` cuando la escena está visible y lista. Las páginas usan la variante `scene:` de Tailwind para ocultar la lista y mostrar paneles sobre el 3D (D-020). Sin escena, la misma página es el modo lista.
 - En el futuro, multi-hotel por subdominio: `middleware.ts` reescribe `hotelx.dominio.com` → `/h/hotelx`. En la demo se usa la ruta directa.
 
+- **Reformas (2026-12-19, D-126):** `/r/<clave>` muestra una reforma de `content/reformas/<slug>/` (`plano.json` + `reforma.json`, loader `lib/reformas.ts`, visor `components/reforma/`). La clave es larga y difícil de adivinar: sin enlaces, sin sitemap, noindex. `/r/<clave>/debug` dibuja el JSON encima del plano original. Las fotos salen de `pipeline/reforma.mjs` a `public/demo/<slug>/`.
+
 ## 6. Carga y degradación
 
 1. **Primero:** HTML con marca, navegación y modo lista. Sin JS de 3D.
