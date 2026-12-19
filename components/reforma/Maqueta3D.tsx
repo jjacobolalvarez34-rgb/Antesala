@@ -413,6 +413,8 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
       const puestos: DOMRect[] = [];
       for (const x of lista) {
         const choca = x.chica || puestos.some((q) => x.r.left < q.right + 4 && x.r.right > q.left - 4 && x.r.top < q.bottom + 2 && x.r.bottom > q.top - 2);
+        // oculto también para el teclado: el foco no cae en un nombre invisible
+        x.el.tabIndex = choca ? -1 : 0;
         if (choca) x.el.dataset.oculta = '';
         else {
           delete x.el.dataset.oculta;
@@ -504,6 +506,7 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
                 className={s.etiqueta}
                 // nacen ocultos: el paso de colisiones (cada 6 cuadros) los revela sin que se pisen al principio
                 data-oculta=""
+                tabIndex={-1}
                 data-on={on || undefined}
                 onClick={() => onToque(a.id)}
                 onPointerEnter={() => setHover(a.id)}
