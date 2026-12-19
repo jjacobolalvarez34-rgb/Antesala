@@ -8,6 +8,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Reforma } from '@/lib/reforma-types';
 
 import { AntesDespues } from './AntesDespues';
+import { IntroReforma } from './IntroReforma';
 import { PanelAmbiente } from './PanelAmbiente';
 import { Plano2D } from './Plano2D';
 import s from './reforma.module.css';
@@ -44,6 +45,8 @@ export function ReformaView({ reforma }: { reforma: Reforma }) {
   const [vista, setVista] = useState(0);
   const [listo, setListo] = useState(false);
   const [tocado, setTocado] = useState(false);
+  const [intro, setIntro] = useState(true);
+  const finIntro = useCallback(() => setIntro(false), []);
 
   useEffect(() => {
     // se decide en el cliente: el servidor no sabe si hay WebGL ni el ancho de la pantalla
@@ -116,6 +119,7 @@ export function ReformaView({ reforma }: { reforma: Reforma }) {
             movil={movil}
             onToque={onToque}
             onListo={() => setListo(true)}
+            arrancar={!intro}
           />
         )}
         {webgl === false && (
@@ -163,6 +167,8 @@ export function ReformaView({ reforma }: { reforma: Reforma }) {
           Antes y después
           <ArrowDown className="size-3.5" strokeWidth={1.5} aria-hidden />
         </a>
+
+        <IntroReforma plano={plano} titulo={reforma.titulo} subtitulo={reforma.subtitulo} fuera={!intro} onFin={finIntro} />
 
         <PanelAmbiente ambiente={amb} fotos={fotosAmb} pares={paresAmb} onCerrar={cerrar} movil={movil} />
       </section>

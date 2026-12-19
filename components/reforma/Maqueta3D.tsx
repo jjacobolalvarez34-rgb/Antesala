@@ -53,6 +53,8 @@ export interface MaquetaProps {
   movil: boolean;
   onToque: (id: string) => void;
   onListo: () => void;
+  /** falso mientras corre la introducción: el plano espera quieto y las paredes suben cuando pasa a verdadero */
+  arrancar?: boolean;
 }
 
 export default function Maqueta3D(props: MaquetaProps) {
@@ -220,7 +222,7 @@ function pieza(seg: Segmento, s0: number, s1: number, y0: number, y1: number, t:
   return g;
 }
 
-function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque, onListo }: MaquetaProps) {
+function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque, onListo, arrancar = true }: MaquetaProps) {
   const L = useMemo(() => limites(plano), [plano]);
   const X = useMemo(() => (x: number) => (x - L.cx) * S, [L]);
   const Z = useMemo(() => (y: number) => (y - L.cy) * S, [L]);
@@ -526,7 +528,7 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
           );
         })}
       </group>
-      <Camara L={L} plano={plano} X={X} Z={Z} estado={estado} modo={modo} enfocado={enfocado} vista={vista} movil={movil} onListo={onListo} />
+      <Camara L={L} plano={plano} X={X} Z={Z} estado={estado} modo={modo} enfocado={enfocado} vista={vista} movil={movil} onListo={onListo} arrancar={arrancar} />
     </>
   );
 }
@@ -542,6 +544,7 @@ function Camara({
   vista,
   movil,
   onListo,
+  arrancar,
 }: {
   L: ReturnType<typeof limites>;
   plano: PlanoReforma;
@@ -553,6 +556,7 @@ function Camara({
   vista: number;
   movil: boolean;
   onListo: () => void;
+  arrancar: boolean;
 }) {
   const { camera, size, controls } = useThree();
   const ctl = controls as unknown as Ctl | null;
@@ -631,6 +635,12 @@ function Camara({
     const v = vistaCasa('plano');
     p.current = { ...v };
     fijar(estado.current, { levantado: 0.001, pisos: 0 });
+    // solo al montar
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    // con introducción, el plano espera quieto debajo hasta que ella termina
+    if (!arrancar) return;
     const d = vistaCasa('3d');
     animando.current = true;
     if (ctl) fijar(ctl, { enabled: false });
@@ -654,9 +664,9 @@ function Camara({
     return () => {
       tl.kill();
     };
-    // solo al montar
+    // una vez, cuando arranca (al montar si no hay introducción)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [arrancar]);
 
   // plano / 3D
   const primero = useRef(true);

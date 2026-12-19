@@ -822,3 +822,116 @@
     height: 92svh;
   }
 }
+
+/* ── la introducción (IntroReforma.tsx): el nombre, el plano que se dibuja y la maqueta ── */
+.intro {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--noche, #0e1730);
+  cursor: pointer;
+  /* sin JavaScript también se va sola; con JavaScript, data-fuera la quita al saltarla */
+  animation: introSale 0.7s ease-in 3.4s forwards;
+  transition:
+    opacity 0.6s ease-in,
+    visibility 0s linear 0.6s;
+}
+.intro[data-fuera] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+@keyframes introSale {
+  to {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+.introCentro {
+  display: grid;
+  justify-items: center;
+  width: min(760px, 100%);
+  text-align: center;
+}
+.introTitulo {
+  margin: 0;
+  color: var(--marfil);
+  font:
+    italic 400 clamp(44px, 8vw, 88px) / 1 var(--font-bodoni),
+    Georgia,
+    serif;
+  opacity: 0;
+  animation: introSube 1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s forwards;
+}
+.introSub {
+  margin: 14px 0 0;
+  color: var(--champan);
+  font:
+    500 clamp(10.5px, 1.1vw, 12.5px) / 1.5 var(--font-jost),
+    sans-serif;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  opacity: 0;
+  animation: introSube 1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.55s forwards;
+}
+@keyframes introSube {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+.introPlano {
+  width: 100%;
+  max-height: 42svh;
+  margin-top: clamp(28px, 6svh, 56px);
+}
+.introPlano rect {
+  fill: var(--marfil);
+  fill-opacity: 0;
+  stroke: var(--marfil);
+  stroke-width: 1.2px;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation:
+    introTraza 0.9s ease-out forwards,
+    introRelleno 0.5s ease-out 2.6s forwards;
+}
+@keyframes introTraza {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes introRelleno {
+  to {
+    fill-opacity: 0.9;
+  }
+}
+.introSaltar {
+  position: absolute;
+  bottom: max(28px, env(safe-area-inset-bottom));
+  left: 50%;
+  translate: -50% 0;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: rgb(241 238 231 / 0.6);
+  font:
+    500 11px/1 var(--font-jost),
+    sans-serif;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.introSaltar:hover {
+  color: var(--marfil);
+}
