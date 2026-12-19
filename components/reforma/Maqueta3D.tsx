@@ -60,7 +60,7 @@ export default function Maqueta3D(props: MaquetaProps) {
     <Canvas
       className={s.lienzo}
       dpr={[1, 1.75]}
-      shadows="soft"
+      shadows
       gl={{ antialias: true, powerPreference: 'high-performance' }}
       camera={{ fov: 35, near: 0.5, far: 400, position: [0, 60, 0.01] }}
       onCreated={({ gl }) => {
@@ -78,6 +78,7 @@ export default function Maqueta3D(props: MaquetaProps) {
         castShadow
         shadow-mapSize={[props.movil ? 1024 : 2048, props.movil ? 1024 : 2048]}
         shadow-bias={-0.0004}
+        shadow-radius={3}
         shadow-normalBias={0.03}
         shadow-camera-left={-17}
         shadow-camera-right={17}
@@ -373,6 +374,9 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
   const minArea = movil ? 6 : 3.2;
   const [hover, setHover] = useState<string | null>(null);
   const gl = useThree((st) => st.gl);
+  // destino fijo para los nombres: si se montan antes de que R3F conecte los eventos, drei los muda de
+  // contenedor y algunos quedan vacíos (en el celular faltaban Balcón y Living)
+  const capa = useMemo(() => ({ current: gl.domElement.parentElement as HTMLElement }), [gl]);
   // OrbitControls pone touch-action: none (atrapa el dedo y no deja bajar por la página): en el
   // celular se deja el desplazamiento vertical a la página y el giro con el dedo a los lados
   useEffect(() => {
@@ -398,12 +402,14 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
           el,
           r: el.getBoundingClientRect(),
           prio: (on ? 1000 : 0) + (conFotos.has(id) ? 100 : 0) + (area.get(id) ?? 0),
+          // los ambientes chicos sin fotos solo muestran el nombre al pasar o tocar
+          chica: !on && (area.get(id) ?? 0) < minArea && !conFotos.has(id),
         };
       });
       lista.sort((a, b) => b.prio - a.prio);
       const puestos: DOMRect[] = [];
       for (const x of lista) {
-        const choca = puestos.some((q) => x.r.left < q.right + 4 && x.r.right > q.left - 4 && x.r.top < q.bottom + 2 && x.r.bottom > q.top - 2);
+        const choca = x.chica || puestos.some((q) => x.r.left < q.right + 4 && x.r.right > q.left - 4 && x.r.top < q.bottom + 2 && x.r.bottom > q.top - 2);
         if (choca) x.el.dataset.oculta = '';
         else {
           delete x.el.dataset.oculta;
@@ -483,10 +489,9 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
         {plano.ambientes.map((a) => {
           if (!a.nombre) return null;
           const on = a.id === hover || a.id === activo || a.id === enfocado;
-          if (!on && (area.get(a.id) ?? 0) < minArea && !conFotos.has(a.id)) return null;
           const [x, y] = centro(a);
           return (
-            <Html key={a.id} position={[X(x), 0, Z(y)]} center zIndexRange={[20, 0]}>
+            <Html key={a.id} portal={capa} position={[X(x), 0, Z(y)]} center zIndexRange={[20, 0]}>
               <button
                 ref={(el) => {
                   if (el) dom.current.set(a.id, el);
