@@ -60,16 +60,32 @@ export default function Maqueta3D(props: MaquetaProps) {
     <Canvas
       className={s.lienzo}
       dpr={[1, 1.75]}
+      shadows="soft"
       gl={{ antialias: true, powerPreference: 'high-performance' }}
       camera={{ fov: 35, near: 0.5, far: 400, position: [0, 60, 0.01] }}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.NoToneMapping;
+        // la casa no se mueve: la sombra se calcula solo cuando suben o bajan las paredes
+        gl.shadowMap.autoUpdate = false;
       }}
     >
       <color attach="background" args={[NOCHE]} />
       <ambientLight intensity={0.55} color="#fff8ee" />
       <hemisphereLight args={['#f5f1e8', '#2a3352', 0.9]} />
-      <directionalLight position={[9, 16, 7]} intensity={1.55} />
+      <directionalLight
+        position={[9, 16, 7]}
+        intensity={1.55}
+        castShadow
+        shadow-mapSize={[props.movil ? 1024 : 2048, props.movil ? 1024 : 2048]}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.03}
+        shadow-camera-left={-17}
+        shadow-camera-right={17}
+        shadow-camera-top={13}
+        shadow-camera-bottom={-13}
+        shadow-camera-near={1}
+        shadow-camera-far={60}
+      />
       <directionalLight position={[-8, 10, -6]} intensity={0.35} color="#c9d4ff" />
       <Escena {...props} />
       <OrbitControls makeDefault enableDamping dampingFactor={0.08} enablePan={false} minDistance={4} maxDistance={140} maxPolarAngle={1.3} rotateSpeed={0.6} />
@@ -152,6 +168,35 @@ function encuadre(
   return { r: r * 1.02, tx: objetivo.x, ty: 0, tz: objetivo.z };
 }
 
+/**
+ * La sombra suave al pie de las paredes (una especie de oclusión ambiental pintada una vez): las
+ * paredes en un canvas, con capas que se agrandan y se aclaran. Sin ctx.filter (Safari no lo tiene).
+ */
+function piePared(plano: PlanoReforma, L: ReturnType<typeof limites>, X: (x: number) => number, Z: (y: number) => number) {
+  const W = L.w * S + 2;
+  const H = L.h * S + 2;
+  const ppm = Math.min(40, 1024 / W);
+  const c = document.createElement('canvas');
+  c.width = Math.round(W * ppm);
+  c.height = Math.round(H * ppm);
+  const ctx = c.getContext('2d');
+  if (ctx) {
+    for (let k = 7; k >= 1; k--) {
+      const e = k * 0.07 * ppm;
+      ctx.fillStyle = `rgba(6, 9, 20, ${0.055})`;
+      for (const w of plano.paredes) {
+        if (w.alto) continue;
+        const x = (X(w.x) + W / 2) * ppm;
+        const y = (Z(w.y) + H / 2) * ppm;
+        ctx.fillRect(x - e, y - e, w.w * S * ppm + e * 2, w.h * S * ppm + e * 2);
+      }
+    }
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
 /** Una caja a lo largo de un segmento (cm), de `s0` a `s1` m desde `a`, de `y0` a `y1` m de alto. */
 function pieza(seg: Segmento, s0: number, s1: number, y0: number, y1: number, t: number, X: (x: number) => number, Z: (y: number) => number) {
   const [ax, ay] = seg.a;
@@ -231,7 +276,9 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
     // la sombra de la casa sobre el azul
     const sombra = new THREE.PlaneGeometry(L.w * S + 3, L.h * S + 3);
     sombra.rotateX(-Math.PI / 2);
-    return { muros: merge(muros), vidrios: merge(vidrios), marcos: merge(marcos), esmerilado: merge(esmerilado), pisos, sombra };
+    const pie = new THREE.PlaneGeometry(L.w * S + 2, L.h * S + 2);
+    pie.rotateX(-Math.PI / 2);
+    return { muros: merge(muros), vidrios: merge(vidrios), marcos: merge(marcos), esmerilado: merge(esmerilado), pisos, sombra, pie };
   }, [plano, X, Z, L]);
 
   useEffect(
@@ -241,6 +288,7 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
       geo.marcos?.dispose();
       geo.esmerilado?.dispose();
       geo.sombra.dispose();
+      geo.pie.dispose();
       for (const p of geo.pisos) p.g.dispose();
     },
     [geo],
@@ -253,8 +301,9 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
       marco: new THREE.MeshStandardMaterial({ color: '#141414', roughness: 0.5, metalness: 0.2 }),
       esmerilado: new THREE.MeshStandardMaterial({ color: '#e4ebee', emissive: '#aeb9c0', emissiveIntensity: 0.12, roughness: 0.35, transparent: true, opacity: 0.55, depthWrite: false }),
       sombra: new THREE.MeshBasicMaterial({ color: '#0a1124', transparent: true, opacity: 0.9 }),
+      pie: new THREE.MeshBasicMaterial({ map: piePared(plano, L, X, Z), transparent: true, opacity: 0, depthWrite: false }),
     }),
-    [],
+    [plano, L, X, Z],
   );
   const pisoMat = useMemo(
     () => new Map(plano.ambientes.map((a) => [a.id, new THREE.MeshStandardMaterial({ color: PISO, roughness: 0.85, transparent: true, opacity: 0 })])),
@@ -262,6 +311,7 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
   );
   useEffect(
     () => () => {
+      mat.pie.map?.dispose();
       for (const m of Object.values(mat)) m.dispose();
       for (const m of pisoMat.values()) m.dispose();
     },
@@ -271,6 +321,8 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
   const area = useMemo(() => new Map(plano.ambientes.map((a) => [a.id, areaM2(a)])), [plano]);
   const minArea = movil ? 6 : 3.2;
   const [hover, setHover] = useState<string | null>(null);
+  const gl = useThree((st) => st.gl);
+  const ultimo = useRef(-1);
   // los nombres en pantalla: si dos chocan, se esconde el de menos prioridad
   const dom = useRef(new Map<string, HTMLElement>());
   const cuadro = useRef(0);
@@ -297,6 +349,11 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
       }
     }
     const e = estado.current;
+    if (Math.abs(e.levantado - ultimo.current) > 1e-4) {
+      ultimo.current = e.levantado;
+      fijar(gl.shadowMap, { needsUpdate: true });
+    }
+    fijar(mat.pie, { opacity: Math.min(1, e.levantado * 1.2) });
     if (muros.current) muros.current.scale.y = e.levantado;
     if (etiquetas.current) etiquetas.current.position.y = 0.15 + (ALTO + 0.35) * e.levantado;
     const k = 1 - Math.exp(-dt * 10);
@@ -318,6 +375,7 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
   return (
     <>
       <mesh geometry={geo.sombra} material={mat.sombra} position={[0, -0.02, 0]} />
+      <mesh geometry={geo.pie} material={mat.pie} position={[0, 0.012, 0]} renderOrder={1} />
       {geo.pisos.map(({ id, g }) => {
         const a = plano.ambientes.find((x) => x.id === id);
         const nombrado = Boolean(a?.nombre);
@@ -327,6 +385,7 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
             geometry={g}
             material={pisoMat.get(id)}
             position={[0, 0.005, 0]}
+            receiveShadow
             onPointerOver={
               nombrado
                 ? (ev) => {
@@ -349,8 +408,8 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
         );
       })}
       <group ref={muros} scale={[1, 0.001, 1]}>
-        {geo.muros && <mesh geometry={geo.muros} material={mat.muro} />}
-        {geo.marcos && <mesh geometry={geo.marcos} material={mat.marco} />}
+        {geo.muros && <mesh geometry={geo.muros} material={mat.muro} castShadow receiveShadow />}
+        {geo.marcos && <mesh geometry={geo.marcos} material={mat.marco} castShadow />}
         {geo.esmerilado && <mesh geometry={geo.esmerilado} material={mat.esmerilado} renderOrder={2} />}
         {geo.vidrios && <mesh geometry={geo.vidrios} material={mat.vidrio} renderOrder={3} />}
       </group>

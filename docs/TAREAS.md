@@ -111,14 +111,17 @@ Exteriores realistas (Jacobo, 2026-12-10 noche: "la mejora que más quiero… qu
 ## Demo Zavalía 2000 · Núcleo Constructora Boutique (docs/ZAVALIA.md)
 
 - [x] Plan escrito (2026-12-18)
-- [ ] Paso 1: plano a JSON (paredes, ambientes, huecos, mamparas) en content/reformas/zavalia/
-- [ ] Paso 1: /r/zavalia/debug con el JSON encima de plano.png, ajustado y revisado en captura
+- [x] Paso 1: plano a JSON (paredes, ventanas, mamparas, ambientes) en content/reformas/zavalia/ (2026-12-19)
+- [x] Paso 1: /r/<clave>/debug con el JSON encima de plano.png, revisado en captura (2026-12-19)
+- [x] Enlace privado: /r/zavalia-c78caba3 (noindex, sin enlaces ni sitemap) (2026-12-19)
 - [ ] Paso 2: plano que se levanta (2D → maqueta en ~3 s), nombres, hover champaña, mamparas
 - [ ] Paso 2: panel de fotos por ambiente (con antes/después primero), ambientes sin fotos solo con nombre y medidas
 - [ ] Paso 2: "Ver toda la casa", "Plano / 3D", giro lento sin interacción, respaldo 2D sin WebGL
 - [ ] Paso 3: encabezado, sección "Antes y después" (6 parejas recortadas a mano), WhatsApp "Quiero reformar mi casa"
 - [ ] Capturas 390/1440, lint, typecheck, build
-- [ ] Jacobo: número de WhatsApp
+- [ ] Jacobo: número de WhatsApp (por ahora el de Antesala, en reforma.json)
+- [ ] Render de la maqueta: sombras del sol (estáticas) y sombra suave al pie de las paredes
+- [ ] Rondas de autocrítica toda la noche: errores, pruebas de usuario en celular y PC, estándar de Antesala (Jacobo, 2026-12-19)
   - [ ] Pasillo en celular: la red de líneas se ve como rayones largos (pocos paneles); revisar
   - [ ] Portada nueva: cuadro 4 (detrás de cada puerta, la demo en vivo) y la recepción completa
   - [ ] Portada nueva: llegada vertical para celular y que termine frente a la puerta (Higgsfield, preguntar antes de gastar)
