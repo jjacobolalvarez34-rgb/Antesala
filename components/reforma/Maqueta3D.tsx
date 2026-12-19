@@ -103,6 +103,8 @@ function fijar<T extends object>(o: T, v: Partial<T>) {
  * La distancia a la que la casa entera cabe en pantalla desde (polar, az), dejando libre arriba el
  * título y abajo los botones: se proyectan las esquinas de la caja y se busca por bisección.
  */
+const EJE_Y = new THREE.Vector3(0, 1, 0);
+
 function encuadre(
   base: THREE.PerspectiveCamera,
   ancho: number,
@@ -123,8 +125,9 @@ function encuadre(
     for (const y of [caja.min.y, caja.max.y]) for (const z of [caja.min.z, caja.max.z]) esquinas.push(new THREE.Vector3(x, y, z));
   const top = 1 - (2 * reservaArriba) / alto;
   const bottom = -1 + (2 * reservaAbajo) / alto;
-  const izq = -1 + (2 * 14) / ancho;
-  const der = 1 - (2 * (14 + reservaDerecha)) / ancho;
+  const lado = ancho < 600 ? 24 : 48;
+  const izq = -1 + (2 * lado) / ancho;
+  const der = 1 - (2 * (lado + reservaDerecha)) / ancho;
   const v = new THREE.Vector3();
   const objetivo = new THREE.Vector3();
   const medir = (r: number) => {
@@ -550,12 +553,14 @@ function Camara({
   const animando = useRef(true);
   const listo = useRef(false);
   const quieto = useRef(0);
+  const vaiven = useRef(0);
 
   // en vertical, la casa (larga) se gira para quedar a lo alto de la pantalla
   const vertical = size.width < size.height;
   const az0 = vertical ? -Math.PI / 2 : 0;
   const caja = new THREE.Box3(new THREE.Vector3((-L.w * S) / 2, 0, (-L.h * S) / 2), new THREE.Vector3((L.w * S) / 2, ALTO, (L.h * S) / 2));
-  const arriba = movil ? 96 : 92;
+  // debajo del título y de la pastilla de ayuda
+  const arriba = movil ? 140 : 148;
   const abajo = movil ? 112 : 104;
   const vistaCasa = (tipo: Modo) => {
     const polar = tipo === 'plano' ? 0.001 : vertical ? 0.78 : 0.88;
@@ -711,12 +716,16 @@ function Camara({
       if (ctl) ctl.target.set(q.tx, q.ty, q.tz);
       return;
     }
-    if (ctl) {
-      fijar(ctl, {
-        autoRotate: listo.current && modo === '3d' && !enfocado && performance.now() - quieto.current > 5000,
-        autoRotateSpeed: 0.35,
-      });
-    }
+    // sin nadie tocando: un vaivén lento alrededor de la vista (una vuelta entera saca la casa del encuadre)
+    const ahora = performance.now();
+    if (ctl && listo.current && modo === '3d' && !enfocado && ahora - quieto.current > 5000) {
+      const t = (ahora - quieto.current - 5000) / 1000;
+      const ang = (movil ? 0.1 : 0.18) * Math.sin(t * 0.22);
+      const v = cam.position.clone().sub(ctl.target).applyAxisAngle(EJE_Y, ang - vaiven.current);
+      vaiven.current = ang;
+      cam.position.copy(ctl.target).add(v);
+      cam.lookAt(ctl.target);
+    } else vaiven.current = 0;
   });
 
   return null;
