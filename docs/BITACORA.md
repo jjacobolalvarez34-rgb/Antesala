@@ -51,6 +51,7 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
   - Celular acostado (844×390): la escena cabe en la pantalla y se ven los botones.
   - Entrada: los nombres nacen ocultos y aparecen ya ordenados (antes se pisaban un instante sobre el plano). Los ocultos no reciben el foco del teclado.
   - Nombres con un halo noche más amplio: se despegan de las paredes marfil. Scripts del plano guardados en `pipeline/reforma-plano/zavalia/` (antes solo en `.tmp`). `pnpm lint` y `pnpm typecheck` del proyecto completo, limpios. Deslizador probado con arrastre y teclado en producción.
+  - "Levantando el plano…" llega desde el servidor: la escena ya no queda vacía mientras baja el JavaScript. Fuentes por ruta evaluadas y aplazadas (ver TAREAS).
   - Regresión en producción a las 02:30: PC, celular, sin WebGL, tablets (820, 1024) y acostado, sin errores; WhatsApp, título, noindex y vista previa bien.
   - Peso de la primera carga en el celular: ~1,2 MB (JS 525 KB, imágenes 498 KB, fuentes 155 KB).
 
