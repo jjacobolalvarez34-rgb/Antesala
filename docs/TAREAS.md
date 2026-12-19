@@ -119,6 +119,10 @@ Exteriores realistas (Jacobo, 2026-12-10 noche: "la mejora que más quiero… qu
 - [x] Paso 2: "Ver toda la casa", "Plano / 3D", giro lento sin interacción, respaldo 2D sin WebGL (2026-12-19)
 - [x] Paso 3: encabezado, sección "Antes y después" (6 parejas recortadas a mano), WhatsApp "Quiero reformar mi casa" (2026-12-19)
 - [x] Capturas 390/1440 en producción (8 rondas), lint y typecheck; el build lo hace Vercel (2026-12-19)
+- [ ] **URGENTE, antes de mandar el enlace (Jacobo): el repo de GitHub es público** (la API responde 200 sin autenticar). Por eso:
+  - la clave del enlace privado (`zavalia-c78caba3`) está en `content/reformas/zavalia/reforma.json`, y cualquiera que mire el repo llega a la página;
+  - la foto original de `comedor-3` con la persona sin desenfocar quedó en el historial de git. Desde el 2026-12-19 la copia actual ya va desenfocada.
+  - Recomendado: pasar el repo a privado (Settings → General → Danger Zone → Change visibility). Vercel sigue desplegando desde un repo privado. Si no, reescribir el historial para sacar esa foto y cambiar la clave; las dos cosas son irreversibles, decidirlo Jacobo.
 - [ ] Jacobo: número de WhatsApp (por ahora el de Antesala, en reforma.json)
 - [x] Render de la maqueta: sombras del sol (estáticas) y sombra suave al pie de las paredes (2026-12-19)
 - [ ] Jacobo: probar en su celular real (fluidez del levantado y del giro) y mandar el enlace

@@ -63,6 +63,7 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
   - El arrastre del panel queda solo en el celular: en el computador el panel no es una hoja y arrastrarlo con el mouse lo cerraba sin querer. Verificado en producción con 160 px: el de PC sigue abierto y el del celular se cierra. `docs/PRODUCCION.md` §7b: paso a paso para armar otra reforma.
   - Auditoría de accesibilidad con axe-core (WCAG 2 A/AA y buenas prácticas) en producción, en PC y celular: vista inicial, panel abierto y pantalla completa. Encontró un solo problema, la fila de fotos de la pantalla completa, que no se alcanzaba con el teclado; ya está corregido y quedan 0 problemas.
   - Coherencia con el plano (regla 9): la superposición en `/debug` coincide. Pero dos nombres tenían un calificativo que no está ni en el plano ni en el LEEME: "Dormitorio principal" y "Baño de servicio". Volvieron a "Dormitorio" y "Baño", como dice el plano. "Dormitorio de servicio" sí viene del LEEME de Núcleo.
+  - Las fotos con marca de agua no están en el repo. **El repo de GitHub es público**: la clave del enlace se ve en `reforma.json` y la foto original de `comedor-3` con la persona quedó en el historial. La copia actual ya va desenfocada en la fuente; lo demás lo decide Jacobo (está en TAREAS como urgente).
   - Regresión en producción a las 02:30: PC, celular, sin WebGL, tablets (820, 1024) y acostado, sin errores; WhatsApp, título, noindex y vista previa bien.
   - Peso de la primera carga en el celular: ~1,2 MB (JS 525 KB, imágenes 498 KB, fuentes 155 KB).
 
