@@ -730,7 +730,7 @@ function Camara({
       },
     });
     // primero el plano se traza de izquierda a derecha y, sin pausa, la cámara se inclina y las paredes suben
-    tl.to(estado.current, { trazo: 1, duration: 1.5, ease: 'power1.inOut' }, 0)
+    tl.to(estado.current, { trazo: 1, duration: 1.5, ease: 'power1.out' }, 0)
       .to(p.current, { ...d, duration: 3.1, ease: 'power2.inOut' }, 1.1)
       .to(estado.current, { levantado: 1, duration: 2.6, ease: 'power3.inOut' }, 1.45)
       .to(estado.current, { pisos: 1, duration: 1.4, ease: 'power1.out' }, 2.0);
