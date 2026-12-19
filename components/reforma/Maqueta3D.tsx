@@ -1,6 +1,6 @@
 'use client';
 
-import { Html, OrbitControls } from '@react-three/drei';
+import { Html, OrbitControls, PerformanceMonitor } from '@react-three/drei';
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import gsap from 'gsap';
 import { Camera } from 'lucide-react';
@@ -56,10 +56,12 @@ export interface MaquetaProps {
 }
 
 export default function Maqueta3D(props: MaquetaProps) {
+  // celulares medianos: si los cuadros por segundo caen, se dibuja a densidad 1 (menos nítido, pero fluido)
+  const [dprMax, setDprMax] = useState(1.75);
   return (
     <Canvas
       className={s.lienzo}
-      dpr={[1, 1.75]}
+      dpr={[1, dprMax]}
       shadows
       gl={{ antialias: true, powerPreference: 'high-performance' }}
       camera={{ fov: 35, near: 0.5, far: 400, position: [0, 60, 0.01] }}
@@ -70,6 +72,7 @@ export default function Maqueta3D(props: MaquetaProps) {
       }}
     >
       <color attach="background" args={[NOCHE]} />
+      <PerformanceMonitor onDecline={() => setDprMax(1)} onFallback={() => setDprMax(1)} flipflops={3} />
       <ambientLight intensity={0.85} color="#fff8ee" />
       <hemisphereLight args={['#f5f1e8', '#2a3352', 1.0]} />
       <directionalLight
