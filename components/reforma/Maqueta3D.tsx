@@ -560,7 +560,8 @@ function Camara({
   const az0 = vertical ? -Math.PI / 2 : 0;
   const caja = new THREE.Box3(new THREE.Vector3((-L.w * S) / 2, 0, (-L.h * S) / 2), new THREE.Vector3((L.w * S) / 2, ALTO, (L.h * S) / 2));
   // debajo del título y de la pastilla de ayuda
-  const arriba = movil ? 140 : 148;
+  // en pantallas bajas (celular acostado) la ayuda no se muestra y el título es lo único arriba
+  const arriba = size.height < 500 ? 88 : movil ? 140 : 148;
   const abajo = movil ? 112 : 104;
   const vistaCasa = (tipo: Modo) => {
     const polar = tipo === 'plano' ? 0.001 : vertical ? 0.78 : 0.88;

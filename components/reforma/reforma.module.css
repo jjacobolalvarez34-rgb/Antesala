@@ -698,3 +698,15 @@
       opacity 0.6s;
   }
 }
+
+/* celular acostado: la escena cabe en la pantalla para que se vean los botones */
+@media (orientation: landscape) and (max-height: 500px) {
+  .escena {
+    height: 100svh;
+    min-height: 0;
+  }
+  .pista,
+  .bajar {
+    display: none;
+  }
+}

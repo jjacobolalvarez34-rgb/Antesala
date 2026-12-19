@@ -47,6 +47,7 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
   - Pantalla completa con flechas (con mouse), contador "2 / 4" y foco en Cerrar.
   - "Antesala" del pie enlaza a la página de inicio.
   - Render más luminoso: las paredes en sombra pasan de gris (168) a marfil (184); las del sol, 232.
+  - Tablet (820 y 1024): la ayuda dice "Toque" si la pantalla es táctil; con el panel abierto, los botones se corren al espacio libre; el degradado del título se sostiene sobre las paredes.
   - Peso de la primera carga en el celular: ~1,2 MB (JS 525 KB, imágenes 498 KB, fuentes 155 KB).
 
 **Decisiones** (detalle en DECISIONES.md)
