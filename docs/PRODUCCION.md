@@ -189,6 +189,19 @@ Si el lugar es una demo, va su tarjeta en `app/page.tsx` (sección Demos):
 
 ---
 
+## 7b. Una reforma desde el plano del cliente (D-126, Zavalía 2000)
+
+Es otro camino, no un hotel: plano, fotos reales de obra y antes y después, en un enlace privado `/r/<clave>`. El visor es genérico (`components/reforma/`); una reforma nueva es una carpeta, nunca código nuevo.
+
+1. **Carpeta** `content/reformas/<slug>/` con `plano.png` (el del cliente), `fotos/` (jpg de la obra, sin marcas de agua) y dos JSON:
+   - `plano.json`: paredes en cm (`x, y, w, h`, `alto` opcional, 110 para barandas), `ventanas` (`a`, `b`, `piso` si va hasta el suelo), `mamparas` y `ambientes` (`id`, `nombre` y `medidas` tal como dice el plano, `puntos` del polígono). Ambiente sin nombre = solo piso (pasillos).
+   - `reforma.json`: `clave` (larga, `[a-z0-9-]`, 12+ caracteres), `titulo`, `subtitulo` (partes separadas por " · "), `whatsapp` (`numero` solo dígitos, `texto`), `fotos` (`id`, `archivo`, `ambiente`, `alt`; opcionales `desenfocar: [x, y, w, h]`, `noPortada`, `porConfirmar` = nota interna que no se muestra) y `pares` (antes y después: `antes {archivo, escala, x, y}` y el `id` de la foto del después).
+2. **Plano → JSON:** los scripts de Zavalía (`pipeline/reforma-plano/zavalia/`, orden en su LEEME) sirven de punto de partida; las cajas de exclusión, los ambientes y la escala son de cada plano. La escala sale de las cotas, y puede ser distinta en x y en y.
+3. **Revisar** en `/r/<clave>/debug`: el JSON dibujado encima del plano original. No se inventa nada que no esté en el plano (nombres, medidas, años, precios).
+4. **Fotos:** `node pipeline/reforma.mjs <slug>` → `public/demo/<slug>/` (webp de 1280 y 480, parejas a 960×720, `og.jpg` 1200×630 con la primera pareja). Para alinear una pareja se ajustan `escala, x, y` del antes (en píxeles de la foto a 640 de ancho) y se vuelve a correr.
+5. **Validación:** `lib/reformas.ts` revisa con zod que cada foto y cada pareja apunten a un ambiente que existe; si algo no cuadra, el build falla.
+6. **Revisión antes de mandar:** capturas a 390 y 1440, con y sin WebGL, y tocar cada ambiente con fotos. Mandar el enlace solo cuando Jacobo lo haya visto en su celular.
+
 ## 8. Tiempos de referencia
 
 | Paso | T440p (CPU) | PC con GPU |
