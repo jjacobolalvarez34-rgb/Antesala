@@ -78,6 +78,8 @@ const reforma = z.object({
         y: z.number(),
       }),
       despues: id,
+      /** opcional: el después también se escala y se recorta (mismas reglas que el antes), p. ej. para centrar lo que se conservó */
+      recorteDespues: z.object({ escala: z.number(), x: z.number(), y: z.number() }).optional(),
     }),
   ),
 });

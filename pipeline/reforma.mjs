@@ -38,21 +38,22 @@ const H = 720;
 for (const p of r.pares) {
   const d = porId.get(p.despues);
   if (!d) throw new Error(`pareja ${p.id}: no existe la foto ${p.despues}`);
-  // el después: su cuadro completo, a 960×720
-  await sharp(d.buf).resize(W, H, { fit: 'cover' }).webp({ quality: 80 }).toFile(path.join(OUT, `par-${p.id}-despues.webp`));
+  // escala y recorta una foto a 960×720 (escala, x, y en píxeles de la foto a 640 de ancho)
+  const recortar = async (entrada, c, salida) => {
+    const meta = await sharp(entrada).metadata();
+    const k = (W / 640) * c.escala * (640 / meta.width);
+    const sw = Math.round(meta.width * k);
+    const sh = Math.round(meta.height * k);
+    const left = Math.min(Math.max(0, Math.round(c.x * 1.5)), sw - W);
+    const top = Math.min(Math.max(0, Math.round(c.y * 1.5)), sh - H);
+    await sharp(entrada).resize(sw, sh).extract({ left, top, width: W, height: H }).webp({ quality: 80 }).toFile(salida);
+  };
+  // el después: su cuadro completo a 960×720, o recortado si la pareja lo pide (para centrar lo que se conservó)
+  const salidaDespues = path.join(OUT, `par-${p.id}-despues.webp`);
+  if (p.recorteDespues) await recortar(d.buf, p.recorteDespues, salidaDespues);
+  else await sharp(d.buf).resize(W, H, { fit: 'cover' }).webp({ quality: 80 }).toFile(salidaDespues);
   // el antes: escalado y recortado para que lo que coincide (ventana, puerta) quede en el mismo lugar
-  const file = path.join(SRC, 'fotos', p.antes.archivo);
-  const meta = await sharp(file).metadata();
-  const k = (W / 640) * p.antes.escala * (640 / meta.width);
-  const sw = Math.round(meta.width * k);
-  const sh = Math.round(meta.height * k);
-  const left = Math.min(Math.max(0, Math.round(p.antes.x * 1.5)), sw - W);
-  const top = Math.min(Math.max(0, Math.round(p.antes.y * 1.5)), sh - H);
-  await sharp(file)
-    .resize(sw, sh)
-    .extract({ left, top, width: W, height: H })
-    .webp({ quality: 80 })
-    .toFile(path.join(OUT, `par-${p.id}-antes.webp`));
+  await recortar(path.join(SRC, 'fotos', p.antes.archivo), p.antes, path.join(OUT, `par-${p.id}-antes.webp`));
 }
 
 await copyFile(path.join(SRC, 'plano.png'), path.join(OUT, 'plano.png'));

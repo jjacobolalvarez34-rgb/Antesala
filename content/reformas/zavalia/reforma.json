@@ -138,9 +138,9 @@
    "titulo": "Cocina",
    "antes": {
     "archivo": "antes/cocina-antes-1.jpg",
-    "escala": 1.83,
-    "x": 216,
-    "y": 265
+    "escala": 1.6,
+    "x": 141,
+    "y": 236
    },
    "despues": "cocina-1"
   },
@@ -150,11 +150,16 @@
    "titulo": "Baño",
    "antes": {
     "archivo": "antes/bano-antes-2.jpg",
-    "escala": 1.39,
-    "x": 0,
-    "y": 187
+    "escala": 1.75,
+    "x": 4,
+    "y": 329
    },
-   "despues": "bano-1"
+   "despues": "bano-1",
+   "recorteDespues": {
+    "escala": 1.6,
+    "x": 109,
+    "y": 108
+   }
   }
  ],
  "alinear": "escala, x e y del antes van en píxeles de la foto a 640 de ancho: se escala el antes y se recorta en (x, y) un cuadro de 640×480, para que coincida con el después."
