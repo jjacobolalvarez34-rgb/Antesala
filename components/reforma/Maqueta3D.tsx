@@ -502,6 +502,8 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
                 }}
                 type="button"
                 className={s.etiqueta}
+                // nacen ocultos: el paso de colisiones (cada 6 cuadros) los revela sin que se pisen al principio
+                data-oculta=""
                 data-on={on || undefined}
                 onClick={() => onToque(a.id)}
                 onPointerEnter={() => setHover(a.id)}
