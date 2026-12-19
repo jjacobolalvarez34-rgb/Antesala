@@ -2,6 +2,7 @@
 
 import { ArrowDown, Box, Home, Map as MapIcon } from 'lucide-react';
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import type { Reforma } from '@/lib/reforma-types';
@@ -160,7 +161,9 @@ export function ReformaView({ reforma }: { reforma: Reforma }) {
 
       <footer className={s.pie}>
         <p>Fotos reales de la obra · Medidas aproximadas, según el plano</p>
-        <p className={s.firma}>Visita hecha con Antesala</p>
+        <p className={s.firma}>
+          Visita hecha con <Link href="/">Antesala</Link>
+        </p>
       </footer>
 
       <a className={s.whatsapp} href={reforma.whatsappUrl} target="_blank" rel="noopener noreferrer">

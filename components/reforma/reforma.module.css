@@ -598,6 +598,15 @@
   text-transform: uppercase;
   font-size: 10px;
 }
+.firma a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: rgb(210 184 140 / 0.4);
+  text-underline-offset: 3px;
+}
+.firma a:hover {
+  text-decoration-color: var(--champan);
+}
 
 /* WhatsApp: siempre a la vista (regla 4) */
 .whatsapp {
