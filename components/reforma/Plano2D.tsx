@@ -63,10 +63,10 @@ export function Plano2D({
           // a lo alto, las franjas largas y angostas (comedor diario, hall) llevan el nombre a lo largo
           const t = tamano(a);
           const rot = vertical && t.w > t.h * 2.4 && areaM2(a) > t.w * t.h * 0.85 ? undefined : giro(x, y);
-          // el nombre se achica para caber en su ambiente (sin bajar del 70 %, para que se siga leyendo)
+          // el nombre se achica para caber en su ambiente (sin bajar del 70 %, o del 85 % a lo alto en el celular, donde ya es chico)
           const ancho = (vertical && rot ? t.h : t.w) * 100;
           const base = vertical ? 66 : 46;
-          const letra = Math.max(base * 0.7, Math.min(base, (ancho * 0.92) / (a.nombre.length * 0.48)));
+          const letra = Math.max(base * (vertical ? 0.85 : 0.7), Math.min(base, (ancho * 0.92) / (a.nombre.length * 0.48)));
           return (
             <g key={a.id} className={s.nombre2d} data-on={activo === a.id || undefined} onClick={() => onToque(a.id)}>
               <text x={x} y={y} textAnchor="middle" transform={rot} style={{ fontSize: letra }}>
