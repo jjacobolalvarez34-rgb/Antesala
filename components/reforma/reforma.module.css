@@ -54,11 +54,7 @@
   right: 0;
   z-index: 5;
   padding: max(18px, env(safe-area-inset-top)) 22px 40px;
-  background: linear-gradient(
-    180deg,
-    rgb(14 23 48 / 0.92) 0%,
-    rgb(14 23 48 / 0) 100%
-  );
+  background: linear-gradient(180deg, rgb(14 23 48 / 0.92) 0%, rgb(14 23 48 / 0) 100%);
   pointer-events: none;
 }
 .cabecera h1 {
@@ -184,7 +180,7 @@
   border: 0;
   background: none;
 }
-.segmento button[aria-pressed="true"] {
+.segmento button[aria-pressed='true'] {
   background: var(--champan);
   color: var(--azul);
 }
@@ -468,10 +464,10 @@
   text-transform: uppercase;
   pointer-events: none;
 }
-.adEtiqueta[data-lado="antes"] {
+.adEtiqueta[data-lado='antes'] {
   left: 10px;
 }
-.adEtiqueta[data-lado="despues"] {
+.adEtiqueta[data-lado='despues'] {
   right: 10px;
 }
 .adLinea {

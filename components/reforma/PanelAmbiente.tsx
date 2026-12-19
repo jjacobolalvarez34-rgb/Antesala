@@ -1,18 +1,14 @@
-"use client";
+'use client';
 
 /* eslint-disable @next/next/no-img-element -- fotos webp livianas de public/demo, ya del tamaño justo */
-import { X } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { X } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
 
-import type {
-  AmbienteReforma,
-  FotoReforma,
-  ParReforma,
-} from "@/lib/reforma-types";
+import type { AmbienteReforma, FotoReforma, ParReforma } from '@/lib/reforma-types';
 
-import { AntesDespues } from "./AntesDespues";
-import s from "./reforma.module.css";
+import { AntesDespues } from './AntesDespues';
+import s from './reforma.module.css';
 
 /**
  * El panel de un ambiente con fotos: si tiene pareja, primero el deslizador antes/después y luego
@@ -36,12 +32,12 @@ export function PanelAmbiente({
   useEffect(() => {
     if (!abierto) return;
     const k = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
+      if (e.key !== 'Escape') return;
       if (grande !== null) setGrande(null);
       else onCerrar();
     };
-    window.addEventListener("keydown", k);
-    return () => window.removeEventListener("keydown", k);
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
   }, [abierto, grande, onCerrar]);
 
   const usadas = new Set(pares.map((p) => p.despuesId));
@@ -65,34 +61,19 @@ export function PanelAmbiente({
             <header className={s.panelCab}>
               <div>
                 <h2>{ambiente.nombre}</h2>
-                {ambiente.medidas && (
-                  <p>{ambiente.medidas.replace(" x ", " × ")} m</p>
-                )}
+                {ambiente.medidas && <p>{ambiente.medidas.replace(' x ', ' × ')} m</p>}
               </div>
-              <button
-                type="button"
-                className={s.cerrar}
-                onClick={onCerrar}
-                aria-label="Cerrar"
-              >
+              <button type="button" className={s.cerrar} onClick={onCerrar} aria-label="Cerrar">
                 <X className="size-5" strokeWidth={1.5} aria-hidden />
               </button>
             </header>
             <div className={s.panelCuerpo}>
               {pares.map((p, i) => (
-                <AntesDespues
-                  key={p.id}
-                  antes={p.antes}
-                  despues={p.despues}
-                  titulo={p.titulo}
-                  prioridad={i === 0}
-                />
+                <AntesDespues key={p.id} antes={p.antes} despues={p.despues} titulo={p.titulo} prioridad={i === 0} />
               ))}
               {resto.length > 0 && (
                 <>
-                  {pares.length > 0 && (
-                    <p className={s.panelSub}>Más del después</p>
-                  )}
+                  {pares.length > 0 && <p className={s.panelSub}>Más del después</p>}
                   <div className={s.tira}>
                     {resto.map((f) => (
                       <button
@@ -102,23 +83,14 @@ export function PanelAmbiente({
                         onClick={() => setGrande(todas.indexOf(f))}
                         aria-label={`Ver en grande: ${f.alt}`}
                       >
-                        <img
-                          src={f.thumb}
-                          alt={f.alt}
-                          loading="lazy"
-                          decoding="async"
-                        />
+                        <img src={f.thumb} alt={f.alt} loading="lazy" decoding="async" />
                       </button>
                     ))}
                   </div>
                 </>
               )}
               {pares.length > 0 && (
-                <button
-                  type="button"
-                  className={s.verFotos}
-                  onClick={() => setGrande(0)}
-                >
+                <button type="button" className={s.verFotos} onClick={() => setGrande(0)}>
                   Ver las fotos en pantalla completa
                 </button>
               )}
@@ -126,48 +98,27 @@ export function PanelAmbiente({
           </motion.aside>
         )}
       </AnimatePresence>
-      {grande !== null && (
-        <Pantalla
-          fotos={todas}
-          inicio={grande}
-          onCerrar={() => setGrande(null)}
-        />
-      )}
+      {grande !== null && <Pantalla fotos={todas} inicio={grande} onCerrar={() => setGrande(null)} />}
     </>
   );
 }
 
 /** Pantalla completa: las fotos en fila, se deslizan con el dedo (scroll-snap) o con las flechas. */
-function Pantalla({
-  fotos,
-  inicio,
-  onCerrar,
-}: {
-  fotos: FotoReforma[];
-  inicio: number;
-  onCerrar: () => void;
-}) {
+function Pantalla({ fotos, inicio, onCerrar }: { fotos: FotoReforma[]; inicio: number; onCerrar: () => void }) {
   const fila = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const f = fila.current;
     if (f) f.scrollLeft = inicio * f.clientWidth;
     const k = (e: KeyboardEvent) => {
       if (!f) return;
-      if (e.key === "ArrowRight")
-        f.scrollBy({ left: f.clientWidth, behavior: "smooth" });
-      if (e.key === "ArrowLeft")
-        f.scrollBy({ left: -f.clientWidth, behavior: "smooth" });
+      if (e.key === 'ArrowRight') f.scrollBy({ left: f.clientWidth, behavior: 'smooth' });
+      if (e.key === 'ArrowLeft') f.scrollBy({ left: -f.clientWidth, behavior: 'smooth' });
     };
-    window.addEventListener("keydown", k);
-    return () => window.removeEventListener("keydown", k);
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
   }, [inicio]);
   return (
-    <div
-      className={s.pantalla}
-      role="dialog"
-      aria-modal="true"
-      aria-label="Fotos en pantalla completa"
-    >
+    <div className={s.pantalla} role="dialog" aria-modal="true" aria-label="Fotos en pantalla completa">
       <div ref={fila} className={s.pantallaFila}>
         {fotos.map((f) => (
           <figure key={f.id} className={s.pantallaFoto}>
@@ -176,12 +127,7 @@ function Pantalla({
           </figure>
         ))}
       </div>
-      <button
-        type="button"
-        className={s.pantallaCerrar}
-        onClick={onCerrar}
-        aria-label="Cerrar"
-      >
+      <button type="button" className={s.pantallaCerrar} onClick={onCerrar} aria-label="Cerrar">
         <X className="size-6" strokeWidth={1.5} aria-hidden />
       </button>
     </div>

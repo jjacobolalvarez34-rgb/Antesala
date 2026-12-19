@@ -1,25 +1,15 @@
-"use client";
+'use client';
 
 /* eslint-disable @next/next/no-img-element -- fotos webp livianas de public/demo, ya del tamaño justo */
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useRef, useState } from 'react';
 
-import s from "./reforma.module.css";
+import s from './reforma.module.css';
 
 /**
  * Deslizador antes/después: una línea vertical que se arrastra con el dedo o el mouse (y con las
  * flechas del teclado). Las dos fotos vienen ya alineadas al mismo cuadro (pipeline/reforma.mjs).
  */
-export function AntesDespues({
-  antes,
-  despues,
-  titulo,
-  prioridad = false,
-}: {
-  antes: string;
-  despues: string;
-  titulo: string;
-  prioridad?: boolean;
-}) {
+export function AntesDespues({ antes, despues, titulo, prioridad = false }: { antes: string; despues: string; titulo: string; prioridad?: boolean }) {
   const [pos, setPos] = useState(50);
   const caja = useRef<HTMLDivElement>(null);
   const arrastra = useRef(false);
@@ -50,20 +40,13 @@ export function AntesDespues({
           arrastra.current = false;
         }}
       >
-        <img
-          src={despues}
-          alt={`${titulo}, después`}
-          className={s.adImg}
-          loading={prioridad ? "eager" : "lazy"}
-          decoding="async"
-          draggable={false}
-        />
+        <img src={despues} alt={`${titulo}, después`} className={s.adImg} loading={prioridad ? 'eager' : 'lazy'} decoding="async" draggable={false} />
         <img
           src={antes}
           alt={`${titulo}, antes`}
           className={s.adImg}
           style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}
-          loading={prioridad ? "eager" : "lazy"}
+          loading={prioridad ? 'eager' : 'lazy'}
           decoding="async"
           draggable={false}
         />
@@ -83,19 +66,12 @@ export function AntesDespues({
           aria-valuemax={100}
           aria-valuenow={Math.round(pos)}
           onKeyDown={(e) => {
-            if (e.key === "ArrowLeft") setPos((p) => Math.max(0, p - 5));
-            if (e.key === "ArrowRight") setPos((p) => Math.min(100, p + 5));
+            if (e.key === 'ArrowLeft') setPos((p) => Math.max(0, p - 5));
+            if (e.key === 'ArrowRight') setPos((p) => Math.min(100, p + 5));
           }}
         >
           <span className={s.adMango} aria-hidden>
-            <svg
-              viewBox="0 0 24 24"
-              width="16"
-              height="16"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.6"
-            >
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6">
               <path d="M9 6l-5 6 5 6M15 6l5 6-5 6" />
             </svg>
           </span>

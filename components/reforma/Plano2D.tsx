@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import type { PlanoReforma } from "@/lib/reforma-types";
+import type { PlanoReforma } from '@/lib/reforma-types';
 
-import { centro, limites } from "./geo";
-import s from "./reforma.module.css";
+import { centro, limites } from './geo';
+import s from './reforma.module.css';
 
 /**
  * El plano en 2D, clicable (respaldo sin WebGL, regla 3): las mismas paredes, los mismos ambientes
@@ -26,25 +26,17 @@ export function Plano2D({
   const L = limites(plano);
   const m = 60;
   // girada -90°: el punto (x, y) queda en (y, -x)
-  const caja = vertical
-    ? [L.y0 - m, -(L.x1 + m), L.h + m * 2, L.w + m * 2]
-    : [L.x0 - m, L.y0 - m, L.w + m * 2, L.h + m * 2];
-  const giro = (x: number, y: number) =>
-    vertical ? `rotate(90 ${x} ${y})` : undefined;
+  const caja = vertical ? [L.y0 - m, -(L.x1 + m), L.h + m * 2, L.w + m * 2] : [L.x0 - m, L.y0 - m, L.w + m * 2, L.h + m * 2];
+  const giro = (x: number, y: number) => (vertical ? `rotate(90 ${x} ${y})` : undefined);
   return (
-    <svg
-      className={s.plano2d}
-      viewBox={caja.join(" ")}
-      role="group"
-      aria-label="Plano de la casa"
-    >
-      <g transform={vertical ? "rotate(-90)" : undefined}>
+    <svg className={s.plano2d} viewBox={caja.join(' ')} role="group" aria-label="Plano de la casa">
+      <g transform={vertical ? 'rotate(-90)' : undefined}>
         {plano.ambientes.map((a) => {
           const on = activo === a.id;
           return (
             <polygon
               key={a.id}
-              points={a.puntos.map((p) => p.join(",")).join(" ")}
+              points={a.puntos.map((p) => p.join(',')).join(' ')}
               className={s.piso2d}
               data-on={on || undefined}
               data-fotos={conFotos.has(a.id) || undefined}
@@ -55,57 +47,25 @@ export function Plano2D({
           );
         })}
         {plano.paredes.map((w, i) => (
-          <rect
-            key={i}
-            x={w.x}
-            y={w.y}
-            width={w.w}
-            height={w.h}
-            className={s.pared2d}
-          />
+          <rect key={i} x={w.x} y={w.y} width={w.w} height={w.h} className={s.pared2d} />
         ))}
         {plano.ventanas.map((v, i) => (
-          <line
-            key={i}
-            x1={v.a[0]}
-            y1={v.a[1]}
-            x2={v.b[0]}
-            y2={v.b[1]}
-            className={s.ventana2d}
-          />
+          <line key={i} x1={v.a[0]} y1={v.a[1]} x2={v.b[0]} y2={v.b[1]} className={s.ventana2d} />
         ))}
         {plano.mamparas.map((v, i) => (
-          <line
-            key={i}
-            x1={v.a[0]}
-            y1={v.a[1]}
-            x2={v.b[0]}
-            y2={v.b[1]}
-            className={s.mampara2d}
-          />
+          <line key={i} x1={v.a[0]} y1={v.a[1]} x2={v.b[0]} y2={v.b[1]} className={s.mampara2d} />
         ))}
         {plano.ambientes.map((a) => {
           if (!a.nombre) return null;
           const [x, y] = centro(a);
           return (
-            <g
-              key={a.id}
-              className={s.nombre2d}
-              data-on={activo === a.id || undefined}
-              onClick={() => onToque(a.id)}
-            >
+            <g key={a.id} className={s.nombre2d} data-on={activo === a.id || undefined} onClick={() => onToque(a.id)}>
               <text x={x} y={y} textAnchor="middle" transform={giro(x, y)}>
                 {a.nombre}
               </text>
               {activo === a.id && a.medidas && (
-                <text
-                  x={x}
-                  y={y + 34}
-                  textAnchor="middle"
-                  className={s.medidas2d}
-                  transform={giro(x, y)}
-                >
-                  {a.medidas.replace(" x ", " × ")} m
+                <text x={x} y={y + 34} textAnchor="middle" className={s.medidas2d} transform={giro(x, y)}>
+                  {a.medidas.replace(' x ', ' × ')} m
                 </text>
               )}
             </g>
