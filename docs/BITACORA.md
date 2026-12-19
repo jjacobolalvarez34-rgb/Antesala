@@ -56,6 +56,7 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
   - La línea del antes y después se mueve sola una sola vez por visita, con la primera pareja que se vea. Antes lo hacían las seis al bajar, y se sentía como un truco.
   - Tocar dos ambientes seguidos (menos de 1,4 s) frenaba la cámara a medio camino y luego saltaba: el final del movimiento viejo devolvía el control antes de tiempo. Ahora cada movimiento lleva su número. Los botones tampoco se pueden tocar durante la entrada. Probado en producción: Comedor y, medio segundo después, Cocina termina bien encuadrada y sin saltos.
   - Plano 2D en PC (sin WebGL), que no se había probado: ahora queda debajo de la ayuda y se corre al abrir el panel, así el ambiente elegido no queda tapado. Cada nombre se achica para caber en su ambiente, hasta el 70 % del tamaño (85 % en el celular, para que se siga leyendo).
+  - Teclado: Tab recorre los nombres, Enter abre el ambiente y Escape lo cierra (probado en producción). El foco ahora se ve: un anillo champaña en vez del azul del navegador, que no se distinguía sobre el azul noche.
   - Regresión en producción a las 02:30: PC, celular, sin WebGL, tablets (820, 1024) y acostado, sin errores; WhatsApp, título, noindex y vista previa bien.
   - Peso de la primera carga en el celular: ~1,2 MB (JS 525 KB, imágenes 498 KB, fuentes 155 KB).
 
