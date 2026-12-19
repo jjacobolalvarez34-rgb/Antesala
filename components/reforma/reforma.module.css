@@ -695,6 +695,13 @@
 
 /* con el panel abierto (computador y tablet), los botones se centran en el espacio libre */
 @media (min-width: 761px) {
+  /* sin WebGL: el plano queda debajo de la ayuda y, con el panel abierto, en el espacio libre */
+  .plano2dCaja {
+    top: 150px;
+  }
+  .escena[data-panel] .plano2dCaja {
+    right: calc(min(420px, 38vw) + 32px);
+  }
   .escena[data-panel] .controles,
   .escena[data-panel] .bajar {
     left: calc((100% - min(420px, 38vw) - 16px) / 2);
