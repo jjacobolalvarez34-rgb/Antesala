@@ -728,3 +728,10 @@
   outline: 2px solid var(--champan);
   outline-offset: 3px;
 }
+
+/* celulares bajos (360×640): un poco más de escena para que al abrir un ambiente se vea algo de la casa */
+@media (max-width: 760px) and (max-height: 700px) and (orientation: portrait) {
+  .escena {
+    height: 92svh;
+  }
+}
