@@ -59,6 +59,7 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
   - Teclado: Tab recorre los nombres, Enter abre el ambiente y Escape lo cierra (probado en producción). El foco ahora se ve: un anillo champaña en vez del azul del navegador, que no se distinguía sobre el azul noche.
   - Celulares bajos (360×640): escena de 92svh. Al abrir un ambiente se ve la casa encima del panel, y los botones y el WhatsApp no se pisan.
   - Prueba de resistencia en producción: 20 ciclos de abrir y cerrar ambientes alternando Plano y 3D. La memoria JS pasa de 12 a 14 MB, sin errores, y termina en la casa entera. Safari: el CSS servido ya trae `-webkit-backdrop-filter`; `svh` funciona desde iOS 15.4. También bien en 360×800 y 412×915.
+  - En el celular, el panel de un ambiente se cierra deslizándolo hacia abajo desde su encabezado; una barrita lo sugiere. Probado en producción: con 40 px vuelve a su lugar, con 160 px se cierra.
   - Regresión en producción a las 02:30: PC, celular, sin WebGL, tablets (820, 1024) y acostado, sin errores; WhatsApp, título, noindex y vista previa bien.
   - Peso de la primera carga en el celular: ~1,2 MB (JS 525 KB, imágenes 498 KB, fuentes 155 KB).
 
