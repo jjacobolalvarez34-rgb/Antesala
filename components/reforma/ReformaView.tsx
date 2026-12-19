@@ -45,8 +45,13 @@ export function ReformaView({ reforma }: { reforma: Reforma }) {
   const [vista, setVista] = useState(0);
   const [listo, setListo] = useState(false);
   const [tocado, setTocado] = useState(false);
-  const [intro, setIntro] = useState(true);
-  const finIntro = useCallback(() => setIntro(false), []);
+  // la introducción se va cuando pasó su tiempo y la maqueta ya dibuja (o no hay 3D); saltarla la quita ya
+  const [introTiempo, setIntroTiempo] = useState(true);
+  const [saltada, setSaltada] = useState(false);
+  const [preparada, setPreparada] = useState(false);
+  const intro = !saltada && (introTiempo || (webgl !== false && !preparada));
+  const finTiempo = useCallback(() => setIntroTiempo(false), []);
+  const saltar = useCallback(() => setSaltada(true), []);
 
   useEffect(() => {
     // se decide en el cliente: el servidor no sabe si hay WebGL ni el ancho de la pantalla
@@ -120,6 +125,7 @@ export function ReformaView({ reforma }: { reforma: Reforma }) {
             onToque={onToque}
             onListo={() => setListo(true)}
             arrancar={!intro}
+            onPreparada={() => setPreparada(true)}
           />
         )}
         {webgl === false && (
@@ -168,7 +174,7 @@ export function ReformaView({ reforma }: { reforma: Reforma }) {
           <ArrowDown className="size-3.5" strokeWidth={1.5} aria-hidden />
         </a>
 
-        <IntroReforma titulo={reforma.titulo} subtitulo={reforma.subtitulo} fuera={!intro} onFin={finIntro} />
+        <IntroReforma titulo={reforma.titulo} subtitulo={reforma.subtitulo} fuera={!intro} onTiempo={finTiempo} onSaltar={saltar} />
 
         <PanelAmbiente ambiente={amb} fotos={fotosAmb} pares={paresAmb} onCerrar={cerrar} movil={movil} />
       </section>

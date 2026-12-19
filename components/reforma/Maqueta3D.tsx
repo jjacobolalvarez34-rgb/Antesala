@@ -55,6 +55,8 @@ export interface MaquetaProps {
   onListo: () => void;
   /** falso mientras corre la introducción: el plano espera quieto y las paredes suben cuando pasa a verdadero */
   arrancar?: boolean;
+  /** la escena ya está montada: la introducción puede irse sin dejar el azul vacío */
+  onPreparada?: () => void;
 }
 
 export default function Maqueta3D(props: MaquetaProps) {
@@ -224,7 +226,7 @@ function pieza(seg: Segmento, s0: number, s1: number, y0: number, y1: number, t:
   return g;
 }
 
-function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque, onListo, arrancar = true }: MaquetaProps) {
+function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque, onListo, arrancar = true, onPreparada }: MaquetaProps) {
   const L = useMemo(() => limites(plano), [plano]);
   const X = useMemo(() => (x: number) => (x - L.cx) * S, [L]);
   const Z = useMemo(() => (y: number) => (y - L.cy) * S, [L]);
@@ -409,9 +411,15 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
   const muros = useRef<THREE.Group>(null);
   const etiquetas = useRef<THREE.Group>(null);
   const base = useMemo(() => new THREE.Color(PISO), []);
+  const avisada = useRef(false);
 
   useFrame((_, dt) => {
     cuadro.current++;
+    // al primer cuadro dibujado
+    if (!avisada.current) {
+      avisada.current = true;
+      onPreparada?.();
+    }
     if (cuadro.current % 6 === 0) {
       const lista = [...dom.current.entries()].map(([id, el]) => {
         const on = id === hover || id === activo || id === enfocado;
