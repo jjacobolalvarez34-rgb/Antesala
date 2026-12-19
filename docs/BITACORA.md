@@ -44,6 +44,9 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
   - En el celular, al abrir un ambiente casi no se veía la maqueta: el panel baja a 48svh y la cámara encuadra con la misma medida. El nombre encendido lleva fondo para leer las medidas sobre la pared.
   - Plano 2D del celular (sin WebGL) legible: nombres más grandes, sin encimarse, y el comedor diario a lo largo de su franja.
   - Sombras PCF con radio: three 0.187 quitó las "soft".
+  - Pantalla completa con flechas (con mouse), contador "2 / 4" y foco en Cerrar.
+  - "Antesala" del pie enlaza a la página de inicio.
+  - Render más luminoso: las paredes en sombra pasan de gris (168) a marfil (184); las del sol, 232.
   - Peso de la primera carga en el celular: ~1,2 MB (JS 525 KB, imágenes 498 KB, fuentes 155 KB).
 
 **Decisiones** (detalle en DECISIONES.md)
