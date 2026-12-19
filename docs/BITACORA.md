@@ -61,6 +61,7 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
   - Prueba de resistencia en producción: 20 ciclos de abrir y cerrar ambientes alternando Plano y 3D. La memoria JS pasa de 12 a 14 MB, sin errores, y termina en la casa entera. Safari: el CSS servido ya trae `-webkit-backdrop-filter`; `svh` funciona desde iOS 15.4. También bien en 360×800 y 412×915.
   - En el celular, el panel de un ambiente se cierra deslizándolo hacia abajo desde su encabezado; una barrita lo sugiere. Probado en producción: con 40 px vuelve a su lugar, con 160 px se cierra.
   - El arrastre del panel queda solo en el celular: en el computador el panel no es una hoja y arrastrarlo con el mouse lo cerraba sin querer. Verificado en producción con 160 px: el de PC sigue abierto y el del celular se cierra. `docs/PRODUCCION.md` §7b: paso a paso para armar otra reforma.
+  - Auditoría de accesibilidad con axe-core (WCAG 2 A/AA y buenas prácticas) en producción, en PC y celular: vista inicial, panel abierto y pantalla completa. Encontró un solo problema, la fila de fotos de la pantalla completa, que no se alcanzaba con el teclado; ya está corregido y quedan 0 problemas.
   - Regresión en producción a las 02:30: PC, celular, sin WebGL, tablets (820, 1024) y acostado, sin errores; WhatsApp, título, noindex y vista previa bien.
   - Peso de la primera carga en el celular: ~1,2 MB (JS 525 KB, imágenes 498 KB, fuentes 155 KB).
 
