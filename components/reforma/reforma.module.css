@@ -36,7 +36,9 @@
   display: grid;
   place-items: center;
   color: rgb(241 238 231 / 0.6);
-  font: italic 400 18px/1 var(--font-bodoni), serif;
+  font:
+    italic 400 18px/1 var(--font-bodoni),
+    serif;
 }
 .plano2dCaja {
   position: absolute;
@@ -52,17 +54,29 @@
   right: 0;
   z-index: 5;
   padding: max(18px, env(safe-area-inset-top)) 22px 40px;
-  background: linear-gradient(180deg, rgb(14 23 48 / 0.92) 0%, rgb(14 23 48 / 0) 100%);
+  background: linear-gradient(
+    180deg,
+    rgb(14 23 48 / 0.92) 0%,
+    rgb(14 23 48 / 0) 100%
+  );
   pointer-events: none;
 }
 .cabecera h1 {
   margin: 0;
-  font: italic 400 clamp(30px, 4.4vw, 52px) / 1 var(--font-bodoni), Georgia, serif;
+  font:
+    italic 400 clamp(30px, 4.4vw, 52px) / 1 var(--font-bodoni),
+    Georgia,
+    serif;
   letter-spacing: -0.005em;
+}
+.cabecera p span {
+  white-space: nowrap;
 }
 .cabecera p {
   margin: 8px 0 0;
-  font: 500 clamp(10.5px, 1vw, 12px) / 1.3 var(--font-jost), sans-serif;
+  font:
+    500 clamp(10.5px, 1vw, 12px) / 1.3 var(--font-jost),
+    sans-serif;
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--champan);
@@ -99,7 +113,10 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font: italic 400 clamp(13px, 1.25vw, 17px) / 1.1 var(--font-bodoni), Georgia, serif;
+  font:
+    italic 400 clamp(13px, 1.25vw, 17px) / 1.1 var(--font-bodoni),
+    Georgia,
+    serif;
 }
 .etiquetaIcono {
   width: 12px;
@@ -107,7 +124,9 @@
   color: var(--champan);
 }
 .etiquetaMedidas {
-  font: 500 10.5px/1.2 var(--font-jost), sans-serif;
+  font:
+    500 10.5px/1.2 var(--font-jost),
+    sans-serif;
   letter-spacing: 0.12em;
   color: var(--champan);
 }
@@ -138,7 +157,9 @@
   border-radius: 999px;
   background: rgb(14 23 48 / 0.78);
   color: var(--marfil);
-  font: 500 11px/1 var(--font-jost), sans-serif;
+  font:
+    500 11px/1 var(--font-jost),
+    sans-serif;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -163,7 +184,7 @@
   border: 0;
   background: none;
 }
-.segmento button[aria-pressed='true'] {
+.segmento button[aria-pressed="true"] {
   background: var(--champan);
   color: var(--azul);
 }
@@ -179,7 +200,9 @@
   border-radius: 999px;
   background: rgb(14 23 48 / 0.7);
   color: rgb(241 238 231 / 0.86);
-  font: 500 11px/1.3 var(--font-jost), sans-serif;
+  font:
+    500 11px/1.3 var(--font-jost),
+    sans-serif;
   letter-spacing: 0.1em;
   text-align: center;
   white-space: nowrap;
@@ -201,7 +224,9 @@
   align-items: center;
   gap: 6px;
   color: rgb(241 238 231 / 0.7);
-  font: 500 10.5px/1 var(--font-jost), sans-serif;
+  font:
+    500 10.5px/1 var(--font-jost),
+    sans-serif;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   text-decoration: none;
@@ -237,7 +262,10 @@
 }
 .panelCab h2 {
   margin: 0;
-  font: italic 400 30px/1.05 var(--font-bodoni), Georgia, serif;
+  font:
+    italic 400 30px/1.05 var(--font-bodoni),
+    Georgia,
+    serif;
 }
 .panelCab p {
   margin: 6px 0 0;
@@ -258,11 +286,16 @@
   cursor: pointer;
 }
 .panelCuerpo {
-  display: grid;
+  /* columna flexible: en una grilla de alto fijo, la tira (que se desliza) se encogía a cero */
+  display: flex;
+  flex-direction: column;
   gap: 16px;
   padding: 6px 18px 20px;
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+.panelCuerpo > * {
+  flex-shrink: 0;
 }
 .panelSub {
   margin: 4px 0 -6px;
@@ -302,7 +335,9 @@
   border: 0;
   background: none;
   color: var(--champan);
-  font: 500 11px/1.4 var(--font-jost), sans-serif;
+  font:
+    500 11px/1.4 var(--font-jost),
+    sans-serif;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   text-decoration: underline;
@@ -334,7 +369,14 @@
     top: 104px;
   }
   .cabecera p {
-    letter-spacing: 0.12em;
+    letter-spacing: 0.14em;
+  }
+  /* en el celular, el subtítulo en dos líneas a propósito */
+  .cabecera p span {
+    display: block;
+  }
+  .cabecera p i {
+    display: none;
   }
 }
 
@@ -419,15 +461,17 @@
   border-radius: 999px;
   background: rgb(14 23 48 / 0.72);
   color: var(--marfil);
-  font: 500 10px/1 var(--font-jost), sans-serif;
+  font:
+    500 10px/1 var(--font-jost),
+    sans-serif;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   pointer-events: none;
 }
-.adEtiqueta[data-lado='antes'] {
+.adEtiqueta[data-lado="antes"] {
   left: 10px;
 }
-.adEtiqueta[data-lado='despues'] {
+.adEtiqueta[data-lado="despues"] {
   right: 10px;
 }
 .adLinea {
@@ -460,7 +504,10 @@
 }
 .adTitulo {
   margin-top: 10px;
-  font: italic 400 19px/1.2 var(--font-bodoni), Georgia, serif;
+  font:
+    italic 400 19px/1.2 var(--font-bodoni),
+    Georgia,
+    serif;
 }
 
 .seccion {
@@ -470,7 +517,10 @@
 }
 .seccion h2 {
   margin: 0;
-  font: italic 400 clamp(32px, 4vw, 48px) / 1 var(--font-bodoni), Georgia, serif;
+  font:
+    italic 400 clamp(32px, 4vw, 48px) / 1 var(--font-bodoni),
+    Georgia,
+    serif;
 }
 .seccionSub {
   margin: 10px 0 28px;
@@ -519,7 +569,9 @@
   border-radius: 999px;
   background: var(--champan);
   color: var(--azul);
-  font: 500 12px/1 var(--font-jost), sans-serif;
+  font:
+    500 12px/1 var(--font-jost),
+    sans-serif;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   text-decoration: none;
@@ -561,10 +613,15 @@
 .nombre2d {
   cursor: pointer;
   fill: var(--marfil);
-  font: italic 400 34px var(--font-bodoni), Georgia, serif;
+  font:
+    italic 400 34px var(--font-bodoni),
+    Georgia,
+    serif;
 }
 .medidas2d {
   fill: var(--champan);
-  font: 500 22px var(--font-jost), sans-serif;
+  font:
+    500 22px var(--font-jost),
+    sans-serif;
   font-style: normal;
 }

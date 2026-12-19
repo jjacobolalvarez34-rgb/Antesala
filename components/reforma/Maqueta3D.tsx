@@ -1,17 +1,22 @@
-'use client';
+"use client";
 
-import { Html, OrbitControls } from '@react-three/drei';
-import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
-import gsap from 'gsap';
-import { Camera } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import * as THREE from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { Html, OrbitControls } from "@react-three/drei";
+import {
+  Canvas,
+  useFrame,
+  useThree,
+  type ThreeEvent,
+} from "@react-three/fiber";
+import gsap from "gsap";
+import { Camera } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
-import type { PlanoReforma, Segmento } from '@/lib/reforma-types';
+import type { PlanoReforma, Segmento } from "@/lib/reforma-types";
 
-import { areaM2, centro, limites } from './geo';
-import s from './reforma.module.css';
+import { areaM2, centro, limites } from "./geo";
+import s from "./reforma.module.css";
 
 /**
  * La maqueta de la reforma (2026-12-19, docs/ZAVALIA.md): entra el plano en 2D desde arriba (líneas
@@ -22,12 +27,12 @@ import s from './reforma.module.css';
 
 const ALTO = 2.6;
 const S = 0.01; // cm → m
-const MARFIL = '#F1EEE7';
-const PISO = '#C2AE90';
-const CHAMPAN = new THREE.Color('#D2B88C');
-const NOCHE = '#0E1730';
+const MARFIL = "#F1EEE7";
+const PISO = "#C2AE90";
+const CHAMPAN = new THREE.Color("#D2B88C");
+const NOCHE = "#0E1730";
 
-type Modo = '3d' | 'plano';
+type Modo = "3d" | "plano";
 
 interface Ctl {
   target: THREE.Vector3;
@@ -61,7 +66,7 @@ export default function Maqueta3D(props: MaquetaProps) {
       className={s.lienzo}
       dpr={[1, 1.75]}
       shadows="soft"
-      gl={{ antialias: true, powerPreference: 'high-performance' }}
+      gl={{ antialias: true, powerPreference: "high-performance" }}
       camera={{ fov: 35, near: 0.5, far: 400, position: [0, 60, 0.01] }}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.NoToneMapping;
@@ -71,7 +76,7 @@ export default function Maqueta3D(props: MaquetaProps) {
     >
       <color attach="background" args={[NOCHE]} />
       <ambientLight intensity={0.55} color="#fff8ee" />
-      <hemisphereLight args={['#f5f1e8', '#2a3352', 0.9]} />
+      <hemisphereLight args={["#f5f1e8", "#2a3352", 0.9]} />
       <directionalLight
         position={[9, 16, 7]}
         intensity={1.55}
@@ -86,9 +91,22 @@ export default function Maqueta3D(props: MaquetaProps) {
         shadow-camera-near={1}
         shadow-camera-far={60}
       />
-      <directionalLight position={[-8, 10, -6]} intensity={0.35} color="#c9d4ff" />
+      <directionalLight
+        position={[-8, 10, -6]}
+        intensity={0.35}
+        color="#c9d4ff"
+      />
       <Escena {...props} />
-      <OrbitControls makeDefault enableDamping dampingFactor={0.08} enablePan={false} minDistance={4} maxDistance={140} maxPolarAngle={1.3} rotateSpeed={0.6} />
+      <OrbitControls
+        makeDefault
+        enableDamping
+        dampingFactor={0.08}
+        enablePan={false}
+        minDistance={4}
+        maxDistance={140}
+        maxPolarAngle={1.3}
+        rotateSpeed={0.6}
+      />
     </Canvas>
   );
 }
@@ -118,7 +136,10 @@ function encuadre(
   c.clearViewOffset();
   c.updateProjectionMatrix();
   const esquinas: THREE.Vector3[] = [];
-  for (const x of [caja.min.x, caja.max.x]) for (const y of [caja.min.y, caja.max.y]) for (const z of [caja.min.z, caja.max.z]) esquinas.push(new THREE.Vector3(x, y, z));
+  for (const x of [caja.min.x, caja.max.x])
+    for (const y of [caja.min.y, caja.max.y])
+      for (const z of [caja.min.z, caja.max.z])
+        esquinas.push(new THREE.Vector3(x, y, z));
   const top = 1 - (2 * reservaArriba) / alto;
   const bottom = -1 + (2 * reservaAbajo) / alto;
   const izq = -1 + (2 * 14) / ancho;
@@ -162,7 +183,9 @@ function encuadre(
     const arriba = new THREE.Vector3().setFromMatrixColumn(c.matrixWorld, 1);
     const dx = (b.x0 + b.x1) / 2 - (izq + der) / 2;
     const dy = (b.y0 + b.y1) / 2 - (top + bottom) / 2;
-    objetivo.addScaledVector(derecha, dx * r * tanH).addScaledVector(arriba, dy * r * tanV);
+    objetivo
+      .addScaledVector(derecha, dx * r * tanH)
+      .addScaledVector(arriba, dy * r * tanV);
     objetivo.y = 0;
   }
   return { r: r * 1.02, tx: objetivo.x, ty: 0, tz: objetivo.z };
@@ -172,14 +195,19 @@ function encuadre(
  * La sombra suave al pie de las paredes (una especie de oclusión ambiental pintada una vez): las
  * paredes en un canvas, con capas que se agrandan y se aclaran. Sin ctx.filter (Safari no lo tiene).
  */
-function piePared(plano: PlanoReforma, L: ReturnType<typeof limites>, X: (x: number) => number, Z: (y: number) => number) {
+function piePared(
+  plano: PlanoReforma,
+  L: ReturnType<typeof limites>,
+  X: (x: number) => number,
+  Z: (y: number) => number,
+) {
   const W = L.w * S + 2;
   const H = L.h * S + 2;
   const ppm = Math.min(40, 1024 / W);
-  const c = document.createElement('canvas');
+  const c = document.createElement("canvas");
   c.width = Math.round(W * ppm);
   c.height = Math.round(H * ppm);
-  const ctx = c.getContext('2d');
+  const ctx = c.getContext("2d");
   if (ctx) {
     for (let k = 7; k >= 1; k--) {
       const e = k * 0.07 * ppm;
@@ -188,7 +216,12 @@ function piePared(plano: PlanoReforma, L: ReturnType<typeof limites>, X: (x: num
         if (w.alto) continue;
         const x = (X(w.x) + W / 2) * ppm;
         const y = (Z(w.y) + H / 2) * ppm;
-        ctx.fillRect(x - e, y - e, w.w * S * ppm + e * 2, w.h * S * ppm + e * 2);
+        ctx.fillRect(
+          x - e,
+          y - e,
+          w.w * S * ppm + e * 2,
+          w.h * S * ppm + e * 2,
+        );
       }
     }
   }
@@ -198,12 +231,23 @@ function piePared(plano: PlanoReforma, L: ReturnType<typeof limites>, X: (x: num
 }
 
 /** Una caja a lo largo de un segmento (cm), de `s0` a `s1` m desde `a`, de `y0` a `y1` m de alto. */
-function pieza(seg: Segmento, s0: number, s1: number, y0: number, y1: number, t: number, X: (x: number) => number, Z: (y: number) => number) {
+function pieza(
+  seg: Segmento,
+  s0: number,
+  s1: number,
+  y0: number,
+  y1: number,
+  t: number,
+  X: (x: number) => number,
+  Z: (y: number) => number,
+) {
   const [ax, ay] = seg.a;
   const [bx, by] = seg.b;
   const horiz = Math.abs(bx - ax) >= Math.abs(by - ay);
   const largo = (s1 - s0) as number;
-  const g = horiz ? new THREE.BoxGeometry(largo, y1 - y0, t) : new THREE.BoxGeometry(t, y1 - y0, largo);
+  const g = horiz
+    ? new THREE.BoxGeometry(largo, y1 - y0, t)
+    : new THREE.BoxGeometry(t, y1 - y0, largo);
   const len = Math.hypot(bx - ax, by - ay) * S;
   const ux = ((bx - ax) * S) / len;
   const uz = ((by - ay) * S) / len;
@@ -212,7 +256,17 @@ function pieza(seg: Segmento, s0: number, s1: number, y0: number, y1: number, t:
   return g;
 }
 
-function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque, onListo }: MaquetaProps) {
+function Escena({
+  plano,
+  conFotos,
+  activo,
+  enfocado,
+  modo,
+  vista,
+  movil,
+  onToque,
+  onListo,
+}: MaquetaProps) {
   const L = useMemo(() => limites(plano), [plano]);
   const X = useMemo(() => (x: number) => (x - L.cx) * S, [L]);
   const Z = useMemo(() => (y: number) => (y - L.cy) * S, [L]);
@@ -254,10 +308,35 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
       ];
       for (let i = 0; i <= n; i++) {
         const x = Math.min(len - f / 2, Math.max(f / 2, i * pw));
-        marcos.push(pieza(m, x - f / 2, x + f / 2, 0.06, ALTO - 0.1, 0.06, X, Z));
+        marcos.push(
+          pieza(m, x - f / 2, x + f / 2, 0.06, ALTO - 0.1, 0.06, X, Z),
+        );
         if (i === n) break;
-        for (const y of barras[i % 3]!) marcos.push(pieza(m, i * pw + f / 2, (i + 1) * pw - f / 2, y - 0.018, y + 0.018, 0.05, X, Z));
-        esmerilado.push(pieza(m, i * pw + f / 2, (i + 1) * pw - f / 2, 0.06, ALTO - 0.1, 0.02, X, Z));
+        for (const y of barras[i % 3]!)
+          marcos.push(
+            pieza(
+              m,
+              i * pw + f / 2,
+              (i + 1) * pw - f / 2,
+              y - 0.018,
+              y + 0.018,
+              0.05,
+              X,
+              Z,
+            ),
+          );
+        esmerilado.push(
+          pieza(
+            m,
+            i * pw + f / 2,
+            (i + 1) * pw - f / 2,
+            0.06,
+            ALTO - 0.1,
+            0.02,
+            X,
+            Z,
+          ),
+        );
       }
     }
     const merge = (gs: THREE.BufferGeometry[]) => {
@@ -268,7 +347,9 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
     };
     // un piso por ambiente (para encenderlo)
     const pisos = plano.ambientes.map((a) => {
-      const sh = new THREE.Shape(a.puntos.map(([x, y]) => new THREE.Vector2(X(x), -Z(y))));
+      const sh = new THREE.Shape(
+        a.puntos.map(([x, y]) => new THREE.Vector2(X(x), -Z(y))),
+      );
       const g = new THREE.ShapeGeometry(sh);
       g.rotateX(-Math.PI / 2);
       return { id: a.id, g };
@@ -278,7 +359,15 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
     sombra.rotateX(-Math.PI / 2);
     const pie = new THREE.PlaneGeometry(L.w * S + 2, L.h * S + 2);
     pie.rotateX(-Math.PI / 2);
-    return { muros: merge(muros), vidrios: merge(vidrios), marcos: merge(marcos), esmerilado: merge(esmerilado), pisos, sombra, pie };
+    return {
+      muros: merge(muros),
+      vidrios: merge(vidrios),
+      marcos: merge(marcos),
+      esmerilado: merge(esmerilado),
+      pisos,
+      sombra,
+      pie,
+    };
   }, [plano, X, Z, L]);
 
   useEffect(
@@ -296,17 +385,59 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
 
   const mat = useMemo(
     () => ({
-      muro: new THREE.MeshStandardMaterial({ color: MARFIL, roughness: 0.92, metalness: 0 }),
-      vidrio: new THREE.MeshStandardMaterial({ color: '#a9c1d2', roughness: 0.15, transparent: true, opacity: 0.32, depthWrite: false }),
-      marco: new THREE.MeshStandardMaterial({ color: '#141414', roughness: 0.5, metalness: 0.2 }),
-      esmerilado: new THREE.MeshStandardMaterial({ color: '#e4ebee', emissive: '#aeb9c0', emissiveIntensity: 0.12, roughness: 0.35, transparent: true, opacity: 0.55, depthWrite: false }),
-      sombra: new THREE.MeshBasicMaterial({ color: '#0a1124', transparent: true, opacity: 0.9 }),
-      pie: new THREE.MeshBasicMaterial({ map: piePared(plano, L, X, Z), transparent: true, opacity: 0, depthWrite: false }),
+      muro: new THREE.MeshStandardMaterial({
+        color: MARFIL,
+        roughness: 0.92,
+        metalness: 0,
+      }),
+      vidrio: new THREE.MeshStandardMaterial({
+        color: "#a9c1d2",
+        roughness: 0.15,
+        transparent: true,
+        opacity: 0.32,
+        depthWrite: false,
+      }),
+      marco: new THREE.MeshStandardMaterial({
+        color: "#141414",
+        roughness: 0.5,
+        metalness: 0.2,
+      }),
+      esmerilado: new THREE.MeshStandardMaterial({
+        color: "#e4ebee",
+        emissive: "#aeb9c0",
+        emissiveIntensity: 0.12,
+        roughness: 0.35,
+        transparent: true,
+        opacity: 0.55,
+        depthWrite: false,
+      }),
+      sombra: new THREE.MeshBasicMaterial({
+        color: "#0a1124",
+        transparent: true,
+        opacity: 0.9,
+      }),
+      pie: new THREE.MeshBasicMaterial({
+        map: piePared(plano, L, X, Z),
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+      }),
     }),
     [plano, L, X, Z],
   );
   const pisoMat = useMemo(
-    () => new Map(plano.ambientes.map((a) => [a.id, new THREE.MeshStandardMaterial({ color: PISO, roughness: 0.85, transparent: true, opacity: 0 })])),
+    () =>
+      new Map(
+        plano.ambientes.map((a) => [
+          a.id,
+          new THREE.MeshStandardMaterial({
+            color: PISO,
+            roughness: 0.85,
+            transparent: true,
+            opacity: 0,
+          }),
+        ]),
+      ),
     [plano],
   );
   useEffect(
@@ -318,7 +449,10 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
     [mat, pisoMat],
   );
 
-  const area = useMemo(() => new Map(plano.ambientes.map((a) => [a.id, areaM2(a)])), [plano]);
+  const area = useMemo(
+    () => new Map(plano.ambientes.map((a) => [a.id, areaM2(a)])),
+    [plano],
+  );
   const minArea = movil ? 6 : 3.2;
   const [hover, setHover] = useState<string | null>(null);
   const gl = useThree((st) => st.gl);
@@ -335,13 +469,27 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
     if (cuadro.current % 6 === 0) {
       const lista = [...dom.current.entries()].map(([id, el]) => {
         const on = id === hover || id === activo || id === enfocado;
-        return { id, el, r: el.getBoundingClientRect(), prio: (on ? 1000 : 0) + (conFotos.has(id) ? 100 : 0) + (area.get(id) ?? 0) };
+        return {
+          id,
+          el,
+          r: el.getBoundingClientRect(),
+          prio:
+            (on ? 1000 : 0) +
+            (conFotos.has(id) ? 100 : 0) +
+            (area.get(id) ?? 0),
+        };
       });
       lista.sort((a, b) => b.prio - a.prio);
       const puestos: DOMRect[] = [];
       for (const x of lista) {
-        const choca = puestos.some((q) => x.r.left < q.right + 4 && x.r.right > q.left - 4 && x.r.top < q.bottom + 2 && x.r.bottom > q.top - 2);
-        if (choca) x.el.dataset.oculta = '';
+        const choca = puestos.some(
+          (q) =>
+            x.r.left < q.right + 4 &&
+            x.r.right > q.left - 4 &&
+            x.r.top < q.bottom + 2 &&
+            x.r.bottom > q.top - 2,
+        );
+        if (choca) x.el.dataset.oculta = "";
         else {
           delete x.el.dataset.oculta;
           puestos.push(x.r);
@@ -355,13 +503,18 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
     }
     fijar(mat.pie, { opacity: Math.min(1, e.levantado * 1.2) });
     if (muros.current) muros.current.scale.y = e.levantado;
-    if (etiquetas.current) etiquetas.current.position.y = 0.15 + (ALTO + 0.35) * e.levantado;
+    if (etiquetas.current)
+      etiquetas.current.position.y = 0.15 + (ALTO + 0.35) * e.levantado;
     const k = 1 - Math.exp(-dt * 10);
     for (const [id, m] of pisoMat) {
       const on = id === hover || id === activo || id === enfocado;
       m.color.lerp(on ? CHAMPAN : base, k);
       m.emissive.lerp(on ? CHAMPAN : new THREE.Color(0), k);
-      fijar(m, { emissiveIntensity: 0.32, opacity: e.pisos, transparent: e.pisos < 0.999 });
+      fijar(m, {
+        emissiveIntensity: 0.32,
+        opacity: e.pisos,
+        transparent: e.pisos < 0.999,
+      });
     }
   });
 
@@ -371,11 +524,19 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
     onToque(id);
   };
 
-
   return (
     <>
-      <mesh geometry={geo.sombra} material={mat.sombra} position={[0, -0.02, 0]} />
-      <mesh geometry={geo.pie} material={mat.pie} position={[0, 0.012, 0]} renderOrder={1} />
+      <mesh
+        geometry={geo.sombra}
+        material={mat.sombra}
+        position={[0, -0.02, 0]}
+      />
+      <mesh
+        geometry={geo.pie}
+        material={mat.pie}
+        position={[0, 0.012, 0]}
+        renderOrder={1}
+      />
       {geo.pisos.map(({ id, g }) => {
         const a = plano.ambientes.find((x) => x.id === id);
         const nombrado = Boolean(a?.nombre);
@@ -391,7 +552,7 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
                 ? (ev) => {
                     ev.stopPropagation();
                     setHover(id);
-                    document.body.style.cursor = 'pointer';
+                    document.body.style.cursor = "pointer";
                   }
                 : undefined
             }
@@ -399,7 +560,7 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
               nombrado
                 ? () => {
                     setHover((h) => (h === id ? null : h));
-                    document.body.style.cursor = '';
+                    document.body.style.cursor = "";
                   }
                 : undefined
             }
@@ -408,19 +569,42 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
         );
       })}
       <group ref={muros} scale={[1, 0.001, 1]}>
-        {geo.muros && <mesh geometry={geo.muros} material={mat.muro} castShadow receiveShadow />}
-        {geo.marcos && <mesh geometry={geo.marcos} material={mat.marco} castShadow />}
-        {geo.esmerilado && <mesh geometry={geo.esmerilado} material={mat.esmerilado} renderOrder={2} />}
-        {geo.vidrios && <mesh geometry={geo.vidrios} material={mat.vidrio} renderOrder={3} />}
+        {geo.muros && (
+          <mesh
+            geometry={geo.muros}
+            material={mat.muro}
+            castShadow
+            receiveShadow
+          />
+        )}
+        {geo.marcos && (
+          <mesh geometry={geo.marcos} material={mat.marco} castShadow />
+        )}
+        {geo.esmerilado && (
+          <mesh
+            geometry={geo.esmerilado}
+            material={mat.esmerilado}
+            renderOrder={2}
+          />
+        )}
+        {geo.vidrios && (
+          <mesh geometry={geo.vidrios} material={mat.vidrio} renderOrder={3} />
+        )}
       </group>
       <group ref={etiquetas}>
         {plano.ambientes.map((a) => {
           if (!a.nombre) return null;
           const on = a.id === hover || a.id === activo || a.id === enfocado;
-          if (!on && (area.get(a.id) ?? 0) < minArea && !conFotos.has(a.id)) return null;
+          if (!on && (area.get(a.id) ?? 0) < minArea && !conFotos.has(a.id))
+            return null;
           const [x, y] = centro(a);
           return (
-            <Html key={a.id} position={[X(x), 0, Z(y)]} center zIndexRange={[20, 0]}>
+            <Html
+              key={a.id}
+              position={[X(x), 0, Z(y)]}
+              center
+              zIndexRange={[20, 0]}
+            >
               <button
                 ref={(el) => {
                   if (el) dom.current.set(a.id, el);
@@ -435,15 +619,36 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
               >
                 <span className={s.etiquetaNombre}>
                   {a.nombre}
-                  {conFotos.has(a.id) && <Camera className={s.etiquetaIcono} strokeWidth={1.6} aria-label="con fotos" />}
+                  {conFotos.has(a.id) && (
+                    <Camera
+                      className={s.etiquetaIcono}
+                      strokeWidth={1.6}
+                      aria-label="con fotos"
+                    />
+                  )}
                 </span>
-                {on && a.medidas && <span className={s.etiquetaMedidas}>{a.medidas.replace(' x ', ' × ')} m</span>}
+                {on && a.medidas && (
+                  <span className={s.etiquetaMedidas}>
+                    {a.medidas.replace(" x ", " × ")} m
+                  </span>
+                )}
               </button>
             </Html>
           );
         })}
       </group>
-      <Camara L={L} plano={plano} X={X} Z={Z} estado={estado} modo={modo} enfocado={enfocado} vista={vista} movil={movil} onListo={onListo} />
+      <Camara
+        L={L}
+        plano={plano}
+        X={X}
+        Z={Z}
+        estado={estado}
+        modo={modo}
+        enfocado={enfocado}
+        vista={vista}
+        movil={movil}
+        onListo={onListo}
+      />
     </>
   );
 }
@@ -483,14 +688,36 @@ function Camara({
   // en vertical, la casa (larga) se gira para quedar a lo alto de la pantalla
   const vertical = size.width < size.height;
   const az0 = vertical ? -Math.PI / 2 : 0;
-  const caja = new THREE.Box3(new THREE.Vector3((-L.w * S) / 2, 0, (-L.h * S) / 2), new THREE.Vector3((L.w * S) / 2, ALTO, (L.h * S) / 2));
+  const caja = new THREE.Box3(
+    new THREE.Vector3((-L.w * S) / 2, 0, (-L.h * S) / 2),
+    new THREE.Vector3((L.w * S) / 2, ALTO, (L.h * S) / 2),
+  );
   const arriba = movil ? 96 : 92;
   const abajo = movil ? 112 : 104;
   const vistaCasa = (tipo: Modo) => {
-    const polar = tipo === 'plano' ? 0.001 : vertical ? 0.78 : 0.88;
-    const az = tipo === 'plano' ? az0 : az0 + (vertical ? 0.32 : 0.4);
-    const plana = tipo === 'plano' ? new THREE.Box3(caja.min, new THREE.Vector3(caja.max.x, 0.01, caja.max.z)) : caja;
-    return { ...encuadre(cam, size.width, size.height, plana, polar, az, arriba, abajo), polar, az };
+    const polar = tipo === "plano" ? 0.001 : vertical ? 0.78 : 0.88;
+    const az = tipo === "plano" ? az0 : az0 + (vertical ? 0.32 : 0.4);
+    const plana =
+      tipo === "plano"
+        ? new THREE.Box3(
+            caja.min,
+            new THREE.Vector3(caja.max.x, 0.01, caja.max.z),
+          )
+        : caja;
+    return {
+      ...encuadre(
+        cam,
+        size.width,
+        size.height,
+        plana,
+        polar,
+        az,
+        arriba,
+        abajo,
+      ),
+      polar,
+      az,
+    };
   };
 
   // lee dónde está la cámara ahora (por si el usuario la giró) antes de animar
@@ -498,9 +725,21 @@ function Camara({
     const t = ctl?.target ?? new THREE.Vector3();
     const v = cam.position.clone().sub(t);
     const sp = new THREE.Spherical().setFromVector3(v);
-    p.current = { r: sp.radius, polar: Math.max(0.001, sp.phi), az: sp.theta, tx: t.x, ty: t.y, tz: t.z };
+    p.current = {
+      r: sp.radius,
+      polar: Math.max(0.001, sp.phi),
+      az: sp.theta,
+      tx: t.x,
+      ty: t.y,
+      tz: t.z,
+    };
   };
-  const ir = (dest: (typeof p)['current'], dur: number, extra?: (tl: gsap.core.Timeline) => void, alFinal?: () => void) => {
+  const ir = (
+    dest: (typeof p)["current"],
+    dur: number,
+    extra?: (tl: gsap.core.Timeline) => void,
+    alFinal?: () => void,
+  ) => {
     leer();
     // el giro más corto
     let daz = dest.az - p.current.az;
@@ -519,17 +758,21 @@ function Camara({
         alFinal?.();
       },
     });
-    tl.to(p.current, { ...dest, az: p.current.az + daz, duration: dur, ease: 'power2.inOut' }, 0);
+    tl.to(
+      p.current,
+      { ...dest, az: p.current.az + daz, duration: dur, ease: "power2.inOut" },
+      0,
+    );
     extra?.(tl);
     return tl;
   };
 
   // la entrada: el plano desde arriba, y las paredes suben mientras la cámara se inclina
   useEffect(() => {
-    const v = vistaCasa('plano');
+    const v = vistaCasa("plano");
     p.current = { ...v };
     fijar(estado.current, { levantado: 0.001, pisos: 0 });
-    const d = vistaCasa('3d');
+    const d = vistaCasa("3d");
     animando.current = true;
     if (ctl) fijar(ctl, { enabled: false });
     const tl = gsap.timeline({
@@ -546,9 +789,13 @@ function Camara({
         onListo();
       },
     });
-    tl.to(p.current, { ...d, duration: 3.1, ease: 'power2.inOut' }, 0)
-      .to(estado.current, { levantado: 1, duration: 2.6, ease: 'power3.inOut' }, 0.35)
-      .to(estado.current, { pisos: 1, duration: 1.4, ease: 'power1.out' }, 0.9);
+    tl.to(p.current, { ...d, duration: 3.1, ease: "power2.inOut" }, 0)
+      .to(
+        estado.current,
+        { levantado: 1, duration: 2.6, ease: "power3.inOut" },
+        0.35,
+      )
+      .to(estado.current, { pisos: 1, duration: 1.4, ease: "power1.out" }, 0.9);
     return () => {
       tl.kill();
     };
@@ -563,9 +810,17 @@ function Camara({
       primero.current = false;
       return;
     }
-    if (ctl) fijar(ctl, { enableRotate: modo === '3d' });
+    if (ctl) fijar(ctl, { enableRotate: modo === "3d" });
     ir(vistaCasa(modo), 1.8, (tl) => {
-      tl.to(estado.current, { levantado: modo === 'plano' ? 0.001 : 1, duration: 1.6, ease: 'power2.inOut' }, modo === 'plano' ? 0 : 0.2);
+      tl.to(
+        estado.current,
+        {
+          levantado: modo === "plano" ? 0.001 : 1,
+          duration: 1.6,
+          ease: "power2.inOut",
+        },
+        modo === "plano" ? 0 : 0.2,
+      );
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [modo]);
@@ -581,15 +836,38 @@ function Camara({
       // la caja del ambiente con un poco de aire alrededor
       const cajaAmb = new THREE.Box3(
         new THREE.Vector3(Math.min(...xs) - 0.6, 0, Math.min(...zs) - 0.6),
-        new THREE.Vector3(Math.max(...xs) + 0.6, modo === 'plano' ? 0.01 : ALTO, Math.max(...zs) + 0.6),
+        new THREE.Vector3(
+          Math.max(...xs) + 0.6,
+          modo === "plano" ? 0.01 : ALTO,
+          Math.max(...zs) + 0.6,
+        ),
       );
       leer();
-      const polar = modo === 'plano' ? 0.001 : 0.72;
-      const az = modo === 'plano' ? az0 : p.current.az;
+      const polar = modo === "plano" ? 0.001 : 0.72;
+      const az = modo === "plano" ? az0 : p.current.az;
       // el panel tapa abajo (celular) o a la derecha (computador)
       const e = movil
-        ? encuadre(cam, size.width, size.height, cajaAmb, polar, az, arriba, size.height * 0.54 + 84)
-        : encuadre(cam, size.width, size.height, cajaAmb, polar, az, arriba, abajo, Math.min(452, size.width * 0.38 + 32));
+        ? encuadre(
+            cam,
+            size.width,
+            size.height,
+            cajaAmb,
+            polar,
+            az,
+            arriba,
+            size.height * 0.54 + 84,
+          )
+        : encuadre(
+            cam,
+            size.width,
+            size.height,
+            cajaAmb,
+            polar,
+            az,
+            arriba,
+            abajo,
+            Math.min(452, size.width * 0.38 + 32),
+          );
       ir({ ...e, r: Math.max(e.r, 7), polar, az }, 1.4);
     } else {
       ir(vistaCasa(modo), 1.4);
@@ -604,11 +882,11 @@ function Camara({
     const f = () => {
       quieto.current = performance.now();
     };
-    ctl.addEventListener('start', f);
-    ctl.addEventListener('end', f);
+    ctl.addEventListener("start", f);
+    ctl.addEventListener("end", f);
     return () => {
-      ctl.removeEventListener('start', f);
-      ctl.removeEventListener('end', f);
+      ctl.removeEventListener("start", f);
+      ctl.removeEventListener("end", f);
     };
   }, [ctl]);
 
@@ -622,7 +900,14 @@ function Camara({
       return;
     }
     if (ctl) {
-      fijar(ctl, { autoRotate: listo.current && modo === '3d' && !enfocado && performance.now() - quieto.current > 5000, autoRotateSpeed: 0.35 });
+      fijar(ctl, {
+        autoRotate:
+          listo.current &&
+          modo === "3d" &&
+          !enfocado &&
+          performance.now() - quieto.current > 5000,
+        autoRotateSpeed: 0.35,
+      });
     }
   });
 

@@ -37,7 +37,15 @@ export interface AmbienteReforma {
 }
 
 export interface PlanoReforma {
-  imagen: { src: string; ancho: number; alto: number; x0: number; y0: number; pxPorMetroX: number; pxPorMetroY: number };
+  imagen: {
+    src: string;
+    ancho: number;
+    alto: number;
+    x0: number;
+    y0: number;
+    pxPorMetroX: number;
+    pxPorMetroY: number;
+  };
   paredes: ParedReforma[];
   ventanas: VentanaReforma[];
   mamparas: MamparaReforma[];

@@ -1,9 +1,9 @@
-import { readdir, readFile } from 'node:fs/promises';
-import path from 'node:path';
-import { cache } from 'react';
-import { z } from 'zod';
+import { readdir, readFile } from "node:fs/promises";
+import path from "node:path";
+import { cache } from "react";
+import { z } from "zod";
 
-import type { Reforma } from './reforma-types';
+import type { Reforma } from "./reforma-types";
 
 /**
  * Loader de reformas (2026-12-19, docs/ZAVALIA.md): content/reformas/<slug>/ con plano.json
@@ -12,7 +12,7 @@ import type { Reforma } from './reforma-types';
  * Solo para el servidor (usa node:fs). Cualquier error hace fallar el build.
  */
 
-const DIR = path.join(process.cwd(), 'content', 'reformas');
+const DIR = path.join(process.cwd(), "content", "reformas");
 const id = z.string().regex(/^[a-z0-9][a-z0-9-]*$/);
 const pt = z.tuple([z.number(), z.number()]);
 
@@ -26,24 +26,48 @@ const plano = z.object({
     pxPorMetroX: z.number(),
     pxPorMetroY: z.number(),
   }),
-  paredes: z.array(z.object({ x: z.number(), y: z.number(), w: z.number(), h: z.number(), alto: z.number().optional() })),
+  paredes: z.array(
+    z.object({
+      x: z.number(),
+      y: z.number(),
+      w: z.number(),
+      h: z.number(),
+      alto: z.number().optional(),
+    }),
+  ),
   ventanas: z.array(z.object({ a: pt, b: pt, piso: z.boolean().optional() })),
-  mamparas: z.array(z.object({ a: pt, b: pt, estimado: z.boolean().optional() })),
-  ambientes: z.array(z.object({ id, nombre: z.string().optional(), medidas: z.string().optional(), puntos: z.array(pt).min(3) })),
+  mamparas: z.array(
+    z.object({ a: pt, b: pt, estimado: z.boolean().optional() }),
+  ),
+  ambientes: z.array(
+    z.object({
+      id,
+      nombre: z.string().optional(),
+      medidas: z.string().optional(),
+      puntos: z.array(pt).min(3),
+    }),
+  ),
 });
 
 const reforma = z.object({
-  clave: z.string().regex(/^[a-z0-9-]{12,}$/, 'clave larga y difícil de adivinar'),
+  clave: z
+    .string()
+    .regex(/^[a-z0-9-]{12,}$/, "clave larga y difícil de adivinar"),
   titulo: z.string().min(1),
   subtitulo: z.string().min(1),
-  whatsapp: z.object({ numero: z.string().regex(/^\d{10,15}$/), texto: z.string().min(1) }),
+  whatsapp: z.object({
+    numero: z.string().regex(/^\d{10,15}$/),
+    texto: z.string().min(1),
+  }),
   fotos: z.array(
     z.object({
       id,
       archivo: z.string(),
       ambiente: id,
       alt: z.string().min(3),
-      desenfocar: z.tuple([z.number(), z.number(), z.number(), z.number()]).optional(),
+      desenfocar: z
+        .tuple([z.number(), z.number(), z.number(), z.number()])
+        .optional(),
       noPortada: z.boolean().optional(),
       porConfirmar: z.string().optional(),
     }),
@@ -53,7 +77,12 @@ const reforma = z.object({
       id,
       ambiente: id,
       titulo: z.string().min(1),
-      antes: z.object({ archivo: z.string(), escala: z.number(), x: z.number(), y: z.number() }),
+      antes: z.object({
+        archivo: z.string(),
+        escala: z.number(),
+        x: z.number(),
+        y: z.number(),
+      }),
       despues: id,
     }),
   ),
@@ -61,14 +90,28 @@ const reforma = z.object({
 
 async function leer(slug: string): Promise<Reforma> {
   const base = path.join(DIR, slug);
-  const p = plano.parse(JSON.parse(await readFile(path.join(base, 'plano.json'), 'utf8')));
-  const r = reforma.parse(JSON.parse(await readFile(path.join(base, 'reforma.json'), 'utf8')));
+  const p = plano.parse(
+    JSON.parse(await readFile(path.join(base, "plano.json"), "utf8")),
+  );
+  const r = reforma.parse(
+    JSON.parse(await readFile(path.join(base, "reforma.json"), "utf8")),
+  );
   const ambientes = new Set(p.ambientes.map((a) => a.id));
   const fotos = new Set(r.fotos.map((f) => f.id));
-  for (const f of r.fotos) if (!ambientes.has(f.ambiente)) throw new Error(`${slug}: la foto ${f.id} apunta a un ambiente que no existe (${f.ambiente})`);
+  for (const f of r.fotos)
+    if (!ambientes.has(f.ambiente))
+      throw new Error(
+        `${slug}: la foto ${f.id} apunta a un ambiente que no existe (${f.ambiente})`,
+      );
   for (const q of r.pares) {
-    if (!ambientes.has(q.ambiente)) throw new Error(`${slug}: la pareja ${q.id} apunta a un ambiente que no existe`);
-    if (!fotos.has(q.despues)) throw new Error(`${slug}: la pareja ${q.id} apunta a una foto que no existe`);
+    if (!ambientes.has(q.ambiente))
+      throw new Error(
+        `${slug}: la pareja ${q.id} apunta a un ambiente que no existe`,
+      );
+    if (!fotos.has(q.despues))
+      throw new Error(
+        `${slug}: la pareja ${q.id} apunta a una foto que no existe`,
+      );
   }
   const dir = `/demo/${slug}`;
   return {
@@ -99,10 +142,14 @@ async function leer(slug: string): Promise<Reforma> {
 }
 
 export const reformas = cache(async (): Promise<Reforma[]> => {
-  const slugs = (await readdir(DIR, { withFileTypes: true })).filter((d) => d.isDirectory()).map((d) => d.name);
+  const slugs = (await readdir(DIR, { withFileTypes: true }))
+    .filter((d) => d.isDirectory())
+    .map((d) => d.name);
   return Promise.all(slugs.map(leer));
 });
 
-export async function reformaPorClave(clave: string): Promise<Reforma | undefined> {
+export async function reformaPorClave(
+  clave: string,
+): Promise<Reforma | undefined> {
   return (await reformas()).find((r) => r.clave === clave);
 }
