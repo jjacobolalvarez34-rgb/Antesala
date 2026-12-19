@@ -28,6 +28,7 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 ## 2026-12-19 · Demo Zavalía 2000 para Núcleo (reforma desde un plano)
 
 **Hecho**
+- (08:40, pedido de Jacobo al ver la demo) Señal de que los ambientes se tocan: los nombres con fotos son una píldora con filete champán que late hasta el primer toque (en 2D, el piso se enciende); la ayuda pasa a una píldora con ícono de clic o de dedo, bajo el título (arriba al centro chocaba con «Balcón» y se perdía).
 - Portada nueva en pausa; se dio prioridad a la demo de Núcleo Constructora Boutique (docs/ZAVALIA.md).
 - Paso 1: `plano.png` → `content/reformas/zavalia/plano.json` (179 paredes, 13 ventanas, mamparas y 18 ambientes en cm, con nombres y medidas del plano). Se revisó en `/r/<clave>/debug`, encima del original.
 - Paso 2: `/r/zavalia-c78caba3`, visor genérico en `components/reforma/`.
