@@ -10,7 +10,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 
 import type { PlanoReforma, Segmento } from '@/lib/reforma-types';
 
-import { areaM2, centro, limites, tamano } from './geo';
+import { areaM2, centro, limites } from './geo';
 import s from './reforma.module.css';
 
 /**
@@ -95,6 +95,7 @@ function encuadre(
   az: number,
   reservaArriba: number,
   reservaAbajo: number,
+  reservaDerecha = 0,
 ) {
   const c = base.clone();
   c.aspect = ancho / alto;
@@ -104,7 +105,8 @@ function encuadre(
   for (const x of [caja.min.x, caja.max.x]) for (const y of [caja.min.y, caja.max.y]) for (const z of [caja.min.z, caja.max.z]) esquinas.push(new THREE.Vector3(x, y, z));
   const top = 1 - (2 * reservaArriba) / alto;
   const bottom = -1 + (2 * reservaAbajo) / alto;
-  const lado = 1 - (2 * 14) / ancho;
+  const izq = -1 + (2 * 14) / ancho;
+  const der = 1 - (2 * (14 + reservaDerecha)) / ancho;
   const v = new THREE.Vector3();
   const objetivo = new THREE.Vector3();
   const medir = (r: number) => {
@@ -133,7 +135,7 @@ function encuadre(
     for (let i = 0; i < 26; i++) {
       const m = (lo + hi) / 2;
       const b = medir(m);
-      if (b.x1 - b.x0 <= 2 * lado && b.y1 - b.y0 <= top - bottom) hi = m;
+      if (b.x1 - b.x0 <= der - izq && b.y1 - b.y0 <= top - bottom) hi = m;
       else lo = m;
     }
     r = hi;
@@ -142,7 +144,7 @@ function encuadre(
     const tanH = tanV * c.aspect;
     const derecha = new THREE.Vector3().setFromMatrixColumn(c.matrixWorld, 0);
     const arriba = new THREE.Vector3().setFromMatrixColumn(c.matrixWorld, 1);
-    const dx = (b.x0 + b.x1) / 2;
+    const dx = (b.x0 + b.x1) / 2 - (izq + der) / 2;
     const dy = (b.y0 + b.y1) / 2 - (top + bottom) / 2;
     objetivo.addScaledVector(derecha, dx * r * tanH).addScaledVector(arriba, dy * r * tanV);
     objetivo.y = 0;
@@ -266,12 +268,34 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
     [mat, pisoMat],
   );
 
+  const area = useMemo(() => new Map(plano.ambientes.map((a) => [a.id, areaM2(a)])), [plano]);
+  const minArea = movil ? 6 : 3.2;
   const [hover, setHover] = useState<string | null>(null);
+  // los nombres en pantalla: si dos chocan, se esconde el de menos prioridad
+  const dom = useRef(new Map<string, HTMLElement>());
+  const cuadro = useRef(0);
   const muros = useRef<THREE.Group>(null);
   const etiquetas = useRef<THREE.Group>(null);
   const base = useMemo(() => new THREE.Color(PISO), []);
 
   useFrame((_, dt) => {
+    cuadro.current++;
+    if (cuadro.current % 6 === 0) {
+      const lista = [...dom.current.entries()].map(([id, el]) => {
+        const on = id === hover || id === activo || id === enfocado;
+        return { id, el, r: el.getBoundingClientRect(), prio: (on ? 1000 : 0) + (conFotos.has(id) ? 100 : 0) + (area.get(id) ?? 0) };
+      });
+      lista.sort((a, b) => b.prio - a.prio);
+      const puestos: DOMRect[] = [];
+      for (const x of lista) {
+        const choca = puestos.some((q) => x.r.left < q.right + 4 && x.r.right > q.left - 4 && x.r.top < q.bottom + 2 && x.r.bottom > q.top - 2);
+        if (choca) x.el.dataset.oculta = '';
+        else {
+          delete x.el.dataset.oculta;
+          puestos.push(x.r);
+        }
+      }
+    }
     const e = estado.current;
     if (muros.current) muros.current.scale.y = e.levantado;
     if (etiquetas.current) etiquetas.current.position.y = 0.15 + (ALTO + 0.35) * e.levantado;
@@ -290,8 +314,6 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
     onToque(id);
   };
 
-  const area = useMemo(() => new Map(plano.ambientes.map((a) => [a.id, areaM2(a)])), [plano]);
-  const minArea = movil ? 6 : 3.2;
 
   return (
     <>
@@ -341,6 +363,10 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
           return (
             <Html key={a.id} position={[X(x), 0, Z(y)]} center zIndexRange={[20, 0]}>
               <button
+                ref={(el) => {
+                  if (el) dom.current.set(a.id, el);
+                  else dom.current.delete(a.id);
+                }}
                 type="button"
                 className={s.etiqueta}
                 data-on={on || undefined}
@@ -394,7 +420,6 @@ function Camara({
   const animando = useRef(true);
   const listo = useRef(false);
   const quieto = useRef(0);
-  const corrimiento = useRef({ x: 0, y: 0 });
 
   // en vertical, la casa (larga) se gira para quedar a lo alto de la pantalla
   const vertical = size.width < size.height;
@@ -492,11 +517,21 @@ function Camara({
     if (!listo.current) return;
     const a = enfocado ? plano.ambientes.find((x) => x.id === enfocado) : null;
     if (a) {
-      const [cx, cy] = centro(a);
-      const t = tamano(a);
-      const r = movil ? THREE.MathUtils.clamp(Math.hypot(t.w, t.h) * 2.2 + 6, 13, 26) : THREE.MathUtils.clamp(Math.hypot(t.w, t.h) * 1.7 + 4, 9, 20);
+      const xs = a.puntos.map((q) => X(q[0]));
+      const zs = a.puntos.map((q) => Z(q[1]));
+      // la caja del ambiente con un poco de aire alrededor
+      const cajaAmb = new THREE.Box3(
+        new THREE.Vector3(Math.min(...xs) - 0.6, 0, Math.min(...zs) - 0.6),
+        new THREE.Vector3(Math.max(...xs) + 0.6, modo === 'plano' ? 0.01 : ALTO, Math.max(...zs) + 0.6),
+      );
       leer();
-      ir({ r, polar: modo === 'plano' ? 0.001 : 0.86, az: modo === 'plano' ? az0 : p.current.az, tx: X(cx), ty: 0.6, tz: Z(cy) }, 1.4);
+      const polar = modo === 'plano' ? 0.001 : 0.72;
+      const az = modo === 'plano' ? az0 : p.current.az;
+      // el panel tapa abajo (celular) o a la derecha (computador)
+      const e = movil
+        ? encuadre(cam, size.width, size.height, cajaAmb, polar, az, arriba, size.height * 0.54 + 84)
+        : encuadre(cam, size.width, size.height, cajaAmb, polar, az, arriba, abajo, Math.min(452, size.width * 0.38 + 32));
+      ir({ ...e, r: Math.max(e.r, 7), polar, az }, 1.4);
     } else {
       ir(vistaCasa(modo), 1.4);
     }
@@ -518,16 +553,7 @@ function Camara({
     };
   }, [ctl]);
 
-  useFrame((_, dt) => {
-    // el panel tapa una parte: la imagen se corre para que el ambiente quede a la vista
-    const objetivo = enfocado ? (movil ? { x: 0, y: size.height * 0.22 } : { x: Math.min(220, size.width * 0.16), y: 0 }) : { x: 0, y: 0 };
-    const k = 1 - Math.exp(-dt * 4);
-    const c = corrimiento.current;
-    c.x += (objetivo.x - c.x) * k;
-    c.y += (objetivo.y - c.y) * k;
-    if (Math.abs(c.x) > 0.5 || Math.abs(c.y) > 0.5) cam.setViewOffset(size.width, size.height, c.x, c.y, size.width, size.height);
-    else if (cam.view) cam.clearViewOffset();
-
+  useFrame(() => {
     if (animando.current) {
       const q = p.current;
       const sp = new THREE.Vector3().setFromSphericalCoords(q.r, q.polar, q.az);

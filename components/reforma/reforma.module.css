@@ -83,8 +83,14 @@
   text-shadow:
     0 1px 8px rgb(14 23 48 / 0.9),
     0 0 2px rgb(14 23 48 / 0.9);
-  transition: color 0.25s;
+  transition:
+    color 0.25s,
+    opacity 0.3s;
   user-select: none;
+}
+.etiqueta[data-oculta] {
+  opacity: 0;
+  pointer-events: none;
 }
 .etiqueta[data-on] {
   color: #fff;
