@@ -56,4 +56,8 @@ for (const p of r.pares) {
 }
 
 await copyFile(path.join(SRC, 'plano.png'), path.join(OUT, 'plano.png'));
+
+// vista previa al compartir (WhatsApp no siempre muestra webp): la primera pareja, del después, en jpg
+const portada = porId.get(r.pares[0]?.despues ?? r.fotos[0].id);
+await sharp(portada.buf).resize(1200, 630, { fit: 'cover', position: 'attention' }).jpeg({ quality: 82, mozjpeg: true }).toFile(path.join(OUT, 'og.jpg'));
 console.log(`listo: ${r.fotos.length} fotos y ${r.pares.length} parejas en ${OUT}`);

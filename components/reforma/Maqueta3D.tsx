@@ -373,6 +373,13 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
   const minArea = movil ? 6 : 3.2;
   const [hover, setHover] = useState<string | null>(null);
   const gl = useThree((st) => st.gl);
+  // OrbitControls pone touch-action: none (atrapa el dedo y no deja bajar por la página): en el
+  // celular se deja el desplazamiento vertical a la página y el giro con el dedo a los lados
+  useEffect(() => {
+    if (!movil) return;
+    const t = setTimeout(() => fijar(gl.domElement.style, { touchAction: 'pan-y' }), 50);
+    return () => clearTimeout(t);
+  }, [gl, movil]);
   const ultimo = useRef(-1);
   // los nombres en pantalla: si dos chocan, se esconde el de menos prioridad
   const dom = useRef(new Map<string, HTMLElement>());

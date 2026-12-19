@@ -28,9 +28,9 @@ export async function generateMetadata({ params }: { params: Promise<{ clave: st
       type: 'website',
       images: [
         {
-          url: `/demo/${r.slug}/par-${r.pares[0]?.id}-despues.webp`,
-          width: 960,
-          height: 720,
+          url: `/demo/${r.slug}/og.jpg`,
+          width: 1200,
+          height: 630,
         },
       ],
     },

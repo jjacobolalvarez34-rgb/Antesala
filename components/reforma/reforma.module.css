@@ -21,7 +21,8 @@
   min-height: 520px;
   overflow: hidden;
   background: var(--noche);
-  touch-action: none;
+  /* en el celular, deslizar arriba/abajo mueve la página; a los lados gira la maqueta */
+  touch-action: pan-y;
 }
 .lienzo {
   position: absolute !important;
