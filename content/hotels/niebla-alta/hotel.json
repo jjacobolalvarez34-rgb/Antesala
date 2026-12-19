@@ -12,6 +12,7 @@
   "isDemo": true,
   "site": {
     "kind": "edificio",
+    "libre": false,
     "building": {
       "footprint": [
         [

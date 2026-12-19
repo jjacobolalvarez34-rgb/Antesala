@@ -193,8 +193,6 @@ export function Ficha({
             )}
           </div>
 
-          <Calculadora price={u.priceCOP} />
-
           <div className="mt-6 grid gap-2">
             {u.status === 'vendido' ? (
               <p className={`rounded-xl border border-[color:var(--p-line)] px-4 py-3 text-sm ${MUTED}`}>Ya se vendió. Hay más del mismo tipo disponibles en pisos cercanos.</p>
@@ -294,42 +292,3 @@ function PlanoUnidad({ u }: { u: ProyectoUnit }) {
   );
 }
 
-/** Cuota inicial durante la obra: porcentaje y meses hasta la entrega, editables. */
-function Calculadora({ price }: { price: number }) {
-  const [pct, setPct] = useState(30);
-  const [meses, setMeses] = useState(24);
-  const inicial = Math.round((price * pct) / 100);
-  const cuota = Math.round(inicial / meses);
-  return (
-    <section className="mt-6 rounded-xl border border-[color:var(--p-line)] bg-[color:var(--p-panel)] p-4" aria-label="Calculadora de cuota inicial">
-      <h3 className="font-display text-xl">¿Cuánto pagaría al mes?</h3>
-      <label className="mt-3 block text-sm">
-        <span className="flex justify-between">
-          Cuota inicial <b className="font-medium">{pct} %</b>
-        </span>
-        <input type="range" min={10} max={50} step={5} value={pct} onChange={(e) => setPct(Number(e.target.value))} className="mt-1 w-full accent-[color:var(--p-accent)]" />
-      </label>
-      <label className="mt-2 block text-sm">
-        <span className="flex justify-between">
-          Meses hasta la entrega <b className="font-medium">{meses}</b>
-        </span>
-        <input type="range" min={6} max={36} step={1} value={meses} onChange={(e) => setMeses(Number(e.target.value))} className="mt-1 w-full accent-[color:var(--p-accent)]" />
-      </label>
-      <dl className="mt-3 grid gap-1 text-sm">
-        <div className="flex justify-between">
-          <dt className="text-[color:var(--p-muted)]">Cuota inicial</dt>
-          <dd>{cop(inicial)}</dd>
-        </div>
-        <div className="flex justify-between text-base">
-          <dt>Cuota mensual</dt>
-          <dd className="font-display text-2xl">{cop(cuota)}</dd>
-        </div>
-        <div className="flex justify-between">
-          <dt className="text-[color:var(--p-muted)]">Saldo a la entrega (crédito o recursos propios)</dt>
-          <dd>{cop(price - inicial)}</dd>
-        </div>
-      </dl>
-      <p className="mt-2 text-[11px] text-[color:var(--p-muted)]">Cálculo de ejemplo, no es una oferta.</p>
-    </section>
-  );
-}
