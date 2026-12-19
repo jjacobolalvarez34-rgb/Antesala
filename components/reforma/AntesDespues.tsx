@@ -6,6 +6,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import s from './reforma.module.css';
 
+// la invitación se muestra una sola vez por visita: con la primera pareja basta para enseñar el gesto
+let yaInvito = false;
+
 /**
  * Deslizador antes/después: una línea vertical que se arrastra con el dedo o el mouse (y con las
  * flechas del teclado). Las dos fotos vienen ya alineadas al mismo cuadro (pipeline/reforma.mjs).
@@ -15,7 +18,7 @@ export function AntesDespues({ antes, despues, titulo, prioridad = false }: { an
   const caja = useRef<HTMLDivElement>(null);
   const arrastra = useRef(false);
 
-  // la primera vez que se ve, la línea se mueve sola a un lado y al otro: invita a arrastrarla
+  // la primera pareja que se ve en la visita: la línea se mueve sola a un lado y al otro: invita a arrastrarla
   useEffect(() => {
     const el = caja.current;
     if (!el) return;
@@ -24,6 +27,8 @@ export function AntesDespues({ antes, despues, titulo, prioridad = false }: { an
       ([e]) => {
         if (!e?.isIntersecting) return;
         io.disconnect();
+        if (yaInvito) return;
+        yaInvito = true;
         control = animate(50, [50, 28, 72, 50], { duration: 2.2, ease: 'easeInOut', delay: 0.4, onUpdate: (v) => !arrastra.current && setPos(v) });
       },
       { threshold: 0.6 },
