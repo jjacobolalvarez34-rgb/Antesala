@@ -1,0 +1,558 @@
+/* Demo de una reforma (2026-12-19, docs/ZAVALIA.md). Colores y letras de Antesala:
+   azul #111B33, noche #0E1730, marfil #F1EEE7, champaña #D2B88C; Bodoni Moda itálica, Cinzel y Jost. */
+
+.root {
+  --azul: #111b33;
+  --noche: #0e1730;
+  --marfil: #f1eee7;
+  --champan: #d2b88c;
+  --linea: rgb(241 238 231 / 0.16);
+  min-height: 100svh;
+  background: var(--azul);
+  color: var(--marfil);
+  font-family: var(--font-jost), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ---------- la maqueta ---------- */
+
+.escena {
+  position: relative;
+  height: 86svh;
+  min-height: 520px;
+  overflow: hidden;
+  background: var(--noche);
+  touch-action: none;
+}
+.lienzo {
+  position: absolute !important;
+  inset: 0;
+}
+.cargando {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: rgb(241 238 231 / 0.6);
+  font: italic 400 18px/1 var(--font-bodoni), serif;
+}
+.plano2dCaja {
+  position: absolute;
+  inset: 96px 12px 120px;
+  display: grid;
+  place-items: center;
+}
+
+.cabecera {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  padding: max(18px, env(safe-area-inset-top)) 22px 40px;
+  background: linear-gradient(180deg, rgb(14 23 48 / 0.92) 0%, rgb(14 23 48 / 0) 100%);
+  pointer-events: none;
+}
+.cabecera h1 {
+  margin: 0;
+  font: italic 400 clamp(30px, 4.4vw, 52px) / 1 var(--font-bodoni), Georgia, serif;
+  letter-spacing: -0.005em;
+}
+.cabecera p {
+  margin: 8px 0 0;
+  font: 500 clamp(10.5px, 1vw, 12px) / 1.3 var(--font-jost), sans-serif;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--champan);
+}
+
+/* los nombres de los ambientes, flotando sobre la maqueta */
+.etiqueta {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--marfil);
+  cursor: pointer;
+  white-space: nowrap;
+  text-shadow:
+    0 1px 8px rgb(14 23 48 / 0.9),
+    0 0 2px rgb(14 23 48 / 0.9);
+  transition: color 0.25s;
+  user-select: none;
+}
+.etiqueta[data-on] {
+  color: #fff;
+}
+.etiquetaNombre {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: italic 400 clamp(13px, 1.25vw, 17px) / 1.1 var(--font-bodoni), Georgia, serif;
+}
+.etiquetaIcono {
+  width: 12px;
+  height: 12px;
+  color: var(--champan);
+}
+.etiquetaMedidas {
+  font: 500 10.5px/1.2 var(--font-jost), sans-serif;
+  letter-spacing: 0.12em;
+  color: var(--champan);
+}
+
+.controles {
+  position: absolute;
+  left: 50%;
+  bottom: 70px;
+  z-index: 6;
+  translate: -50% 0;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+.controles[data-listo] {
+  opacity: 1;
+}
+.boton,
+.segmento button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--linea);
+  border-radius: 999px;
+  background: rgb(14 23 48 / 0.78);
+  color: var(--marfil);
+  font: 500 11px/1 var(--font-jost), sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.25s,
+    border-color 0.25s;
+}
+.boton:hover,
+.segmento button:hover {
+  border-color: rgb(210 184 140 / 0.6);
+}
+.segmento {
+  display: flex;
+  padding: 3px;
+  border: 1px solid var(--linea);
+  border-radius: 999px;
+  background: rgb(14 23 48 / 0.78);
+}
+.segmento button {
+  min-height: 34px;
+  border: 0;
+  background: none;
+}
+.segmento button[aria-pressed='true'] {
+  background: var(--champan);
+  color: var(--azul);
+}
+
+.pista {
+  position: absolute;
+  left: 50%;
+  top: 112px;
+  z-index: 4;
+  translate: -50% 0;
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgb(14 23 48 / 0.7);
+  color: rgb(241 238 231 / 0.86);
+  font: 500 11px/1.3 var(--font-jost), sans-serif;
+  letter-spacing: 0.1em;
+  text-align: center;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s;
+}
+.pista[data-ver] {
+  opacity: 1;
+}
+
+.bajar {
+  position: absolute;
+  left: 50%;
+  bottom: 22px;
+  z-index: 4;
+  translate: -50% 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: rgb(241 238 231 / 0.7);
+  font: 500 10.5px/1 var(--font-jost), sans-serif;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+.bajar:hover {
+  color: var(--champan);
+}
+
+/* ---------- el panel de un ambiente ---------- */
+
+.panel {
+  position: absolute;
+  z-index: 8;
+  top: 16px;
+  right: 16px;
+  bottom: 16px;
+  width: min(420px, 38vw);
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--linea);
+  border-radius: 18px;
+  background: rgb(14 23 48 / 0.94);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.45);
+  overflow: hidden;
+  touch-action: pan-y;
+}
+.panelCab {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 18px 10px 20px;
+}
+.panelCab h2 {
+  margin: 0;
+  font: italic 400 30px/1.05 var(--font-bodoni), Georgia, serif;
+}
+.panelCab p {
+  margin: 6px 0 0;
+  color: var(--champan);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+}
+.cerrar {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border: 1px solid var(--linea);
+  border-radius: 999px;
+  background: none;
+  color: var(--marfil);
+  cursor: pointer;
+}
+.panelCuerpo {
+  display: grid;
+  gap: 16px;
+  padding: 6px 18px 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.panelSub {
+  margin: 4px 0 -6px;
+  color: rgb(241 238 231 / 0.6);
+  font-size: 10.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.tira {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  touch-action: pan-x pan-y;
+}
+.tiraFoto {
+  flex: 0 0 72%;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #000;
+  scroll-snap-align: start;
+  cursor: zoom-in;
+}
+.tiraFoto img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+.verFotos {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--champan);
+  font: 500 11px/1.4 var(--font-jost), sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+@media (max-width: 760px) {
+  .panel {
+    top: auto;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    width: auto;
+    height: 58svh;
+  }
+  .panelCab h2 {
+    font-size: 26px;
+  }
+  .controles {
+    bottom: 62px;
+  }
+  .boton,
+  .segmento button {
+    padding: 0 12px;
+    letter-spacing: 0.1em;
+  }
+  .pista {
+    top: 104px;
+  }
+}
+
+/* ---------- pantalla completa ---------- */
+
+.pantalla {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: #05070d;
+}
+.pantallaFila {
+  display: flex;
+  height: 100%;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.pantallaFoto {
+  flex: 0 0 100%;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 12px;
+  margin: 0;
+  padding: 16px;
+  scroll-snap-align: center;
+}
+.pantallaFoto img {
+  max-width: 100%;
+  max-height: 82svh;
+  object-fit: contain;
+  border-radius: 6px;
+}
+.pantallaFoto figcaption {
+  color: rgb(241 238 231 / 0.75);
+  font-size: 13px;
+  text-align: center;
+}
+.pantallaCerrar {
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top));
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1px solid var(--linea);
+  border-radius: 999px;
+  background: rgb(14 23 48 / 0.8);
+  color: var(--marfil);
+  cursor: pointer;
+}
+
+/* ---------- antes y después ---------- */
+
+.ad {
+  margin: 0;
+}
+.adCaja {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #000;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  user-select: none;
+}
+.adImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.adEtiqueta {
+  position: absolute;
+  top: 10px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgb(14 23 48 / 0.72);
+  color: var(--marfil);
+  font: 500 10px/1 var(--font-jost), sans-serif;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+.adEtiqueta[data-lado='antes'] {
+  left: 10px;
+}
+.adEtiqueta[data-lado='despues'] {
+  right: 10px;
+}
+.adLinea {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  translate: -1px 0;
+  background: var(--marfil);
+  box-shadow: 0 0 10px rgb(0 0 0 / 0.4);
+  outline: none;
+}
+.adMango {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  background: var(--marfil);
+  color: var(--azul);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.35);
+}
+.adLinea:focus-visible .adMango {
+  outline: 2px solid var(--champan);
+  outline-offset: 3px;
+}
+.adTitulo {
+  margin-top: 10px;
+  font: italic 400 19px/1.2 var(--font-bodoni), Georgia, serif;
+}
+
+.seccion {
+  padding: 64px 20px 40px;
+  max-width: 1180px;
+  margin: 0 auto;
+}
+.seccion h2 {
+  margin: 0;
+  font: italic 400 clamp(32px, 4vw, 48px) / 1 var(--font-bodoni), Georgia, serif;
+}
+.seccionSub {
+  margin: 10px 0 28px;
+  color: rgb(241 238 231 / 0.66);
+  font-size: 14px;
+}
+.rejilla {
+  display: grid;
+  gap: 32px 24px;
+}
+@media (min-width: 761px) {
+  .rejilla {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.pie {
+  padding: 24px 20px 120px;
+  border-top: 1px solid var(--linea);
+  color: rgb(241 238 231 / 0.55);
+  font-size: 12px;
+  text-align: center;
+}
+.pie p {
+  margin: 4px 0;
+}
+.firma {
+  font-family: var(--font-cinzel), serif;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-size: 10px;
+}
+
+/* WhatsApp: siempre a la vista (regla 4) */
+.whatsapp {
+  position: fixed;
+  left: 50%;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 30;
+  translate: -50% 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: var(--champan);
+  color: var(--azul);
+  font: 500 12px/1 var(--font-jost), sans-serif;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+}
+.whatsapp:hover {
+  background: #e0c89f;
+}
+
+/* ---------- plano 2D (sin WebGL) ---------- */
+
+.plano2d {
+  width: 100%;
+  height: 100%;
+}
+.piso2d {
+  fill: rgb(194 174 144 / 0.18);
+  transition: fill 0.25s;
+}
+.piso2d[data-fotos] {
+  cursor: pointer;
+}
+.piso2d:hover,
+.piso2d[data-on] {
+  fill: rgb(210 184 140 / 0.7);
+}
+.pared2d {
+  fill: var(--marfil);
+}
+.ventana2d {
+  stroke: #9fc0d8;
+  stroke-width: 8;
+}
+.mampara2d {
+  stroke: #000;
+  stroke-width: 12;
+}
+.nombre2d {
+  cursor: pointer;
+  fill: var(--marfil);
+  font: italic 400 34px var(--font-bodoni), Georgia, serif;
+}
+.medidas2d {
+  fill: var(--champan);
+  font: 500 22px var(--font-jost), sans-serif;
+  font-style: normal;
+}

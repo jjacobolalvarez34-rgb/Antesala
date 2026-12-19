@@ -1,0 +1,129 @@
+'use client';
+
+/* eslint-disable @next/next/no-img-element -- fotos webp livianas de public/demo, ya del tamaño justo */
+import { X } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
+
+import type { AmbienteReforma, FotoReforma, ParReforma } from '@/lib/reforma-types';
+
+import { AntesDespues } from './AntesDespues';
+import s from './reforma.module.css';
+
+/**
+ * El panel de un ambiente con fotos: si tiene pareja, primero el deslizador antes/después y luego
+ * las demás fotos del después (se deslizan; al tocar, pantalla completa). Sin fotos no se abre.
+ */
+export function PanelAmbiente({
+  ambiente,
+  fotos,
+  pares,
+  onCerrar,
+}: {
+  ambiente: AmbienteReforma | null;
+  fotos: FotoReforma[];
+  pares: ParReforma[];
+  onCerrar: () => void;
+}) {
+  const [grande, setGrande] = useState<number | null>(null);
+  const abierto = ambiente !== null;
+
+  // Escape cierra (primero la pantalla completa)
+  useEffect(() => {
+    if (!abierto) return;
+    const k = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (grande !== null) setGrande(null);
+      else onCerrar();
+    };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  }, [abierto, grande, onCerrar]);
+
+  const usadas = new Set(pares.map((p) => p.despuesId));
+  const resto = fotos.filter((f) => !usadas.has(f.id));
+  // la pantalla completa recorre todas las fotos del ambiente (también las del después de cada pareja)
+  const todas = [...fotos.filter((f) => usadas.has(f.id)), ...resto];
+
+  return (
+    <>
+      <AnimatePresence>
+        {ambiente && (
+          <motion.aside
+            key={ambiente.id}
+            className={s.panel}
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 24 }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            aria-label={ambiente.nombre}
+          >
+            <header className={s.panelCab}>
+              <div>
+                <h2>{ambiente.nombre}</h2>
+                {ambiente.medidas && <p>{ambiente.medidas.replace(' x ', ' × ')} m</p>}
+              </div>
+              <button type="button" className={s.cerrar} onClick={onCerrar} aria-label="Cerrar">
+                <X className="size-5" strokeWidth={1.5} aria-hidden />
+              </button>
+            </header>
+            <div className={s.panelCuerpo}>
+              {pares.map((p, i) => (
+                <AntesDespues key={p.id} antes={p.antes} despues={p.despues} titulo={p.titulo} prioridad={i === 0} />
+              ))}
+              {resto.length > 0 && (
+                <>
+                  {pares.length > 0 && <p className={s.panelSub}>Más del después</p>}
+                  <div className={s.tira}>
+                    {resto.map((f) => (
+                      <button key={f.id} type="button" className={s.tiraFoto} onClick={() => setGrande(todas.indexOf(f))} aria-label={`Ver en grande: ${f.alt}`}>
+                        <img src={f.thumb} alt={f.alt} loading="lazy" decoding="async" />
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+              {pares.length > 0 && (
+                <button type="button" className={s.verFotos} onClick={() => setGrande(0)}>
+                  Ver las fotos en pantalla completa
+                </button>
+              )}
+            </div>
+          </motion.aside>
+        )}
+      </AnimatePresence>
+      {grande !== null && <Pantalla fotos={todas} inicio={grande} onCerrar={() => setGrande(null)} />}
+    </>
+  );
+}
+
+/** Pantalla completa: las fotos en fila, se deslizan con el dedo (scroll-snap) o con las flechas. */
+function Pantalla({ fotos, inicio, onCerrar }: { fotos: FotoReforma[]; inicio: number; onCerrar: () => void }) {
+  const fila = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const f = fila.current;
+    if (f) f.scrollLeft = inicio * f.clientWidth;
+    const k = (e: KeyboardEvent) => {
+      if (!f) return;
+      if (e.key === 'ArrowRight') f.scrollBy({ left: f.clientWidth, behavior: 'smooth' });
+      if (e.key === 'ArrowLeft') f.scrollBy({ left: -f.clientWidth, behavior: 'smooth' });
+    };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  }, [inicio]);
+  return (
+    <div className={s.pantalla} role="dialog" aria-modal="true" aria-label="Fotos en pantalla completa">
+      <div ref={fila} className={s.pantallaFila}>
+        {fotos.map((f) => (
+          <figure key={f.id} className={s.pantallaFoto}>
+            <img src={f.src} alt={f.alt} loading="lazy" decoding="async" />
+            <figcaption>{f.alt}</figcaption>
+          </figure>
+        ))}
+      </div>
+      <button type="button" className={s.pantallaCerrar} onClick={onCerrar} aria-label="Cerrar">
+        <X className="size-6" strokeWidth={1.5} aria-hidden />
+      </button>
+    </div>
+  );
+}

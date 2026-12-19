@@ -1,0 +1,478 @@
+'use client';
+
+import { Html, OrbitControls } from '@react-three/drei';
+import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
+import gsap from 'gsap';
+import { Camera } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+
+import type { PlanoReforma, Segmento } from '@/lib/reforma-types';
+
+import { areaM2, centro, limites, tamano } from './geo';
+import s from './reforma.module.css';
+
+/**
+ * La maqueta de la reforma (2026-12-19, docs/ZAVALIA.md): entra el plano en 2D desde arriba (líneas
+ * marfil sobre azul noche) y en ~3 s las paredes suben a 2,6 m mientras la cámara se inclina a una
+ * vista de maqueta. Paredes marfil mate, piso de un tono cálido, sin techo ni muebles; lo único
+ * especial son las mamparas de vidrio con marco negro. GSAP para la cámara (regla 8).
+ */
+
+const ALTO = 2.6;
+const S = 0.01; // cm → m
+const MARFIL = '#F1EEE7';
+const PISO = '#C2AE90';
+const CHAMPAN = new THREE.Color('#D2B88C');
+const NOCHE = '#0E1730';
+
+type Modo = '3d' | 'plano';
+
+interface Ctl {
+  target: THREE.Vector3;
+  enabled: boolean;
+  enableRotate: boolean;
+  autoRotate: boolean;
+  autoRotateSpeed: number;
+  update: () => void;
+  addEventListener: (t: string, f: () => void) => void;
+  removeEventListener: (t: string, f: () => void) => void;
+}
+
+export interface MaquetaProps {
+  plano: PlanoReforma;
+  conFotos: Set<string>;
+  /** encendido (tocado o con el mouse encima desde fuera) */
+  activo: string | null;
+  /** con panel abierto: la cámara se acerca */
+  enfocado: string | null;
+  modo: Modo;
+  /** cambia → la cámara vuelve a la casa entera */
+  vista: number;
+  movil: boolean;
+  onToque: (id: string) => void;
+  onListo: () => void;
+}
+
+export default function Maqueta3D(props: MaquetaProps) {
+  return (
+    <Canvas
+      className={s.lienzo}
+      dpr={[1, 1.75]}
+      gl={{ antialias: true, powerPreference: 'high-performance' }}
+      camera={{ fov: 35, near: 0.5, far: 400, position: [0, 60, 0.01] }}
+      onCreated={({ gl }) => {
+        gl.toneMapping = THREE.NoToneMapping;
+      }}
+    >
+      <color attach="background" args={[NOCHE]} />
+      <hemisphereLight args={['#f5f1e8', '#1b2443', 1.05]} />
+      <directionalLight position={[9, 16, 7]} intensity={1.55} />
+      <directionalLight position={[-8, 10, -6]} intensity={0.35} color="#c9d4ff" />
+      <Escena {...props} />
+      <OrbitControls makeDefault enableDamping dampingFactor={0.08} enablePan={false} minDistance={4} maxDistance={140} maxPolarAngle={1.3} rotateSpeed={0.6} />
+    </Canvas>
+  );
+}
+
+/** Asigna propiedades fuera del render (la cámara, los controles y los materiales son de three.js, no de React). */
+function fijar<T extends object>(o: T, v: Partial<T>) {
+  Object.assign(o, v);
+}
+
+/** Una caja a lo largo de un segmento (cm), de `s0` a `s1` m desde `a`, de `y0` a `y1` m de alto. */
+function pieza(seg: Segmento, s0: number, s1: number, y0: number, y1: number, t: number, X: (x: number) => number, Z: (y: number) => number) {
+  const [ax, ay] = seg.a;
+  const [bx, by] = seg.b;
+  const horiz = Math.abs(bx - ax) >= Math.abs(by - ay);
+  const largo = (s1 - s0) as number;
+  const g = horiz ? new THREE.BoxGeometry(largo, y1 - y0, t) : new THREE.BoxGeometry(t, y1 - y0, largo);
+  const len = Math.hypot(bx - ax, by - ay) * S;
+  const ux = ((bx - ax) * S) / len;
+  const uz = ((by - ay) * S) / len;
+  const m = (s0 + s1) / 2;
+  g.translate(X(ax) + ux * m, (y0 + y1) / 2, Z(ay) + uz * m);
+  return g;
+}
+
+function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque, onListo }: MaquetaProps) {
+  const L = useMemo(() => limites(plano), [plano]);
+  const X = useMemo(() => (x: number) => (x - L.cx) * S, [L]);
+  const Z = useMemo(() => (y: number) => (y - L.cy) * S, [L]);
+
+  // lo que anima GSAP: cuánto están levantadas las paredes y cuánto se ven los pisos
+  const estado = useRef({ levantado: 0.001, pisos: 0 });
+
+  const geo = useMemo(() => {
+    const muros: THREE.BufferGeometry[] = [];
+    for (const w of plano.paredes) {
+      const h = (w.alto ?? ALTO * 100) * S;
+      const g = new THREE.BoxGeometry(w.w * S, h, w.h * S);
+      g.translate(X(w.x + w.w / 2), h / 2, Z(w.y + w.h / 2));
+      muros.push(g);
+    }
+    // ventanas: antepecho, vidrio y dintel (la puerta ventana del balcón, vidrio de piso a techo)
+    const vidrios: THREE.BufferGeometry[] = [];
+    for (const v of plano.ventanas) {
+      const len = Math.hypot(v.b[0] - v.a[0], v.b[1] - v.a[1]) * S;
+      const base = v.piso ? 0 : 0.9;
+      if (!v.piso) muros.push(pieza(v, 0, len, 0, base, 0.12, X, Z));
+      muros.push(pieza(v, 0, len, 2.25, ALTO, 0.12, X, Z));
+      vidrios.push(pieza(v, 0, len, base, 2.25, 0.025, X, Z));
+    }
+    // mamparas: paneles de vidrio esmerilado con marco negro en cuadrícula (como en las fotos)
+    const marcos: THREE.BufferGeometry[] = [];
+    const esmerilado: THREE.BufferGeometry[] = [];
+    const f = 0.045;
+    for (const m of plano.mamparas) {
+      const len = Math.hypot(m.b[0] - m.a[0], m.b[1] - m.a[1]) * S;
+      const n = Math.max(2, Math.round(len / 0.62));
+      const pw = len / n;
+      marcos.push(pieza(m, 0, len, 0, 0.06, 0.07, X, Z));
+      marcos.push(pieza(m, 0, len, ALTO - 0.1, ALTO, 0.09, X, Z));
+      const barras = [
+        [0.85, 1.62],
+        [1.2, 2.02],
+        [0.6, 1.4, 2.1],
+      ];
+      for (let i = 0; i <= n; i++) {
+        const x = Math.min(len - f / 2, Math.max(f / 2, i * pw));
+        marcos.push(pieza(m, x - f / 2, x + f / 2, 0.06, ALTO - 0.1, 0.06, X, Z));
+        if (i === n) break;
+        for (const y of barras[i % 3]!) marcos.push(pieza(m, i * pw + f / 2, (i + 1) * pw - f / 2, y - 0.018, y + 0.018, 0.05, X, Z));
+        esmerilado.push(pieza(m, i * pw + f / 2, (i + 1) * pw - f / 2, 0.06, ALTO - 0.1, 0.02, X, Z));
+      }
+    }
+    const merge = (gs: THREE.BufferGeometry[]) => {
+      if (!gs.length) return null;
+      const g = mergeGeometries(gs, false);
+      for (const x of gs) x.dispose();
+      return g;
+    };
+    // un piso por ambiente (para encenderlo)
+    const pisos = plano.ambientes.map((a) => {
+      const sh = new THREE.Shape(a.puntos.map(([x, y]) => new THREE.Vector2(X(x), -Z(y))));
+      const g = new THREE.ShapeGeometry(sh);
+      g.rotateX(-Math.PI / 2);
+      return { id: a.id, g };
+    });
+    // la sombra de la casa sobre el azul
+    const sombra = new THREE.PlaneGeometry(L.w * S + 3, L.h * S + 3);
+    sombra.rotateX(-Math.PI / 2);
+    return { muros: merge(muros), vidrios: merge(vidrios), marcos: merge(marcos), esmerilado: merge(esmerilado), pisos, sombra };
+  }, [plano, X, Z, L]);
+
+  useEffect(
+    () => () => {
+      geo.muros?.dispose();
+      geo.vidrios?.dispose();
+      geo.marcos?.dispose();
+      geo.esmerilado?.dispose();
+      geo.sombra.dispose();
+      for (const p of geo.pisos) p.g.dispose();
+    },
+    [geo],
+  );
+
+  const mat = useMemo(
+    () => ({
+      muro: new THREE.MeshStandardMaterial({ color: MARFIL, roughness: 0.92, metalness: 0 }),
+      vidrio: new THREE.MeshStandardMaterial({ color: '#a9c1d2', roughness: 0.15, transparent: true, opacity: 0.32, depthWrite: false }),
+      marco: new THREE.MeshStandardMaterial({ color: '#141414', roughness: 0.5, metalness: 0.2 }),
+      esmerilado: new THREE.MeshStandardMaterial({ color: '#e4ebee', emissive: '#aeb9c0', emissiveIntensity: 0.12, roughness: 0.35, transparent: true, opacity: 0.55, depthWrite: false }),
+      sombra: new THREE.MeshBasicMaterial({ color: '#0a1124', transparent: true, opacity: 0.9 }),
+    }),
+    [],
+  );
+  const pisoMat = useMemo(
+    () => new Map(plano.ambientes.map((a) => [a.id, new THREE.MeshStandardMaterial({ color: PISO, roughness: 0.85, transparent: true, opacity: 0 })])),
+    [plano],
+  );
+  useEffect(
+    () => () => {
+      for (const m of Object.values(mat)) m.dispose();
+      for (const m of pisoMat.values()) m.dispose();
+    },
+    [mat, pisoMat],
+  );
+
+  const [hover, setHover] = useState<string | null>(null);
+  const muros = useRef<THREE.Group>(null);
+  const etiquetas = useRef<THREE.Group>(null);
+  const base = useMemo(() => new THREE.Color(PISO), []);
+
+  useFrame((_, dt) => {
+    const e = estado.current;
+    if (muros.current) muros.current.scale.y = e.levantado;
+    if (etiquetas.current) etiquetas.current.position.y = 0.15 + (ALTO + 0.35) * e.levantado;
+    const k = 1 - Math.exp(-dt * 10);
+    for (const [id, m] of pisoMat) {
+      const on = id === hover || id === activo || id === enfocado;
+      m.color.lerp(on ? CHAMPAN : base, k);
+      m.emissive.lerp(on ? CHAMPAN : new THREE.Color(0), k);
+      fijar(m, { emissiveIntensity: 0.32, opacity: e.pisos, transparent: e.pisos < 0.999 });
+    }
+  });
+
+  const toque = (id: string) => (ev: ThreeEvent<MouseEvent>) => {
+    ev.stopPropagation();
+    if (ev.delta > 8) return; // fue un arrastre para girar
+    onToque(id);
+  };
+
+  const area = useMemo(() => new Map(plano.ambientes.map((a) => [a.id, areaM2(a)])), [plano]);
+  const minArea = movil ? 6 : 3.2;
+
+  return (
+    <>
+      <mesh geometry={geo.sombra} material={mat.sombra} position={[0, -0.02, 0]} />
+      {geo.pisos.map(({ id, g }) => {
+        const a = plano.ambientes.find((x) => x.id === id);
+        const nombrado = Boolean(a?.nombre);
+        return (
+          <mesh
+            key={id}
+            geometry={g}
+            material={pisoMat.get(id)}
+            position={[0, 0.005, 0]}
+            onPointerOver={
+              nombrado
+                ? (ev) => {
+                    ev.stopPropagation();
+                    setHover(id);
+                    document.body.style.cursor = 'pointer';
+                  }
+                : undefined
+            }
+            onPointerOut={
+              nombrado
+                ? () => {
+                    setHover((h) => (h === id ? null : h));
+                    document.body.style.cursor = '';
+                  }
+                : undefined
+            }
+            onClick={nombrado ? toque(id) : undefined}
+          />
+        );
+      })}
+      <group ref={muros} scale={[1, 0.001, 1]}>
+        {geo.muros && <mesh geometry={geo.muros} material={mat.muro} />}
+        {geo.marcos && <mesh geometry={geo.marcos} material={mat.marco} />}
+        {geo.esmerilado && <mesh geometry={geo.esmerilado} material={mat.esmerilado} renderOrder={2} />}
+        {geo.vidrios && <mesh geometry={geo.vidrios} material={mat.vidrio} renderOrder={3} />}
+      </group>
+      <group ref={etiquetas}>
+        {plano.ambientes.map((a) => {
+          if (!a.nombre) return null;
+          const on = a.id === hover || a.id === activo || a.id === enfocado;
+          if (!on && (area.get(a.id) ?? 0) < minArea && !conFotos.has(a.id)) return null;
+          const [x, y] = centro(a);
+          return (
+            <Html key={a.id} position={[X(x), 0, Z(y)]} center zIndexRange={[20, 0]}>
+              <button
+                type="button"
+                className={s.etiqueta}
+                data-on={on || undefined}
+                onClick={() => onToque(a.id)}
+                onPointerEnter={() => setHover(a.id)}
+                onPointerLeave={() => setHover((h) => (h === a.id ? null : h))}
+              >
+                <span className={s.etiquetaNombre}>
+                  {a.nombre}
+                  {conFotos.has(a.id) && <Camera className={s.etiquetaIcono} strokeWidth={1.6} aria-label="con fotos" />}
+                </span>
+                {on && a.medidas && <span className={s.etiquetaMedidas}>{a.medidas.replace(' x ', ' × ')} m</span>}
+              </button>
+            </Html>
+          );
+        })}
+      </group>
+      <Camara L={L} plano={plano} X={X} Z={Z} estado={estado} modo={modo} enfocado={enfocado} vista={vista} movil={movil} onListo={onListo} />
+    </>
+  );
+}
+
+function Camara({
+  L,
+  plano,
+  X,
+  Z,
+  estado,
+  modo,
+  enfocado,
+  vista,
+  movil,
+  onListo,
+}: {
+  L: ReturnType<typeof limites>;
+  plano: PlanoReforma;
+  X: (x: number) => number;
+  Z: (y: number) => number;
+  estado: React.RefObject<{ levantado: number; pisos: number }>;
+  modo: Modo;
+  enfocado: string | null;
+  vista: number;
+  movil: boolean;
+  onListo: () => void;
+}) {
+  const { camera, size, controls } = useThree();
+  const ctl = controls as unknown as Ctl | null;
+  const cam = camera as THREE.PerspectiveCamera;
+  // la cámara en esféricas alrededor del objetivo: GSAP mueve esto y useFrame lo aplica
+  const p = useRef({ r: 60, polar: 0.001, az: 0, tx: 0, ty: 0, tz: 0 });
+  const animando = useRef(true);
+  const listo = useRef(false);
+  const quieto = useRef(0);
+  const corrimiento = useRef({ x: 0, y: 0 });
+
+  // en vertical, la casa (larga) se gira para quedar a lo alto de la pantalla
+  const vertical = size.width < size.height;
+  const az0 = vertical ? -Math.PI / 2 : 0;
+  const ajuste = () => {
+    const tanV = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
+    const tanH = tanV * (size.width / size.height);
+    const ancho = ((vertical ? L.h : L.w) * S) / 2 + 0.8;
+    const alto = ((vertical ? L.w : L.h) * S) / 2 + 0.8;
+    return Math.max(alto / tanV, ancho / tanH);
+  };
+  const vistaCasa = (tipo: Modo) =>
+    tipo === 'plano'
+      ? { r: ajuste() * 1.04, polar: 0.001, az: az0, tx: 0, ty: 0, tz: 0 }
+      : { r: ajuste() * (vertical ? 0.86 : 0.98), polar: 0.92, az: az0 + 0.42, tx: 0, ty: 0, tz: vertical ? 0 : 0.6 };
+
+  // lee dónde está la cámara ahora (por si el usuario la giró) antes de animar
+  const leer = () => {
+    const t = ctl?.target ?? new THREE.Vector3();
+    const v = cam.position.clone().sub(t);
+    const sp = new THREE.Spherical().setFromVector3(v);
+    p.current = { r: sp.radius, polar: Math.max(0.001, sp.phi), az: sp.theta, tx: t.x, ty: t.y, tz: t.z };
+  };
+  const ir = (dest: (typeof p)['current'], dur: number, extra?: (tl: gsap.core.Timeline) => void, alFinal?: () => void) => {
+    leer();
+    // el giro más corto
+    let daz = dest.az - p.current.az;
+    daz = Math.atan2(Math.sin(daz), Math.cos(daz));
+    animando.current = true;
+    if (ctl) fijar(ctl, { enabled: false });
+    const tl = gsap.timeline({
+      onComplete: () => {
+        animando.current = false;
+        if (ctl) {
+          ctl.target.set(p.current.tx, p.current.ty, p.current.tz);
+          fijar(ctl, { enabled: true });
+          ctl.update();
+        }
+        quieto.current = performance.now();
+        alFinal?.();
+      },
+    });
+    tl.to(p.current, { ...dest, az: p.current.az + daz, duration: dur, ease: 'power2.inOut' }, 0);
+    extra?.(tl);
+    return tl;
+  };
+
+  // la entrada: el plano desde arriba, y las paredes suben mientras la cámara se inclina
+  useEffect(() => {
+    const v = vistaCasa('plano');
+    p.current = { ...v };
+    fijar(estado.current, { levantado: 0.001, pisos: 0 });
+    const d = vistaCasa('3d');
+    animando.current = true;
+    if (ctl) fijar(ctl, { enabled: false });
+    const tl = gsap.timeline({
+      delay: 0.7,
+      onComplete: () => {
+        animando.current = false;
+        listo.current = true;
+        if (ctl) {
+          ctl.target.set(p.current.tx, p.current.ty, p.current.tz);
+          fijar(ctl, { enabled: true });
+          ctl.update();
+        }
+        quieto.current = performance.now();
+        onListo();
+      },
+    });
+    tl.to(p.current, { ...d, duration: 3.1, ease: 'power2.inOut' }, 0)
+      .to(estado.current, { levantado: 1, duration: 2.6, ease: 'power3.inOut' }, 0.35)
+      .to(estado.current, { pisos: 1, duration: 1.4, ease: 'power1.out' }, 0.9);
+    return () => {
+      tl.kill();
+    };
+    // solo al montar
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // plano / 3D
+  const primero = useRef(true);
+  useEffect(() => {
+    if (primero.current) {
+      primero.current = false;
+      return;
+    }
+    if (ctl) fijar(ctl, { enableRotate: modo === '3d' });
+    ir(vistaCasa(modo), 1.8, (tl) => {
+      tl.to(estado.current, { levantado: modo === 'plano' ? 0.001 : 1, duration: 1.6, ease: 'power2.inOut' }, modo === 'plano' ? 0 : 0.2);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [modo]);
+
+  // acercarse al ambiente con fotos / volver a la casa entera
+  const vistaPrevia = useRef(vista);
+  useEffect(() => {
+    if (!listo.current) return;
+    const a = enfocado ? plano.ambientes.find((x) => x.id === enfocado) : null;
+    if (a) {
+      const [cx, cy] = centro(a);
+      const t = tamano(a);
+      const r = THREE.MathUtils.clamp(Math.hypot(t.w, t.h) * 1.7 + 4, 8, 20);
+      leer();
+      ir({ r, polar: modo === 'plano' ? 0.001 : 0.86, az: modo === 'plano' ? az0 : p.current.az, tx: X(cx), ty: 0.6, tz: Z(cy) }, 1.4);
+    } else {
+      ir(vistaCasa(modo), 1.4);
+    }
+    vistaPrevia.current = vista;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [enfocado, vista]);
+
+  // el usuario mueve: se apaga el giro solo un rato
+  useEffect(() => {
+    if (!ctl) return;
+    const f = () => {
+      quieto.current = performance.now();
+    };
+    ctl.addEventListener('start', f);
+    ctl.addEventListener('end', f);
+    return () => {
+      ctl.removeEventListener('start', f);
+      ctl.removeEventListener('end', f);
+    };
+  }, [ctl]);
+
+  useFrame((_, dt) => {
+    // el panel tapa una parte: la imagen se corre para que el ambiente quede a la vista
+    const objetivo = enfocado ? (movil ? { x: 0, y: size.height * 0.22 } : { x: Math.min(220, size.width * 0.16), y: 0 }) : { x: 0, y: 0 };
+    const k = 1 - Math.exp(-dt * 4);
+    const c = corrimiento.current;
+    c.x += (objetivo.x - c.x) * k;
+    c.y += (objetivo.y - c.y) * k;
+    if (Math.abs(c.x) > 0.5 || Math.abs(c.y) > 0.5) cam.setViewOffset(size.width, size.height, c.x, c.y, size.width, size.height);
+    else if (cam.view) cam.clearViewOffset();
+
+    if (animando.current) {
+      const q = p.current;
+      const sp = new THREE.Vector3().setFromSphericalCoords(q.r, q.polar, q.az);
+      cam.position.set(q.tx + sp.x, q.ty + sp.y, q.tz + sp.z);
+      cam.lookAt(q.tx, q.ty, q.tz);
+      if (ctl) ctl.target.set(q.tx, q.ty, q.tz);
+      return;
+    }
+    if (ctl) {
+      fijar(ctl, { autoRotate: listo.current && modo === '3d' && !enfocado && performance.now() - quieto.current > 5000, autoRotateSpeed: 0.35 });
+    }
+  });
+
+  return null;
+}

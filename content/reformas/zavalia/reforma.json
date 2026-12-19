@@ -1,0 +1,161 @@
+{
+ "nota": "Demo de venta para Núcleo Constructora Boutique. Nada inventado: nombres y medidas salen del plano; fotos reales del material de Núcleo (LEEME.md). Las de marca de agua (bano-antes-3 y 4) no se usan.",
+ "clave": "zavalia-c78caba3",
+ "titulo": "Zavalía 2000",
+ "subtitulo": "Reforma integral · Núcleo Constructora Boutique",
+ "whatsapp": {
+  "numero": "573222736749",
+  "texto": "Hola, vi la reforma de Zavalía 2000 y quiero reformar mi casa."
+ },
+ "fotos": [
+  {
+   "id": "living-2",
+   "archivo": "living-2.jpg",
+   "ambiente": "living",
+   "alt": "Living con ventanal al balcón"
+  },
+  {
+   "id": "living-1",
+   "archivo": "living-1.jpg",
+   "ambiente": "living",
+   "alt": "Living mirando hacia la recepción y el comedor"
+  },
+  {
+   "id": "comedor-4",
+   "archivo": "comedor-4-vista-al-comedor-diario.jpg",
+   "ambiente": "comedor",
+   "alt": "Desde el comedor, a través de las mamparas, hacia el comedor diario"
+  },
+  {
+   "id": "comedor-2",
+   "archivo": "comedor-2.jpg",
+   "ambiente": "comedor",
+   "alt": "Comedor con ventanal; mamparas a la derecha"
+  },
+  {
+   "id": "comedor-1",
+   "archivo": "comedor-1.jpg",
+   "ambiente": "comedor",
+   "alt": "Comedor mirando hacia el living; mamparas a la izquierda"
+  },
+  {
+   "id": "comedor-3",
+   "archivo": "comedor-3.jpg",
+   "ambiente": "comedor",
+   "alt": "Comedor con las mamparas abiertas",
+   "desenfocar": [
+    440,
+    250,
+    80,
+    200
+   ],
+   "noPortada": true
+  },
+  {
+   "id": "comedor-diario-2",
+   "archivo": "comedor-diario-2.jpg",
+   "ambiente": "comedor-diario",
+   "alt": "Comedor diario con mesa, mamparas y la cocina al fondo"
+  },
+  {
+   "id": "comedor-diario-1",
+   "archivo": "comedor-diario-1.jpg",
+   "ambiente": "comedor-diario",
+   "alt": "Pasillo del comedor diario hacia la cocina"
+  },
+  {
+   "id": "cocina-1",
+   "archivo": "cocina-1.jpg",
+   "ambiente": "cocina",
+   "alt": "Cocina"
+  },
+  {
+   "id": "cocina-2",
+   "archivo": "cocina-2.jpg",
+   "ambiente": "cocina",
+   "alt": "Cocina vista a través de la mampara"
+  },
+  {
+   "id": "bano-1",
+   "archivo": "bano-1.jpg",
+   "ambiente": "bano-suite",
+   "alt": "Baño con ducha y barra de apoyo",
+   "porConfirmar": "El plano tiene tres baños; no está confirmado cuál es. Se muestra en el baño suite."
+  }
+ ],
+ "pares": [
+  {
+   "id": "comedor-mamparas",
+   "ambiente": "comedor",
+   "titulo": "La pared que se volvió mamparas",
+   "antes": {
+    "archivo": "antes/comedor-antes-2-pared-de-las-mamparas.jpg",
+    "escala": 1.25,
+    "x": 160,
+    "y": 41
+   },
+   "despues": "comedor-4"
+  },
+  {
+   "id": "comedor-diario",
+   "ambiente": "comedor-diario",
+   "titulo": "Comedor diario",
+   "antes": {
+    "archivo": "antes/comedor-diario-antes-1.jpg",
+    "escala": 1.25,
+    "x": 6,
+    "y": 107
+   },
+   "despues": "comedor-diario-2"
+  },
+  {
+   "id": "comedor-ventanal",
+   "ambiente": "comedor",
+   "titulo": "Comedor, hacia el ventanal",
+   "antes": {
+    "archivo": "antes/comedor-antes-1.jpg",
+    "escala": 1.46,
+    "x": 187,
+    "y": 202
+   },
+   "despues": "comedor-2"
+  },
+  {
+   "id": "living",
+   "ambiente": "living",
+   "titulo": "Living",
+   "antes": {
+    "archivo": "antes/living-antes-1.jpg",
+    "escala": 1.7,
+    "x": 170,
+    "y": 336
+   },
+   "despues": "living-2"
+  },
+  {
+   "id": "cocina",
+   "ambiente": "cocina",
+   "titulo": "Cocina",
+   "antes": {
+    "archivo": "antes/cocina-antes-1.jpg",
+    "escala": 1.83,
+    "x": 216,
+    "y": 265
+   },
+   "despues": "cocina-1"
+  },
+  {
+   "id": "bano",
+   "ambiente": "bano-suite",
+   "titulo": "Baño",
+   "antes": {
+    "archivo": "antes/bano-antes-2.jpg",
+    "escala": 1.39,
+    "x": 0,
+    "y": 187
+   },
+   "despues": "bano-1"
+  }
+ ],
+ "alinear": "escala, x e y del antes van en píxeles de la foto a 640 de ancho: se escala el antes y se recorta en (x, y) un cuadro de 640×480, para que coincida con el después."
+}
