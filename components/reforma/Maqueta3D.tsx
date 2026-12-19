@@ -561,6 +561,7 @@ function Camara({
   const animando = useRef(true);
   const listo = useRef(false);
   const quieto = useRef(0);
+  const movimiento = useRef(0);
   const vaiven = useRef(0);
 
   // en vertical, la casa (larga) se gira para quedar a lo alto de la pantalla
@@ -603,8 +604,12 @@ function Camara({
     daz = Math.atan2(Math.sin(daz), Math.cos(daz));
     animando.current = true;
     if (ctl) fijar(ctl, { enabled: false });
+    // cada movimiento lleva su número: si se toca otro ambiente antes de llegar, el movimiento viejo
+    // ya no devuelve la cámara a los controles (la frenaba a medio camino y luego saltaba)
+    const id = ++movimiento.current;
     const tl = gsap.timeline({
       onComplete: () => {
+        if (id !== movimiento.current) return;
         animando.current = false;
         if (ctl) {
           ctl.target.set(p.current.tx, p.current.ty, p.current.tz);
