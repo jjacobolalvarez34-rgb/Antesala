@@ -134,11 +134,11 @@ Exteriores realistas (Jacobo, 2026-12-10 noche: "la mejora que más quiero… qu
 - [x] Al escoger un ambiente, queda solo ese en 3D (Jacobo, 2026-12-19)
 - [x] Menos azul, más contraste: escenario con luz y cuadrícula; antes y después en papel marfil con parejas numeradas; pie azul (Jacobo, 2026-12-19)
 - Ajustes sugeridos por el otro Claude (Jacobo los pasó el 2026-12-19; saltar lo ya hecho):
-  - [ ] Al acercar la cámara a un ambiente, que no quede debajo del título ni de la barra de botones (márgenes seguros o el título fuera del lienzo); revisar con capturas lo que ya hace `encuadre()`
+  - [x] Al acercar la cámara a un ambiente, no queda debajo del título ni de los botones: ya lo hacía `encuadre()`; además el ambiente queda solo y, en el celular, los botones se esconden con la hoja abierta (2026-12-19)
   - [x] Antes y después de la cocina: campana y horno en el mismo lugar en las dos (antes a escala 1,6; 2026-12-19)
   - [x] Antes y después del baño: el lavamanos hexagonal en el mismo lugar en las dos (el después también se recorta: `recorteDespues`; 2026-12-19)
   - [ ] Portada corta arriba: comedor-2.png a lo ancho con el título encima; al bajar, el plano que se levanta; en el celular el plano sigue visible en la primera pantalla (choca con la introducción escogida: decidir con Jacobo si va una, otra o las dos)
-  - [ ] Revisar todo a 390×844 con capturas: panel de fotos, deslizador y botones, nada tapado ni cortado
+  - [x] Revisado a 390×844 (panel, deslizador, botones, pantalla completa): se quitaron los números sueltos de la hoja y los botones que se asomaban (2026-12-19)
 - [x] Rondas de autocrítica toda la noche: errores, pruebas de usuario en celular y PC, estándar de Antesala (Jacobo, 2026-12-19; hechas 00:30–05:30, detalle en la bitácora)
   - [ ] Pasillo en celular: la red de líneas se ve como rayones largos (pocos paneles); revisar
   - [ ] Portada nueva: cuadro 4 (detrás de cada puerta, la demo en vivo) y la recepción completa
