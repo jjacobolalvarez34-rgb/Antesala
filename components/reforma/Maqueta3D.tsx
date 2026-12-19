@@ -316,18 +316,28 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
     [geo],
   );
 
-  // la entrada: deja ver solo lo que está a la izquierda de x = constante (GSAP la corre con estado.trazo)
-  const corte = useMemo(() => new THREE.Plane(new THREE.Vector3(-1, 0, 0), -1e3), []);
+  // cuatro planos de corte hacen una caja: en la entrada, el borde derecho corre de izquierda a derecha
+  // (el plano se dibuja); al escoger un ambiente, la caja se cierra sobre él y lo demás desaparece
+  const cortes = useMemo(
+    () => [
+      new THREE.Plane(new THREE.Vector3(-1, 0, 0), -1e3), // x ≤ derecha
+      new THREE.Plane(new THREE.Vector3(1, 0, 0), 1e3), // x ≥ izquierda
+      new THREE.Plane(new THREE.Vector3(0, 0, -1), 1e3), // z ≤ frente
+      new THREE.Plane(new THREE.Vector3(0, 0, 1), 1e3), // z ≥ fondo
+    ] as [THREE.Plane, THREE.Plane, THREE.Plane, THREE.Plane],
+    [],
+  );
+  const caja = useRef({ x0: -1e3, x1: 1e3, z0: -1e3, z1: 1e3 });
   const mat = useMemo(
     () => ({
       muro: new THREE.MeshStandardMaterial({
-        clippingPlanes: [corte],
+        clippingPlanes: cortes,
         color: MARFIL,
         roughness: 0.92,
         metalness: 0,
       }),
       vidrio: new THREE.MeshStandardMaterial({
-        clippingPlanes: [corte],
+        clippingPlanes: cortes,
         color: '#a9c1d2',
         roughness: 0.15,
         transparent: true,
@@ -335,13 +345,13 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
         depthWrite: false,
       }),
       marco: new THREE.MeshStandardMaterial({
-        clippingPlanes: [corte],
+        clippingPlanes: cortes,
         color: '#141414',
         roughness: 0.5,
         metalness: 0.2,
       }),
       esmerilado: new THREE.MeshStandardMaterial({
-        clippingPlanes: [corte],
+        clippingPlanes: cortes,
         color: '#e4ebee',
         emissive: '#aeb9c0',
         emissiveIntensity: 0.12,
@@ -351,20 +361,20 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
         depthWrite: false,
       }),
       sombra: new THREE.MeshBasicMaterial({
-        clippingPlanes: [corte],
+        clippingPlanes: cortes,
         color: '#0a1124',
         transparent: true,
         opacity: 0.9,
       }),
       pie: new THREE.MeshBasicMaterial({
-        clippingPlanes: [corte],
+        clippingPlanes: cortes,
         map: piePared(plano, L, X, Z),
         transparent: true,
         opacity: 0,
         depthWrite: false,
       }),
     }),
-    [plano, L, X, Z, corte],
+    [plano, L, X, Z, cortes],
   );
   const pisoMat = useMemo(
     () =>
@@ -372,6 +382,7 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
         plano.ambientes.map((a) => [
           a.id,
           new THREE.MeshStandardMaterial({
+            clippingPlanes: cortes,
             color: PISO,
             roughness: 0.85,
             transparent: true,
@@ -379,7 +390,7 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
           }),
         ]),
       ),
-    [plano],
+    [plano, cortes],
   );
   useEffect(
     () => () => {
@@ -413,6 +424,40 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
   const base = useMemo(() => new THREE.Color(PISO), []);
   const avisada = useRef(false);
 
+  // al escoger un ambiente, la caja de corte se cierra sobre él: lo demás desaparece y queda solo ese
+  // ambiente en 3D (como la unidad sola en los hoteles); al soltarlo, la caja se abre a la casa entera
+  useEffect(() => {
+    if (!geo.sombra.boundingBox) geo.sombra.computeBoundingBox();
+    const bb = geo.sombra.boundingBox!;
+    const casa = { x0: bb.min.x - 0.2, x1: bb.max.x + 0.2, z0: bb.min.z - 0.2, z1: bb.max.z + 0.2 };
+    const c = caja.current;
+    const a = enfocado ? plano.ambientes.find((x) => x.id === enfocado) : undefined;
+    if (a) {
+      // si venía abierta del todo, arranca desde el borde de la casa (no desde lejos) para que se vea cerrarse
+      if (c.x1 > 1e2) fijar(c, casa);
+      const xs = a.puntos.map((q) => X(q[0]));
+      const zs = a.puntos.map((q) => Z(q[1]));
+      // el grueso de las paredes que lo encierran, para que se vean enteras
+      const m = 0.2;
+      const tw = gsap.to(c, {
+        x0: Math.min(...xs) - m,
+        x1: Math.max(...xs) + m,
+        z0: Math.min(...zs) - m,
+        z1: Math.max(...zs) + m,
+        duration: 0.9,
+        ease: 'power2.inOut',
+      });
+      return () => {
+        tw.kill();
+      };
+    }
+    if (c.x1 > 1e2) return;
+    const tw = gsap.to(c, { ...casa, duration: 0.8, ease: 'power2.inOut', onComplete: () => fijar(c, { x0: -1e3, x1: 1e3, z0: -1e3, z1: 1e3 }) });
+    return () => {
+      tw.kill();
+    };
+  }, [enfocado, plano, geo, X, Z]);
+
   useFrame((_, dt) => {
     cuadro.current++;
     // al primer cuadro dibujado
@@ -435,7 +480,7 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
       lista.sort((a, b) => b.prio - a.prio);
       const puestos: DOMRect[] = [];
       for (const x of lista) {
-        const choca = x.chica || estado.current.trazo < 0.98 || puestos.some((q) => x.r.left < q.right + 4 && x.r.right > q.left - 4 && x.r.top < q.bottom + 2 && x.r.bottom > q.top - 2);
+        const choca = x.chica || estado.current.trazo < 0.98 || (enfocado !== null && x.id !== enfocado) || puestos.some((q) => x.r.left < q.right + 4 && x.r.right > q.left - 4 && x.r.top < q.bottom + 2 && x.r.bottom > q.top - 2);
         // oculto también para el teclado: el foco no cae en un nombre invisible
         x.el.tabIndex = choca ? -1 : 0;
         if (choca) x.el.dataset.oculta = '';
@@ -449,7 +494,12 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
     // un poco antes y un poco después de la casa, para que empiece vacía y termine entera
     if (!geo.sombra.boundingBox) geo.sombra.computeBoundingBox();
     const bb = geo.sombra.boundingBox!;
-    fijar(corte, { constant: e.trazo >= 0.999 ? 1e3 : bb.min.x - 0.1 + (bb.max.x - bb.min.x + 0.2) * e.trazo });
+    const c = caja.current;
+    const trazoX = e.trazo >= 0.999 ? 1e3 : bb.min.x - 0.1 + (bb.max.x - bb.min.x + 0.2) * e.trazo;
+    fijar(cortes[0], { constant: Math.min(trazoX, c.x1) });
+    fijar(cortes[1], { constant: -c.x0 });
+    fijar(cortes[2], { constant: c.z1 });
+    fijar(cortes[3], { constant: -c.z0 });
     if (Math.abs(e.levantado - ultimo.current) > 1e-4) {
       ultimo.current = e.levantado;
       fijar(gl.shadowMap, { needsUpdate: true });
