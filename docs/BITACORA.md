@@ -77,7 +77,7 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 - Vercel activó su "Security Checkpoint" (403) contra esta red tras muchas consultas seguidas con curl. Se levantó solo en unos minutos; para esperar despliegues, consultar como mucho cada 45 s.
 
 **Siguiente sesión**
-- Empezar por: lo que diga Jacobo al verla en su celular; el número de WhatsApp; luego seguir la portada nueva (etapa 3).
+- Empezar por (en orden): 1) **pasar el repo de GitHub a privado** antes de mandar el enlace (la clave y la foto original con la persona se ven desde ahí); 2) lo que diga Jacobo al verla en su celular; 3) el número de WhatsApp de Núcleo; 4) cuál es el baño de `bano-1`. Después, seguir la portada nueva (etapa 3).
 
 ## 2026-12-18 · Portada nueva: etapa 2, cielo y entrada con sonido
 

@@ -128,7 +128,7 @@ Exteriores realistas (Jacobo, 2026-12-10 noche: "la mejora que más quiero… qu
 - [ ] Jacobo: probar en su celular real (fluidez del levantado y del giro) y mandar el enlace
 - [ ] Si Núcleo confirma cuál es el baño de bano-1, moverlo en reforma.json (hoy: baño suite)
 - [ ] Fuentes por ruta (evaluado 2026-12-19, 03:00): el layout raíz precarga Inter, Cinzel y Bodoni para todo el sitio. En la página de reforma sobran Inter y Cinzel (~70 KB de ~1,2 MB). `next/font` precarga por fuente, no por página: arreglarlo es mover las fuentes a layouts por sección (portada, hoteles, `/l`, `/r`). Hacerlo con calma, no de noche.
-- [ ] Rondas de autocrítica toda la noche: errores, pruebas de usuario en celular y PC, estándar de Antesala (Jacobo, 2026-12-19)
+- [x] Rondas de autocrítica toda la noche: errores, pruebas de usuario en celular y PC, estándar de Antesala (Jacobo, 2026-12-19; hechas 00:30–05:30, detalle en la bitácora)
   - [ ] Pasillo en celular: la red de líneas se ve como rayones largos (pocos paneles); revisar
   - [ ] Portada nueva: cuadro 4 (detrás de cada puerta, la demo en vivo) y la recepción completa
   - [ ] Portada nueva: llegada vertical para celular y que termine frente a la puerta (Higgsfield, preguntar antes de gastar)
