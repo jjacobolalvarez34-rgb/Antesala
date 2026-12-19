@@ -19,11 +19,14 @@ export function PanelAmbiente({
   fotos,
   pares,
   onCerrar,
+  movil,
 }: {
   ambiente: AmbienteReforma | null;
   fotos: FotoReforma[];
   pares: ParReforma[];
   onCerrar: () => void;
+  /** en el celular el panel es una hoja que se cierra deslizándola; en el computador no se arrastra */
+  movil: boolean;
 }) {
   const [grande, setGrande] = useState<number | null>(null);
   // en el celular el panel es una hoja que sube: se cierra también deslizándola hacia abajo desde el encabezado
@@ -58,7 +61,7 @@ export function PanelAmbiente({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 24 }}
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            drag="y"
+            drag={movil ? 'y' : false}
             dragListener={false}
             dragControls={arrastre}
             dragConstraints={{ top: 0, bottom: 0 }}
@@ -71,7 +74,7 @@ export function PanelAmbiente({
             <header
               className={s.panelCab}
               onPointerDown={(e) => {
-                if (!(e.target as HTMLElement).closest('button')) arrastre.start(e);
+                if (movil && !(e.target as HTMLElement).closest('button')) arrastre.start(e);
               }}
             >
               <div>

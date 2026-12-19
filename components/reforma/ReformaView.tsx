@@ -153,7 +153,7 @@ export function ReformaView({ reforma }: { reforma: Reforma }) {
           <ArrowDown className="size-3.5" strokeWidth={1.5} aria-hidden />
         </a>
 
-        <PanelAmbiente ambiente={amb} fotos={fotosAmb} pares={paresAmb} onCerrar={cerrar} />
+        <PanelAmbiente ambiente={amb} fotos={fotosAmb} pares={paresAmb} onCerrar={cerrar} movil={movil} />
       </section>
 
       <section id="antes-y-despues" className={s.seccion} aria-labelledby="ad-titulo">
