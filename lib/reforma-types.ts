@@ -61,6 +61,7 @@ export interface FotoReforma {
   /** miniatura de 480 */
   thumb: string;
   noPortada?: boolean;
+  /** nota interna (qué falta confirmar con el cliente); a propósito no se muestra en la página */
   porConfirmar?: string;
 }
 
