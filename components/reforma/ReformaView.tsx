@@ -37,6 +37,7 @@ export function ReformaView({ reforma }: { reforma: Reforma }) {
 
   const [webgl, setWebgl] = useState<boolean | null>(null);
   const [movil, setMovil] = useState(false);
+  const [tactil, setTactil] = useState(false);
   const [modo, setModo] = useState<'3d' | 'plano'>('3d');
   const [activo, setActivo] = useState<string | null>(null);
   const [enfocado, setEnfocado] = useState<string | null>(null);
@@ -47,7 +48,11 @@ export function ReformaView({ reforma }: { reforma: Reforma }) {
   useEffect(() => {
     // se decide en el cliente: el servidor no sabe si hay WebGL ni el ancho de la pantalla
     const mq = window.matchMedia('(max-width: 760px)');
-    const f = () => setMovil(mq.matches);
+    const f = () => {
+      setMovil(mq.matches);
+      // la ayuda depende del dedo o el mouse, no del ancho (una tablet ancha también se toca)
+      setTactil(window.matchMedia('(hover: none)').matches);
+    };
     f();
     mq.addEventListener('change', f);
     // eslint-disable-next-line react-hooks/set-state-in-effect -- una sola vez, al montar
@@ -79,7 +84,7 @@ export function ReformaView({ reforma }: { reforma: Reforma }) {
 
   return (
     <main className={s.root}>
-      <section className={s.escena} aria-label="La casa">
+      <section className={s.escena} data-panel={(amb && !movil) || undefined} aria-label="La casa">
         <header className={s.cabecera}>
           <h1>{reforma.titulo}</h1>
           <p>
@@ -138,7 +143,7 @@ export function ReformaView({ reforma }: { reforma: Reforma }) {
         </div>
 
         <p className={s.pista} data-ver={(listo || webgl === false) && !tocado ? '' : undefined}>
-          {movil ? 'Toque un ambiente para verlo por dentro' : 'Pase el mouse por los ambientes y haga clic para ver las fotos'}
+          {movil || tactil ? 'Toque un ambiente para verlo por dentro' : 'Pase el mouse por los ambientes y haga clic para ver las fotos'}
         </p>
 
         <a href="#antes-y-despues" className={s.bajar}>
