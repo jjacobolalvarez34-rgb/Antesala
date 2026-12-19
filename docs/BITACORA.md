@@ -25,6 +25,31 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 
 ---
 
+## 2026-12-19 · Demo Zavalía 2000 para Núcleo (reforma desde un plano)
+
+**Hecho**
+- Portada nueva en pausa; se dio prioridad a la demo de Núcleo Constructora Boutique (docs/ZAVALIA.md).
+- Paso 1: `plano.png` → `content/reformas/zavalia/plano.json` (179 paredes, 13 ventanas, mamparas y 18 ambientes en cm, con nombres y medidas del plano). Se revisó en `/r/<clave>/debug`, encima del original.
+- Paso 2: `/r/zavalia-c78caba3`, visor genérico en `components/reforma/`.
+  - Arranca en 2D (líneas marfil sobre azul noche) y en ~3 s las paredes suben mientras la cámara se inclina (GSAP).
+  - Mamparas negras con vidrio esmerilado; sombras del sol (solo se recalculan al subir o bajar las paredes) y sombra al pie de las paredes.
+  - Nombres en Bodoni que no se pisan; piso champaña al pasar; panel con antes/después primero, las demás fotos y pantalla completa. Los ambientes sin fotos muestran nombre y medidas.
+  - "Ver toda la casa", "Plano / 3D" y giro lento. La cámara encuadra la casa o el ambiente proyectando sus esquinas, en el espacio que dejan título, botones y panel.
+  - Sin WebGL, el plano 2D clicable (a lo alto en el celular).
+- Paso 3: sección "Antes y después" (6 parejas alineadas a mano con `pipeline/reforma.mjs`; la línea se mueve sola la primera vez) y botón fijo de WhatsApp.
+- En el celular, la maqueta no atrapa el dedo: arriba/abajo mueve la página, a los lados gira.
+
+**Decisiones** (detalle en DECISIONES.md)
+- D-126: demo de reforma desde un plano, con enlace privado.
+
+**Problemas / bloqueos**
+- El PNG del plano no está a la misma escala en x y en y (~4 %): se usan dos escalas sacadas de las cotas.
+- Las parejas del living, el baño y el comedor diario se tomaron desde ángulos muy distintos: alinean solo en lo grueso.
+- La fluidez no se puede medir aquí (SwiftShader): falta un celular real.
+
+**Siguiente sesión**
+- Empezar por: lo que diga Jacobo al verla en su celular; el número de WhatsApp; luego seguir la portada nueva (etapa 3).
+
 ## 2026-12-18 · Portada nueva: etapa 2, cielo y entrada con sonido
 
 **Hecho**

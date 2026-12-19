@@ -4,6 +4,13 @@ Demo de venta para Núcleo Constructora Boutique (reformas integrales, Buenos Ai
 
 **Regla de oro: no se inventa nada.** Ni nombres, ni historias, ni años, ni precios, ni metros cuadrados que no estén en el plano. Título: "Zavalía 2000" / "Reforma integral · Núcleo Constructora Boutique".
 
+## Estado (2026-12-19, madrugada)
+
+- **Enlace privado:** https://antesala-mauve.vercel.app/r/zavalia-c78caba3 (noindex, sin enlaces ni sitemap). Debug del plano: `/r/zavalia-c78caba3/debug`.
+- **Hecho:** pasos 1, 2 y 3 completos. Letra Bodoni Moda (Jacobo). La persona de `comedor-3` va desenfocada. Vista previa al compartir: `og.jpg`, con las mamparas.
+- **Cómo se sacó el plano:** script en `.tmp/trabajo/zavalia/` (ext2–ext4, gen.py). Las paredes se separan por gris (< 200), se limpian por tamaño de componente y se ajustan a rectángulos. Escala: 34,06 px/m en x y 32,66 px/m en y (el PNG no está a escala igual en los dos ejes). Para otra reforma, conviene volver estos scripts un `pipeline/plano-reforma.py`.
+- **Abierto:** el número de WhatsApp (hoy el de Antesala) y cuál es el baño de `bano-1`.
+
 ## Lo que hay
 
 - **Plano:** 17 ambientes con medidas (aproximadas, según el propio plano) y cotas generales. Escala: ~33 px por metro (9,10 m del living ≈ 300 px), así que la precisión es de unos 3 cm.

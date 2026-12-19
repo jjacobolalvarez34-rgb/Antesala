@@ -1,7 +1,8 @@
 'use client';
 
 /* eslint-disable @next/next/no-img-element -- fotos webp livianas de public/demo, ya del tamaño justo */
-import { useCallback, useRef, useState } from 'react';
+import { animate } from 'motion/react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import s from './reforma.module.css';
 
@@ -13,6 +14,26 @@ export function AntesDespues({ antes, despues, titulo, prioridad = false }: { an
   const [pos, setPos] = useState(50);
   const caja = useRef<HTMLDivElement>(null);
   const arrastra = useRef(false);
+
+  // la primera vez que se ve, la línea se mueve sola a un lado y al otro: invita a arrastrarla
+  useEffect(() => {
+    const el = caja.current;
+    if (!el) return;
+    let control: ReturnType<typeof animate> | null = null;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e?.isIntersecting) return;
+        io.disconnect();
+        control = animate(50, [50, 28, 72, 50], { duration: 2.2, ease: 'easeInOut', delay: 0.4, onUpdate: (v) => !arrastra.current && setPos(v) });
+      },
+      { threshold: 0.6 },
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      control?.stop();
+    };
+  }, []);
 
   const mover = useCallback((clientX: number) => {
     const r = caja.current?.getBoundingClientRect();
