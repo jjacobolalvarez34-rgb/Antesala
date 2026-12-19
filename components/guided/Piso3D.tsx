@@ -43,10 +43,13 @@ export default function Piso3D({
   const light = useMemo(() => createLightUniforms(), []);
 
   // la cámara a tres cuartos, a la distancia que hace caber la planta en el área libre
-  const tam = plan ? Math.max(plan.width, plan.height) / 100 : 20;
+  // (el círculo que la envuelve cabe en el campo de visión más estrecho, así no se corta al girarla)
   const ancho = area.r - area.l;
   const alto = area.b - area.t;
-  const dist = tam * (ancho / alto < 1 ? 1.9 : 1.25);
+  const radio = plan ? Math.hypot(plan.width, plan.height) / 200 : 12;
+  const medioV = (32 / 2) * (Math.PI / 180);
+  const medioH = Math.atan(Math.tan(medioV) * (ancho / Math.max(alto, 1)));
+  const dist = (radio / Math.sin(Math.min(medioV, medioH))) * 0.92;
 
   return (
     <motion.div
@@ -86,8 +89,8 @@ export default function Piso3D({
             enableDamping
             dampingFactor={0.08}
             enablePan={false}
-            minDistance={tam * 0.6}
-            maxDistance={tam * 2.6}
+            minDistance={dist * 0.45}
+            maxDistance={dist * 1.6}
             minPolarAngle={0.15}
             maxPolarAngle={1.25}
             rotateSpeed={0.6}
