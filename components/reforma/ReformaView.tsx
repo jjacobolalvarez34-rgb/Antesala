@@ -95,6 +95,7 @@ export function ReformaView({ reforma }: { reforma: Reforma }) {
       <section
         className={s.escena}
         data-panel={(amb && !movil) || undefined}
+        data-hoja={(amb && movil) || undefined}
         // hasta el primer toque, los ambientes con fotos laten para decir que se pueden abrir
         data-invita={!tocado || undefined}
         aria-label="La casa"

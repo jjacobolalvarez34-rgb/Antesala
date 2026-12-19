@@ -190,6 +190,11 @@
   pointer-events: none;
   transition: opacity 0.6s;
 }
+/* en el celular, con la hoja de fotos abierta, los botones de abajo no se asoman a través de ella */
+.escena[data-hoja] .controles {
+  opacity: 0;
+  pointer-events: none;
+}
 .controles[data-listo] {
   opacity: 1;
   pointer-events: auto;
@@ -637,6 +642,14 @@
   outline-offset: 3px;
 }
 .adTitulo {
+  margin-top: 10px;
+  font:
+    italic 400 19px/1.2 var(--font-bodoni),
+    Georgia,
+    serif;
+}
+/* en la sección (sobre el papel): una línea fina y el número de la pareja, 01, 02… */
+.seccion .adTitulo {
   display: flex;
   align-items: baseline;
   gap: 12px;
@@ -644,13 +657,8 @@
   padding-top: 10px;
   border-top: 1px solid rgb(17 27 51 / 0.14);
   color: var(--tinta);
-  font:
-    italic 400 19px/1.2 var(--font-bodoni),
-    Georgia,
-    serif;
 }
-/* el número de la pareja: 01, 02… */
-.adTitulo::before {
+.seccion .adTitulo::before {
   content: counter(par, decimal-leading-zero);
   color: var(--bronce);
   font:
