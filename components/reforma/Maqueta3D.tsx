@@ -683,7 +683,8 @@ function Camara({
       const az = modo === 'plano' ? az0 : p.current.az;
       // el panel tapa abajo (celular) o a la derecha (computador)
       const e = movil
-        ? encuadre(cam, size.width, size.height, cajaAmb, polar, az, arriba, size.height * 0.54 + 84)
+        ? // el panel mide 48svh y queda a 70 px del pie de la escena (reforma.module.css); la pista ya no está
+          encuadre(cam, size.width, size.height, cajaAmb, polar, az, 100, 70 + window.innerHeight * 0.48 + 12)
         : encuadre(cam, size.width, size.height, cajaAmb, polar, az, arriba, abajo, Math.min(452, size.width * 0.38 + 32));
       ir({ ...e, r: Math.max(e.r, 7), polar, az }, 1.4);
     } else {
@@ -721,7 +722,10 @@ function Camara({
     if (ctl && listo.current && modo === '3d' && !enfocado && ahora - quieto.current > 5000) {
       const t = (ahora - quieto.current - 5000) / 1000;
       const ang = (movil ? 0.1 : 0.18) * Math.sin(t * 0.22);
-      const v = cam.position.clone().sub(ctl.target).applyAxisAngle(EJE_Y, ang - vaiven.current);
+      const v = cam.position
+        .clone()
+        .sub(ctl.target)
+        .applyAxisAngle(EJE_Y, ang - vaiven.current);
       vaiven.current = ang;
       cam.position.copy(ctl.target).add(v);
       cam.lookAt(ctl.target);

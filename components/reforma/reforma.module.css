@@ -105,6 +105,8 @@
 }
 .etiqueta[data-on] {
   color: #fff;
+  background: rgb(14 23 48 / 0.62);
+  backdrop-filter: blur(4px);
 }
 .etiquetaNombre {
   display: inline-flex;
@@ -349,7 +351,7 @@
     right: 8px;
     bottom: 70px;
     width: auto;
-    height: 54svh;
+    height: 48svh;
   }
   .panelCab h2 {
     font-size: 26px;
