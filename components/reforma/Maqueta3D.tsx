@@ -67,7 +67,8 @@ export default function Maqueta3D(props: MaquetaProps) {
       }}
     >
       <color attach="background" args={[NOCHE]} />
-      <hemisphereLight args={['#f5f1e8', '#1b2443', 1.05]} />
+      <ambientLight intensity={0.55} color="#fff8ee" />
+      <hemisphereLight args={['#f5f1e8', '#2a3352', 0.9]} />
       <directionalLight position={[9, 16, 7]} intensity={1.55} />
       <directionalLight position={[-8, 10, -6]} intensity={0.35} color="#c9d4ff" />
       <Escena {...props} />
@@ -79,6 +80,50 @@ export default function Maqueta3D(props: MaquetaProps) {
 /** Asigna propiedades fuera del render (la cámara, los controles y los materiales son de three.js, no de React). */
 function fijar<T extends object>(o: T, v: Partial<T>) {
   Object.assign(o, v);
+}
+
+/**
+ * La distancia a la que la casa entera cabe en pantalla desde (polar, az), dejando libre arriba el
+ * título y abajo los botones: se proyectan las esquinas de la caja y se busca por bisección.
+ */
+function radioQueCabe(
+  base: THREE.PerspectiveCamera,
+  ancho: number,
+  alto: number,
+  caja: THREE.Box3,
+  polar: number,
+  az: number,
+  reservaArriba: number,
+  reservaAbajo: number,
+) {
+  const c = base.clone();
+  c.aspect = ancho / alto;
+  c.clearViewOffset();
+  c.updateProjectionMatrix();
+  const esquinas: THREE.Vector3[] = [];
+  for (const x of [caja.min.x, caja.max.x]) for (const y of [caja.min.y, caja.max.y]) for (const z of [caja.min.z, caja.max.z]) esquinas.push(new THREE.Vector3(x, y, z));
+  const top = 1 - (2 * reservaArriba) / alto;
+  const bottom = -1 + (2 * reservaAbajo) / alto;
+  const lado = 1 - (2 * 14) / ancho;
+  const v = new THREE.Vector3();
+  const cabe = (r: number) => {
+    v.setFromSphericalCoords(r, polar, az);
+    c.position.copy(v);
+    c.lookAt(0, 0, 0);
+    c.updateMatrixWorld();
+    return esquinas.every((e) => {
+      const q = e.clone().project(c);
+      return q.z < 1 && Math.abs(q.x) <= lado && q.y <= top && q.y >= bottom;
+    });
+  };
+  let lo = 2;
+  let hi = 400;
+  for (let i = 0; i < 28; i++) {
+    const m = (lo + hi) / 2;
+    if (cabe(m)) hi = m;
+    else lo = m;
+  }
+  return hi;
 }
 
 /** Una caja a lo largo de un segmento (cm), de `s0` a `s1` m desde `a`, de `y0` a `y1` m de alto. */
@@ -330,17 +375,15 @@ function Camara({
   // en vertical, la casa (larga) se gira para quedar a lo alto de la pantalla
   const vertical = size.width < size.height;
   const az0 = vertical ? -Math.PI / 2 : 0;
-  const ajuste = () => {
-    const tanV = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
-    const tanH = tanV * (size.width / size.height);
-    const ancho = ((vertical ? L.h : L.w) * S) / 2 + 0.8;
-    const alto = ((vertical ? L.w : L.h) * S) / 2 + 0.8;
-    return Math.max(alto / tanV, ancho / tanH);
+  const caja = new THREE.Box3(new THREE.Vector3((-L.w * S) / 2, 0, (-L.h * S) / 2), new THREE.Vector3((L.w * S) / 2, ALTO, (L.h * S) / 2));
+  const arriba = movil ? 96 : 92;
+  const abajo = movil ? 112 : 104;
+  const vistaCasa = (tipo: Modo) => {
+    const polar = tipo === 'plano' ? 0.001 : vertical ? 0.78 : 0.88;
+    const az = tipo === 'plano' ? az0 : az0 + (vertical ? 0.32 : 0.4);
+    const plana = tipo === 'plano' ? new THREE.Box3(caja.min, new THREE.Vector3(caja.max.x, 0.01, caja.max.z)) : caja;
+    return { r: radioQueCabe(cam, size.width, size.height, plana, polar, az, arriba, abajo), polar, az, tx: 0, ty: 0, tz: 0 };
   };
-  const vistaCasa = (tipo: Modo) =>
-    tipo === 'plano'
-      ? { r: ajuste() * 1.04, polar: 0.001, az: az0, tx: 0, ty: 0, tz: 0 }
-      : { r: ajuste() * (vertical ? 0.86 : 0.98), polar: 0.92, az: az0 + 0.42, tx: 0, ty: 0, tz: vertical ? 0 : 0.6 };
 
   // lee dónde está la cámara ahora (por si el usuario la giró) antes de animar
   const leer = () => {
