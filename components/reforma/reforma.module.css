@@ -364,6 +364,9 @@
   .pista {
     top: 104px;
   }
+  .plano2dCaja {
+    inset: 140px 8px 112px;
+  }
   .cabecera p {
     letter-spacing: 0.14em;
   }
@@ -610,14 +613,14 @@
   cursor: pointer;
   fill: var(--marfil);
   font:
-    italic 400 34px var(--font-bodoni),
+    italic 400 46px var(--font-bodoni),
     Georgia,
     serif;
 }
 .medidas2d {
   fill: var(--champan);
   font:
-    500 22px var(--font-jost),
+    500 30px var(--font-jost),
     sans-serif;
   font-style: normal;
 }
