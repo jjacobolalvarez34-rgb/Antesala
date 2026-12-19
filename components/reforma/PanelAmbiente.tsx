@@ -148,7 +148,14 @@ function Pantalla({ fotos, inicio, onCerrar }: { fotos: FotoReforma[]; inicio: n
   }, [inicio]);
   return (
     <div className={s.pantalla} role="dialog" aria-modal="true" aria-label="Fotos en pantalla completa">
-      <div ref={fila} className={s.pantallaFila} onScroll={(e) => setActual(Math.round(e.currentTarget.scrollLeft / Math.max(1, e.currentTarget.clientWidth)))}>
+      {/* la fila se desplaza: también se alcanza con el teclado (axe: scrollable-region-focusable) */}
+      <div
+        ref={fila}
+        className={s.pantallaFila}
+        tabIndex={0}
+        aria-label="Fotos del ambiente"
+        onScroll={(e) => setActual(Math.round(e.currentTarget.scrollLeft / Math.max(1, e.currentTarget.clientWidth)))}
+      >
         {fotos.map((f) => (
           <figure key={f.id} className={s.pantallaFoto}>
             <img src={f.src} alt={f.alt} loading="lazy" decoding="async" />
