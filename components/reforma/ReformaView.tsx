@@ -97,6 +97,8 @@ export function ReformaView({ reforma }: { reforma: Reforma }) {
           </p>
         </header>
 
+        {/* desde el servidor: mientras baja el JavaScript, el mismo aviso que muestra la carga de la maqueta */}
+        {webgl === null && <div className={s.cargando}>Levantando el plano…</div>}
         {webgl === true && (
           <Maqueta3D
             plano={plano}
