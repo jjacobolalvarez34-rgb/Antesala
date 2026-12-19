@@ -60,6 +60,7 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
   - Celulares bajos (360×640): escena de 92svh. Al abrir un ambiente se ve la casa encima del panel, y los botones y el WhatsApp no se pisan.
   - Prueba de resistencia en producción: 20 ciclos de abrir y cerrar ambientes alternando Plano y 3D. La memoria JS pasa de 12 a 14 MB, sin errores, y termina en la casa entera. Safari: el CSS servido ya trae `-webkit-backdrop-filter`; `svh` funciona desde iOS 15.4. También bien en 360×800 y 412×915.
   - En el celular, el panel de un ambiente se cierra deslizándolo hacia abajo desde su encabezado; una barrita lo sugiere. Probado en producción: con 40 px vuelve a su lugar, con 160 px se cierra.
+  - El arrastre del panel queda solo en el celular: en el computador el panel no es una hoja y arrastrarlo con el mouse lo cerraba sin querer. Verificado en producción con 160 px: el de PC sigue abierto y el del celular se cierra. `docs/PRODUCCION.md` §7b: paso a paso para armar otra reforma.
   - Regresión en producción a las 02:30: PC, celular, sin WebGL, tablets (820, 1024) y acostado, sin errores; WhatsApp, título, noindex y vista previa bien.
   - Peso de la primera carga en el celular: ~1,2 MB (JS 525 KB, imágenes 498 KB, fuentes 155 KB).
 
