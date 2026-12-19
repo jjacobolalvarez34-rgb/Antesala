@@ -8,7 +8,7 @@ Demo de venta para Núcleo Constructora Boutique (reformas integrales, Buenos Ai
 
 - **Enlace privado:** https://antesala-mauve.vercel.app/r/zavalia-c78caba3 (noindex, sin enlaces ni sitemap). Debug del plano: `/r/zavalia-c78caba3/debug`.
 - **Hecho:** pasos 1, 2 y 3 completos. Letra Bodoni Moda (Jacobo). La persona de `comedor-3` va desenfocada. Vista previa al compartir: `og.jpg`, con las mamparas.
-- **Cómo se sacó el plano:** script en `.tmp/trabajo/zavalia/` (ext2–ext4, gen.py). Las paredes se separan por gris (< 200), se limpian por tamaño de componente y se ajustan a rectángulos. Escala: 34,06 px/m en x y 32,66 px/m en y (el PNG no está a escala igual en los dos ejes). Para otra reforma, conviene volver estos scripts un `pipeline/plano-reforma.py`.
+- **Cómo se sacó el plano:** scripts en `pipeline/reforma-plano/zavalia/` (ext2–ext4, gen.py; el orden está en su LEEME). Las paredes se separan por gris (< 200), se limpian por tamaño de componente y se ajustan a rectángulos. Escala: 34,06 px/m en x y 32,66 px/m en y (el PNG no está a escala igual en los dos ejes). Para otra reforma, conviene volverlos un pipeline genérico (hoy las exclusiones y los ambientes son de este plano).
 - **Abierto:** el número de WhatsApp (hoy el de Antesala) y cuál es el baño de `bano-1`.
 - **Revisado en producción (19-dic, madrugada):** PC, celular y sin WebGL sin errores; las 17 etiquetas montadas; el vaivén no saca la casa del encuadre; el panel del celular deja ver el ambiente; la pantalla completa se maneja con mouse, teclado y dedo.
 
