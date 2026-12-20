@@ -791,3 +791,10 @@ Un salón de eventos no se vende por habitaciones sino montado para cada evento.
 
 **Por qué.** Es la experiencia de conocer la obra sin ir (regla 10), sin inventar nada: los nombres y medidas salen del plano y las fotos son de Núcleo. El enlace privado permite mandarlo sin que aparezca en Antesala. Letra Bodoni (Jacobo; Cormorant quedó fuera desde D-108). La persona de `comedor-3` va desenfocada; las fotos con marca de agua no se usan.
 
+## D-127 · En la vista guiada, el 3D de un piso es el modelo del modo libre (2026-12-19)
+
+**Contexto.** El botón «3D» de la vista guiada mostraba la planta como una ronda de fotos que giraba (`SpinPlan`). Al arrastrar mezclaba dos ángulos y se veía doble y transparente. Jacobo: «no se ve el 3D que teníamos en el modo libre». Además pidió quitar el modo libre de Niebla Alta y la calculadora de cuotas de Cénit.
+
+**Decisión.** El «3D» de un piso en la guiada es el mismo modelo WebGL del modo libre (`FloorPlanModel`, en `components/guided/Piso3D.tsx`), cargado solo al tocar el botón. Es sólido, se gira con el dedo o el mouse, sin desplazamiento, y al tocar una habitación se abre su ficha. La cámara se aleja según el campo de visión, así la planta cabe entera al girarla. La ronda de fotos queda solo de respaldo para los hoteles sin plano por piso. Niebla Alta pierde el modo libre (`site.libre: false`), igual que Cénit, y la ficha de Cénit pierde la calculadora.
+
+**Por qué.** Lo que se ve tiene que sentirse como un lugar (regla 10), y una imagen doble resta credibilidad (regla 9). El modelo ya existía y era el que Jacobo recordaba. Por ser un módulo dinámico no pesa en la primera carga.

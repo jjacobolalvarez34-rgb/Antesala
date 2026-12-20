@@ -28,6 +28,16 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 ## 2026-12-19 · Demo Zavalía 2000 para Núcleo (reforma desde un plano)
 
 **Hecho**
+- (tarde, con Jacobo despierto) Pedidos sueltos:
+  - Cénit: sin la calculadora «¿Cuánto pagaría al mes?» en la ficha de la unidad.
+  - Niebla Alta: sin modo libre (solo el guiado).
+  - Vista guiada: el «3D» del piso se veía doble y transparente al arrastrar.
+    - Primero se arregló la ronda de fotos para que salte al ángulo más cercano.
+    - Luego se cambió por el modelo real del modo libre (D-127): sólido, se gira y se tocan las habitaciones.
+    - La cámara encuadra la planta entera en PC y celular.
+    - Sobre el fondo oscuro de Niebla en el celular, el botón «2D» activo lleva un aro claro, porque no se veía.
+    - Probado en producción: Cénit piso 13 y Niebla Alta piso 4, PC y celular, sin errores.
+  - Zavalía: recortes de las parejas de cocina y baño (con `recorteDespues`), revisión a 390×844 y más contraste (sección sobre papel).
 - (09:00–10:30, con Jacobo despierto)
   - Cénit en el celular mostraba la llegada de Blender: la vertical es ahora un recorte del video y la foto de Higgsfield, con los pisos pasados al recorte (sin la noche de Blender).
   - Introducción corta de Zavalía (escogida por Jacobo entre tres): el nombre sobre azul y, al irse, la misma maqueta traza su plano de izquierda a derecha con un plano de corte y, sin pausa, se levanta. La primera versión dibujaba un plano SVG aparte y Jacobo vio el corte («no empata»); por eso el trazo va en el 3D. La intro espera a que la maqueta dibuje.
