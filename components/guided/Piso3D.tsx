@@ -3,7 +3,7 @@
 import { Html, OrbitControls } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
 import { motion } from 'motion/react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { useT } from '@/components/i18n/Lang';
 import { FloorPlanModel } from '@/components/scene/FloorPlanModel';
@@ -45,6 +45,8 @@ export default function Piso3D({
     };
   }, [source.url]);
   const light = useMemo(() => createLightUniforms(), []);
+  // los letreros van a una capa propia: sin ella, drei a veces no encontraba dónde poner el primero
+  const capa = useRef<HTMLDivElement>(null);
 
   // el número de cada unidad sobre su planta, con su punto verde o terracota (como el modo libre)
   const letreros = useMemo(() => {
@@ -108,7 +110,7 @@ export default function Piso3D({
             onSelect={(id) => onPick(id, true)}
           />
           {letreros.map((l) => (
-            <Html key={l.id} position={l.pos} center zIndexRange={[20, 0]}>
+            <Html key={l.id} position={l.pos} center zIndexRange={[20, 0]} portal={capa as React.RefObject<HTMLElement>}>
               <button
                 type="button"
                 aria-label={l.nombre}
@@ -116,7 +118,7 @@ export default function Piso3D({
                 onPointerEnter={() => setHovered(l.id)}
                 onPointerLeave={() => setHovered((h) => (h === l.id ? null : h))}
                 className={cn(
-                  "relative flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap shadow-sm transition-colors after:absolute after:-inset-2 after:content-['']",
+                  "pointer-events-auto relative flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap shadow-sm transition-colors after:absolute after:-inset-2 after:content-['']",
                   hovered === l.id ? 'bg-ink text-bone' : 'bg-bone/90 text-ink backdrop-blur-sm',
                 )}
               >
@@ -138,7 +140,9 @@ export default function Piso3D({
             rotateSpeed={0.6}
           />
         </Canvas>
-      ) : (
+      ) : null}
+      <div ref={capa} aria-hidden={!plan} className="pointer-events-none absolute inset-0 overflow-hidden" />
+      {plan ? null : (
         <div role="status" className="absolute inset-0 grid place-items-center text-xs tracking-[0.2em] text-ink/60 uppercase">
           {tr('Cargando el piso…')}
         </div>
