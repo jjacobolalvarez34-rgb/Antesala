@@ -8,7 +8,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
-import type { PlanoReforma, Segmento } from '@/lib/reforma-types';
+import type { AmbienteReforma, PlanoReforma, Segmento } from '@/lib/reforma-types';
 
 import { areaM2, centro, limites } from './geo';
 import s from './reforma.module.css';
@@ -39,8 +39,24 @@ interface Ctl {
   removeEventListener: (t: string, f: () => void) => void;
 }
 
+/** Varios ambientes que se tocan como uno (las zonas de un colegio); el nombre va sobre el primero. */
+export interface ZonaMaqueta {
+  id: string;
+  nombre: string;
+  ambientes: string[];
+}
+
+interface Grupo {
+  id: string;
+  nombre: string;
+  medidas?: string;
+  amb: AmbienteReforma[];
+}
+
 export interface MaquetaProps {
   plano: PlanoReforma;
+  /** sin zonas, cada ambiente con nombre se toca solo (Zavalía); con zonas, los ids de activo/enfocado/conFotos son de zona */
+  zonas?: ZonaMaqueta[];
   conFotos: Set<string>;
   /** encendido (tocado o con el mouse encima desde fuera) */
   activo: string | null;
@@ -61,6 +77,9 @@ export interface MaquetaProps {
 export default function Maqueta3D(props: MaquetaProps) {
   // celulares medianos: si los cuadros por segundo caen, se dibuja a densidad 1 (menos nítido, pero fluido)
   const [dprMax, setDprMax] = useState(1.75);
+  // la sombra cubre el lugar entero: para una casa como Zavalía queda igual que antes; un colegio la agranda
+  const L = useMemo(() => limites(props.plano), [props.plano]);
+  const k = Math.max(1, (L.w * S) / 2 / 15, (L.h * S) / 2 / 11);
   return (
     <Canvas
       className={s.lienzo}
@@ -81,19 +100,19 @@ export default function Maqueta3D(props: MaquetaProps) {
       <ambientLight intensity={0.85} color="#fff8ee" />
       <hemisphereLight args={['#f5f1e8', '#2a3352', 1.0]} />
       <directionalLight
-        position={[9, 16, 7]}
+        position={[9 * k, 16 * k, 7 * k]}
         intensity={1.4}
         castShadow
         shadow-mapSize={[props.movil ? 1024 : 2048, props.movil ? 1024 : 2048]}
         shadow-bias={-0.0004}
         shadow-radius={3}
         shadow-normalBias={0.03}
-        shadow-camera-left={-17}
-        shadow-camera-right={17}
-        shadow-camera-top={13}
-        shadow-camera-bottom={-13}
+        shadow-camera-left={-17 * k}
+        shadow-camera-right={17 * k}
+        shadow-camera-top={13 * k}
+        shadow-camera-bottom={-13 * k}
         shadow-camera-near={1}
-        shadow-camera-far={60}
+        shadow-camera-far={60 * k}
       />
       <directionalLight position={[-8, 10, -6]} intensity={0.35} color="#c9d4ff" />
       <Escena {...props} />
@@ -225,8 +244,18 @@ function pieza(seg: Segmento, s0: number, s1: number, y0: number, y1: number, t:
   return g;
 }
 
-function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque, onListo, arrancar = true, onPreparada }: MaquetaProps) {
+function Escena({ plano, zonas, conFotos, activo, enfocado, modo, vista, movil, onToque, onListo, arrancar = true, onPreparada }: MaquetaProps) {
   const L = useMemo(() => limites(plano), [plano]);
+  const grupos = useMemo<Grupo[]>(() => {
+    if (!zonas) return plano.ambientes.filter((a) => a.nombre).map((a) => ({ id: a.id, nombre: a.nombre!, medidas: a.medidas, amb: [a] }));
+    const porId = new Map(plano.ambientes.map((a) => [a.id, a]));
+    return zonas.map((z) => ({ id: z.id, nombre: z.nombre, amb: z.ambientes.map((id) => porId.get(id)).filter((a): a is AmbienteReforma => Boolean(a)) }));
+  }, [plano, zonas]);
+  const grupoDe = useMemo(() => new Map(grupos.flatMap((g) => g.amb.map((a) => [a.id, g.id] as const))), [grupos]);
+  const puntosDe = useMemo(() => {
+    const m = new Map(grupos.map((g) => [g.id, g.amb.flatMap((a) => a.puntos)]));
+    return (id: string) => m.get(id) ?? null;
+  }, [grupos]);
   const X = useMemo(() => (x: number) => (x - L.cx) * S, [L]);
   const Z = useMemo(() => (y: number) => (y - L.cy) * S, [L]);
 
@@ -400,7 +429,7 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
     [mat, pisoMat],
   );
 
-  const area = useMemo(() => new Map(plano.ambientes.map((a) => [a.id, areaM2(a)])), [plano]);
+  const area = useMemo(() => new Map(grupos.map((g) => [g.id, g.amb.reduce((t, a) => t + areaM2(a), 0)])), [grupos]);
   const minArea = movil ? 6 : 3.2;
   const [hover, setHover] = useState<string | null>(null);
   const gl = useThree((st) => st.gl);
@@ -430,12 +459,12 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
     const bb = geo.sombra.boundingBox!;
     const casa = { x0: bb.min.x - 0.2, x1: bb.max.x + 0.2, z0: bb.min.z - 0.2, z1: bb.max.z + 0.2 };
     const c = caja.current;
-    const a = enfocado ? plano.ambientes.find((x) => x.id === enfocado) : undefined;
-    if (a) {
+    const pts = enfocado ? puntosDe(enfocado) : null;
+    if (pts) {
       // si venía abierta del todo, arranca desde el borde de la casa (no desde lejos) para que se vea cerrarse
       if (c.x1 > 1e2) fijar(c, casa);
-      const xs = a.puntos.map((q) => X(q[0]));
-      const zs = a.puntos.map((q) => Z(q[1]));
+      const xs = pts.map((q) => X(q[0]));
+      const zs = pts.map((q) => Z(q[1]));
       // el grueso de las paredes que lo encierran, para que se vean enteras
       const m = 0.2;
       const tw = gsap.to(c, {
@@ -455,7 +484,7 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
     return () => {
       tw.kill();
     };
-  }, [enfocado, plano, geo, X, Z]);
+  }, [enfocado, puntosDe, geo, X, Z]);
 
   useFrame((_, dt) => {
     cuadro.current++;
@@ -508,7 +537,8 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
     if (etiquetas.current) etiquetas.current.position.y = 0.15 + (ALTO + 0.35) * e.levantado;
     const k = 1 - Math.exp(-dt * 10);
     for (const [id, m] of pisoMat) {
-      const on = id === hover || id === activo || id === enfocado;
+      const g = grupoDe.get(id);
+      const on = g !== undefined && (g === hover || g === activo || g === enfocado);
       m.color.lerp(on ? CHAMPAN : base, k);
       m.emissive.lerp(on ? CHAMPAN : new THREE.Color(0), k);
       fijar(m, {
@@ -530,8 +560,9 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
       <mesh geometry={geo.sombra} material={mat.sombra} position={[0, -0.02, 0]} />
       <mesh geometry={geo.pie} material={mat.pie} position={[0, 0.012, 0]} renderOrder={1} />
       {geo.pisos.map(({ id, g }) => {
-        const a = plano.ambientes.find((x) => x.id === id);
-        const nombrado = Boolean(a?.nombre);
+        // se toca si es parte de una zona (sin zonas: si tiene nombre); el toque es de la zona entera
+        const zona = grupoDe.get(id);
+        const nombrado = zona !== undefined;
         return (
           <mesh
             key={id}
@@ -543,7 +574,7 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
               nombrado
                 ? (ev) => {
                     ev.stopPropagation();
-                    setHover(id);
+                    setHover(zona!);
                     document.body.style.cursor = 'pointer';
                   }
                 : undefined
@@ -551,12 +582,12 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
             onPointerOut={
               nombrado
                 ? () => {
-                    setHover((h) => (h === id ? null : h));
+                    setHover((h) => (h === zona ? null : h));
                     document.body.style.cursor = '';
                   }
                 : undefined
             }
-            onClick={nombrado ? toque(id) : undefined}
+            onClick={nombrado ? toque(zona!) : undefined}
           />
         );
       })}
@@ -567,10 +598,10 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
         {geo.vidrios && <mesh geometry={geo.vidrios} material={mat.vidrio} renderOrder={3} />}
       </group>
       <group ref={etiquetas}>
-        {plano.ambientes.map((a) => {
-          if (!a.nombre) return null;
+        {grupos.map((a) => {
+          if (!a.amb[0]) return null;
           const on = a.id === hover || a.id === activo || a.id === enfocado;
-          const [x, y] = centro(a);
+          const [x, y] = centro(a.amb[0]);
           return (
             <Html key={a.id} portal={capa} position={[X(x), 0, Z(y)]} center zIndexRange={[20, 0]}>
               <button
@@ -599,14 +630,14 @@ function Escena({ plano, conFotos, activo, enfocado, modo, vista, movil, onToque
           );
         })}
       </group>
-      <Camara L={L} plano={plano} X={X} Z={Z} estado={estado} modo={modo} enfocado={enfocado} vista={vista} movil={movil} onListo={onListo} arrancar={arrancar} />
+      <Camara L={L} puntosDe={puntosDe} X={X} Z={Z} estado={estado} modo={modo} enfocado={enfocado} vista={vista} movil={movil} onListo={onListo} arrancar={arrancar} />
     </>
   );
 }
 
 function Camara({
   L,
-  plano,
+  puntosDe,
   X,
   Z,
   estado,
@@ -618,7 +649,7 @@ function Camara({
   arrancar,
 }: {
   L: ReturnType<typeof limites>;
-  plano: PlanoReforma;
+  puntosDe: (id: string) => [number, number][] | null;
   X: (x: number) => number;
   Z: (y: number) => number;
   estado: React.RefObject<{ levantado: number; pisos: number; trazo: number }>;
@@ -767,10 +798,10 @@ function Camara({
   const vistaPrevia = useRef(vista);
   useEffect(() => {
     if (!listo.current) return;
-    const a = enfocado ? plano.ambientes.find((x) => x.id === enfocado) : null;
-    if (a) {
-      const xs = a.puntos.map((q) => X(q[0]));
-      const zs = a.puntos.map((q) => Z(q[1]));
+    const pts = enfocado ? puntosDe(enfocado) : null;
+    if (pts) {
+      const xs = pts.map((q) => X(q[0]));
+      const zs = pts.map((q) => Z(q[1]));
       // la caja del ambiente con un poco de aire alrededor
       const cajaAmb = new THREE.Box3(
         new THREE.Vector3(Math.min(...xs) - 0.6, 0, Math.min(...zs) - 0.6),

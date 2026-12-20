@@ -20,6 +20,7 @@ export function PanelAmbiente({
   pares,
   onCerrar,
   movil,
+  children,
 }: {
   ambiente: AmbienteReforma | null;
   fotos: FotoReforma[];
@@ -27,6 +28,8 @@ export function PanelAmbiente({
   onCerrar: () => void;
   /** en el celular el panel es una hoja que se cierra deslizándola; en el computador no se arrastra */
   movil: boolean;
+  /** contenido propio del lugar, antes de las fotos (las zonas de un colegio en /e) */
+  children?: React.ReactNode;
 }) {
   const [grande, setGrande] = useState<number | null>(null);
   // en el celular el panel es una hoja que sube: se cierra también deslizándola hacia abajo desde el encabezado
@@ -86,6 +89,7 @@ export function PanelAmbiente({
               </button>
             </header>
             <div className={s.panelCuerpo}>
+              {children}
               {pares.map((p, i) => (
                 <AntesDespues key={p.id} antes={p.antes} despues={p.despues} titulo={p.titulo} prioridad={i === 0} />
               ))}
