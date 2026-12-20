@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 
 import { t, type Lang } from "@/lib/i18n";
+import { GIROSCOPIO } from "@/lib/motion";
 
 /**
  * 360° dentro de la página para los salones (2026-12-06). A diferencia de PanoViewer (pantalla
@@ -185,7 +186,7 @@ export function MontajeViewer({ url, alt, file, lang = "es", compacto = false }:
     };
     // el botón del giroscopio solo en pantallas táctiles (se decide después de montar: el servidor no lo sabe)
     const tGyro = window.setTimeout(() => {
-      if ("DeviceOrientationEvent" in window && matchMedia("(pointer: coarse)").matches) setGyro("off");
+      if (GIROSCOPIO && "DeviceOrientationEvent" in window && matchMedia("(pointer: coarse)").matches) setGyro("off");
     }, 0);
     return () => {
       window.clearTimeout(tGyro);

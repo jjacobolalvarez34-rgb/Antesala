@@ -4,6 +4,7 @@
 import { Move } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useT } from '@/components/i18n/Lang';
+import { GIROSCOPIO } from '@/lib/motion';
 
 /**
  * Foto para "mirar alrededor" (pedido de Jacobo, 2026-11-12): sin ser un 360°,
@@ -140,7 +141,7 @@ export function LookImage({
     el.addEventListener('pointermove', onMove);
     el.addEventListener('pointerup', onUp);
     el.addEventListener('pointercancel', onUp);
-    window.addEventListener('deviceorientation', onTilt);
+    if (GIROSCOPIO) window.addEventListener('deviceorientation', onTilt);
     const t = window.setTimeout(() => setHint(false), 5000);
     return () => {
       el.removeEventListener('pointerdown', onDown);

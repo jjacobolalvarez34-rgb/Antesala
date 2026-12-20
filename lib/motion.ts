@@ -12,3 +12,10 @@ export function lessMotion(): boolean {
     return false;
   }
 }
+
+/**
+ * Mover las imágenes inclinando el teléfono (giroscopio): apagado. Jacobo (2026-12-19): no está
+ * calibrado y no lo pidió; le gusta la idea, pero hay que probarlo mejor antes de prenderlo.
+ * Lo usan el visor 360° (botón «Mover con el teléfono», MontajeViewer) y las fotos que se miran (LookImage).
+ */
+export const GIROSCOPIO = false;

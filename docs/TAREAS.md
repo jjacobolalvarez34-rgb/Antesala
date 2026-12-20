@@ -703,3 +703,6 @@ Demo para colegios: Colegio Los Arrayanes, `/e/colegio-demo` (plan en `docs/COLE
 - [x] Plan escrito con los planos de Descargas (`plano-colegio.svg` y `.json`, copiados a `.tmp/trabajo/colegio/`)
 - [ ] Jacobo decide: plano ampliado con Comedor, Biblioteca, Laboratorios y Coliseo (recomendado) o plano tal cual; letra (Cormorant o Bodoni); pública o privada; fotos suyas o sacadas del 3D en Blender
 - [ ] Pasos 2 a 10 de `docs/COLEGIO.md`
+
+Mover con el teléfono (giroscopio), 2026-12-19:
+- [ ] **Revisar y calibrar «Mover con el teléfono»** (Jacobo, 2026-12-19: no lo pidió y no está calibrado; le gusta la idea, pero hay que probarlo mejor). Está **apagado** con `GIROSCOPIO = false` en `lib/motion.ts`: el botón del visor 360° (`MontajeViewer`) y la inclinación de las fotos que se miran (`LookImage`). Para prenderlo: calibrar la sensibilidad y el punto de partida, probar en el celular de Jacobo (Android y iPhone, que pide permiso) y poner `true`
