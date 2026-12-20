@@ -6,6 +6,8 @@ import { Box, ChevronDown, MessageCircle, Move3d, Rotate3d, X } from 'lucide-rea
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import { VolverAntesala } from '@/components/brand/VolverAntesala';
+import { useLang, useT } from '@/components/i18n/Lang';
+import { LangSwitch } from '@/components/i18n/LangSwitch';
 import type { Proyecto, ProyectoUnit } from '@/lib/proyecto';
 import { temaDe, temaVars } from '@/lib/proyecto-tema';
 import type { PlanGeometry } from '@/lib/types';
@@ -52,6 +54,7 @@ export function ProyectoView(props: ViewProps) {
 
 function Vista({ p, urls, plans, guiada }: ViewProps) {
   const N = unitNoun(p);
+  const tr = useT();
   const tema = useMemo(() => temaVars(temaDe(p)), [p]);
   const groups = useMemo(() => [...new Set(Object.values(p.tipos).map((t) => t.group))], [p]);
   const [group, setGroup] = useState<string | null>(null);
@@ -71,7 +74,7 @@ function Vista({ p, urls, plans, guiada }: ViewProps) {
   const fromPrice = Math.min(...p.units.filter((u) => u.status !== 'vendido').map((u) => u.priceCOP));
   const toggleCompare = (id: string) =>
     setCompare((c) => (c.includes(id) ? c.filter((x) => x !== id) : c.length >= 3 ? [...c.slice(1), id] : [...c, id]));
-  const waVentas = `https://wa.me/${p.whatsapp}?text=${encodeURIComponent(`Hola, quiero información del proyecto ${p.name}.`)}`;
+  const waVentas = `https://wa.me/${p.whatsapp}?text=${encodeURIComponent(tr('Hola, quiero información del proyecto {name}.', { name: p.name }))}`;
   const goFloor = (n: number) => {
     setFloor(n);
     window.setTimeout(() => document.getElementById(window.innerWidth < 768 ? 'planta' : 'torre')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 40);
@@ -79,9 +82,10 @@ function Vista({ p, urls, plans, guiada }: ViewProps) {
 
   return (
     <main style={tema} className="min-h-dvh bg-[color:var(--p-bg)] pb-24 text-[color:var(--p-ink)] md:pb-0">
-      <div className="grid grid-cols-[auto_1fr] items-center gap-3 border-b border-[color:var(--p-line)] px-3 py-1 text-[11px] tracking-wide text-[color:var(--p-muted)] md:grid-cols-[1fr_auto_1fr] md:px-6">
+      <div className="grid grid-cols-[auto_1fr_auto] items-center gap-3 border-b border-[color:var(--p-line)] px-3 py-1 text-[11px] tracking-wide text-[color:var(--p-muted)] md:grid-cols-[1fr_auto_1fr] md:px-6">
         <VolverAntesala className="justify-self-start" />
         <span className="min-w-0 text-center">{p.notice}</span>
+        <LangSwitch className="justify-self-end" />
       </div>
 
       {/* portada: la torre de vidrio, cada ventana es una unidad */}
@@ -102,8 +106,8 @@ function Vista({ p, urls, plans, guiada }: ViewProps) {
             <dl className="mt-8 grid max-w-md grid-cols-3 divide-x divide-[color:var(--p-line)] border-y border-[color:var(--p-line)]">
               {[
                 [N.Many, String(total), undefined],
-                ['Disponibles', String(free), 'var(--p-free)'],
-                ['Desde', `$${Math.round(fromPrice / 1e6)} M`, undefined],
+                [tr('Disponibles'), String(free), 'var(--p-free)'],
+                [tr('Desde'), `$${Math.round(fromPrice / 1e6)} M`, undefined],
               ].map(([k, v, c]) => (
                 <div key={k} className="px-3 py-3 first:pl-0">
                   <dt className={EYEBROW}>{k}</dt>
@@ -118,15 +122,15 @@ function Vista({ p, urls, plans, guiada }: ViewProps) {
               {/* primero la experiencia: recorrer la torre (vista guiada) */}
               {guiada ? (
                 <Link href={guiada} className={BTN_MAIN}>
-                  <Move3d className="h-4 w-4" aria-hidden /> Recorrer la torre
+                  <Move3d className="h-4 w-4" aria-hidden /> {tr('Recorrer la torre')}
                 </Link>
               ) : null}
               <a href="#torre" className={guiada ? BTN_GLASS : BTN_MAIN}>
-                Escoger mi {N.one}
+                {tr('Escoger mi {one}', { one: N.one })}
               </a>
             </div>
             <a href={waVentas} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm text-[color:var(--p-muted)] underline-offset-4 hover:text-[color:var(--p-ink)] hover:underline">
-              <MessageCircle className="h-4 w-4" aria-hidden /> Hablar con la sala de ventas
+              <MessageCircle className="h-4 w-4" aria-hidden /> {tr('Hablar con la sala de ventas')}
             </a>
           </div>
           <TorreVidrio p={p} floor={floor} onFloor={goFloor} />
@@ -137,7 +141,7 @@ function Vista({ p, urls, plans, guiada }: ViewProps) {
           onClick={() => document.getElementById('torre')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
           className="proy-entra relative mx-auto mb-5 flex min-h-11 flex-col items-center gap-1 px-4 text-[11px] uppercase tracking-[0.24em] text-[color:var(--p-muted)] transition-colors [animation-delay:700ms] hover:text-[color:var(--p-ink)]"
         >
-          Mire cada piso
+          {tr('Mire cada piso')}
           <ChevronDown className="proy-baja h-5 w-5" aria-hidden />
         </button>
         <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-[color:var(--p-bg)]" />
@@ -159,11 +163,11 @@ function Vista({ p, urls, plans, guiada }: ViewProps) {
 
       {/* la torre y el piso */}
       <Revela id="torre" className="mx-auto max-w-6xl scroll-mt-4 px-5 pt-16 md:pt-24">
-        <p className={EYEBROW}>Disponibilidad</p>
-        <h2 className="mt-2 font-display text-4xl md:text-5xl">Escoja su piso y su {N.one}</h2>
-        <p className="mt-2 text-sm text-[color:var(--p-muted)]">Toque un piso para ver su planta. Lo vendido ya no se puede abrir.</p>
+        <p className={EYEBROW}>{tr('Disponibilidad')}</p>
+        <h2 className="mt-2 font-display text-4xl md:text-5xl">{tr('Escoja su piso y su {one}', { one: N.one })}</h2>
+        <p className="mt-2 text-sm text-[color:var(--p-muted)]">{tr('Toque un piso para ver su planta. Lo vendido ya no se puede abrir.')}</p>
 
-        <div className="mt-6 flex flex-wrap items-center gap-2" role="group" aria-label="Filtros">
+        <div className="mt-6 flex flex-wrap items-center gap-2" role="group" aria-label={tr('Filtros')}>
           {[null, ...groups].map((g) => (
             <button
               key={g ?? 'todas'}
@@ -172,28 +176,28 @@ function Vista({ p, urls, plans, guiada }: ViewProps) {
               onClick={() => setGroup(g)}
               className={`min-h-11 rounded-full border px-4 text-sm transition-colors ${group === g ? 'border-[color:var(--p-cta)] bg-[color:var(--p-cta)] text-[color:var(--p-ctaInk)]' : 'border-[color:var(--p-line)] bg-[color:var(--p-panel)] hover:border-[color:var(--p-accent)]'}`}
             >
-              {g ?? 'Todas'}
+              {g ?? tr('Todas')}
             </button>
           ))}
           <select
             value={cap}
             onChange={(e) => setCap(Number(e.target.value))}
-            aria-label="Rango de precio"
+            aria-label={tr('Rango de precio')}
             className="min-h-11 rounded-full border border-[color:var(--p-line)] bg-[color:var(--p-bg2)] px-4 text-sm"
           >
             {PRICE_CAPS.map((c, i) => (
               <option key={c.label} value={i}>
-                {c.label}
+                {tr(c.label)}
               </option>
             ))}
           </select>
           <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-[color:var(--p-line)] bg-[color:var(--p-panel)] px-4 text-sm">
             <input type="checkbox" checked={onlyFree} onChange={(e) => setOnlyFree(e.target.checked)} className="h-4 w-4 accent-[color:var(--p-free)]" />
-            Solo disponibles
+            {tr('Solo disponibles')}
           </label>
         </div>
         <p className="mt-2 text-xs text-[color:var(--p-muted)]" aria-live="polite">
-          {shown === total ? `${total} ${N.many}` : `${shown} de ${total} ${N.many} con estos filtros`}
+          {shown === total ? `${total} ${N.many}` : tr('{shown} de {total} {many} con estos filtros', { shown, total, many: N.many })}
         </p>
 
         <div className="mt-6 grid gap-6 md:grid-cols-[300px_1fr] md:items-start">
@@ -204,18 +208,18 @@ function Vista({ p, urls, plans, guiada }: ViewProps) {
       </Revela>
 
       <footer className="mx-auto mt-16 max-w-6xl border-t border-[color:var(--p-line)] px-5 py-8 text-center text-xs text-[color:var(--p-muted)]">
-        {p.notice}. Con tecnología de Antesala.
+        {p.notice}. {tr('Con tecnología de Antesala.')}
       </footer>
 
       {/* siempre a la mano (regla 4): sala de ventas y, si hay, la comparación */}
       <div className="fixed inset-x-0 bottom-0 z-30 flex gap-2 border-t border-[color:var(--p-line)] bg-[color:var(--p-bg)]/85 px-4 py-3 backdrop-blur-lg md:inset-x-auto md:bottom-5 md:right-5 md:rounded-full md:border md:px-2 md:py-2 md:shadow-[0_20px_50px_-20px_rgb(0_0_0/0.8)]">
         {compare.length ? (
           <button type="button" onClick={() => setShowCompare(true)} className={`${BTN_GLASS} flex-1 md:flex-none`}>
-            Comparar ({compare.length})
+            {tr('Comparar')} ({compare.length})
           </button>
         ) : null}
         <a href={waVentas} target="_blank" rel="noopener noreferrer" className={`${BTN_MAIN} flex-1 md:flex-none`}>
-          <MessageCircle className="h-4 w-4" aria-hidden /> Sala de ventas
+          <MessageCircle className="h-4 w-4" aria-hidden /> {tr('Sala de ventas')}
         </a>
       </div>
 
@@ -255,6 +259,7 @@ function Vista({ p, urls, plans, guiada }: ViewProps) {
  * pisos se encienden de abajo hacia arriba y un reflejo cruza el vidrio. Tocar un piso lo abre abajo.
  */
 function TorreVidrio({ p, floor, onFloor }: { p: Proyecto; floor: number; onFloor: (n: number) => void }) {
+  const tr = useT();
   const [on, setOn] = useState(false);
   const [hover, setHover] = useState<number | null>(null);
   useEffect(() => {
@@ -275,9 +280,9 @@ function TorreVidrio({ p, floor, onFloor }: { p: Proyecto; floor: number; onFloo
     const us = p.units.filter((u) => u.floor === shown);
     const f = floors.find((x) => x.n === shown);
     if (!f) return '';
-    if (f.common) return `Piso ${f.n} · ${f.name}`;
+    if (f.common) return `${tr('Piso {n}', { n: f.n })} · ${f.name}`;
     const libres = us.filter((u) => u.status === 'disponible').length;
-    return `Piso ${f.n} · ${libres ? `${libres} disponible${libres > 1 ? 's' : ''}` : 'vendido'}`;
+    return `${tr('Piso {n}', { n: f.n })} · ${libres ? tr(libres > 1 ? '{n} disponibles' : '{n} disponible', { n: libres }) : tr('vendido')}`;
   })();
   const yOf = (k: number) => H - (k + 1) * fh;
   // la etiqueta del piso flota junto a él (Jacobo, 2026-12-09: "abajo no la ven si apuntan a los pisos de arriba")
@@ -287,7 +292,7 @@ function TorreVidrio({ p, floor, onFloor }: { p: Proyecto; floor: number; onFloo
   const tagLeft = ((W / 2 - VB.x) / VB.w) * 100;
   return (
     <figure className="proy-entra relative mx-auto w-full max-w-[min(420px,52svh)] [animation-delay:120ms]">
-      <svg viewBox={`${VB.x} ${VB.y} ${VB.w} ${VB.h}`} className="h-auto w-full" role="group" aria-label={`La torre de ${p.name}: ${n} pisos. Toque un piso para verlo.`}>
+      <svg viewBox={`${VB.x} ${VB.y} ${VB.w} ${VB.h}`} className="h-auto w-full" role="group" aria-label={tr('La torre de {name}: {n} pisos. Toque un piso para verlo.', { name: p.name, n })}>
         <defs>
           <linearGradient id="pv-frente" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stopColor="var(--p-glassHi)" />
@@ -329,7 +334,7 @@ function TorreVidrio({ p, floor, onFloor }: { p: Proyecto; floor: number; onFloo
               key={f.n}
               role="button"
               tabIndex={0}
-              aria-label={f.common ? `Piso ${f.n}, ${f.name}` : `Piso ${f.n}`}
+              aria-label={f.common ? `${tr('Piso {n}', { n: f.n })}, ${f.name}` : tr('Piso {n}', { n: f.n })}
               onClick={() => onFloor(f.n)}
               onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && onFloor(f.n)}
               onPointerEnter={() => setHover(f.n)}
@@ -394,7 +399,7 @@ function TorreVidrio({ p, floor, onFloor }: { p: Proyecto; floor: number; onFloo
       ) : null}
       <figcaption className="mt-1 text-center text-xs text-[color:var(--p-muted)]">
         <span className="inline-flex items-center gap-1.5">
-          <i className="inline-block h-2 w-3 rounded-[1px] bg-[color:var(--p-light)]" /> encendida, disponible
+          <i className="inline-block h-2 w-3 rounded-[1px] bg-[color:var(--p-light)]" /> {tr('encendida, disponible')}
         </span>
       </figcaption>
     </figure>
@@ -414,11 +419,12 @@ function Tipos({
   onOpen: (u: ProyectoUnit, tab: FichaTab) => void;
 }) {
   const N = unitNoun(p);
+  const tr = useT();
   const tipos = Object.entries(p.tipos);
   return (
     <Revela id="por-dentro" className="mx-auto max-w-6xl scroll-mt-4 px-5 pt-10">
-      <p className={EYEBROW}>Por dentro</p>
-      <h2 className="mt-2 font-display text-4xl md:text-5xl">Así es cada {N.one}</h2>
+      <p className={EYEBROW}>{tr('Por dentro')}</p>
+      <h2 className="mt-2 font-display text-4xl md:text-5xl">{tr('Así es cada {one}', { one: N.one })}</h2>
       <div className="mt-6 grid gap-4 md:grid-cols-2">
         {tipos.map(([id, t]) => {
           const us = p.units.filter((u) => u.tipo === id);
@@ -433,42 +439,42 @@ function Tipos({
           const areas = us.map((u) => u.areaM2);
           return (
             <article key={id} className={`${PANEL} group overflow-hidden`}>
-              <button type="button" onClick={() => onOpen(best, 'Por dentro')} className="relative block w-full overflow-hidden text-left" aria-label={`Ver ${t.name} por dentro`}>
+              <button type="button" onClick={() => onOpen(best, 'Por dentro')} className="relative block w-full overflow-hidden text-left" aria-label={tr('Ver {name} por dentro', { name: t.name })}>
                 {cover && urls[cover.src] ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={urls[cover.src]} alt={`${cover.label} · ${t.name} (imagen ilustrativa)`} className="aspect-[16/10] w-full object-cover transition-transform duration-[1600ms] ease-out group-hover:scale-[1.04]" loading="lazy" />
+                  <img src={urls[cover.src]} alt={`${cover.label} · ${t.name} (${tr('imagen ilustrativa')})`} className="aspect-[16/10] w-full object-cover transition-transform duration-[1600ms] ease-out group-hover:scale-[1.04]" loading="lazy" />
                 ) : (
-                  <div className="flex aspect-[16/10] items-center justify-center bg-[color:var(--p-bg2)] text-xs text-[color:var(--p-muted)]">Imagen en preparación</div>
+                  <div className="flex aspect-[16/10] items-center justify-center bg-[color:var(--p-bg2)] text-xs text-[color:var(--p-muted)]">{tr('Imagen en preparación')}</div>
                 )}
                 <span aria-hidden className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[color:var(--p-bg)]/80 to-transparent" />
                 <span className="absolute bottom-3 left-4 text-[11px] uppercase tracking-[0.2em] text-[color:var(--p-ink)]/90">
-                  {libres.length ? `${libres.length} disponible${libres.length > 1 ? 's' : ''}` : 'Agotado'}
+                  {libres.length ? tr(libres.length > 1 ? '{n} disponibles' : '{n} disponible', { n: libres.length }) : tr('Agotado')}
                 </span>
               </button>
               <div className="p-5">
                 <div className="flex items-baseline justify-between gap-3">
                   <h3 className="font-display text-3xl">{t.name}</h3>
                   <p className="whitespace-nowrap text-sm text-[color:var(--p-muted)]">
-                    desde <b className="font-display text-xl font-normal text-[color:var(--p-ink)]">{millones(Math.min(...(libres.length ? libres : us).map((u) => u.priceCOP))).replace(' millones', ' M')}</b>
+                    {tr('desde')} <b className="font-display text-xl font-normal text-[color:var(--p-ink)]">{millones(Math.min(...(libres.length ? libres : us).map((u) => u.priceCOP))).replace(' millones', ' M')}</b>
                   </p>
                 </div>
                 <p className="mt-1 text-sm text-[color:var(--p-muted)]">
                   {m2(Math.min(...areas))}
-                  {Math.max(...areas) > Math.min(...areas) ? ` a ${m2(Math.max(...areas))}` : ''} · {t.alcobas} alcoba{t.alcobas > 1 ? 's' : ''} · {t.banos} baño{t.banos > 1 ? 's' : ''}
+                  {Math.max(...areas) > Math.min(...areas) ? ` ${tr('a')} ${m2(Math.max(...areas))}` : ''} · {tr(t.alcobas > 1 ? '{n} alcobas' : '{n} alcoba', { n: t.alcobas })} · {tr(t.banos > 1 ? '{n} baños' : '{n} baño', { n: t.banos })}
                 </p>
                 <div className="mt-4 flex flex-wrap gap-2">
                   {has3d ? (
                     <button type="button" onClick={() => onOpen(best, '3D')} className={`${BTN_GLASS} min-h-11 px-4`}>
-                      <Box className="h-4 w-4" aria-hidden /> Ver en 3D
+                      <Box className="h-4 w-4" aria-hidden /> {tr('Ver en 3D')}
                     </button>
                   ) : null}
                   {has360 ? (
                     <button type="button" onClick={() => onOpen(best, 'Por dentro')} className="boton-360 inline-flex min-h-11 items-center justify-center gap-2 rounded-full border px-4 text-sm">
-                      <Rotate3d className="icono-360 h-4 w-4" aria-hidden /> Ver en 360°
+                      <Rotate3d className="icono-360 h-4 w-4" aria-hidden /> {tr('Ver en 360°')}
                     </button>
                   ) : null}
                   <button type="button" onClick={() => onOpen(best, 'Plano')} className={`${BTN_GLASS} min-h-11 px-4`}>
-                    Plano
+                    {tr('Plano')}
                   </button>
                 </div>
               </div>
@@ -508,9 +514,10 @@ function Revela({ id, className, children }: { id?: string; className?: string; 
 
 /** La torre por pisos: cada unidad es una celda del color de su estado. */
 function Torre({ p, floor, onFloor, matches }: { p: Proyecto; floor: number; onFloor: (n: number) => void; matches: (u: ProyectoUnit) => boolean }) {
+  const tr = useT();
   const floors = [...p.floors].sort((a, b) => b.n - a.n);
   return (
-    <div className={`${PANEL} p-3`} role="group" aria-label="Pisos de la torre">
+    <div className={`${PANEL} p-3`} role="group" aria-label={tr('Pisos de la torre')}>
       {floors.map((f) => {
         const us = p.units.filter((u) => u.floor === f.n);
         const freeHere = us.filter((u) => u.status === 'disponible').length;
@@ -531,7 +538,7 @@ function Torre({ p, floor, onFloor, matches }: { p: Proyecto; floor: number; onF
               if (window.innerWidth < 768) setTimeout(() => document.getElementById('planta')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
             }}
             aria-pressed={on}
-            aria-label={`Piso ${f.n}: ${freeHere} disponibles de ${us.length}`}
+            aria-label={tr('Piso {n}: {free} disponibles de {total}', { n: f.n, free: freeHere, total: us.length })}
             className={`flex min-h-9 w-full items-center gap-2 rounded-md px-1 py-1 text-left transition-colors ${on ? 'bg-[color:var(--p-cta)] text-[color:var(--p-ctaInk)]' : 'hover:bg-white/5'}`}
           >
             <span className="w-6 text-right text-xs tabular-nums">{f.n}</span>
@@ -544,7 +551,7 @@ function Torre({ p, floor, onFloor, matches }: { p: Proyecto; floor: number; onF
                 />
               ))}
             </span>
-            <span className={`w-16 text-right text-[11px] ${on ? 'opacity-70' : 'text-[color:var(--p-muted)]'}`}>{freeHere ? `${freeHere} libre${freeHere > 1 ? 's' : ''}` : 'vendido'}</span>
+            <span className={`w-16 text-right text-[11px] ${on ? 'opacity-70' : 'text-[color:var(--p-muted)]'}`}>{freeHere ? tr(freeHere > 1 ? '{n} libres' : '{n} libre', { n: freeHere }) : tr('vendido')}</span>
           </button>
         );
       })}
@@ -566,20 +573,21 @@ function Planta({
   onOpen: (u: ProyectoUnit) => void;
   compare: string[];
 }) {
+  const tr = useT();
   const us = p.units.filter((u) => u.floor === floor);
   const ph = us.some((u) => u.tipo === 'penthouse');
   const { width: W, depth: H } = p.building;
   const [cx, cy, cw, ch] = p.plan.core;
   return (
     <div id="planta" className="scroll-mt-4">
-      <h3 className="font-display text-3xl">Piso {floor}</h3>
-      <svg viewBox={`-1 -1.6 ${W + 2} ${H + 2.6}`} className={`${PANEL} mt-3 w-full`} role="group" aria-label={`Planta del piso ${floor}`}>
+      <h3 className="font-display text-3xl">{tr('Piso {n}', { n: floor })}</h3>
+      <svg viewBox={`-1 -1.6 ${W + 2} ${H + 2.6}`} className={`${PANEL} mt-3 w-full`} role="group" aria-label={tr('Planta del piso {n}', { n: floor })}>
         {(ph ? p.plan.corridors.ph : p.plan.corridors.std).map((r, i) => (
           <rect key={i} x={r[0]} y={r[1]} width={r[2]} height={r[3]} style={{ fill: 'var(--p-bg2)' }} />
         ))}
         <rect x={cx} y={cy} width={cw} height={ch} style={{ fill: 'var(--p-glass)' }} />
         <text x={cx + cw / 2} y={cy + ch / 2 + 0.14} textAnchor="middle" fontSize={0.42} style={{ fill: 'var(--p-muted)' }}>
-          Ascensores
+          {tr('Ascensores')}
         </text>
         {us.map((u) => {
           const st = STATUS[u.status];
@@ -592,7 +600,7 @@ function Planta({
               key={u.id}
               role={canOpen ? 'button' : undefined}
               tabIndex={canOpen ? 0 : undefined}
-              aria-label={`${unitNoun(p).One} ${u.id}, ${p.tipos[u.tipo]!.name}, ${m2(u.areaM2)}, ${st.label}${canOpen ? `, ${cop(u.priceCOP)}` : ''}`}
+              aria-label={`${unitNoun(p).One} ${u.id}, ${p.tipos[u.tipo]!.name}, ${m2(u.areaM2)}, ${tr(st.label)}${canOpen ? `, ${cop(u.priceCOP)}` : ''}`}
               onClick={canOpen ? () => onOpen(u) : undefined}
               onKeyDown={canOpen ? (e) => (e.key === 'Enter' || e.key === ' ') && onOpen(u) : undefined}
               className={canOpen ? 'proy-unidad cursor-pointer outline-none' : undefined}
@@ -612,7 +620,7 @@ function Planta({
                 {p.tipos[u.tipo]!.name}
               </text>
               <text x={label.x} y={label.y + 0.95} textAnchor="middle" fontSize={0.42} style={{ fill: st.ink }}>
-                {u.status === 'vendido' ? 'Vendido' : `${m2(u.areaM2)} · ${millones(u.priceCOP).replace(' millones', ' M')}`}
+                {u.status === 'vendido' ? tr('Vendido') : `${m2(u.areaM2)} · ${millones(u.priceCOP).replace(' millones', ' M')}`}
               </text>
             </g>
           );
@@ -625,21 +633,22 @@ function Planta({
           </text>
         </g>
         <text x={W / 2} y={-0.55} textAnchor="middle" fontSize={0.4} style={{ fill: 'var(--p-muted)' }}>
-          Norte · Cerros al oriente (derecha)
+          {tr('Norte · Cerros al oriente (derecha)')}
         </text>
       </svg>
-      <p className="mt-2 text-xs text-[color:var(--p-muted)]">Toque una para ver su ficha.</p>
+      <p className="mt-2 text-xs text-[color:var(--p-muted)]">{tr('Toque una para ver su ficha.')}</p>
     </div>
   );
 }
 
 function Leyenda() {
+  const tr = useT();
   return (
     <div className="mt-4 flex flex-wrap gap-4 text-xs text-[color:var(--p-muted)]">
       {Object.values(STATUS).map((s) => (
         <span key={s.label} className="flex items-center gap-1.5">
           <i className="h-3 w-3 rounded-sm" style={{ background: s.fill, outline: `1px solid ${s.dot}` }} />
-          {s.label}
+          {tr(s.label)}
         </span>
       ))}
     </div>
@@ -660,6 +669,8 @@ function Comparar({
   onOpen: (u: ProyectoUnit) => void;
   onClose: () => void;
 }) {
+  const tr = useT();
+  const lang = useLang();
   const us = ids.map((id) => p.units.find((u) => u.id === id)!).filter(Boolean);
   const rows: [string, (u: ProyectoUnit) => string][] = [
     ['Tipo', (u) => p.tipos[u.tipo]!.name],
@@ -667,19 +678,19 @@ function Comparar({
     ['Área construida', (u) => m2(u.areaM2)],
     ['Alcobas', (u) => String(p.tipos[u.tipo]!.alcobas)],
     ['Baños', (u) => String(p.tipos[u.tipo]!.banos)],
-    ['Vista', (u) => u.view],
-    ['Orientación', (u) => u.orientation[0]!.toUpperCase() + u.orientation.slice(1)],
+    ['Vista', (u) => tr(u.view)],
+    ['Orientación', (u) => tr(u.orientation[0]!.toUpperCase() + u.orientation.slice(1))],
     ['Precio de ejemplo', (u) => cop(u.priceCOP)],
     ['Precio por m²', (u) => cop(Math.round(u.priceCOP / u.areaM2))],
-    ['Estado', (u) => STATUS[u.status].label],
+    ['Estado', (u) => tr(STATUS[u.status].label)],
   ];
   return (
-    <div className="fixed inset-0 z-40 flex items-end justify-center md:items-center" role="dialog" aria-modal="true" aria-label="Comparar">
-      <button type="button" aria-label="Cerrar" onClick={onClose} className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
+    <div className="fixed inset-0 z-40 flex items-end justify-center md:items-center" role="dialog" aria-modal="true" aria-label={tr('Comparar')}>
+      <button type="button" aria-label={tr('Cerrar')} onClick={onClose} className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
       <div className="relative max-h-[90dvh] w-full max-w-3xl overflow-auto rounded-t-2xl border border-[color:var(--p-line)] bg-[color:var(--p-bg2)] p-5 animate-in slide-in-from-bottom md:rounded-2xl">
         <div className="flex items-center justify-between">
-          <h2 className="font-display text-3xl">Comparar</h2>
-          <button type="button" onClick={onClose} aria-label="Cerrar" className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-white/5">
+          <h2 className="font-display text-3xl">{tr('Comparar')}</h2>
+          <button type="button" onClick={onClose} aria-label={tr('Cerrar')} className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-white/5">
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -694,7 +705,7 @@ function Comparar({
                       {u.id}
                     </button>
                     <button type="button" onClick={() => onRemove(u.id)} className="ml-1 text-xs text-[color:var(--p-muted)] underline">
-                      quitar
+                      {tr('quitar')}
                     </button>
                   </th>
                 ))}
@@ -703,7 +714,7 @@ function Comparar({
             <tbody>
               {rows.map(([k, f]) => (
                 <tr key={k} className="border-t border-[color:var(--p-line)]">
-                  <th className="py-2 pr-2 text-left text-[11px] font-normal uppercase tracking-[0.1em] text-[color:var(--p-muted)]">{k}</th>
+                  <th className="py-2 pr-2 text-left text-[11px] font-normal uppercase tracking-[0.1em] text-[color:var(--p-muted)]">{tr(k)}</th>
                   {us.map((u) => (
                     <td key={u.id} className="px-2 py-2">
                       {f(u)}
@@ -716,8 +727,8 @@ function Comparar({
                 {us.map((u) => (
                   <td key={u.id} className="px-2 pt-3">
                     {u.status !== 'vendido' ? (
-                      <a href={waSeparar(p, u)} target="_blank" rel="noopener noreferrer" className={`${BTN_MAIN} min-h-11 px-4 text-xs`}>
-                        Separar
+                      <a href={waSeparar(p, u, lang)} target="_blank" rel="noopener noreferrer" className={`${BTN_MAIN} min-h-11 px-4 text-xs`}>
+                        {tr('Separar')}
                       </a>
                     ) : null}
                   </td>
@@ -726,7 +737,7 @@ function Comparar({
             </tbody>
           </table>
         ) : (
-          <p className="mt-4 text-sm text-[color:var(--p-muted)]">No hay nada para comparar.</p>
+          <p className="mt-4 text-sm text-[color:var(--p-muted)]">{tr('No hay nada para comparar.')}</p>
         )}
       </div>
     </div>

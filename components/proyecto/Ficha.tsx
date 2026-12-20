@@ -5,6 +5,7 @@ import { Box, Check, MessageCircle, Orbit, Plus, Rotate3d, X } from 'lucide-reac
 import { useEffect, useState, type CSSProperties } from 'react';
 
 import { PlanOr3d } from '@/components/hotel/PlanOr3d';
+import { useLang, useT } from '@/components/i18n/Lang';
 import type { PanoSpace } from '@/components/pano/PanoViewer';
 import type { Proyecto, ProyectoUnit } from '@/lib/proyecto';
 import type { PlanGeometry, SpaceType } from '@/lib/types';
@@ -47,6 +48,8 @@ export function Ficha({
   onCompare: () => void;
   onClose: () => void;
 }) {
+  const tr = useT();
+  const lang = useLang();
   const tipo = p.tipos[u.tipo]!;
   const st = STATUS[u.status];
   const v = u.variant ? p.variants?.[u.variant] : undefined;
@@ -68,12 +71,12 @@ export function Ficha({
 
   return (
     <div className="fixed inset-0 z-40" style={style} role="dialog" aria-modal="true" aria-label={`${unitNoun(p).One} ${u.id}`}>
-      <button type="button" aria-label="Cerrar" onClick={onClose} className="absolute inset-0 bg-black/60 backdrop-blur-sm animate-in fade-in" />
+      <button type="button" aria-label={tr('Cerrar')} onClick={onClose} className="absolute inset-0 bg-black/60 backdrop-blur-sm animate-in fade-in" />
       <div className="absolute inset-x-0 bottom-0 max-h-[92dvh] overflow-y-auto rounded-t-2xl border-t border-[color:var(--p-line)] bg-[color:var(--p-bg2)] text-[color:var(--p-ink)] shadow-2xl animate-in slide-in-from-bottom duration-300 md:inset-y-0 md:left-auto md:right-0 md:max-h-none md:w-[520px] md:rounded-none md:border-l md:border-t-0 md:slide-in-from-right [scrollbar-color:var(--p-line)_transparent] [scrollbar-width:thin]">
         <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-[color:var(--p-line)] bg-[color:var(--p-bg2)]/90 px-5 pb-3 pt-4 backdrop-blur-lg">
           <div>
             <p className="text-[11px] uppercase tracking-[0.18em] text-[color:var(--p-accent)]">
-              Piso {u.floor} · {tipo.name}
+              {tr('Piso {n}', { n: u.floor })} · {tipo.name}
             </p>
             <h2 className="font-display text-3xl leading-tight">
               {unitNoun(p).One} {u.id}
@@ -81,9 +84,9 @@ export function Ficha({
           </div>
           <div className="flex items-center gap-2">
             <span className="rounded-full px-3 py-1 text-xs font-medium" style={{ background: st.fill, color: st.ink }}>
-              {st.label}
+              {tr(st.label)}
             </span>
-            <button type="button" onClick={onClose} aria-label="Cerrar" className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-white/5">
+            <button type="button" onClick={onClose} aria-label={tr('Cerrar')} className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-white/5">
               <X className="h-5 w-5" />
             </button>
           </div>
@@ -92,10 +95,10 @@ export function Ficha({
         <div className="px-5 pb-8">
           <p className="mt-4 text-sm">
             <span className="font-display text-4xl tabular-nums">{cop(u.priceCOP)}</span>
-            <span className={`ml-2 text-xs ${MUTED}`}>precio de ejemplo</span>
+            <span className={`ml-2 text-xs ${MUTED}`}>{tr('precio de ejemplo')}</span>
           </p>
 
-          <div className="mt-4 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-[color:var(--p-line)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Ver la ficha">
+          <div className="mt-4 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-[color:var(--p-line)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label={tr('Ver la ficha')}>
             {tabs.map((t) => (
               <button
                 key={t}
@@ -105,7 +108,7 @@ export function Ficha({
                 onClick={() => setTab(t)}
                 className={`-mb-px min-h-11 whitespace-nowrap border-b-2 px-3 text-sm transition-colors ${tab === t ? 'border-[color:var(--p-accent)] font-medium' : `border-transparent ${MUTED} hover:text-[color:var(--p-ink)]`}`}
               >
-                {t}
+                {tr(t)}
               </button>
             ))}
           </div>
@@ -116,14 +119,14 @@ export function Ficha({
                 <PlanoUnidad u={u} />
                 <dl className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-[color:var(--p-line)] text-sm">
                   {[
-                    ['Área construida', m2(u.areaM2)],
-                    ['Área privada', m2(u.privateM2)],
-                    ['Alcobas', String(tipo.alcobas)],
-                    ['Baños', String(tipo.banos)],
-                    ['Balcón o terraza', u.balcony ? 'Sí, terraza en la cubierta' : 'No'],
-                    ['Orientación', u.orientation[0]!.toUpperCase() + u.orientation.slice(1)],
-                    ['Piso', String(u.floor)],
-                    ['Vista', u.view],
+                    [tr('Área construida'), m2(u.areaM2)],
+                    [tr('Área privada'), m2(u.privateM2)],
+                    [tr('Alcobas'), String(tipo.alcobas)],
+                    [tr('Baños'), String(tipo.banos)],
+                    [tr('Balcón o terraza'), u.balcony ? tr('Sí, terraza en la cubierta') : tr('No')],
+                    [tr('Orientación'), tr(u.orientation[0]!.toUpperCase() + u.orientation.slice(1))],
+                    [tr('Piso'), String(u.floor)],
+                    [tr('Vista'), tr(u.view)],
                   ].map(([k, val]) => (
                     <div key={k} className="bg-[color:var(--p-bg2)] px-3 py-2.5">
                       <dt className={`text-[11px] uppercase tracking-[0.12em] ${MUTED}`}>{k}</dt>
@@ -146,13 +149,13 @@ export function Ficha({
                 >
                   {null}
                 </PlanOr3d>
-                <p className={`mt-3 text-xs ${MUTED}`}>Maqueta de la {tipo.name.toLowerCase()}. Toque dos veces un espacio para verlo en 360°.</p>
+                <p className={`mt-3 text-xs ${MUTED}`}>{tr('Maqueta de la {name}. Toque dos veces un espacio para verlo en 360°.', { name: tipo.name.toLowerCase() })}</p>
               </div>
             ) : tab === 'Por dentro' ? (
               <div className="grid gap-5">
                 {panos.length ? (
                   <button type="button" onClick={() => openPano()} className="boton-360 inline-flex min-h-12 items-center justify-center gap-2 rounded-full border px-6 text-sm">
-                    <Rotate3d className="icono-360 h-4 w-4" aria-hidden /> Mirar alrededor en 360°
+                    <Rotate3d className="icono-360 h-4 w-4" aria-hidden /> {tr('Mirar alrededor en 360°')}
                   </button>
                 ) : null}
                 {v?.spaces.length
@@ -178,16 +181,16 @@ export function Ficha({
                   : tipo.interiors.map((im) => <Imagen key={im.src} src={im.src} url={urls[im.src]} label={`${im.label} · ${tipo.name}`} />)}
                 {model && plan ? (
                   <button type="button" onClick={() => setTab('3D')} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[color:var(--p-line)] px-6 text-sm">
-                    <Box className="h-4 w-4" aria-hidden /> Verla en 3D
+                    <Box className="h-4 w-4" aria-hidden /> {tr('Verla en 3D')}
                   </button>
                 ) : null}
               </div>
             ) : (
               <div>
-                <Imagen src={u.viewImage} url={urls[u.viewImage]} label={`Vista hacia ${VISTA_CORTA[u.view] ?? u.view.toLowerCase()}`} />
+                <Imagen src={u.viewImage} url={urls[u.viewImage]} label={tr('Vista hacia {v}', { v: tr(VISTA_CORTA[u.view] ?? u.view.toLowerCase()) })} />
                 <p className={`mt-3 text-sm ${MUTED}`}>
-                  Desde el piso {u.floor}, mirando al {u.orientation}: {VISTA_LARGA[u.view] ?? u.view.toLowerCase()}.
-                  {u.floor >= 9 ? ' A esta altura la vista pasa por encima de los edificios vecinos.' : ''}
+                  {tr('Desde el piso {n}, mirando al {o}: {v}.', { n: u.floor, o: tr(u.orientation), v: tr(VISTA_LARGA[u.view] ?? u.view.toLowerCase()) })}
+                  {u.floor >= 9 ? ` ${tr('A esta altura la vista pasa por encima de los edificios vecinos.')}` : ''}
                 </p>
               </div>
             )}
@@ -195,16 +198,16 @@ export function Ficha({
 
           <div className="mt-6 grid gap-2">
             {u.status === 'vendido' ? (
-              <p className={`rounded-xl border border-[color:var(--p-line)] px-4 py-3 text-sm ${MUTED}`}>Ya se vendió. Hay más del mismo tipo disponibles en pisos cercanos.</p>
+              <p className={`rounded-xl border border-[color:var(--p-line)] px-4 py-3 text-sm ${MUTED}`}>{tr('Ya se vendió. Hay más del mismo tipo disponibles en pisos cercanos.')}</p>
             ) : (
               <a
-                href={waSeparar(p, u)}
+                href={waSeparar(p, u, lang)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[color:var(--p-cta)] px-6 text-sm font-medium tracking-wide text-[color:var(--p-ctaInk)]"
               >
                 <MessageCircle className="h-4 w-4" aria-hidden />
-                {u.status === 'separado' ? 'Preguntar si se libera' : `Separar ${unitNoun(p).one} ${u.id}`}
+                {u.status === 'separado' ? tr('Preguntar si se libera') : tr('Separar {one} {id}', { one: unitNoun(p).one, id: u.id })}
               </a>
             )}
             <button
@@ -214,7 +217,7 @@ export function Ficha({
               className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[color:var(--p-line)] px-6 text-sm"
             >
               {comparing ? <Check className="h-4 w-4" aria-hidden /> : <Plus className="h-4 w-4" aria-hidden />}
-              {comparing ? 'En la comparación' : 'Comparar'}
+              {comparing ? tr('En la comparación') : tr('Comparar')}
             </button>
           </div>
         </div>
@@ -225,14 +228,15 @@ export function Ficha({
 }
 
 function Imagen({ src, url, label, bare = false }: { src: string; url?: string; label: string; bare?: boolean }) {
+  const tr = useT();
   return (
     <figure>
       {url ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={url} alt={`${label} (imagen ilustrativa)`} className="aspect-[16/10] w-full rounded-xl object-cover" loading="lazy" />
+        <img src={url} alt={`${label} (${tr('imagen ilustrativa')})`} className="aspect-[16/10] w-full rounded-xl object-cover" loading="lazy" />
       ) : (
         <div className="flex aspect-[16/10] w-full items-center justify-center rounded-xl bg-[color:var(--p-bg)] p-4 text-center text-xs text-[color:var(--p-muted)]">
-          Imagen pendiente: {src.replace('media/', '')}
+          {tr('Imagen pendiente')}: {src.replace('media/', '')}
         </div>
       )}
       {bare ? null : <figcaption className={`mt-1.5 text-xs ${MUTED}`}>{label}</figcaption>}
@@ -251,12 +255,13 @@ const fit = (name: string, w: number, fs: number) => (name.length * fs * 0.56 > 
 
 /** El plano del apartamento: sus recintos con nombre y metros, y las medidas de afuera. */
 function PlanoUnidad({ u }: { u: ProyectoUnit }) {
+  const tr = useT();
   const b = bbox(u.rects);
   const pad = 0.9;
   const fs = Math.max(0.26, Math.min(b.w, b.h) / 22);
   return (
     <figure>
-      <svg viewBox={`${b.x - pad} ${b.y - pad} ${b.w + pad * 2} ${b.h + pad * 2}`} className="w-full rounded-xl bg-[color:var(--p-bg)]" role="img" aria-label={`Plano ${u.id}`}>
+      <svg viewBox={`${b.x - pad} ${b.y - pad} ${b.w + pad * 2} ${b.h + pad * 2}`} className="w-full rounded-xl bg-[color:var(--p-bg)]" role="img" aria-label={`${tr('Plano')} ${u.id}`}>
         {u.rects.map((r, i) => (
           <rect key={i} x={r[0]} y={r[1]} width={r[2]} height={r[3]} style={{ fill: 'var(--p-panel)' }} />
         ))}
@@ -287,7 +292,7 @@ function PlanoUnidad({ u }: { u: ProyectoUnit }) {
           </text>
         </g>
       </svg>
-      <figcaption className={`mt-1.5 text-xs ${MUTED}`}>Plano esquemático, norte arriba. Medidas aproximadas.</figcaption>
+      <figcaption className={`mt-1.5 text-xs ${MUTED}`}>{tr('Plano esquemático, norte arriba. Medidas aproximadas.')}</figcaption>
     </figure>
   );
 }

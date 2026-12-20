@@ -1,4 +1,5 @@
 import type { Proyecto, ProyectoUnit, UnitStatus } from '@/lib/proyecto';
+import { t, type Lang } from '@/lib/i18n';
 import { unitNoun } from '@/lib/unit-noun';
 
 /**
@@ -26,7 +27,15 @@ export function bbox(rects: [number, number, number, number][]) {
 
 export const unitName = (p: Proyecto, u: ProyectoUnit) => `${p.tipos[u.tipo]!.name} ${u.id}`;
 
-export const waSeparar = (p: Proyecto, u: ProyectoUnit) =>
-  `https://wa.me/${p.whatsapp}?text=${encodeURIComponent(
-    `Hola, quiero información para separar ${unitNoun(p).one === 'apartamento' ? 'el apartamento' : 'la ' + unitNoun(p).one} ${u.id} de ${p.name} (${p.tipos[u.tipo]!.name}, piso ${u.floor}).`,
-  )}`;
+export const waSeparar = (p: Proyecto, u: ProyectoUnit, lang: Lang = 'es') => {
+  const one = unitNoun(p).one;
+  const cosa = lang === 'en' ? `the ${one}` : one === 'apartamento' ? 'el apartamento' : `la ${one}`;
+  const text = t(lang, 'Hola, quiero información para separar {cosa} {id} de {name} ({tipo}, piso {floor}).', {
+    cosa,
+    id: u.id,
+    name: p.name,
+    tipo: p.tipos[u.tipo]!.name,
+    floor: u.floor,
+  });
+  return `https://wa.me/${p.whatsapp}?text=${encodeURIComponent(text)}`;
+};

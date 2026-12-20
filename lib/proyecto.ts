@@ -4,6 +4,7 @@ import { cache } from 'react';
 import { z } from 'zod';
 
 import { listPlaceSlugs } from './content';
+import { type Lang, translateText } from './i18n';
 
 /**
  * Proyectos sobre planos (preventa, D-109, 2026-12-09): un proyecto nuevo es una carpeta en
@@ -95,7 +96,7 @@ export const listProyectoSlugs = cache(async (): Promise<string[]> => {
   return all.filter((_, i) => ok[i]);
 });
 
-export const getProyecto = cache(async (slug: string): Promise<Proyecto | null> => {
+const getProyectoEs = cache(async (slug: string): Promise<Proyecto | null> => {
   if (!(await listProyectoSlugs()).includes(slug)) return null;
   const raw: unknown = JSON.parse(await readFile(path.join(DIR, slug, 'proyecto.json'), 'utf8'));
   const r = proyectoSchema.safeParse(raw);
@@ -108,4 +109,38 @@ export const getProyecto = cache(async (slug: string): Promise<Proyecto | null> 
     if (!p.floors.some((f) => f.n === u.floor && !f.common)) throw new Error(`${slug}: el apartamento ${u.id} está en el piso ${u.floor}, que no es de vivienda`);
   }
   return p;
+});
+
+/**
+ * El proyecto en otro idioma (D-094): se traducen solo los textos (nombre, avisos, tipos, pisos, espacios)
+ * con la tabla del lugar (`i18n/<lang>.json`). Los códigos, estados, vistas y medidas no se tocan: la
+ * interfaz traduce la vista y el estado al mostrarlos, porque la ficha los usa como clave.
+ */
+export const getProyecto = cache(async (slug: string, lang: Lang = 'es'): Promise<Proyecto | null> => {
+  const p = await getProyectoEs(slug);
+  if (!p || lang === 'es') return p;
+  const table = await readFile(path.join(DIR, slug, 'i18n', `${lang}.json`), 'utf8').then(
+    (x) => JSON.parse(x) as Record<string, string>,
+    () => ({}),
+  );
+  const tr = (x: string) => translateText(x, table);
+  return {
+    ...p,
+    name: tr(p.name),
+    tagline: tr(p.tagline),
+    city: tr(p.city),
+    area: tr(p.area),
+    notice: tr(p.notice),
+    delivery: tr(p.delivery),
+    cover: p.cover ? { ...p.cover, alt: tr(p.cover.alt) } : undefined,
+    unit: p.unit ? { one: tr(p.unit.one), many: tr(p.unit.many) } : { one: 'apartment', many: 'apartments' },
+    floors: p.floors.map((f) => ({ ...f, name: tr(f.name) })),
+    tipos: Object.fromEntries(
+      Object.entries(p.tipos).map(([k, x]) => [k, { ...x, name: tr(x.name), group: tr(x.group), interiors: x.interiors.map((i) => ({ ...i, label: tr(i.label) })) }]),
+    ),
+    variants: p.variants
+      ? Object.fromEntries(Object.entries(p.variants).map(([k, v]) => [k, { ...v, spaces: v.spaces.map((s) => ({ ...s, name: tr(s.name) })) }]))
+      : undefined,
+    units: p.units.map((u) => ({ ...u, rooms: u.rooms.map((r) => ({ ...r, name: tr(r.name) })) })),
+  };
 });

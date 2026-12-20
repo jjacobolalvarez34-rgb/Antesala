@@ -4,11 +4,12 @@ import path from 'node:path';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
+import { LangProvider } from '@/components/i18n/Lang';
 import { ProyectoView } from '@/components/proyecto/ProyectoView';
 import { getHotelBundle } from '@/lib/content';
 import { loadGuided } from '@/lib/guided';
 import { mediaUrl } from '@/lib/media';
-import { routes } from '@/lib/routes';
+import { routesFor, t, type Lang } from '@/lib/i18n';
 import { shareMeta } from '@/lib/og';
 import { getProyecto, listProyectoSlugs } from '@/lib/proyecto';
 import type { PlanGeometry } from '@/lib/types';
@@ -18,16 +19,16 @@ export async function proyectoStaticParams() {
   return (await listProyectoSlugs()).map((proyecto) => ({ proyecto }));
 }
 
-export async function proyectoMetadata(slug: string): Promise<Metadata> {
-  const p = await getProyecto(slug);
+export async function proyectoMetadata(slug: string, lang: Lang = 'es'): Promise<Metadata> {
+  const p = await getProyecto(slug, lang);
   if (!p) return {};
   const title = `${p.name} · ${p.tagline}`;
-  const description = `${p.tagline} en ${p.city}. Recorra la torre, mire cada unidad en 3D y en 360° y sepárela. ${p.notice}.`;
-  return { title, description, robots: { index: false }, ...shareMeta(slug, title, description) };
+  const description = `${t(lang, '{tagline} en {city}. Recorra la torre, mire cada unidad en 3D y en 360° y sepárela.', { tagline: p.tagline, city: p.city })} ${p.notice}.`;
+  return { title, description, robots: { index: false }, ...shareMeta(slug, title, description, lang) };
 }
 
-export async function ProyectoPage(slug: string) {
-  const p = await getProyecto(slug);
+export async function ProyectoPage(slug: string, lang: Lang = 'es') {
+  const p = await getProyecto(slug, lang);
   if (!p) notFound();
   const variants = Object.values(p.variants ?? {});
   // solo las imágenes y maquetas que ya existen; las que faltan se muestran como recuadro con su nombre (regla 2)
@@ -47,6 +48,10 @@ export async function ProyectoPage(slug: string) {
     if (g) plans[k] = g;
   }
   // el recorrido guiado de la torre, si el lugar lo tiene
-  const guiada = (await loadGuided(slug)) ? routes.guiada(slug) : undefined;
-  return <ProyectoView p={p} urls={urls} plans={plans} guiada={guiada} />;
+  const guiada = (await loadGuided(slug)) ? routesFor(lang).guiada(slug) : undefined;
+  return (
+    <LangProvider lang={lang}>
+      <ProyectoView p={p} urls={urls} plans={plans} guiada={guiada} />
+    </LangProvider>
+  );
 }
