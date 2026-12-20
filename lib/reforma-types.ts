@@ -30,6 +30,7 @@ export interface MamparaReforma extends Segmento {
 /** Uso de un ambiente (colegio y otros lugares de /e): decide qué se dibuja en la maqueta. Zavalía no lo usa. */
 export type TipoAmbiente =
   | 'aula'
+  | 'preescolar'
   | 'comedor'
   | 'biblioteca'
   | 'laboratorio'
@@ -55,6 +56,10 @@ export interface AmbienteReforma {
 }
 
 export interface PlanoReforma {
+  /** alto de los muros en cm (sin él, 260 como Zavalía) */
+  alto?: number;
+  /** árboles (centro en cm), para lugares con exteriores */
+  arboles?: [number, number][];
   imagen: {
     src: string;
     ancho: number;

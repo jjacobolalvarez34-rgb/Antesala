@@ -25,7 +25,7 @@ const TIPO = {
   biblioteca: 'biblioteca',
   labs: 'laboratorio',
   cancha: 'microfutbol',
-  sala1: 'aula',
+  sala1: 'preescolar',
   sala2: 'aula',
   sala3: 'aula',
   sala4: 'aula',
@@ -159,6 +159,13 @@ for (const x of [0.5, 5.75, 11, 16.25, 21.5]) columna(x, 12.5, 40, 700);
 columna(21.5, 19, 40, 700);
 for (const x of [26.75, 31.5, 36.25]) columna(x, 38.85, 30, 300);
 
+// arrayanes (metros): a lo largo de la reja de la huerta, en el borde oriente del patio y alrededor de la cancha
+const ARBOLES = [
+  [3, 1.8], [9, 1.8], [15, 1.8], [20.2, 2.2], [1.8, 6.5], [1.8, 10.5],
+  [58, 14.5], [58, 20], [58, 25.5], [58, 31], [58, 36.5],
+  [25.5, 15.5], [25.5, 23.5], [26, 35.5], [29, 31], [53.5, 15.5], [53.5, 33.5], [45.5, 35], [38, 15],
+];
+
 const ventanas = VENTANAS.map(([x1, y1, x2, y2, piso]) => ({
   a: [cm(x1), cm(y1)],
   b: [cm(x2), cm(y2)],
@@ -184,6 +191,8 @@ for (const a of ambientes) if (!a.tipo) throw new Error(`sin tipo: ${a.id}`);
 const [W, H] = src.tamano_total;
 const out = {
   nota: 'Sale de pipeline/reforma-plano/colegio/plano-ampliado.json con gen.mjs (colegio ficticio; plano ampliado aprobado por Jacobo el 2026-12-20). Centímetros.',
+  alto: 300,
+  arboles: ARBOLES.map(([x, y]) => [cm(x), cm(y)]),
   imagen: { src: 'plano.png', ancho: 60 * 18 + 160, alto: (H) * 18 + 300, x0: 80, y0: 160, pxPorMetroX: 18, pxPorMetroY: 18 },
   paredes,
   ventanas,

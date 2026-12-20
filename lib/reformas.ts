@@ -18,6 +18,7 @@ const pt = z.tuple([z.number(), z.number()]);
 
 export const TIPOS_AMBIENTE = [
   'aula',
+  'preescolar',
   'comedor',
   'biblioteca',
   'laboratorio',
@@ -33,6 +34,8 @@ export const TIPOS_AMBIENTE = [
 
 /** El plano en cm; también lo usa lib/espacios.ts (lugares de /e). */
 export const planoSchema = z.object({
+  alto: z.number().min(200).max(600).optional(),
+  arboles: z.array(pt).optional(),
   imagen: z.object({
     src: z.string(),
     ancho: z.number(),

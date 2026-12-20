@@ -1,5 +1,84 @@
 {
  "nota": "Sale de pipeline/reforma-plano/colegio/plano-ampliado.json con gen.mjs (colegio ficticio; plano ampliado aprobado por Jacobo el 2026-12-20). Centímetros.",
+ "alto": 300,
+ "arboles": [
+  [
+   300,
+   180
+  ],
+  [
+   900,
+   180
+  ],
+  [
+   1500,
+   180
+  ],
+  [
+   2020,
+   220
+  ],
+  [
+   180,
+   650
+  ],
+  [
+   180,
+   1050
+  ],
+  [
+   5800,
+   1450
+  ],
+  [
+   5800,
+   2000
+  ],
+  [
+   5800,
+   2550
+  ],
+  [
+   5800,
+   3100
+  ],
+  [
+   5800,
+   3650
+  ],
+  [
+   2550,
+   1550
+  ],
+  [
+   2550,
+   2350
+  ],
+  [
+   2600,
+   3550
+  ],
+  [
+   2900,
+   3100
+  ],
+  [
+   5350,
+   1550
+  ],
+  [
+   5350,
+   3350
+  ],
+  [
+   4550,
+   3500
+  ],
+  [
+   3800,
+   1500
+  ]
+ ],
  "imagen": {
   "src": "plano.png",
   "ancho": 1240,
@@ -770,7 +849,7 @@
    "id": "sala1",
    "nombre": "Preescolar",
    "medidas": "8 x 8",
-   "tipo": "aula",
+   "tipo": "preescolar",
    "puntos": [
     [
      0,
