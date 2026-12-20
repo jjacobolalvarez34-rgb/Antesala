@@ -572,7 +572,7 @@ Bloque A, lo que se ve en una reunión:
 - [x] (2026-11-30: la tarjeta entra con su contenido, sin pausa) **Principal, paso 6 (La reserva):** al llegar se ve un instante un rectángulo gris vacío antes de la tarjeta de la Suite 502
 - [x] (2026-11-30: Niebla y Frailejón principales; Cénit con "Su hotel aquí" en una fila) **Principal, Demos:** la tarjeta "Su hotel aquí" queda sola en una fila con dos tercios vacíos (ya se había arreglado una vez: revisar si volvió con el cambio de Akuare oculto). Franja a todo el ancho o la misma cuadrícula sin huecos
 - [x] (2026-11-30) **Guiada de Niebla Alta:** el título "NIEBLA ALTA" se monta sobre el edificio (moverlo o achicarlo); "Ver la llegada otra vez" tapa la entrada del edificio (llevarlo a una esquina)
-- [ ] **Guiada, lista de habitaciones del piso:** en pantallas bajas (1366×590 útiles) se corta y la última no se ve. Scroll propio visible o más compacta
+- [x] (2026-12-19: ya se desplazaba; ahora se desvanece abajo para que se note que sigue, y con margen al final la última se ve completa; probado a 1366×590) **Guiada, lista de habitaciones del piso:** en pantallas bajas (1366×590 útiles) se corta y la última no se ve. Scroll propio visible o más compacta
 - [x] (2026-11-30, revisión automática a 360 y 390: solo /comparar se salía de lado, arreglado) **Celular:** la principal y las tres demos (guiada, libre y lista) a 390×844 y 360×780: nada se sale, botones tocables, nada se congela
 
 - [ ] **Día del guiado con cielo azul y suelo de color** (Jacobo, 2026-11-30: "se ve muy blanco"): re-renderizar las tomas de día (pipeline/guiada.spec.ts). Mientras, Niebla arranca de noche

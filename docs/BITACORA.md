@@ -38,6 +38,7 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
     - Sobre el fondo oscuro de Niebla en el celular, el botón «2D» activo lleva un aro claro, porque no se veía.
     - Probado en producción: Cénit piso 13 y Niebla Alta piso 4, PC y celular, sin errores.
     - Cada habitación lleva su número con el punto verde o terracota, como en el modo libre, y al tocarlo se abre su ficha. Faltaba siempre el primer letrero porque drei no encontraba a tiempo dónde ponerlo; ahora van en una capa propia (`portal`).
+    - En pantallas bajas (1366×590), la lista de habitaciones del piso se desvanece abajo para que se note que sigue, y la última se ve completa al bajar.
   - Zavalía: recortes de las parejas de cocina y baño (con `recorteDespues`), revisión a 390×844 y más contraste (sección sobre papel).
 - (09:00–10:30, con Jacobo despierto)
   - Cénit en el celular mostraba la llegada de Blender: la vertical es ahora un recorte del video y la foto de Higgsfield, con los pisos pasados al recorte (sin la noche de Blender).
