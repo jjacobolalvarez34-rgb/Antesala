@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import type { Route } from 'next';
 import { Box, ChevronDown, MessageCircle, Move3d, Rotate3d, X } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 
 import { VolverAntesala } from '@/components/brand/VolverAntesala';
 import { useLang, useT } from '@/components/i18n/Lang';
@@ -85,7 +85,10 @@ function Vista({ p, urls, plans, guiada }: ViewProps) {
       <div className="grid grid-cols-[auto_1fr_auto] items-center gap-3 border-b border-[color:var(--p-line)] px-3 py-1 text-[11px] tracking-wide text-[color:var(--p-muted)] md:grid-cols-[1fr_auto_1fr] md:px-6">
         <VolverAntesala className="justify-self-start" />
         <span className="min-w-0 text-center">{p.notice}</span>
-        <LangSwitch className="justify-self-end" />
+        {/* el selector usa los colores del hotel (bone, ink): aquí se los dan los de la página */}
+        <span className="justify-self-end" style={{ '--hotel-base': 'var(--p-ink)', '--hotel-ink': 'var(--p-bg)' } as CSSProperties}>
+          <LangSwitch />
+        </span>
       </div>
 
       {/* portada: la torre de vidrio, cada ventana es una unidad */}

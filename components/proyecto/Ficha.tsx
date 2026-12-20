@@ -270,12 +270,17 @@ function PlanoUnidad({ u }: { u: ProyectoUnit }) {
           return (
             <g key={room.name}>
               <rect x={x} y={y} width={w} height={h} fill="none" strokeWidth={0.05} style={{ stroke: 'var(--p-ink)', strokeOpacity: 0.55 }} />
-              <text x={x + w / 2} y={y + h / 2 - fs * 0.2} textAnchor="middle" fontSize={fs} style={{ fill: 'var(--p-ink)' }}>
-                {fit(room.name, w, fs)}
-              </text>
-              <text x={x + w / 2} y={y + h / 2 + fs * 1.1} textAnchor="middle" fontSize={fs * 0.85} style={{ fill: 'var(--p-accent)' }}>
-                {room.areaM2.toLocaleString('es-CO')} m²
-              </text>
+              {/* un recinto sin nombre ni área (un hueco del plano) va sin letrero */}
+              {room.name ? (
+                <text x={x + w / 2} y={y + h / 2 - fs * 0.2} textAnchor="middle" fontSize={fs} style={{ fill: 'var(--p-ink)' }}>
+                  {fit(room.name, w, fs)}
+                </text>
+              ) : null}
+              {room.areaM2 > 0 ? (
+                <text x={x + w / 2} y={y + h / 2 + fs * 1.1} textAnchor="middle" fontSize={fs * 0.85} style={{ fill: 'var(--p-accent)' }}>
+                  {room.areaM2.toLocaleString('es-CO')} m²
+                </text>
+              ) : null}
             </g>
           );
         })}

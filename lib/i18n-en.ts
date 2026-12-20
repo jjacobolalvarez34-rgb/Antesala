@@ -373,7 +373,7 @@ export const EN: Record<string, string> = {
   Dormitorio: 'Bedroom',
   'Dormitorio principal': 'Main bedroom',
   Baño: 'Bathroom',
-  Baños: 'Restrooms',
+  Baños: 'Bathrooms',
   Balcón: 'Balcony',
   Vestier: 'Walk-in closet',
   Escritorio: 'Desk',
