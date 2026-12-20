@@ -798,3 +798,11 @@ Un salón de eventos no se vende por habitaciones sino montado para cada evento.
 **Decisión.** El «3D» de un piso en la guiada es el mismo modelo WebGL del modo libre (`FloorPlanModel`, en `components/guided/Piso3D.tsx`), cargado solo al tocar el botón. Es sólido, se gira con el dedo o el mouse, sin desplazamiento, y al tocar una habitación se abre su ficha. La cámara se aleja según el campo de visión, así la planta cabe entera al girarla. La ronda de fotos queda solo de respaldo para los hoteles sin plano por piso. Niebla Alta pierde el modo libre (`site.libre: false`), igual que Cénit, y la ficha de Cénit pierde la calculadora.
 
 **Por qué.** Lo que se ve tiene que sentirse como un lugar (regla 10), y una imagen doble resta credibilidad (regla 9). El modelo ya existía y era el que Jacobo recordaba. Por ser un módulo dinámico no pesa en la primera carga.
+
+## D-128 · Demo para colegios: Colegio Los Arrayanes en /e, con el plano ampliado (2026-12-20)
+
+**Contexto.** Jacobo pidió una demo completa para venderles Antesala a colegios (`/e/colegio-demo`), con 8 zonas tocables y "Un día en el colegio" (entrada → salón → recreo → comedor → salida). El plano que trajo no tenía comedor, biblioteca, laboratorios ni coliseo.
+
+**Decisión.** Se amplió el plano, que también es ficticio: una franja al norte del patio con Huerta, Comedor, Biblioteca y Laboratorio de ciencias, y la cancha de microfútbol como Coliseo cubierto. Jacobo vio el plano y lo aprobó antes de levantarlo. Los lugares de este tipo viven en `content/espacios/<slug>/` (`plano.json` con el formato de las reformas más un `tipo` por ambiente, y `lugar.json` con textos y zonas), se cargan con `lib/espacios.ts` y se sirven en `/e/<slug>`, reutilizando el visor de `components/reforma/`. Letra Bodoni como Zavalía, pública en "Demos" y fotos sacadas del mismo 3D en Blender.
+
+**Por qué.** Sin esos espacios el recorrido del día no se podía contar, y la regla 9 pide que lo que dice la página esté en el plano. El `tipo` por ambiente permite dibujar pasto, canchas y muebles sin código por colegio (regla 1).

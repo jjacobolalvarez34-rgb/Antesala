@@ -699,10 +699,13 @@ Vista guiada, 3D del piso (2026-12-19, D-127):
 - [ ] Probar el 3D del piso de la guiada en el celular de Jacobo (giro con el dedo, toque a una habitación)
 - [ ] Decidir (Jacobo) si además de la introducción corta, Zavalía lleva la portada con la foto `comedor-2` (sugerencia del otro Claude)
 
-Demo para colegios: Colegio Los Arrayanes, `/e/colegio-demo` (plan en `docs/COLEGIO.md`, 2026-12-19; **no empezar hasta que Jacobo diga**):
+Demo para colegios: Colegio Los Arrayanes, `/e/colegio-demo` (plan en `docs/COLEGIO.md`, 2026-12-19; Jacobo aprobó el plano ampliado el 2026-12-20 y se empezó):
 - [x] Plan escrito con los planos de Descargas (`plano-colegio.svg` y `.json`, copiados a `.tmp/trabajo/colegio/`)
-- [ ] Jacobo decide: plano ampliado con Comedor, Biblioteca, Laboratorios y Coliseo (recomendado) o plano tal cual; letra (Cormorant o Bodoni); pública o privada; fotos suyas o sacadas del 3D en Blender
-- [ ] Pasos 2 a 10 de `docs/COLEGIO.md`
+- [x] Jacobo decide: plano ampliado, Bodoni, pública y fotos sacadas del 3D (D-128); plano ampliado aprobado el 2026-12-20
+- [x] Paso 2: `plano.json` con `gen.mjs`, `lib/espacios.ts` (lugares de /e) y `/e/colegio-demo/debug`
+- [ ] Paso 3: visor de lugares reutilizando `components/reforma/` (Zavalía igual antes y después)
+- [ ] Paso 4: pasto, canchas, árboles, cubiertas y muebles en la maqueta; medir peso y FPS en el celular. Los muros del colegio son de 3 m (la maqueta usa 2,6 m fijos)
+- [ ] Pasos 5 a 10 de `docs/COLEGIO.md`
 
 Mover con el teléfono (giroscopio), 2026-12-19:
 - [ ] **Revisar y calibrar «Mover con el teléfono»** (Jacobo, 2026-12-19: no lo pidió y no está calibrado; le gusta la idea, pero hay que probarlo mejor). Está **apagado** con `GIROSCOPIO = false` en `lib/motion.ts`: el botón del visor 360° (`MontajeViewer`) y la inclinación de las fotos que se miran (`LookImage`). Para prenderlo: calibrar la sensibilidad y el punto de partida, probar en el celular de Jacobo (Android y iPhone, que pide permiso) y poner `true`

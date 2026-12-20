@@ -1,4 +1,4 @@
-# Colegio Los Arrayanes · demo para colegios (plan, sin empezar)
+# Colegio Los Arrayanes · demo para colegios (en construcción desde el 2026-12-20)
 
 Demo de Antesala para mostrarles la idea a colegios reales. El colegio es **ficticio** y la página lo dice siempre: "Demo de Antesala · colegio de ejemplo" (regla 7). Ruta: `/e/colegio-demo`. Pedido de Jacobo del 2026-12-19, 21:40: "vas a intentar los mejores acabados posibles". El plan está escrito; se empieza cuando Jacobo dé la orden.
 
@@ -27,7 +27,16 @@ Demo de Antesala para mostrarles la idea a colegios reales. El colegio es **fict
 
 Lo que **no** se pone, porque parecerían datos reales: pensiones, número de estudiantes, resultados, acreditaciones, nombres de directivos y testimonios. Las preguntas de las familias se responden con el proceso ("Cómo es la visita", "Qué llevar"), no con cifras.
 
-## Antes de empezar: lo que hay que decidir
+## Lo que decidió Jacobo (2026-12-20, D-128)
+
+- **Plano ampliado** (opción a). Jacobo lo aprobó el 2026-12-20 («dale apruved»): el plano original corrido 12 m y, al norte del patio, una franja con Huerta, Comedor, Biblioteca y Laboratorio de ciencias. La cancha de microfútbol pasa a ser el Coliseo cubierto. Fuente: `pipeline/reforma-plano/colegio/plano-ampliado.{json,svg}` (sale de `ampliar.py`); imagen en `public/colegio-demo/plano.png`.
+- **Zonas:** Entrada (entrada, hall, lockers y paso), Preescolar (Sala 1 y la huerta), Primaria (Salas 2 y 3), Bachillerato (Salas 4 y 5), Laboratorios (ciencias y cómputo), Biblioteca, Coliseo y canchas (coliseo, patio y voleibol) y Comedor. Viven en `content/espacios/colegio-demo/lugar.json`.
+- **Letra:** Bodoni Moda, como Zavalía (con Cinzel para la marca y Jost para el texto).
+- **Pública** en "Demos" de la página de Antesala.
+- **Fotos sacadas del 3D** en Blender (CPU, de noche).
+- **WhatsApp:** el de Antesala mientras no haya otro.
+
+## Antes de empezar: lo que había que decidir (ya resuelto arriba)
 
 1. **El plano no trae las zonas del pedido.** El pedido pide 8 zonas tocables: Preescolar, Primaria, Bachillerato, Laboratorios, Biblioteca, Coliseo y canchas, Comedor y Entrada.
    - Lo que trae el plano: Entrada y recepción, Hall, Lockers, Salas 1 a 5, Sala de cómputo, Pasillo cubierto, Patio verde, Cancha de microfútbol y Cancha de voleibol.
@@ -100,8 +109,8 @@ Sin WebGL: el plano 2D tocable y el recorrido como lista con fotos (regla 3).
 
 Cada paso deja algo funcionando en main, con su revisión en capturas.
 
-1. Decisiones de arriba con Jacobo. Si es la opción a), el plano ampliado se le muestra antes de levantarlo.
-2. Script del plano a `plano.json`, más la página de depuración.
+1. ✔ Decisiones con Jacobo y plano ampliado aprobado (2026-12-20).
+2. ✔ Script del plano a `plano.json` (`pipeline/reforma-plano/colegio/gen.mjs`), loader `lib/espacios.ts` y página de depuración `/e/colegio-demo/debug` (2026-12-20).
 3. Generalizar el visor (`/r` sigue igual: Zavalía se prueba antes y después).
 4. Exteriores en la maqueta: pasto, canchas, árboles y cubierta del pasillo. Muebles de los salones. Medir peso y FPS en el celular (regla 5).
 5. Página `/e/colegio-demo`: portada, maqueta, paneles con espacio para fotos (y el color con el nombre mientras no haya), enlaces por zona.
