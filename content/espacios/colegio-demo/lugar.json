@@ -1,0 +1,19 @@
+{
+  "nota": "Colegio ficticio para la demo de Antesala (docs/COLEGIO.md). Nada de cifras que parezcan reales: ni pensiones, ni número de estudiantes, ni resultados.",
+  "nombre": "Colegio Los Arrayanes",
+  "ciudad": "Bogotá",
+  "aviso": "Demo de Antesala · colegio de ejemplo",
+  "titulo": "Conozca el colegio antes de la visita.",
+  "subtitulo": "Recorra cada espacio desde su celular y agende su visita.",
+  "whatsapp": "573222736749",
+  "zonas": [
+    { "id": "entrada", "nombre": "Entrada", "ambientes": ["entrada", "hall", "lockers", "paso"] },
+    { "id": "preescolar", "nombre": "Preescolar", "ambientes": ["sala1", "jardin"] },
+    { "id": "primaria", "nombre": "Primaria", "ambientes": ["sala2", "sala3"] },
+    { "id": "bachillerato", "nombre": "Bachillerato", "ambientes": ["sala4", "sala5"] },
+    { "id": "laboratorios", "nombre": "Laboratorios", "ambientes": ["labs", "computo"] },
+    { "id": "biblioteca", "nombre": "Biblioteca", "ambientes": ["biblioteca"] },
+    { "id": "coliseo", "nombre": "Coliseo y canchas", "ambientes": ["cancha", "patio", "voley"] },
+    { "id": "comedor", "nombre": "Comedor", "ambientes": ["comedor"] }
+  ]
+}

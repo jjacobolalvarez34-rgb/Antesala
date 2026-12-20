@@ -1,0 +1,210 @@
+{
+ "nombre": "Colegio Los Arrayanes (ficticio)",
+ "unidades": "metros",
+ "origen": "esquina superior izquierda, x hacia la derecha, y hacia abajo",
+ "tamano_total": [
+  60,
+  40
+ ],
+ "ambientes": [
+  {
+   "id": "cancha",
+   "name": "Cancha de microfútbol",
+   "x": 0,
+   "y": 0,
+   "w": 22,
+   "h": 14,
+   "kind": "cancha"
+  },
+  {
+   "id": "sala1",
+   "name": "Sala 1",
+   "x": 0,
+   "y": 14,
+   "w": 8,
+   "h": 8,
+   "kind": "salon"
+  },
+  {
+   "id": "entrada",
+   "name": "Entrada y recepción",
+   "x": 0,
+   "y": 22,
+   "w": 8,
+   "h": 5,
+   "kind": "entrada"
+  },
+  {
+   "id": "lockers",
+   "name": "Lockers",
+   "x": 8,
+   "y": 14,
+   "w": 4,
+   "h": 11,
+   "kind": "servicio"
+  },
+  {
+   "id": "hall",
+   "name": "Hall",
+   "x": 12,
+   "y": 14,
+   "w": 10,
+   "h": 13,
+   "kind": "circulacion"
+  },
+  {
+   "id": "paso",
+   "name": "",
+   "x": 8,
+   "y": 25,
+   "w": 4,
+   "h": 2,
+   "kind": "circulacion"
+  },
+  {
+   "id": "patio",
+   "name": "Patio verde",
+   "x": 22,
+   "y": 0,
+   "w": 38,
+   "h": 27,
+   "kind": "verde"
+  },
+  {
+   "id": "voley",
+   "name": "Cancha de voleibol",
+   "x": 32,
+   "y": 8.5,
+   "w": 18,
+   "h": 9,
+   "kind": "cancha"
+  },
+  {
+   "id": "pasillo",
+   "name": "Pasillo cubierto",
+   "x": 8,
+   "y": 27,
+   "w": 33,
+   "h": 5,
+   "kind": "circulacion"
+  },
+  {
+   "id": "sala2",
+   "name": "Sala 2",
+   "x": 0,
+   "y": 27,
+   "w": 8,
+   "h": 13,
+   "kind": "salon"
+  },
+  {
+   "id": "sala3",
+   "name": "Sala 3",
+   "x": 8,
+   "y": 32,
+   "w": 11,
+   "h": 8,
+   "kind": "salon"
+  },
+  {
+   "id": "sala4",
+   "name": "Sala 4",
+   "x": 19,
+   "y": 32,
+   "w": 11,
+   "h": 8,
+   "kind": "salon"
+  },
+  {
+   "id": "sala5",
+   "name": "Sala 5",
+   "x": 30,
+   "y": 32,
+   "w": 11,
+   "h": 8,
+   "kind": "salon"
+  },
+  {
+   "id": "computo",
+   "name": "Sala de cómputo",
+   "x": 41,
+   "y": 27,
+   "w": 19,
+   "h": 13,
+   "kind": "salon"
+  }
+ ],
+ "puertas": [
+  {
+   "x1": 0,
+   "y1": 23.2,
+   "x2": 0,
+   "y2": 25.8
+  },
+  {
+   "x1": 8,
+   "y1": 25.2,
+   "x2": 8,
+   "y2": 26.8
+  },
+  {
+   "x1": 16,
+   "y1": 14,
+   "x2": 18.5,
+   "y2": 14
+  },
+  {
+   "x1": 22,
+   "y1": 19,
+   "x2": 22,
+   "y2": 21.5
+  },
+  {
+   "x1": 8,
+   "y1": 29,
+   "x2": 8,
+   "y2": 31
+  },
+  {
+   "x1": 12.5,
+   "y1": 32,
+   "x2": 14.5,
+   "y2": 32
+  },
+  {
+   "x1": 23.5,
+   "y1": 32,
+   "x2": 25.5,
+   "y2": 32
+  },
+  {
+   "x1": 34.5,
+   "y1": 32,
+   "x2": 36.5,
+   "y2": 32
+  },
+  {
+   "x1": 41,
+   "y1": 28.5,
+   "x2": 41,
+   "y2": 30.5
+  }
+ ],
+ "aberturas": [
+  {
+   "desc": "Pasillo abierto al patio (sin muro)",
+   "x1": 22,
+   "y1": 27,
+   "x2": 41,
+   "y2": 27
+  },
+  {
+   "desc": "Hall abierto al pasillo",
+   "x1": 12,
+   "y1": 27,
+   "x2": 22,
+   "y2": 27
+  }
+ ],
+ "notas": "La cancha de voleibol esta dentro del patio verde. Muros de 0,2 m; altura 3 m en salones."
+}

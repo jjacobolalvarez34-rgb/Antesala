@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="1236" viewBox="0 0 1240 1236" font-family="Jost, Helvetica, Arial, sans-serif">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="80" y="100" font-size="30" font-style="italic" font-family="Georgia, serif" fill="#111B33">Colegio Los Arrayanes</text>
+<text x="80" y="128" font-size="13" letter-spacing="3" fill="#8C7550">PLANO AMPLIADO · PROPUESTA · DEMO DE ANTESALA</text>
+<rect x="80" y="160" width="396" height="216" fill="#CFE0C3" stroke="#111B33" stroke-width="1.5"/>
+<rect x="84" y="164" width="388" height="6" fill="#E3A77B"/>
+<text x="278.0" y="268.0" font-size="15" text-anchor="middle" font-style="italic" font-family="Georgia, serif" fill="#111B33">Huerta</text>
+<text x="278.0" y="286.0" font-size="11" text-anchor="middle" fill="#5B5B5B">22 × 12 m</text>
+<rect x="476" y="160" width="252" height="216" fill="#F1EEE7" stroke="#111B33" stroke-width="3"/>
+<rect x="480" y="164" width="244" height="6" fill="#C77E6B"/>
+<text x="602.0" y="268.0" font-size="15" text-anchor="middle" font-style="italic" font-family="Georgia, serif" fill="#111B33">Comedor</text>
+<text x="602.0" y="286.0" font-size="11" text-anchor="middle" fill="#5B5B5B">14 × 12 m</text>
+<rect x="728" y="160" width="216" height="216" fill="#F1EEE7" stroke="#111B33" stroke-width="3"/>
+<rect x="732" y="164" width="208" height="6" fill="#B98D5A"/>
+<text x="836.0" y="268.0" font-size="15" text-anchor="middle" font-style="italic" font-family="Georgia, serif" fill="#111B33">Biblioteca</text>
+<text x="836.0" y="286.0" font-size="11" text-anchor="middle" fill="#5B5B5B">12 × 12 m</text>
+<rect x="944" y="160" width="216" height="216" fill="#F1EEE7" stroke="#111B33" stroke-width="3"/>
+<rect x="948" y="164" width="208" height="6" fill="#9B86B8"/>
+<text x="1052.0" y="268.0" font-size="15" text-anchor="middle" font-style="italic" font-family="Georgia, serif" fill="#111B33">Laboratorio de ciencias</text>
+<text x="1052.0" y="286.0" font-size="11" text-anchor="middle" fill="#5B5B5B">12 × 12 m</text>
+<rect x="80" y="376" width="396" height="252" fill="#DCE6D2" stroke="#111B33" stroke-width="3"/>
+<rect x="84" y="380" width="388" height="6" fill="#7FA06A"/>
+<line x1="80" y1="418.0" x2="476" y2="418.0" stroke="#111B33" stroke-opacity="0.18" stroke-dasharray="6 6"/>
+<line x1="80" y1="460.0" x2="476" y2="460.0" stroke="#111B33" stroke-opacity="0.18" stroke-dasharray="6 6"/>
+<line x1="80" y1="502.0" x2="476" y2="502.0" stroke="#111B33" stroke-opacity="0.18" stroke-dasharray="6 6"/>
+<line x1="80" y1="544.0" x2="476" y2="544.0" stroke="#111B33" stroke-opacity="0.18" stroke-dasharray="6 6"/>
+<line x1="80" y1="586.0" x2="476" y2="586.0" stroke="#111B33" stroke-opacity="0.18" stroke-dasharray="6 6"/>
+<text x="278.0" y="502.0" font-size="15" text-anchor="middle" font-style="italic" font-family="Georgia, serif" fill="#111B33">Coliseo cubierto</text>
+<text x="278.0" y="520.0" font-size="11" text-anchor="middle" fill="#5B5B5B">22 × 14 m</text>
+<rect x="80" y="628" width="144" height="144" fill="#F1EEE7" stroke="#111B33" stroke-width="3"/>
+<rect x="84" y="632" width="136" height="6" fill="#E3A77B"/>
+<text x="152.0" y="700.0" font-size="15" text-anchor="middle" font-style="italic" font-family="Georgia, serif" fill="#111B33">Preescolar</text>
+<text x="152.0" y="718.0" font-size="11" text-anchor="middle" fill="#5B5B5B">8 × 8 m</text>
+<rect x="80" y="772" width="144" height="90" fill="#F3E6CC" stroke="#111B33" stroke-width="3"/>
+<rect x="84" y="776" width="136" height="6" fill="#C9A96E"/>
+<text x="152.0" y="817.0" font-size="15" text-anchor="middle" font-style="italic" font-family="Georgia, serif" fill="#111B33">Entrada y recepción</text>
+<text x="152.0" y="835.0" font-size="11" text-anchor="middle" fill="#5B5B5B">8 × 5 m</text>
+<rect x="224" y="628" width="72" height="198" fill="#E6E1D6" stroke="#111B33" stroke-width="3"/>
+<rect x="228" y="632" width="64" height="6" fill="#C9A96E"/>
+<text x="260.0" y="727.0" font-size="12" text-anchor="middle" font-style="italic" font-family="Georgia, serif" fill="#111B33">Lockers</text>
+<text x="260.0" y="745.0" font-size="11" text-anchor="middle" fill="#5B5B5B">4 × 11 m</text>
+<rect x="296" y="628" width="180" height="234" fill="#EAE6DC" stroke="#111B33" stroke-width="1.5"/>
+<rect x="300" y="632" width="172" height="6" fill="#C9A96E"/>
+<text x="386.0" y="745.0" font-size="15" text-anchor="middle" font-style="italic" font-family="Georgia, serif" fill="#111B33">Hall</text>
+<text x="386.0" y="763.0" font-size="11" text-anchor="middle" fill="#5B5B5B">10 × 13 m</text>
+<rect x="224" y="826" width="72" height="36" fill="#EAE6DC" stroke="#111B33" stroke-width="1.5"/>
+<rect x="228" y="830" width="64" height="6" fill="#C9A96E"/>
+<rect x="476" y="376" width="684" height="486" fill="#CFE0C3" stroke="#111B33" stroke-width="1.5"/>
+<rect x="480" y="380" width="676" height="6" fill="#7FA06A"/>
+<text x="818.0" y="619.0" font-size="15" text-anchor="middle" font-style="italic" font-family="Georgia, serif" fill="#111B33">Patio verde</text>
+<text x="818.0" y="637.0" font-size="11" text-anchor="middle" fill="#5B5B5B">38 × 27 m</text>
+<rect x="224" y="862" width="594" height="90" fill="#EAE6DC" stroke="#111B33" stroke-width="1.5"/>
+<text x="521.0" y="907.0" font-size="15" text-anchor="middle" font-style="italic" font-family="Georgia, serif" fill="#111B33">Pasillo cubierto</text>
+<text x="521.0" y="925.0" font-size="11" text-anchor="middle" fill="#5B5B5B">33 × 5 m</text>
+<rect x="80" y="862" width="144" height="234" fill="#F1EEE7" stroke="#111B33" stroke-width="3"/>
+<rect x="84" y="866" width="136" height="6" fill="#8FB3C9"/>
+<text x="152.0" y="979.0" font-size="15" text-anchor="middle" font-style="italic" font-family="Georgia, serif" fill="#111B33">Primaria · Sala 2</text>
+<text x="152.0" y="997.0" font-size="11" text-anchor="middle" fill="#5B5B5B">8 × 13 m</text>
+<rect x="224" y="952" width="198" height="144" fill="#F1EEE7" stroke="#111B33" stroke-width="3"/>
+<rect x="228" y="956" width="190" height="6" fill="#8FB3C9"/>
+<text x="323.0" y="1024.0" font-size="15" text-anchor="middle" font-style="italic" font-family="Georgia, serif" fill="#111B33">Primaria · Sala 3</text>
+<text x="323.0" y="1042.0" font-size="11" text-anchor="middle" fill="#5B5B5B">11 × 8 m</text>
+<rect x="422" y="952" width="198" height="144" fill="#F1EEE7" stroke="#111B33" stroke-width="3"/>
+<rect x="426" y="956" width="190" height="6" fill="#5E7FA8"/>
+<text x="521.0" y="1024.0" font-size="15" text-anchor="middle" font-style="italic" font-family="Georgia, serif" fill="#111B33">Bachillerato · Sala 4</text>
+<text x="521.0" y="1042.0" font-size="11" text-anchor="middle" fill="#5B5B5B">11 × 8 m</text>
+<rect x="620" y="952" width="198" height="144" fill="#F1EEE7" stroke="#111B33" stroke-width="3"/>
+<rect x="624" y="956" width="190" height="6" fill="#5E7FA8"/>
+<text x="719.0" y="1024.0" font-size="15" text-anchor="middle" font-style="italic" font-family="Georgia, serif" fill="#111B33">Bachillerato · Sala 5</text>
+<text x="719.0" y="1042.0" font-size="11" text-anchor="middle" fill="#5B5B5B">11 × 8 m</text>
+<rect x="818" y="862" width="342" height="234" fill="#F1EEE7" stroke="#111B33" stroke-width="3"/>
+<rect x="822" y="866" width="334" height="6" fill="#9B86B8"/>
+<text x="989.0" y="979.0" font-size="15" text-anchor="middle" font-style="italic" font-family="Georgia, serif" fill="#111B33">Laboratorio de cómputo</text>
+<text x="989.0" y="997.0" font-size="11" text-anchor="middle" fill="#5B5B5B">19 × 13 m</text>
+<rect x="656" y="529.0" width="324" height="162" fill="#E9D9B8" stroke="#111B33" stroke-width="1.5"/>
+<rect x="660" y="533.0" width="316" height="6" fill="#7FA06A"/>
+<text x="818.0" y="610.0" font-size="15" text-anchor="middle" font-style="italic" font-family="Georgia, serif" fill="#111B33">Cancha de voleibol</text>
+<text x="818.0" y="628.0" font-size="11" text-anchor="middle" fill="#5B5B5B">18 × 9 m</text>
+<line x1="80" y1="793.6" x2="80" y2="840.4" stroke="#F3E6CC" stroke-width="5"/>
+<line x1="224" y1="829.6" x2="224" y2="858.4" stroke="#F3E6CC" stroke-width="5"/>
+<line x1="368" y1="628" x2="413.0" y2="628" stroke="#F3E6CC" stroke-width="5"/>
+<line x1="476" y1="718" x2="476" y2="763.0" stroke="#F3E6CC" stroke-width="5"/>
+<line x1="224" y1="898" x2="224" y2="934" stroke="#F3E6CC" stroke-width="5"/>
+<line x1="305.0" y1="952" x2="341.0" y2="952" stroke="#F3E6CC" stroke-width="5"/>
+<line x1="503.0" y1="952" x2="539.0" y2="952" stroke="#F3E6CC" stroke-width="5"/>
+<line x1="701.0" y1="952" x2="737.0" y2="952" stroke="#F3E6CC" stroke-width="5"/>
+<line x1="818" y1="889.0" x2="818" y2="925.0" stroke="#F3E6CC" stroke-width="5"/>
+<line x1="584" y1="376" x2="629.0" y2="376" stroke="#F3E6CC" stroke-width="5"/>
+<line x1="818" y1="376" x2="854" y2="376" stroke="#F3E6CC" stroke-width="5"/>
+<line x1="1034" y1="376" x2="1070" y2="376" stroke="#F3E6CC" stroke-width="5"/>
+<line x1="476" y1="862" x2="818" y2="862" stroke="#F1EEE7" stroke-width="5"/><line x1="476" y1="862" x2="818" y2="862" stroke="#111B33" stroke-width="1.5" stroke-dasharray="8 6"/>
+<line x1="296" y1="862" x2="476" y2="862" stroke="#F1EEE7" stroke-width="5"/><line x1="296" y1="862" x2="476" y2="862" stroke="#111B33" stroke-width="1.5" stroke-dasharray="8 6"/>
+<text x="80" y="1136" font-size="12" letter-spacing="2" fill="#8C7550">LAS 8 ZONAS QUE SE TOCAN</text>
+<rect x="80" y="1150" width="14" height="10" fill="#C9A96E"/><text x="102" y="1160" font-size="13" fill="#111B33">Entrada</text>
+<rect x="350" y="1150" width="14" height="10" fill="#E3A77B"/><text x="372" y="1160" font-size="13" fill="#111B33">Preescolar</text>
+<rect x="620" y="1150" width="14" height="10" fill="#8FB3C9"/><text x="642" y="1160" font-size="13" fill="#111B33">Primaria</text>
+<rect x="890" y="1150" width="14" height="10" fill="#5E7FA8"/><text x="912" y="1160" font-size="13" fill="#111B33">Bachillerato</text>
+<rect x="80" y="1176" width="14" height="10" fill="#9B86B8"/><text x="102" y="1186" font-size="13" fill="#111B33">Laboratorios</text>
+<rect x="350" y="1176" width="14" height="10" fill="#B98D5A"/><text x="372" y="1186" font-size="13" fill="#111B33">Biblioteca</text>
+<rect x="620" y="1176" width="14" height="10" fill="#7FA06A"/><text x="642" y="1186" font-size="13" fill="#111B33">Coliseo y canchas</text>
+<rect x="890" y="1176" width="14" height="10" fill="#C77E6B"/><text x="912" y="1186" font-size="13" fill="#111B33">Comedor</text>
+<text x="80" y="1226" font-size="12" fill="#5B5B5B">Un día: Entrada → Preescolar (salón) → Coliseo y patio (recreo) → Comedor → Entrada (salida). Medidas de ejemplo; colegio ficticio.</text>
+</svg>

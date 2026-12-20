@@ -3,7 +3,7 @@ import path from 'node:path';
 import { cache } from 'react';
 import { z } from 'zod';
 
-import type { Reforma } from './reforma-types';
+import type { Reforma, TipoAmbiente } from './reforma-types';
 
 /**
  * Loader de reformas (2026-12-19, docs/ZAVALIA.md): content/reformas/<slug>/ con plano.json
@@ -16,7 +16,23 @@ const DIR = path.join(process.cwd(), 'content', 'reformas');
 const id = z.string().regex(/^[a-z0-9][a-z0-9-]*$/);
 const pt = z.tuple([z.number(), z.number()]);
 
-const plano = z.object({
+export const TIPOS_AMBIENTE = [
+  'aula',
+  'comedor',
+  'biblioteca',
+  'laboratorio',
+  'computo',
+  'recepcion',
+  'lockers',
+  'circulacion',
+  'microfutbol',
+  'voleibol',
+  'patio',
+  'huerta',
+] as const satisfies readonly TipoAmbiente[];
+
+/** El plano en cm; también lo usa lib/espacios.ts (lugares de /e). */
+export const planoSchema = z.object({
   imagen: z.object({
     src: z.string(),
     ancho: z.number(),
@@ -42,6 +58,8 @@ const plano = z.object({
       id,
       nombre: z.string().optional(),
       medidas: z.string().optional(),
+      tipo: z.enum(TIPOS_AMBIENTE).optional(),
+      cubierta: z.boolean().optional(),
       puntos: z.array(pt).min(3),
     }),
   ),
@@ -86,7 +104,7 @@ const reforma = z.object({
 
 async function leer(slug: string): Promise<Reforma> {
   const base = path.join(DIR, slug);
-  const p = plano.parse(JSON.parse(await readFile(path.join(base, 'plano.json'), 'utf8')));
+  const p = planoSchema.parse(JSON.parse(await readFile(path.join(base, 'plano.json'), 'utf8')));
   const r = reforma.parse(JSON.parse(await readFile(path.join(base, 'reforma.json'), 'utf8')));
   const ambientes = new Set(p.ambientes.map((a) => a.id));
   const fotos = new Set(r.fotos.map((f) => f.id));

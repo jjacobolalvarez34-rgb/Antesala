@@ -27,8 +27,26 @@ export interface MamparaReforma extends Segmento {
   estimado?: boolean;
 }
 
+/** Uso de un ambiente (colegio y otros lugares de /e): decide qué se dibuja en la maqueta. Zavalía no lo usa. */
+export type TipoAmbiente =
+  | 'aula'
+  | 'comedor'
+  | 'biblioteca'
+  | 'laboratorio'
+  | 'computo'
+  | 'recepcion'
+  | 'lockers'
+  | 'circulacion'
+  | 'microfutbol'
+  | 'voleibol'
+  | 'patio'
+  | 'huerta';
+
 export interface AmbienteReforma {
   id: string;
+  tipo?: TipoAmbiente;
+  /** tiene techo liviano sobre columnas (coliseo, pasillo cubierto) */
+  cubierta?: boolean;
   /** sin nombre: solo piso (el plano no lo nombra) */
   nombre?: string;
   /** tal como están en el plano, p. ej. "9,10 x 4,10" */
