@@ -49,7 +49,8 @@ export default function Piso3D({
   const radio = plan ? Math.hypot(plan.width, plan.height) / 200 : 12;
   const medioV = (32 / 2) * (Math.PI / 180);
   const medioH = Math.atan(Math.tan(medioV) * (ancho / Math.max(alto, 1)));
-  const dist = (radio / Math.sin(Math.min(medioV, medioH))) * 0.92;
+  // en pantallas anchas manda el alto, y la planta (más ancha que honda) deja margen: se acerca un poco más
+  const dist = (radio / Math.sin(Math.min(medioV, medioH))) * (medioH < medioV ? 0.92 : 0.74);
 
   return (
     <motion.div
