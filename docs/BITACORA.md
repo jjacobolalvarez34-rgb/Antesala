@@ -46,6 +46,11 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
   - El contenido se traduce con la tabla del lugar (`getProyecto(slug, lang)`); las vistas y los estados se traducen al mostrarlos.
   - «Baños» pasa a «Bathrooms» (era «Restrooms», que no sirve para un apartamento).
   - El recinto sin nombre del plano ya no muestra «0 m²».
+- (noche) Revisión del sitio en el celular (TAREAS: «Revisar todo el sitio en el celular»).
+  - Ocho páginas a 390 px: ninguna se sale de lado ni da errores. Las capturas de página completa salen vacías porque la portada aparece al bajar; ahora se revisa pantalla por pantalla (`.tmp/trabajo/movil/scroll.mjs`).
+  - Portada: en «Cada espacio», el botón «Mover con el teléfono» se montaba sobre el nombre del espacio en la tarjeta 360°. Ahora el visor tiene una opción `compacto`.
+  - Después, Jacobo pidió **apagar «Mover con el teléfono»** hasta calibrarlo y probarlo: no lo pidió y no está calibrado. Queda `GIROSCOPIO = false` en `lib/motion.ts`, para el botón del visor 360° y la inclinación de las fotos. Anotado en TAREAS. En producción, 0 botones del giroscopio.
+  - Falta seguir con las demos (Niebla Alta, Frailejón, Cénit, La Pradera) pantalla por pantalla.
   - Zavalía: recortes de las parejas de cocina y baño (con `recorteDespues`), revisión a 390×844 y más contraste (sección sobre papel).
 - (09:00–10:30, con Jacobo despierto)
   - Cénit en el celular mostraba la llegada de Blender: la vertical es ahora un recorte del video y la foto de Higgsfield, con los pisos pasados al recorte (sin la noche de Blender).
