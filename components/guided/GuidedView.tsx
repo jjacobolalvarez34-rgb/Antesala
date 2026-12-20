@@ -1374,7 +1374,7 @@ function Floor({
                   aria-label={spin3d ? tr('Ver el piso en 2D') : tr('Ver el piso en 3D')}
                   className={cn(
                     'grid h-11 min-w-11 place-items-center rounded-full px-3 text-xs font-semibold tracking-wide shadow-sm transition-colors',
-                    spin3d ? 'bg-ink text-bone' : 'bg-background/90 text-ink hover:bg-background',
+                    spin3d ? cn('bg-ink text-bone', dark && 'ring-1 ring-bone/70') : 'bg-background/90 text-ink hover:bg-background',
                   )}
                 >
                   {spin3d ? '2D' : '3D'}
