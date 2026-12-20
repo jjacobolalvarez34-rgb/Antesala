@@ -350,7 +350,7 @@ export function Recorrido({ data, onReserve, onPlanPick }: { data: RecorridoData
 function PanoTile({ pano }: { pano: { src: string; label: string } }) {
   return (
     <div className={s.tilePano}>
-      <Visor360 url={pano.src} alt={`${pano.label} en 360° (imagen ilustrativa)`} file={pano.src} />
+      <Visor360 url={pano.src} alt={`${pano.label} en 360° (imagen ilustrativa)`} file={pano.src} compacto />
     </div>
   );
 }

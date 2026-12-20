@@ -12,7 +12,11 @@ import { t, type Lang } from "@/lib/i18n";
  * mismo ángulo, para que se vea que es el mismo lugar con otro montaje. Arrastrar gira, rueda o
  * pellizco acercan y, en el celular, el giroscopio mueve la vista si la persona lo acepta.
  */
-export function MontajeViewer({ url, alt, file, lang = "es" }: { url: string; alt: string; file: string; lang?: Lang }) {
+/**
+ * `compacto`: para cajas angostas (el mosaico de la portada, ~170 px). El botón del giroscopio queda
+ * solo con su ícono y arriba a la izquierda, así no choca con el nombre del espacio que va abajo.
+ */
+export function MontajeViewer({ url, alt, file, lang = "es", compacto = false }: { url: string; alt: string; file: string; lang?: Lang; compacto?: boolean }) {
   const host = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLDivElement>(null);
   // la manito que indica que se puede mover: se va con el primer toque (Jacobo, 2026-12-09)
@@ -280,10 +284,16 @@ export function MontajeViewer({ url, alt, file, lang = "es" }: { url: string; al
         <button
           type="button"
           onClick={toggleGyro}
-          className="absolute bottom-3 right-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-black/55 px-4 text-xs text-white backdrop-blur"
+          aria-label={compacto ? t(lang, gyro === "on" ? "Mover con el dedo" : "Mover con el teléfono") : undefined}
+          aria-pressed={gyro === "on"}
+          className={
+            compacto
+              ? `absolute left-3 top-3 inline-flex h-11 w-11 items-center justify-center rounded-full text-white backdrop-blur ${gyro === "on" ? "bg-white/30" : "bg-black/55"}`
+              : "absolute bottom-3 right-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-black/55 px-4 text-xs text-white backdrop-blur"
+          }
         >
           <Smartphone className="h-4 w-4" aria-hidden />
-          {t(lang, gyro === "on" ? "Mover con el dedo" : "Mover con el teléfono")}
+          {compacto ? null : t(lang, gyro === "on" ? "Mover con el dedo" : "Mover con el teléfono")}
         </button>
       ) : null}
     </div>
