@@ -706,7 +706,8 @@ Demo para colegios: Colegio Los Arrayanes, `/e/colegio-demo` (plan en `docs/COLE
 - [x] Paso 3: `Maqueta3D` con zonas y `/e/colegio-demo` (primera versión, sin indexar); Zavalía igual antes y después
 - [ ] Etiquetas del colegio: «Biblioteca» se esconde en el computador (choca con Comedor y Laboratorios); quitar el ícono de cámara mientras no haya fotos
 - [ ] Aislar Entrada y Coliseo solo con sus ambientes (hoy la caja de corte también encierra salones vecinos)
-- [ ] Paso 4: pasto, canchas, árboles, cubiertas y muebles en la maqueta; medir peso y FPS en el celular. Los muros del colegio son de 3 m (la maqueta usa 2,6 m fijos)
+- [x] Paso 4 (casi): pasto, canchas con líneas, arcos y malla, arrayanes, cubiertas sobre vigas, muebles por uso, muros de 3 m, tablero en el muro sin puerta ni ventana (2026-12-20)
+- [ ] **Al retomar (pausa pedida por Jacobo, 2026-12-20):** capturar `/e/colegio-demo` (Bachillerato, Laboratorios, Preescolar) para revisar que los muebles miren al tablero (commit 9fee231, ya en producción, sin revisar); medir peso y FPS en el celular
 - [ ] Pasos 5 a 10 de `docs/COLEGIO.md`
 
 Mover con el teléfono (giroscopio), 2026-12-19:
