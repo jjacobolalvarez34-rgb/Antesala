@@ -695,6 +695,6 @@ Nota de esa revisión: no cambiar precios, textos de venta ni identidad visual (
 Vista guiada, 3D del piso (2026-12-19, D-127):
 - [x] El «3D» del piso en la guiada es el modelo del modo libre (antes, ronda de fotos que se veía doble)
 - [x] Niebla Alta sin modo libre; Cénit sin la calculadora de cuotas
-- [ ] Nombres o números de las habitaciones sobre el 3D del piso de la guiada (hoy solo se encienden al pasar y la lista está al lado)
+- [x] (2026-12-19) Números de las habitaciones sobre el 3D del piso de la guiada, con su punto libre/ocupada; al pasar dicen el nombre y al tocarlos abren la ficha (probado en Cénit 13 y Niebla 4)
 - [ ] Probar el 3D del piso de la guiada en el celular de Jacobo (giro con el dedo, toque a una habitación)
 - [ ] Decidir (Jacobo) si además de la introducción corta, Zavalía lleva la portada con la foto `comedor-2` (sugerencia del otro Claude)
