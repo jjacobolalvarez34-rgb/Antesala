@@ -703,7 +703,9 @@ Demo para colegios: Colegio Los Arrayanes, `/e/colegio-demo` (plan en `docs/COLE
 - [x] Plan escrito con los planos de Descargas (`plano-colegio.svg` y `.json`, copiados a `.tmp/trabajo/colegio/`)
 - [x] Jacobo decide: plano ampliado, Bodoni, pública y fotos sacadas del 3D (D-128); plano ampliado aprobado el 2026-12-20
 - [x] Paso 2: `plano.json` con `gen.mjs`, `lib/espacios.ts` (lugares de /e) y `/e/colegio-demo/debug`
-- [ ] Paso 3: visor de lugares reutilizando `components/reforma/` (Zavalía igual antes y después)
+- [x] Paso 3: `Maqueta3D` con zonas y `/e/colegio-demo` (primera versión, sin indexar); Zavalía igual antes y después
+- [ ] Etiquetas del colegio: «Biblioteca» se esconde en el computador (choca con Comedor y Laboratorios); quitar el ícono de cámara mientras no haya fotos
+- [ ] Aislar Entrada y Coliseo solo con sus ambientes (hoy la caja de corte también encierra salones vecinos)
 - [ ] Paso 4: pasto, canchas, árboles, cubiertas y muebles en la maqueta; medir peso y FPS en el celular. Los muros del colegio son de 3 m (la maqueta usa 2,6 m fijos)
 - [ ] Pasos 5 a 10 de `docs/COLEGIO.md`
 

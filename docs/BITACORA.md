@@ -25,6 +25,26 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 
 ---
 
+## 2026-12-20 · Demo para colegios: Colegio Los Arrayanes (pasos 1 a 3)
+
+**Hecho**
+- Plano ampliado del colegio (franja norte con Huerta, Comedor, Biblioteca y Laboratorio de ciencias; la cancha de microfútbol pasa a Coliseo cubierto). Jacobo lo aprobó («dale apruved»). Fuente en `pipeline/reforma-plano/colegio/` (`ampliar.py`, `plano-ampliado.{json,svg}`).
+- Paso 2: `gen.mjs` saca `content/espacios/colegio-demo/plano.json` (muros de 20 cm con huecos de puerta, aberturas sin muro, reja baja del lote, columnas del coliseo y del pasillo, 22 ventanas, `tipo` por ambiente). Loader `lib/espacios.ts` (zod) y `/e/colegio-demo/debug`. Revisado en producción: coincide con el plano.
+- Paso 3: `Maqueta3D` acepta `zonas` (varios ambientes se tocan, se encienden y se aíslan como uno; el nombre va sobre el primero). Sin zonas, igual que antes. La sombra y el tope de distancia de la cámara crecen con el lugar. Primera versión de `/e/colegio-demo` (sin indexar ni enlaces): maqueta con las 8 zonas y panel con el color y el nombre.
+- Zavalía comparada antes y después (`cap-tmp.mjs`): igual; las únicas diferencias son el ángulo del vaivén de la cámara.
+
+**Decisiones**
+- D-128: el colegio en `/e` con el plano ampliado; contenido en `content/espacios/<slug>/`.
+
+**Problemas / bloqueos**
+- El nombre «Biblioteca» se esconde en el computador porque choca con Comedor y Laboratorios (paso 5: etiquetas). Las zonas Entrada y Coliseo se aíslan con la caja de todos sus ambientes, que también encierra salones vecinos.
+- Todo el piso es del mismo tono (pasto, canchas y salones): es el paso 4. Las etiquetas llevan el ícono de cámara aunque todavía no hay fotos.
+
+**Siguiente sesión**
+- Empezar por: paso 4 (pasto, canchas, árboles, cubiertas y muebles; muros de 3 m).
+
+---
+
 ## 2026-12-19 · Demo Zavalía 2000 para Núcleo (reforma desde un plano)
 
 **Hecho**

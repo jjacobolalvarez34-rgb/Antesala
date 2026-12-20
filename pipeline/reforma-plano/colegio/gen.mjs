@@ -154,8 +154,9 @@ for (const [x1, y1, x2, y2] of [
 
 // columnas: el coliseo (cubierta alta) y el borde del pasillo cubierto que da al patio
 const columna = (x, y, lado, alto) => paredes.push({ x: cm(x) - lado / 2, y: cm(y) - lado / 2, w: lado, h: lado, alto });
-for (const x of [0.3, 5.6, 11, 16.4, 21.7]) columna(x, 12.3, 40, 700);
-columna(21.7, 19, 40, 700);
+// separadas 0,5 m de los bordes: al aislar una zona vecina (huerta, comedor) la caja de corte no las alcanza
+for (const x of [0.5, 5.75, 11, 16.25, 21.5]) columna(x, 12.5, 40, 700);
+columna(21.5, 19, 40, 700);
 for (const x of [26.75, 31.5, 36.25]) columna(x, 38.85, 30, 300);
 
 const ventanas = VENTANAS.map(([x1, y1, x2, y2, piso]) => ({
