@@ -1418,9 +1418,9 @@ function Floor({
                     {tr('Toca un lugar para saber qué es.')}
                   </p>
                 )}
-                {/* la lista ocupa lo que quede de alto y se desplaza si no cabe */}
+                {/* la lista ocupa lo que quede de alto y se desplaza si no cabe; se desvanece abajo para que se note que sigue */}
                 {chrome.H >= 430 ? (
-                  <div className="mt-3 min-h-0 flex-1 overflow-y-auto overscroll-contain pb-1 [scrollbar-width:thin]">{list}</div>
+                  <div className="mt-3 min-h-0 flex-1 overflow-y-auto overscroll-contain pb-8 [mask-image:linear-gradient(to_bottom,#000_calc(100%-2.5rem),transparent)] [scrollbar-width:thin]">{list}</div>
                 ) : (
                   <div className="flex-1" />
                 )}
