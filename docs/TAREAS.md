@@ -698,3 +698,8 @@ Vista guiada, 3D del piso (2026-12-19, D-127):
 - [x] (2026-12-19) Números de las habitaciones sobre el 3D del piso de la guiada, con su punto libre/ocupada; al pasar dicen el nombre y al tocarlos abren la ficha (probado en Cénit 13 y Niebla 4)
 - [ ] Probar el 3D del piso de la guiada en el celular de Jacobo (giro con el dedo, toque a una habitación)
 - [ ] Decidir (Jacobo) si además de la introducción corta, Zavalía lleva la portada con la foto `comedor-2` (sugerencia del otro Claude)
+
+Demo para colegios: Colegio Los Arrayanes, `/e/colegio-demo` (plan en `docs/COLEGIO.md`, 2026-12-19; **no empezar hasta que Jacobo diga**):
+- [x] Plan escrito con los planos de Descargas (`plano-colegio.svg` y `.json`, copiados a `.tmp/trabajo/colegio/`)
+- [ ] Jacobo decide: plano ampliado con Comedor, Biblioteca, Laboratorios y Coliseo (recomendado) o plano tal cual; letra (Cormorant o Bodoni); pública o privada; fotos suyas o sacadas del 3D en Blender
+- [ ] Pasos 2 a 10 de `docs/COLEGIO.md`
