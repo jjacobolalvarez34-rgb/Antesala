@@ -1,6 +1,6 @@
 'use client';
 
-import { OrbitControls } from '@react-three/drei';
+import { Html, OrbitControls } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
 import { motion } from 'motion/react';
 import { useEffect, useMemo, useState } from 'react';
@@ -9,8 +9,12 @@ import { useT } from '@/components/i18n/Lang';
 import { FloorPlanModel } from '@/components/scene/FloorPlanModel';
 import { createLightUniforms } from '@/components/scene/windows';
 import type { LevelPlanSource } from '@/lib/level-plans';
-import { parsePlan } from '@/lib/plan';
+import { parsePlan, polygonLabelPoint } from '@/lib/plan';
 import type { PlanGeometry } from '@/lib/types';
+import { cn } from '@/lib/utils';
+
+const FREE = '#4d6b3c';
+const TAKEN = '#9a4a33';
 
 /**
  * La planta de un piso en 3D dentro de la vista guiada: el mismo modelo del modo libre
@@ -41,6 +45,25 @@ export default function Piso3D({
     };
   }, [source.url]);
   const light = useMemo(() => createLightUniforms(), []);
+
+  // el número de cada unidad sobre su planta, con su punto verde o terracota (como el modo libre)
+  const letreros = useMemo(() => {
+    if (!plan) return [];
+    return source.spaces.flatMap((sp) => {
+      const poly = sp.kind === 'unit' && sp.unitId ? plan.spaces.find((p) => p.id === sp.id) : undefined;
+      if (!poly || !sp.unitId) return [];
+      const [lx, ly] = polygonLabelPoint(poly.points);
+      return [
+        {
+          id: sp.unitId,
+          corto: sp.name.match(/\d+[A-Za-z]?$/)?.[0] ?? sp.name,
+          nombre: sp.name,
+          ocupada: sp.occupied === true,
+          pos: [lx / 100 - plan.width / 200, 1.6, ly / 100 - plan.height / 200] as [number, number, number],
+        },
+      ];
+    });
+  }, [plan, source.spaces]);
 
   // la cámara a tres cuartos, a la distancia que hace caber la planta en el área libre
   // (el círculo que la envuelve cabe en el campo de visión más estrecho, así no se corta al girarla)
@@ -84,6 +107,24 @@ export default function Piso3D({
             onHover={setHovered}
             onSelect={(id) => onPick(id, true)}
           />
+          {letreros.map((l) => (
+            <Html key={l.id} position={l.pos} center zIndexRange={[20, 0]}>
+              <button
+                type="button"
+                aria-label={l.nombre}
+                onClick={() => onPick(l.id, true)}
+                onPointerEnter={() => setHovered(l.id)}
+                onPointerLeave={() => setHovered((h) => (h === l.id ? null : h))}
+                className={cn(
+                  "relative flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap shadow-sm transition-colors after:absolute after:-inset-2 after:content-['']",
+                  hovered === l.id ? 'bg-ink text-bone' : 'bg-bone/90 text-ink backdrop-blur-sm',
+                )}
+              >
+                <span aria-hidden className="size-1.5 rounded-full" style={{ background: l.ocupada ? TAKEN : FREE }} />
+                {hovered === l.id ? l.nombre : l.corto}
+              </button>
+            </Html>
+          ))}
           <OrbitControls
             makeDefault
             target={[0, 0, 0]}
