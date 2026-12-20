@@ -330,14 +330,16 @@ export function construirAcabados(plano: PlanoReforma, X: XZ, Z: XZ, alto: numbe
       const r = rect(a);
       // la cubierta va sobre las columnas: alta en una cancha, al ras de los muros en un pasillo
       const h = a.tipo === 'microfutbol' ? 7 : alto;
-      cubierta.push(caja({ x: r.cx, y: r.cy, w: r.w + 40, d: r.h + 40, z0: h, z1: h + 0.04, c: 'blanco' }, X, Z));
+      // 30 cm adentro del borde: al aislar una zona vecina, su caja de corte (20 cm de margen) no la alcanza
+      const m = 30;
+      cubierta.push(caja({ x: r.cx, y: r.cy, w: r.w - 2 * m, d: r.h - 2 * m, z0: h, z1: h + 0.04, c: 'blanco' }, X, Z));
       const largoX = r.w >= r.h;
       const n = Math.max(2, Math.round((largoX ? r.w : r.h) / 250));
       for (let k = 0; k <= n; k++) {
         const t = k / n;
         const v: Caja = largoX
-          ? { x: r.x0 + r.w * t, y: r.cy, w: 14, d: r.h + 40, z0: h - 0.3, z1: h, c: 'blanco' }
-          : { x: r.cx, y: r.y0 + r.h * t, w: r.w + 40, d: 14, z0: h - 0.3, z1: h, c: 'blanco' };
+          ? { x: r.x0 + m + (r.w - 2 * m) * t, y: r.cy, w: 14, d: r.h - 2 * m, z0: h - 0.3, z1: h, c: 'blanco' }
+          : { x: r.cx, y: r.y0 + m + (r.h - 2 * m) * t, w: r.w - 2 * m, d: 14, z0: h - 0.3, z1: h, c: 'blanco' };
         vigas.push(caja(v, X, Z));
       }
     }
