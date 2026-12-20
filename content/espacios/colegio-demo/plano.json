@@ -248,7 +248,13 @@
   {
    "x": -10,
    "y": 3390,
-   "w": 820,
+   "w": 270,
+   "h": 20
+  },
+  {
+   "x": 440,
+   "y": 3390,
+   "w": 370,
    "h": 20
   },
   {
@@ -801,6 +807,7 @@
    "nombre": "Laboratorio de ciencias",
    "medidas": "12 x 12",
    "tipo": "laboratorio",
+   "frente": "o",
    "puntos": [
     [
      4800,
@@ -850,6 +857,7 @@
    "nombre": "Preescolar",
    "medidas": "8 x 8",
    "tipo": "preescolar",
+   "frente": "e",
    "puntos": [
     [
      0,
@@ -1041,6 +1049,7 @@
    "nombre": "Primaria · Sala 2",
    "medidas": "8 x 13",
    "tipo": "aula",
+   "frente": "n",
    "puntos": [
     [
      0,
@@ -1065,6 +1074,7 @@
    "nombre": "Primaria · Sala 3",
    "medidas": "11 x 8",
    "tipo": "aula",
+   "frente": "o",
    "puntos": [
     [
      800,
@@ -1089,6 +1099,7 @@
    "nombre": "Bachillerato · Sala 4",
    "medidas": "11 x 8",
    "tipo": "aula",
+   "frente": "o",
    "puntos": [
     [
      1900,
@@ -1113,6 +1124,7 @@
    "nombre": "Bachillerato · Sala 5",
    "medidas": "11 x 8",
    "tipo": "aula",
+   "frente": "o",
    "puntos": [
     [
      3000,
@@ -1137,6 +1149,7 @@
    "nombre": "Laboratorio de cómputo",
    "medidas": "19 x 13",
    "tipo": "computo",
+   "frente": "o",
    "puntos": [
     [
      4100,

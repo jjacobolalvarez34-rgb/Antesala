@@ -59,71 +59,114 @@ function rect(a: AmbienteReforma) {
   return { x0, y0, x1, y1, w: x1 - x0, h: y1 - y0, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 };
 }
 
-// --- muebles por uso (cm del plano; el tablero va en el muro norte, el de y menor)
-function pupitre(o: Caja[], x: number, y: number) {
-  o.push({ x, y, w: 62, d: 46, z0: 0.7, z1: 0.74, c: 'madera' });
-  o.push({ x, y: y - 10, w: 54, d: 6, z0: 0, z1: 0.7, c: 'metal' });
-  // la silla, detrás (hacia el sur)
-  o.push({ x, y: y + 42, w: 40, d: 38, z0: 0.42, z1: 0.46, c: 'azul' });
-  o.push({ x, y: y + 60, w: 40, d: 4, z0: 0.46, z1: 0.82, c: 'azul' });
-  o.push({ x, y: y + 42, w: 34, d: 30, z0: 0, z1: 0.42, c: 'metal' });
+// --- muebles por uso. Las aulas, cómputo y el laboratorio se arman en el marco del salón: u corre a lo
+// largo del muro del tablero y v se aleja de él (el `frente` que calcula el plano: el muro sin puerta ni ventana)
+interface Marco {
+  U: number;
+  V: number;
+  pon: (o: Caja[], b: { u: number; v: number; w: number; d: number; z0: number; z1: number; c: Color }) => void;
+}
+function marco(a: AmbienteReforma): Marco {
+  const r = rect(a);
+  const f = a.frente ?? 'n';
+  const lado = f === 'n' || f === 's';
+  const U = lado ? r.w : r.h;
+  const V = lado ? r.h : r.w;
+  const xy = (u: number, v: number): [number, number] =>
+    f === 'n' ? [r.x0 + u, r.y0 + v] : f === 's' ? [r.x1 - u, r.y1 - v] : f === 'o' ? [r.x0 + v, r.y1 - u] : [r.x1 - v, r.y0 + u];
+  return {
+    U,
+    V,
+    pon: (o, b) => {
+      const [x, y] = xy(b.u, b.v);
+      o.push({ x, y, w: lado ? b.w : b.d, d: lado ? b.d : b.w, z0: b.z0, z1: b.z1, c: b.c });
+    },
+  };
+}
+
+function pupitre(o: Caja[], m: Marco, u: number, v: number) {
+  m.pon(o, { u, v, w: 62, d: 46, z0: 0.7, z1: 0.74, c: 'madera' });
+  m.pon(o, { u, v: v - 10, w: 54, d: 6, z0: 0, z1: 0.7, c: 'metal' });
+  // la silla, del lado de atrás (mirando al tablero)
+  m.pon(o, { u, v: v + 42, w: 40, d: 38, z0: 0.42, z1: 0.46, c: 'azul' });
+  m.pon(o, { u, v: v + 60, w: 40, d: 4, z0: 0.46, z1: 0.82, c: 'azul' });
+  m.pon(o, { u, v: v + 42, w: 34, d: 30, z0: 0, z1: 0.42, c: 'metal' });
+}
+
+function tablero(o: Caja[], m: Marco, c: Color = 'tablero') {
+  const w = Math.min(m.U * 0.5, 420);
+  m.pon(o, { u: m.U / 2, v: 14, w, d: 4, z0: 0.85, z1: 2.05, c });
+  m.pon(o, { u: m.U / 2, v: 12, w: w + 20, d: 8, z0: 0.8, z1: 0.86, c: 'madera' });
 }
 
 function aula(o: Caja[], a: AmbienteReforma, chicos: boolean) {
-  const r = rect(a);
-  // tablero y escritorio del profesor
-  o.push({ x: r.cx, y: r.y0 + 14, w: Math.min(r.w * 0.55, 420), d: 4, z0: 0.85, z1: 2.05, c: 'tablero' });
-  o.push({ x: r.cx, y: r.y0 + 12, w: Math.min(r.w * 0.58, 440), d: 8, z0: 0.8, z1: 0.86, c: 'madera' });
-  o.push({ x: r.x0 + 110, y: r.y0 + 110, w: 130, d: 65, z0: 0.72, z1: 0.76, c: 'maderaOscura' });
-  o.push({ x: r.x0 + 110, y: r.y0 + 110, w: 120, d: 55, z0: 0, z1: 0.72, c: 'maderaOscura' });
+  const m = marco(a);
+  tablero(o, m);
+  // escritorio del profesor, a un lado del tablero
+  m.pon(o, { u: 110, v: 110, w: 130, d: 65, z0: 0.72, z1: 0.76, c: 'maderaOscura' });
+  m.pon(o, { u: 110, v: 110, w: 120, d: 55, z0: 0, z1: 0.72, c: 'maderaOscura' });
   if (chicos) {
-    // preescolar: mesas redondas bajas (octágonos de cajas) con cuatro banquitos
-    const filas = Math.max(1, Math.floor((r.h - 260) / 230));
-    const cols = Math.max(1, Math.floor((r.w - 120) / 230));
+    // preescolar: mesas bajas con cuatro banquitos de colores y una repisa al fondo
+    const cols = Math.max(1, Math.floor((m.U - 120) / 230));
+    const filas = Math.max(1, Math.floor((m.V - 280) / 230));
     for (let i = 0; i < cols; i++)
       for (let j = 0; j < filas; j++) {
-        const x = r.x0 + 60 + (r.w - 120) * ((i + 0.5) / cols);
-        const y = r.y0 + 230 + (r.h - 280) * ((j + 0.5) / filas);
-        o.push({ x, y, w: 110, d: 110, z0: 0.5, z1: 0.54, c: 'champan' });
-        o.push({ x, y, w: 20, d: 20, z0: 0, z1: 0.5, c: 'madera' });
-        for (const [dx, dy, c] of [
+        const u = 60 + (m.U - 120) * ((i + 0.5) / cols);
+        const v = 240 + (m.V - 300) * ((j + 0.5) / filas);
+        m.pon(o, { u, v, w: 110, d: 110, z0: 0.5, z1: 0.54, c: 'champan' });
+        m.pon(o, { u, v, w: 20, d: 20, z0: 0, z1: 0.5, c: 'madera' });
+        for (const [du, dv, c] of [
           [-80, 0, 'terracota'],
           [80, 0, 'azul'],
           [0, -80, 'hojaClara'],
           [0, 80, 'terracota'],
         ] as const)
-          o.push({ x: x + dx, y: y + dy, w: 32, d: 32, z0: 0, z1: 0.3, c });
+          m.pon(o, { u: u + du, v: v + dv, w: 32, d: 32, z0: 0, z1: 0.3, c });
       }
-    // repisa baja con canastas en el muro sur
-    o.push({ x: r.cx, y: r.y1 - 25, w: r.w * 0.7, d: 35, z0: 0, z1: 0.75, c: 'madera' });
+    m.pon(o, { u: m.U / 2, v: m.V - 25, w: m.U * 0.7, d: 35, z0: 0, z1: 0.75, c: 'madera' });
     return;
   }
-  const filas = Math.max(1, Math.floor((r.h - 300) / 120));
-  const cols = Math.max(1, Math.floor((r.w - 140) / 110));
-  for (let i = 0; i < cols; i++)
-    for (let j = 0; j < filas; j++) pupitre(o, r.x0 + 70 + (r.w - 140) * ((i + 0.5) / cols), r.y0 + 250 + j * 120);
+  // pupitres en filas, con un pasillo de 80 cm junto a cada muro
+  const cols = Math.max(1, Math.floor((m.U - 160) / 118));
+  const filas = Math.min(7, Math.max(1, Math.floor((m.V - 330) / 125)));
+  for (let i = 0; i < cols; i++) for (let j = 0; j < filas; j++) pupitre(o, m, 80 + (m.U - 160) * ((i + 0.5) / cols), 260 + j * 125);
 }
 
 function computo(o: Caja[], a: AmbienteReforma) {
-  const r = rect(a);
-  o.push({ x: r.cx, y: r.y0 + 14, w: Math.min(r.w * 0.4, 500), d: 4, z0: 0.9, z1: 2.1, c: 'blanco' });
-  const filas = Math.max(1, Math.floor((r.h - 300) / 170));
+  const m = marco(a);
+  tablero(o, m, 'blanco');
+  // mesas largas en dos bloques, con pantallas mirando al estudiante
+  const filas = Math.max(1, Math.floor((m.V - 320) / 170));
   for (let j = 0; j < filas; j++) {
-    const y = r.y0 + 270 + j * 170;
+    const v = 280 + j * 170;
     for (const lado of [-1, 1]) {
-      const x = r.cx + lado * (r.w / 4 + 20);
-      const largo = r.w / 2 - 180;
-      o.push({ x, y, w: largo, d: 70, z0: 0.72, z1: 0.76, c: 'blanco' });
-      o.push({ x, y, w: largo - 20, d: 60, z0: 0, z1: 0.72, c: 'metal' });
+      const largo = m.U / 2 - 170;
+      const u = m.U / 2 + lado * (largo / 2 + 50);
+      m.pon(o, { u, v, w: largo, d: 70, z0: 0.72, z1: 0.76, c: 'blanco' });
+      m.pon(o, { u, v, w: largo - 20, d: 60, z0: 0, z1: 0.72, c: 'metal' });
       const n = Math.max(1, Math.floor(largo / 110));
       for (let k = 0; k < n; k++) {
-        const px = x - largo / 2 + largo * ((k + 0.5) / n);
-        o.push({ x: px, y: y - 18, w: 56, d: 4, z0: 0.82, z1: 1.18, c: 'pantalla' });
-        o.push({ x: px, y: y - 18, w: 8, d: 8, z0: 0.76, z1: 0.82, c: 'metal' });
-        o.push({ x: px, y: y + 62, w: 46, d: 44, z0: 0.44, z1: 0.48, c: 'metal' });
+        const pu = u - largo / 2 + largo * ((k + 0.5) / n);
+        m.pon(o, { u: pu, v: v - 18, w: 56, d: 4, z0: 0.82, z1: 1.18, c: 'pantalla' });
+        m.pon(o, { u: pu, v: v - 18, w: 8, d: 8, z0: 0.76, z1: 0.82, c: 'metal' });
+        m.pon(o, { u: pu, v: v + 62, w: 46, d: 44, z0: 0.44, z1: 0.48, c: 'metal' });
       }
     }
   }
+}
+
+function laboratorio(o: Caja[], a: AmbienteReforma) {
+  const m = marco(a);
+  tablero(o, m, 'blanco');
+  // mesones con cubierta oscura y grifo, y alacenas contra el muro del fondo
+  for (let j = 0; j < 3; j++) {
+    const v = 290 + j * ((m.V - 470) / 2);
+    m.pon(o, { u: m.U / 2, v, w: m.U - 380, d: 120, z0: 0, z1: 0.88, c: 'blanco' });
+    m.pon(o, { u: m.U / 2, v, w: m.U - 370, d: 130, z0: 0.88, z1: 0.93, c: 'pantalla' });
+    m.pon(o, { u: m.U / 2, v, w: 8, d: 8, z0: 0.93, z1: 1.3, c: 'metal' });
+  }
+  m.pon(o, { u: m.U / 2, v: m.V - 35, w: m.U - 200, d: 50, z0: 0, z1: 0.9, c: 'blanco' });
+  m.pon(o, { u: m.U / 2, v: m.V - 25, w: m.U - 200, d: 30, z0: 1.5, z1: 2.2, c: 'blanco' });
 }
 
 function biblioteca(o: Caja[], a: AmbienteReforma) {
@@ -146,20 +189,6 @@ function biblioteca(o: Caja[], a: AmbienteReforma) {
       o.push({ x, y, w: 200, d: 90, z0: 0.72, z1: 0.76, c: 'maderaOscura' });
       o.push({ x, y, w: 180, d: 70, z0: 0, z1: 0.72, c: 'maderaOscura' });
     }
-}
-
-function laboratorio(o: Caja[], a: AmbienteReforma) {
-  const r = rect(a);
-  o.push({ x: r.cx, y: r.y0 + 14, w: Math.min(r.w * 0.5, 450), d: 4, z0: 0.9, z1: 2.1, c: 'blanco' });
-  // mesones con cubierta oscura y lavamanos, y alacenas contra el muro oriente
-  for (let j = 0; j < 3; j++) {
-    const y = r.y0 + 300 + j * ((r.h - 420) / 2);
-    o.push({ x: r.cx - 40, y, w: r.w - 380, d: 120, z0: 0, z1: 0.88, c: 'blanco' });
-    o.push({ x: r.cx - 40, y, w: r.w - 370, d: 130, z0: 0.88, z1: 0.93, c: 'pantalla' });
-    o.push({ x: r.cx - 40, y, w: 8, d: 8, z0: 0.93, z1: 1.3, c: 'metal' });
-  }
-  o.push({ x: r.x1 - 35, y: r.cy, w: 50, d: r.h - 200, z0: 0, z1: 0.9, c: 'blanco' });
-  o.push({ x: r.x1 - 25, y: r.cy, w: 30, d: r.h - 200, z0: 1.5, z1: 2.2, c: 'blanco' });
 }
 
 function comedor(o: Caja[], a: AmbienteReforma) {

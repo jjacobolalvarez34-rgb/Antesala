@@ -48,6 +48,8 @@ export interface AmbienteReforma {
   tipo?: TipoAmbiente;
   /** tiene techo liviano sobre columnas (coliseo, pasillo cubierto) */
   cubierta?: boolean;
+  /** muro del tablero (norte, sur, este, oeste): hacia allá miran los pupitres */
+  frente?: 'n' | 's' | 'e' | 'o';
   /** sin nombre: solo piso (el plano no lo nombra) */
   nombre?: string;
   /** tal como están en el plano, p. ej. "9,10 x 4,10" */

@@ -63,6 +63,7 @@ export const planoSchema = z.object({
       medidas: z.string().optional(),
       tipo: z.enum(TIPOS_AMBIENTE).optional(),
       cubierta: z.boolean().optional(),
+      frente: z.enum(['n', 's', 'e', 'o']).optional(),
       puntos: z.array(pt).min(3),
     }),
   ),

@@ -42,6 +42,9 @@ const TIPO = {
 const ABIERTOS = new Set(['jardin', 'cancha', 'patio', 'voley']);
 const CUBIERTOS = new Set(['cancha', 'pasillo']);
 
+// el plano original no le daba puerta a la Sala 1 (Preescolar): se abre a la recepción
+src.puertas.push({ x1: 2.5, y1: src.ambientes.find((a) => a.id === 'sala1').y + 8, x2: 4.5, y2: src.ambientes.find((a) => a.id === 'sala1').y + 8 });
+
 // tramos sin muro, además de las aberturas del plano: el paso de la entrada se abre al hall, al pasillo y a los lockers
 const SIN_MURO = [
   ...src.aberturas.map((a) => [a.x1, a.y1, a.x2, a.y2]),
@@ -172,6 +175,23 @@ const ventanas = VENTANAS.map(([x1, y1, x2, y2, piso]) => ({
   ...(piso ? { piso: true } : {}),
 }));
 
+// el muro del tablero: el primero sin puerta ni ventana (de preferencia a un lado, para que la luz entre de lado)
+const CON_TABLERO = new Set(['aula', 'preescolar', 'computo', 'laboratorio']);
+function frente(a) {
+  const lados = {
+    o: [a.x, a.y, a.x, a.y + a.h],
+    e: [a.x + a.w, a.y, a.x + a.w, a.y + a.h],
+    n: [a.x, a.y, a.x + a.w, a.y],
+    s: [a.x, a.y + a.h, a.x + a.w, a.y + a.h],
+  };
+  const huecos = [...src.puertas.map((p) => [p.x1, p.y1, p.x2, p.y2]), ...VENTANAS];
+  const libre = ([x1, y1, x2, y2]) =>
+    !huecos.some(([a1, b1, a2, b2]) =>
+      x1 === x2 ? a1 === a2 && a1 === x1 && Math.max(b1, b2) > y1 && Math.min(b1, b2) < y2 : b1 === b2 && b1 === y1 && Math.max(a1, a2) > x1 && Math.min(a1, a2) < x2,
+    );
+  return ['o', 'e', 'n', 's'].find((k) => libre(lados[k])) ?? 'o';
+}
+
 const medidas = (a) => `${String(a.w).replace('.', ',')} x ${String(a.h).replace('.', ',')}`;
 const ambientes = src.ambientes.map((a) => ({
   id: a.id,
@@ -179,6 +199,7 @@ const ambientes = src.ambientes.map((a) => ({
   ...(a.name ? { medidas: medidas(a) } : {}),
   tipo: TIPO[a.id],
   ...(CUBIERTOS.has(a.id) ? { cubierta: true } : {}),
+  ...(CON_TABLERO.has(TIPO[a.id]) ? { frente: frente(a) } : {}),
   puntos: [
     [cm(a.x), cm(a.y)],
     [cm(a.x + a.w), cm(a.y)],
