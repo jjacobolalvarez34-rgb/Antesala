@@ -634,7 +634,7 @@ Orden de Jacobo, porque los tokens no alcanzan para todo:
      - [x] **Panel de inventario** (código, 2026-12-10: `/p/<slug>/panel?k=…`, `lib/inventario.ts`, docs/INVENTARIO.md). Falta que Jacobo corra el SQL de docs/INVENTARIO.md en Supabase y cree el enlace de cénit. Antes: (Jacobo, 2026-12-09: "¿ellos dónde modificarían cuáles están y cuáles no?"): página privada por enlace, como el panel de analítica (`/p/<slug>/panel?k=…`), donde la sala de ventas marca cada unidad disponible, separada o vendida y cambia precios; se guarda en Supabase y la página pública lo lee al cargar. Hoy se cambia en proyecto.json
      - [ ] sacar y revisar el stash "demos y portada (sin revisar)" (rediseño de la portada, Frailejón, comparador, carrusel, planos con medidas)
      - [ ] Frailejón: rehacer en Blender los interiores de la Carpa Mortiño y la Cabaña Arrayán (hoy parecen habitaciones de hotel)
-     - [ ] Cénit en inglés
+     - [x] (2026-12-19) Cénit en inglés: la preventa en `/en/p/cenit`, con selector ES/EN; textos de la página, la ficha y el WhatsApp, y el contenido con la tabla de Cénit. Probado en PC y celular: sin textos en español y sin errores
      - [ ] **Recorrer el apartamento** (Jacobo, 2026-12-09: "¿aún está el guiado y el libre?"; se quitaron con D-105): botón en la ficha de cada apartamento con guiado y libre. Va después de La Pradera y necesita primero los interiores de las 3 tipologías en Blender
    - [ ] lotes **La Pradera · Lotes campestres en Sopó** (`content/hotels/pradera/`; plan en la bitácora del 2026-12-09)
      - [x] (2026-12-09) loteo: 24 lotes, `lotes.json` y plano (`pipeline/gen_pradera.mjs`); assets CC0 de Poly Haven (`pipeline/lotes/bajar.py`)

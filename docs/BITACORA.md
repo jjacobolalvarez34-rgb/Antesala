@@ -39,6 +39,13 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
     - Probado en producción: Cénit piso 13 y Niebla Alta piso 4, PC y celular, sin errores.
     - Cada habitación lleva su número con el punto verde o terracota, como en el modo libre, y al tocarlo se abre su ficha. Faltaba siempre el primer letrero porque drei no encontraba a tiempo dónde ponerlo; ahora van en una capa propia (`portal`).
     - En pantallas bajas (1366×590), la lista de habitaciones del piso se desvanece abajo para que se note que sigue, y la última se ve completa al bajar.
+- (noche) Revisión de Zavalía en producción, PC y celular: sin errores.
+- (noche) Plan de la demo para colegios en `docs/COLEGIO.md`, con los planos que Jacobo dejó en Descargas. No se empieza hasta que Jacobo decida lo de la sección «Antes de empezar»: el plano no trae Comedor, Biblioteca, Laboratorios ni Coliseo, y faltan la letra, si va pública o privada, y las fotos.
+- (noche) Cénit en inglés: `/en/p/<slug>`.
+  - Los textos de la página, la ficha y el mensaje de WhatsApp pasan por el diccionario.
+  - El contenido se traduce con la tabla del lugar (`getProyecto(slug, lang)`); las vistas y los estados se traducen al mostrarlos.
+  - «Baños» pasa a «Bathrooms» (era «Restrooms», que no sirve para un apartamento).
+  - El recinto sin nombre del plano ya no muestra «0 m²».
   - Zavalía: recortes de las parejas de cocina y baño (con `recorteDespues`), revisión a 390×844 y más contraste (sección sobre papel).
 - (09:00–10:30, con Jacobo despierto)
   - Cénit en el celular mostraba la llegada de Blender: la vertical es ahora un recorte del video y la foto de Higgsfield, con los pisos pasados al recorte (sin la noche de Blender).
