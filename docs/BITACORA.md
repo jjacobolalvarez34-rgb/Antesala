@@ -25,9 +25,17 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 
 ---
 
-## 2026-12-21 · Colegio: tarjeta en «Demos», vista previa e inglés
+## 2026-12-21 · Colegio en «Demos» e inglés; la portada del pasillo pasa a ser la principal
 
 **Hecho**
+- **Portada (D-131):** la del pasillo de puertas ya es `/`. La anterior queda en `/portada-anterior` y `/portada-nueva` lleva a `/`. Además:
+  - el dormitorio en foto y en 360° junto a «Lo que una galería no alcanza a explicar», con sus etiquetas debajo;
+  - las tres razones con su dibujo (la comisión, estudio y suite, la ventana exacta);
+  - la página web en su propia sección, «un servicio de Mamut Herd»;
+  - «Qué necesitamos»: los planos no son obligatorios, y con modelos 3D o renders se construye la experiencia;
+  - «Volver a las puertas» al final del pasillo;
+  - el sonido de fondo se apaga al abrirse la puerta del fondo y con la luz suena un «wooo» que crece y se apaga.
+- **Colegio y Zavalía:** Literata en vez de la Bodoni itálica (D-130).
 - La tarjeta del colegio en «Demos» de la portada (maqueta y, al pasar, la planta) y su vista previa al compartir (`public/og/colegio-demo.jpg`). Como las demás demos, no entra a los buscadores.
 - El colegio en inglés en `/en/e/colegio-demo`:
   - el contenido se traduce al cargarlo con `content/espacios/colegio-demo/i18n/en.json` (los ids quedan iguales);
@@ -38,6 +46,7 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 - En inglés, «Primary» y «Sports grounds» para que quepan en la planta.
 
 **Problemas / bloqueos**
+- El visor 360° nuevo de la portada tumbaba toda la página en equipos sin WebGL. Ahora solo se monta si hay WebGL y debajo queda la imagen.
 - El selector de idioma (un div) quedó dentro del párrafo del aviso y daba error de hidratación (#418). El aviso pasó a ser div, y en producción ya no hay errores.
 - Por un nombre repetido se pisó un momento `app/_demo/espacio.tsx` (la página de un espacio del hotel). Se restauró desde git antes de subir nada.
 

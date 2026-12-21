@@ -714,7 +714,10 @@ Demo para colegios: Colegio Los Arrayanes, `/e/colegio-demo` (plan en `docs/COLE
 - [ ] Colegio: con el .zip de Colab, poner la foto y el 360° de cada zona en su panel y en «Un día en el colegio» (`fotos.json` dice cuál es cuál)
 - [x] (2026-12-21: mesones de madera con poceta, bancos, microscopios, frascos, mesón del profesor y tabla periódica; GLB y cuaderno rehechos) Colegio: el laboratorio se ve vacío en las fotos (solo mesones): agregar bancos, estantes y lavamanos en `acabados.ts` y volver a exportar
 - [x] (2026-12-21) Colegio: tarjeta en «Demos» de la portada (maqueta y, al pasar, la planta) y vista previa al compartir; como las demás demos, sin índice en buscadores
-- [ ] (Jacobo, 2026-12-21) Colegio: **la letra** (la Bodoni itálica «confunde la vista»). Jacobo escoge en `.tmp/trabajo/letras/hoja.html` entre Literata, Fraunces suave o solo Jost
+- [x] (Jacobo, 2026-12-21) Colegio: **la letra**. Literata en vez de la Bodoni itálica, también en Zavalía (D-130)
+- [x] (Jacobo, 2026-12-21) Portada: foto y 360° junto a «Lo que una galería…», razones con dibujo, página web aparte (Mamut Herd), «Qué necesitamos» (planos opcionales, modelos 3D), «Volver a las puertas», sonido del final (fondo se apaga, «wooo» con la luz)
+- [x] (Jacobo, 2026-12-21) La portada del pasillo es la principal (`/`); la anterior en `/portada-anterior` (D-131)
+- [ ] Probar la portada nueva y su sonido en un celular real
 - [ ] (Jacobo, 2026-12-21) Colegio: **que se sienta la experiencia, no la presentación** (regla 10). Con las fotos y los 360°, la página empieza adentro: llegar por la entrada y recorrer el día del hijo en primera persona, a pantalla completa. La maqueta queda para ubicarse
 - [x] (2026-12-21) Colegio en inglés (`/en/e/colegio-demo`): contenido en `content/espacios/colegio-demo/i18n/en.json`, textos de la página por el diccionario, fechas y mensaje de WhatsApp en inglés, selector ES · EN en el aviso
 - [ ] Aislar Entrada y Coliseo solo con sus ambientes (hoy la caja de corte también encierra salones vecinos)

@@ -155,6 +155,12 @@ Se cobra por tipo de habitación, no por habitación. La página tiene una calcu
 
 ## 6. Qué está en curso
 
+- **2026-12-21:** **La portada del pasillo ya es la principal** (D-131). La anterior quedó en `/portada-anterior`.
+  - **Para su lugar:** el dormitorio en foto y en 360° lado a lado, y las tres razones con su dibujo.
+  - **Página web:** sección propia, «un servicio de Mamut Herd».
+  - **Qué necesitamos:** los planos no son obligatorios y, con modelos 3D o renders, se construye la experiencia.
+  - **Final del pasillo:** botón «Volver a las puertas»; el sonido de fondo se apaga con la puerta y con la luz suena un «wooo».
+  - **Colegio y Zavalía:** Literata en vez de la Bodoni itálica (D-130).
 - **2026-12-20 (noche):** **Colegio y casa como páginas completas** (D-129).
   - **Colegio Los Arrayanes (`/e/colegio-demo`; desde el 2026-12-21 con tarjeta en «Demos», vista previa al compartir y en inglés en `/en/e/colegio-demo`):** planta dibujada en la portada, «Escoja la etapa de su hijo», recorrido 3D por zonas con panel (qué se hace ahí y cómo cuidan a los niños), «Un día en el colegio», voces de ejemplo, admisión en tres pasos, agendar visita por WhatsApp con día y franja, y preguntas.
   - **Zavalía:** portada con la foto real del después, la casa en 3D, antes y después, ambiente por ambiente con medidas del plano y «¿Quiere reformar su casa?».
@@ -263,7 +269,7 @@ Se cobra por tipo de habitación, no por habitación. La página tiene una calcu
 
 ## 7. Decisiones abiertas (para decidir)
 
-0. **Portada nueva:** cuándo el pasillo de recuerdos está listo para reemplazar la portada actual (revisarlo en celular real) y si la calculadora de comisión sale también de la portada actual.
+0. **Portada:** el pasillo ya es la principal (D-131). Falta revisarlo en un celular real.
 1. **Precio de la página web sola.** Debe quedar claramente por debajo del piloto con 3D.
 2. **Mensualidad y tope de transferencia** por paquete.
 3. **Qué es Premium exactamente y cuánto cuesta producirlo.** Hoy: el 3D realista horneado en Blender (D-074, D-076), las fotos profesionales y la portada con puntos. Producirlo cuesta unas 3 horas de máquina por hotel como Niebla Alta. Para un hotel real, ¿fotografía real, renders con IA desde su 3D o ambos? En un hotel que ya existe, las imágenes con IA pueden no coincidir con lo real. Para constructoras sobre planos sí encajan, porque no hay edificio que fotografiar. Cuántas horas de Blender por hotel define el precio.

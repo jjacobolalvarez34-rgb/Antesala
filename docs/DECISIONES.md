@@ -819,3 +819,23 @@ Un salón de eventos no se vende por habitaciones sino montado para cada evento.
 
 **Por qué.** Lo que se vende es la experiencia completa del lugar (regla 10). Si las fotos salen del mismo 3D, coinciden con lo que se ve en la maqueta (regla 9), y el cuaderno autocontenido evita depender de Kaggle.
 
+## D-130 · Literata en vez de la Bodoni itálica en colegio y reforma (2026-12-21)
+
+**Contexto.** Jacobo, con el colegio: «esa letra enserio que confunde la vista». La Bodoni Moda itálica tiene trazos muy finos y en párrafos cansa.
+
+**Decisión.** Las páginas de `/e` y `/r` (comparten `espacio.module.css`) usan Literata derecha en títulos y frases, sin itálicas. Cinzel queda para el nombre y Jost para el texto. Jacobo escogió entre Literata y Fraunces suave en una hoja de comparación.
+
+**Por qué.** Literata es una serif de libro, tranquila y legible, que le va bien a un colegio. Fraunces ya es la letra de las parcelaciones. La Bodoni sigue siendo la letra de Antesala (D-108) en su propia página.
+
+## D-131 · La portada del pasillo de puertas es la principal (2026-12-21)
+
+**Decisión.** `/` abre con el pasillo de puertas, la bienvenida y la página en orden de historia. La portada anterior (el recorrido del apartamento) queda en `/portada-anterior`, fuera de los buscadores, y `/portada-nueva` lleva a `/`.
+
+**Cambios de ese mismo día, pedidos por Jacobo:**
+- Junto a «Lo que una galería no alcanza a explicar», el mismo dormitorio en foto y en 360°.
+- Las tres razones van con su dibujo.
+- La página web tiene su propia sección, hecha por Mamut Herd.
+- «Qué necesitamos» dice que los planos no son obligatorios y que con modelos 3D o renders construimos la experiencia.
+- Al final del pasillo hay un botón «Volver a las puertas».
+- **Sonido:** el fondo se apaga al abrirse la puerta del fondo. Con la luz suena un «wooo» y Antesala aparece en silencio.
+
