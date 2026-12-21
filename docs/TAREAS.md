@@ -712,7 +712,7 @@ Demo para colegios: Colegio Los Arrayanes, `/e/colegio-demo` (plan en `docs/COLE
 - [x] Paso 3: `Maqueta3D` con zonas y `/e/colegio-demo` (primera versión, sin indexar); Zavalía igual antes y después
 - [x] Etiquetas del colegio: sin ícono de cámara mientras no haya fotos; todas las zonas se alcanzan desde la fila de abajo aunque «Biblioteca» se esconda en la vista general del computador
 - [ ] Colegio: con el .zip de Colab, poner la foto y el 360° de cada zona en su panel y en «Un día en el colegio» (`fotos.json` dice cuál es cuál)
-- [ ] Colegio: el laboratorio se ve vacío en las fotos (solo mesones): agregar bancos, estantes y lavamanos en `acabados.ts` y volver a exportar
+- [x] (2026-12-21: mesones de madera con poceta, bancos, microscopios, frascos, mesón del profesor y tabla periódica; GLB y cuaderno rehechos) Colegio: el laboratorio se ve vacío en las fotos (solo mesones): agregar bancos, estantes y lavamanos en `acabados.ts` y volver a exportar
 - [ ] Colegio, después: inglés, vista previa al compartir, tarjeta en «Demos» de la portada e indexarla (hoy sin índice)
 - [ ] Aislar Entrada y Coliseo solo con sus ambientes (hoy la caja de corte también encierra salones vecinos)
 - [x] Paso 4 (casi): pasto, canchas con líneas, arcos y malla, arrayanes, cubiertas sobre vigas, muebles por uso, muros de 3 m, tablero en el muro sin puerta ni ventana (2026-12-20)
