@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 
+import { Portada } from '@/components/portada/Portada';
 import { Landing } from '@/components/producto/Landing';
 import { shareMeta } from '@/lib/og';
 
@@ -15,6 +16,10 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: '#111B33' };
 
+/**
+ * La portada (desde el 2026-12-21, D-131): abre con el pasillo de puertas y sigue con la bienvenida y la
+ * página en orden de historia. La anterior (el recorrido del apartamento) quedó en /portada-anterior.
+ */
 export default function Home() {
-  return <Landing />;
+  return <Landing pasillo={<Portada />} />;
 }
