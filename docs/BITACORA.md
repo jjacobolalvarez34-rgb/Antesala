@@ -56,7 +56,7 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 
 **Problemas / bloqueos**
 - En Blender, una ruta de salida relativa se guarda desde la raíz del disco (`C:\.tmp\...`): ahora se usa la ruta absoluta. Quedó una carpeta vacía `C:\.tmp\realista\colegio-prueba`, que Jacobo puede borrar a mano.
-- **Error mío:** un `git add docs/` subió al repo público `docs/nucleo-zavalia (2).zip` (fotos originales de Núcleo, incluida comedor-3 sin desenfocar) y el HTML de la página de inicio (commit 6cfbb4f). Se sacaron en el commit siguiente y `docs/*.zip` y `docs/*.html` quedaron en .gitignore, pero siguen en el historial. **Decisión de Jacobo:** pasar el repo a privado o reescribir el historial.
+- **Error mío:** un `git add docs/` subió al repo público `docs/nucleo-zavalia (2).zip` (fotos originales de Núcleo, incluida comedor-3 sin desenfocar) y el HTML de la página de inicio (commit 6cfbb4f). Se sacaron en el commit siguiente y `docs/*.zip` y `docs/*.html` quedaron en .gitignore, pero siguen en el historial. Jacobo (2026-12-21): no importa, esas fotos ya están publicadas en el Instagram de Núcleo; no se toca el historial.
 - Playwright con swiftshader se pone lento con la maqueta montada en 1440 (algunos clics de las capturas se pasan del tiempo); no es un error de la página.
 
 **Siguiente sesión**
