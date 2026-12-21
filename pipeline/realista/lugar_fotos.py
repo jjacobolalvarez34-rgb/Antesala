@@ -20,6 +20,7 @@ from mathutils import Vector
 
 argv = sys.argv[sys.argv.index('--') + 1:]
 GLB, PLANO, LUGAR, SALIDA = argv[:4]
+SALIDA = os.path.abspath(SALIDA)  # Blender guarda las rutas relativas desde la raíz del disco
 MUESTRAS = int(argv[4]) if len(argv) > 4 else 96
 ANCHO = int(argv[5]) if len(argv) > 5 else 4096
 PRUEBA = os.environ.get('PRUEBA') == '1'
@@ -100,7 +101,7 @@ for a in plano['ambientes']:
     d = bpy.data.lights.new(f"luz-{a['id']}", 'AREA')
     d.shape = 'RECTANGLE'
     d.size, d.size_y = w * 0.7, h * 0.7
-    d.energy = 14 * w * h
+    d.energy = 5 * w * h
     d.color = (1.0, 0.95, 0.88)
     ob = bpy.data.objects.new(d.name, d)
     ob.location = P((x0 + x1) / 2, (y0 + y1) / 2, ALTO - 0.03)
@@ -134,6 +135,12 @@ sc.render.engine = 'CYCLES'
 cy = sc.cycles
 cy.samples = MUESTRAS
 cy.use_denoising = True
+# el limpiador de ruido en la CPU: en Colab el de OptiX falla a veces y tumba el cuadro (render_todo.py)
+try:
+    cy.denoiser = 'OPENIMAGEDENOISE'
+    cy.denoising_use_gpu = False
+except Exception as e:
+    print('denoiser:', e)
 cy.max_bounces = 6
 cy.transparent_max_bounces = 12
 try:
@@ -155,6 +162,7 @@ except Exception as e:
 try:
     sc.view_settings.view_transform = 'AgX'
     sc.view_settings.look = 'AgX - Medium High Contrast'
+    sc.view_settings.exposure = -0.6
 except Exception as e:
     print('color:', e)
 sc.render.image_settings.file_format = 'JPEG'
@@ -180,14 +188,16 @@ def puntos(a):
     dentro = 160 if abierto else 70
     alto = 1.6
     f = a.get('frente')
+    # desde la esquina del fondo, del lado contrario al tablero, mirando al centro del tablero: se ve el
+    # salón con profundidad, el tablero y las ventanas de un lado
     if f == 'o':
-        return P(x1 - dentro, my, alto), P(x0, my, 1.3), 'o'
+        return P(x1 - dentro, y1 - dentro, alto), P(x0, my - (y1 - y0) * 0.15, 1.2), 'o'
     if f == 'e':
-        return P(x0 + dentro, my, alto), P(x1, my, 1.3), 'e'
+        return P(x0 + dentro, y0 + dentro, alto), P(x1, my + (y1 - y0) * 0.15, 1.2), 'e'
     if f == 'n':
-        return P(mx, y1 - dentro, alto), P(mx, y0, 1.3), 'n'
+        return P(x0 + dentro, y1 - dentro, alto), P(mx + (x1 - x0) * 0.15, y0, 1.2), 'n'
     if f == 's':
-        return P(mx, y0 + dentro, alto), P(mx, y1, 1.3), 's'
+        return P(x1 - dentro, y0 + dentro, alto), P(mx - (x1 - x0) * 0.15, y1, 1.2), 's'
     return P(x1 - dentro, y1 - dentro, alto), P(mx, my, 1.0), None
 
 
@@ -217,9 +227,11 @@ for z in lugar['zonas']:
         bpy.ops.render.render(write_still=True)
         print('foto', z['id'], flush=True)
 
-    # el 360°: en el centro del espacio, a 1,5 m, mirando hacia el tablero (o al norte)
+    # el 360°: a 1,5 m; en un salón, delante de los pupitres
     pano = os.path.join(SALIDA, f"{z['id']}-360.jpg")
-    centro = P((x0 + x1) / 2, (y0 + y1) / 2, 1.5)
+    mx, my = (x0 + x1) / 2, (y0 + y1) / 2
+    adelante = {'o': (x0 + 170, my), 'e': (x1 - 170, my), 'n': (mx, y0 + 170), 's': (mx, y1 - 170)}
+    centro = P(*adelante.get(f, (mx, my)), 1.5)
     if not os.path.exists(pano):
         cam_d.type = 'PANO'
         cam_d.shift_y = 0
@@ -228,8 +240,8 @@ for z in lugar['zonas']:
         except Exception:
             cam_d.cycles.panorama_type = 'EQUIRECTANGULAR'
         cam.location = centro
-        # equirectangular: el centro de la imagen mira hacia +X de la cámara girada; se orienta al rumbo
-        cam.rotation_euler = (math.pi / 2, 0, RUMBO[f] - math.pi / 2)
+        # el centro del 360° mira hacia el salón (de espaldas al tablero, que queda detrás, a la vista al girar)
+        cam.rotation_euler = (math.pi / 2, 0, RUMBO[f] + (math.pi if f else 0))
         sc.render.resolution_x, sc.render.resolution_y = ANCHO, ANCHO // 2
         sc.render.filepath = pano
         bpy.ops.render.render(write_still=True)

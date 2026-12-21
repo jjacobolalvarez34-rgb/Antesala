@@ -806,3 +806,16 @@ Un salón de eventos no se vende por habitaciones sino montado para cada evento.
 **Decisión.** Se amplió el plano, que también es ficticio: una franja al norte del patio con Huerta, Comedor, Biblioteca y Laboratorio de ciencias, y la cancha de microfútbol como Coliseo cubierto. Jacobo vio el plano y lo aprobó antes de levantarlo. Los lugares de este tipo viven en `content/espacios/<slug>/` (`plano.json` con el formato de las reformas más un `tipo` por ambiente, y `lugar.json` con textos y zonas), se cargan con `lib/espacios.ts` y se sirven en `/e/<slug>`, reutilizando el visor de `components/reforma/`. Letra Bodoni como Zavalía, pública en "Demos" y fotos sacadas del mismo 3D en Blender.
 
 **Por qué.** Sin esos espacios el recorrido del día no se podía contar, y la regla 9 pide que lo que dice la página esté en el plano. El `tipo` por ambiente permite dibujar pasto, canchas y muebles sin código por colegio (regla 1).
+
+## D-129 · Colegio y reforma como páginas completas; fotos de /e desde el mismo 3D (2026-12-20)
+
+**Contexto.** Jacobo vio el colegio (solo la maqueta) y la casa de Zavalía y pidió páginas enteras como las demás demos: «bajamos el nivel mucho».
+
+**Decisión.**
+- **Colegio:** sigue el orden de `docs/INVESTIGACION-COLEGIOS.md`: portada, etapa, recorrido, un día, voces de ejemplo, admisión, agendar y preguntas.
+- **Casa:** portada con foto, la casa en 3D, antes y después, ambiente por ambiente y cierre con WhatsApp.
+- **Lo que comparten:** la estructura de página (barra, botones, títulos, cierre, pie y barra fija en el celular) vive en `components/espacio/espacio.module.css`. La maqueta se monta al acercarse y se levanta al verse, así que ya no hay intro sobre ella.
+- **Fotos y 360° de /e:** salen de la maqueta exportada a GLB y renderizada en Blender (`lugar_fotos.py`), con un cuaderno de Colab que lleva todo adentro.
+
+**Por qué.** Lo que se vende es la experiencia completa del lugar (regla 10). Si las fotos salen del mismo 3D, coinciden con lo que se ve en la maqueta (regla 9), y el cuaderno autocontenido evita depender de Kaggle.
+

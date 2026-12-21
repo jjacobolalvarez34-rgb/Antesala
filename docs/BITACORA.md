@@ -25,6 +25,44 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 
 ---
 
+## 2026-12-20 (noche) · Orden de Jacobo: portada, colegio completo, casa mejorada y fotos del colegio
+
+**Hecho**
+- Portada nueva (`/portada-nueva`): después del pasillo, la luz se vuelve una bienvenida (marca Antesala, qué es, «Ver las demos» y «Cotizar mi lugar», los tres pasos del cliente). Debajo va la landing en orden de historia. El menú aparece con la luz final. El pasillo tiene un tope de velocidad (cada puerta se ve ~2 s aunque se baje de golpe), que solo actúa dentro del pasillo, y baja la calidad si el equipo no da.
+- Colegio (`/e/colegio-demo`), ya como página completa según `docs/INVESTIGACION-COLEGIOS.md`:
+  - aviso de demo y barra fija con «Ver el recorrido» y «Agendar visita»;
+  - portada con la planta dibujada del mismo `plano.json` (tocar un nombre lleva a esa zona en 3D);
+  - «Escoja la etapa de su hijo», con sus espacios y «Ver su salón en 3D»;
+  - recorrido 3D que se monta al acercarse y se levanta al verse, con una fila de zonas abajo y un panel por zona (qué se hace ahí, cómo cuidan a los niños, agendar, anterior/siguiente);
+  - «Un día en el colegio» con línea de tiempo;
+  - voces marcadas como ejemplo, admisión en tres pasos y agendar (etapa, día hábil sin festivos de fin de año, franja y nombre → mensaje de WhatsApp armado);
+  - preguntas, pie y barra fija en el celular;
+  - textos en `lugar.json` (esquema ampliado en `lib/espacios.ts`) y `?zona=` para enlazar una zona.
+- Zavalía (`/r/zavalia-c78caba3`), también como página completa:
+  - portada con la foto del después a todo lo ancho, empresa y obra;
+  - «La casa por dentro», que se levanta al llegar (se quitó la intro sobre la maqueta);
+  - antes y después;
+  - «Ambiente por ambiente», con fotos y la medida del plano, y «Verlo en la casa», que abre el ambiente en 3D;
+  - «¿Quiere reformar su casa?» con el mensaje armado y barra fija.
+  - No se inventó nada: los datos salen del plano y de las fotos.
+- Fotos del colegio desde el mismo 3D:
+  - con `?export=1`, la maqueta se exporta a GLB (`ExportarMaqueta.tsx` y `pipeline/realista/exportar-lugar.mjs`, contra producción);
+  - `pipeline/realista/lugar_fotos.py` saca en Blender una foto y un 360° por zona, con techos, luz de techo, cielo con sol y terreno;
+  - `lugar_notebook.py` arma un cuaderno de Colab que lleva todo adentro (no necesita Kaggle ni clave) y deja las fotos y un .zip en Drive.
+- Orientación de los muebles del colegio verificada en los renders de prueba: los pupitres miran al tablero.
+
+**Decisiones**
+- D-129: la página del colegio y la de la casa comparten la estructura de página (`components/espacio/espacio.module.css`); las fotos de los lugares de /e salen del mismo 3D en Blender (Colab).
+
+**Problemas / bloqueos**
+- En Blender, una ruta de salida relativa se guarda desde la raíz del disco (`C:\.tmp\...`): ahora se usa la ruta absoluta. Quedó una carpeta vacía `C:\.tmp\realista\colegio-prueba`, que Jacobo puede borrar a mano.
+- Playwright con swiftshader se pone lento con la maqueta montada en 1440 (algunos clics de las capturas se pasan del tiempo); no es un error de la página.
+
+**Siguiente sesión**
+- Empezar por: correr el cuaderno de Colab del colegio (Jacobo), bajar el .zip y poner las fotos y los 360° en los paneles de cada zona y en «Un día en el colegio». Después: inglés, vista previa al compartir, tarjeta en «Demos» e indexar el colegio. Probar la portada y el colegio en un celular real.
+
+---
+
 ## 2026-12-20 · Demo para colegios: Colegio Los Arrayanes (pasos 1 a 3)
 
 **Hecho**
