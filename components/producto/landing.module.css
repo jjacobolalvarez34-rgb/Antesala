@@ -1157,6 +1157,11 @@
   background: rgb(11 18 36 / 0.72);
   padding: 6px 8px;
 }
+.galPoster {
+  position: absolute;
+  inset: 0;
+  object-position: 50% 50%;
+}
 .galTile[data-pano] figcaption b {
   color: var(--noche);
   background: var(--champ);
@@ -1179,18 +1184,24 @@
   display: flex;
   align-items: flex-end;
 }
+.razonVis:has(.canal) {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-end;
+  gap: 8px;
+}
 .canal {
-  display: grid;
-  gap: 4px;
-  padding: 10px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 8px 14px;
   border-left: 2px solid var(--champ);
   font: 400 13px/1.25 var(--f-body);
 }
-.canal + .canal {
-  margin-left: 12px;
-}
 .canal b {
-  font: 500 17px/1.1 var(--f-body);
+  font: 500 15px/1.1 var(--f-body);
+  white-space: nowrap;
 }
 .canal[data-off] {
   border-left-color: color-mix(in oklab, currentColor 30%, transparent);

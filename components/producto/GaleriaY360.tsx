@@ -6,6 +6,15 @@ import { useEffect, useRef, useState } from 'react';
 
 import s from './landing.module.css';
 
+const hayWebGL = () => {
+  try {
+    const cv = document.createElement('canvas');
+    return Boolean(cv.getContext('webgl2') ?? cv.getContext('webgl'));
+  } catch {
+    return false;
+  }
+};
+
 const Visor360 = dynamic(() => import('@/components/salon/MontajeViewer').then((m) => m.MontajeViewer), { ssr: false });
 
 /**
@@ -19,6 +28,8 @@ export function GaleriaY360({ foto, pano, espacio }: { foto: string; pano: strin
   useEffect(() => {
     const el = caja.current;
     if (!el) return;
+    // sin WebGL el 360° no se monta (el visor no tendría dónde dibujar): queda la imagen
+    if (!hayWebGL()) return;
     const o = new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && setCerca(true), { rootMargin: '400px 0px' });
     o.observe(el);
     return () => o.disconnect();
@@ -33,6 +44,8 @@ export function GaleriaY360({ foto, pano, espacio }: { foto: string; pano: strin
         </figcaption>
       </figure>
       <figure className={s.galTile} data-pano>
+        {/* mientras carga (o sin WebGL) se ve el centro de la imagen 360° */}
+        <img src={pano} alt="" aria-hidden="true" className={s.galPoster} width={2048} height={1024} loading="lazy" />
         {cerca ? (
           <div className={s.tilePano}>
             <Visor360 url={pano} alt={`${espacio} en 360° (imagen ilustrativa)`} file={pano} compacto />
