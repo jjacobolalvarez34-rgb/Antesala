@@ -75,6 +75,8 @@ export interface MaquetaProps {
   arrancar?: boolean;
   /** la escena ya está montada: la introducción puede irse sin dejar el azul vacío */
   onPreparada?: () => void;
+  /** la cámara junto a los nombres que se tocan (falso cuando aún no hay fotos, como en el colegio) */
+  icono?: boolean;
 }
 
 export default function Maqueta3D(props: MaquetaProps) {
@@ -247,7 +249,7 @@ function pieza(seg: Segmento, s0: number, s1: number, y0: number, y1: number, t:
   return g;
 }
 
-function Escena({ plano, zonas, conFotos, activo, enfocado, modo, vista, movil, onToque, onListo, arrancar = true, onPreparada }: MaquetaProps) {
+function Escena({ plano, zonas, conFotos, activo, enfocado, modo, vista, movil, onToque, onListo, arrancar = true, onPreparada, icono = true }: MaquetaProps) {
   const L = useMemo(() => limites(plano), [plano]);
   const alto = (plano.alto ?? ALTO * 100) / 100;
   const grupos = useMemo<Grupo[]>(() => {
@@ -686,7 +688,7 @@ function Escena({ plano, zonas, conFotos, activo, enfocado, modo, vista, movil, 
               >
                 <span className={s.etiquetaNombre}>
                   {a.nombre}
-                  {conFotos.has(a.id) && <Camera className={s.etiquetaIcono} strokeWidth={1.6} aria-label="con fotos" />}
+                  {icono && conFotos.has(a.id) && <Camera className={s.etiquetaIcono} strokeWidth={1.6} aria-label="con fotos" />}
                 </span>
                 {on && a.medidas && <span className={s.etiquetaMedidas}>{a.medidas.replace(' x ', ' × ')} m</span>}
               </button>

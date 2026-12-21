@@ -26,6 +26,9 @@ const FRANJAS = [
   { id: 'tarde', nombre: 'Tarde' },
 ];
 
+const FIESTAS = ['12-24', '12-25', '12-31', '01-01'];
+const mesDia = (d: Date) => `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
 /** Los próximos seis días hábiles desde mañana. */
 function proximosDias() {
   const largo = new Intl.DateTimeFormat('es-CO', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -34,9 +37,10 @@ function proximosDias() {
   const d = new Date();
   while (dias.length < 6) {
     d.setDate(d.getDate() + 1);
-    if (d.getDay() === 0 || d.getDay() === 6) continue;
+    // fines de semana y los días de fiesta de fin de año no se ofrecen
+    if (d.getDay() === 0 || d.getDay() === 6 || FIESTAS.includes(mesDia(d))) continue;
     dias.push({
-      id: d.toISOString().slice(0, 10),
+      id: `${d.getFullYear()}-${mesDia(d)}`,
       corto: semana.format(d).replace('.', ''),
       numero: d.getDate(),
       largo: largo.format(d).replace(',', ''),

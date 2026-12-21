@@ -235,6 +235,7 @@ export function EspacioView({ espacio }: { espacio: Espacio }) {
               vista={vista}
               movil={movil}
               arrancar={arrancar}
+              icono={false}
               onToque={onToque}
               onListo={() => setListo(true)}
             />

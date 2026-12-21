@@ -29,8 +29,10 @@
   outline: 2px solid var(--bronce);
   outline-offset: 3px;
 }
-.root [id] {
-  scroll-margin-top: 60px;
+/* los enlaces a las secciones dejan libre la barra fija (scroll-margin no alcanzaba en Chrome) */
+:global(html):has(.root) {
+  scroll-padding-top: 56px;
+  scroll-behavior: smooth;
 }
 
 /* ---------- arriba: el aviso de demo y la barra fija ---------- */
@@ -420,9 +422,6 @@
 
 /* ---------- el recorrido (la escena viene de reforma.module.css) ---------- */
 
-.escena {
-  scroll-margin-top: 56px;
-}
 .escenaTitulo {
   margin: 0;
   font:
@@ -994,8 +993,8 @@
   .barraBoton {
     display: inline-flex;
   }
-  .root [id] {
-    scroll-margin-top: 64px;
+  :global(html):has(.root) {
+    scroll-padding-top: 64px;
   }
   .portada {
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
