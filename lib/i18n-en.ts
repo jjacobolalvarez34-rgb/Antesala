@@ -759,4 +759,11 @@ export const EN: Record<string, string> = {
   'Agendar visita por WhatsApp': 'Schedule a visit on WhatsApp',
   'Prefiero iniciar la admisión': 'Start the admission instead',
   'El mensaje sale escrito con lo que escogió. Usted lo revisa y lo envía desde su WhatsApp.': 'The message is written with what you chose. You review it and send it from your WhatsApp.',
+
+  // «Mover con el teléfono»: por qué no se puede (lib/giroscopio.ts)
+  'Este celular no deja usar el movimiento. Arrastre con el dedo para mirar.': 'This phone does not allow motion control. Drag with your finger to look around.',
+  'Este celular no tiene giroscopio. Arrastre con el dedo para mirar.': 'This phone has no gyroscope. Drag with your finger to look around.',
+  'El sensor de este celular es muy lento. Arrastre con el dedo para mirar.': "This phone's sensor is too slow. Drag with your finger to look around.",
+  'El sensor de este celular no es estable. Arrastre con el dedo para mirar.': "This phone's sensor is not stable. Drag with your finger to look around.",
+  'Sin permiso para el movimiento. Arrastre con el dedo para mirar.': 'No permission for motion. Drag with your finger to look around.',
 };

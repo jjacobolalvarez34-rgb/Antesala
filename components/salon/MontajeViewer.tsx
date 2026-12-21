@@ -5,7 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 
 import { t, type Lang } from "@/lib/i18n";
-import { GIROSCOPIO } from "@/lib/motion";
+import { anguloPantalla, MENSAJE_PRUEBA, mirada, orientacionACuaternion, pedirPermiso, pidePermiso, probarGiroscopio } from "@/lib/giroscopio";
+import { GIROSCOPIO_360 } from "@/lib/motion";
 
 /**
  * 360° dentro de la página para los salones (2026-12-06). A diferencia de PanoViewer (pantalla
@@ -27,6 +28,8 @@ export function MontajeViewer({ url, alt, file, lang = "es", compacto = false }:
   const api = useRef<{ show: (u: string) => void; gyro: (on: boolean) => void } | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
   const [gyro, setGyro] = useState<"no" | "off" | "on">("no");
+  // por qué no se pudo usar el movimiento (se muestra un momento y se va)
+  const [aviso, setAviso] = useState<string | null>(null);
 
   useEffect(() => {
     const el = host.current;
@@ -107,8 +110,15 @@ export function MontajeViewer({ url, alt, file, lang = "es", compacto = false }:
     let drag: { x: number; y: number } | null = null;
     const pts = new Map<number, { x: number; y: number }>();
     let pinch = 0;
-    let giro: { a0: number; lon0: number } | null = null;
+    // giroscopio (lib/giroscopio.ts): la última lectura, el giro que alinea el sensor con la mirada que
+    // había al prenderlo (así no salta) y lo que el dedo corre a los lados mientras está prendido
+    let lectura: { a: number; b: number; g: number } | null = null;
     let giroOn = false;
+    let alinear: number | null = null;
+    const qSensor = new THREE.Quaternion();
+    const qAlinear = new THREE.Quaternion();
+    const qMeta = new THREE.Quaternion();
+    const Y = new THREE.Vector3(0, 1, 0);
     const onDown = (e: PointerEvent) => {
       el.setPointerCapture(e.pointerId);
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -130,8 +140,11 @@ export function MontajeViewer({ url, alt, file, lang = "es", compacto = false }:
       const k = (fov / 75) * 0.0058;
       vLon = -(e.clientX - drag.x) * k;
       vLat = (e.clientY - drag.y) * k;
-      lon += vLon;
-      lat = THREE.MathUtils.clamp(lat + vLat, -1.35, 1.35);
+      if (giroOn && alinear !== null) alinear += vLon;
+      else {
+        lon += vLon;
+        lat = THREE.MathUtils.clamp(lat + vLat, -1.35, 1.35);
+      }
       drag = { x: e.clientX, y: e.clientY };
     };
     const onUp = (e: PointerEvent) => {
@@ -144,11 +157,8 @@ export function MontajeViewer({ url, alt, file, lang = "es", compacto = false }:
       fov = THREE.MathUtils.clamp(fov + e.deltaY * 0.04, 40, FOV_MAX);
     };
     const onOrient = (e: DeviceOrientationEvent) => {
-      if (!giroOn || e.alpha == null || e.beta == null) return;
-      const a = THREE.MathUtils.degToRad(e.alpha);
-      if (!giro) giro = { a0: a, lon0: lon };
-      lon = giro.lon0 - (a - giro.a0);
-      lat = THREE.MathUtils.clamp(THREE.MathUtils.degToRad(e.beta - 90), -1.35, 1.35);
+      if (!giroOn || e.alpha == null || e.beta == null || e.gamma == null) return;
+      lectura = { a: e.alpha, b: e.beta, g: e.gamma };
     };
     el.addEventListener("pointerdown", onDown);
     el.addEventListener("pointermove", onMove);
@@ -163,6 +173,7 @@ export function MontajeViewer({ url, alt, file, lang = "es", compacto = false }:
     });
     ro.observe(el);
     const dir = new THREE.Vector3();
+    let cuadro = 0;
     renderer.setAnimationLoop(() => {
       if (!drag && !giroOn) {
         lon += vLon;
@@ -173,20 +184,43 @@ export function MontajeViewer({ url, alt, file, lang = "es", compacto = false }:
       if (uniforms.uMix.value < 1) uniforms.uMix.value = Math.min(1, (performance.now() - fadeFrom) / 700);
       camera.fov += (fov - camera.fov) * 0.2;
       camera.updateProjectionMatrix();
-      dir.set(Math.cos(lon) * Math.cos(lat), Math.sin(lat), Math.sin(lon) * Math.cos(lat));
-      camera.lookAt(dir);
+      if (giroOn && lectura) {
+        orientacionACuaternion(lectura.a, lectura.b, lectura.g, anguloPantalla(), qSensor);
+        // al prenderlo: se gira el sensor para que mire hacia donde ya se miraba (solo a los lados;
+        // arriba y abajo los da el celular, así el horizonte queda derecho)
+        if (alinear === null) {
+          alinear = lon - mirada(qSensor).lon;
+          camera.quaternion.setFromRotationMatrix(new THREE.Matrix4().lookAt(new THREE.Vector3(), dir.set(Math.cos(lon) * Math.cos(lat), Math.sin(lat), Math.sin(lon) * Math.cos(lat)), Y));
+        }
+        qMeta.copy(qAlinear.setFromAxisAngle(Y, -alinear)).multiply(qSensor);
+        // suavizado: quita el temblor del sensor sin sentirse lento
+        camera.quaternion.slerp(qMeta, 0.3);
+        const m = mirada(camera.quaternion);
+        lon = m.lon;
+        lat = THREE.MathUtils.clamp(m.lat, -1.35, 1.35);
+      } else {
+        dir.set(Math.cos(lon) * Math.cos(lat), Math.sin(lat), Math.sin(lon) * Math.cos(lat));
+        camera.lookAt(dir);
+      }
+      // hacia dónde mira, para las pruebas (tests: giroscopio)
+      if (++cuadro % 6 === 0) el.dataset.mirada = `${Math.round(THREE.MathUtils.radToDeg(lon))},${Math.round(THREE.MathUtils.radToDeg(lat))}`;
       if (uniforms.tB.value) renderer.render(scene, camera);
     });
     api.current = {
       show,
       gyro: (on) => {
         giroOn = on;
-        giro = null;
+        alinear = null;
+        lectura = null;
+        vLon = vLat = 0;
       },
     };
-    // el botón del giroscopio solo en pantallas táctiles (se decide después de montar: el servidor no lo sabe)
+    // el botón del giroscopio solo en pantallas táctiles y solo si el sensor sirve (se decide después de
+    // montar: el servidor no lo sabe). En iPhone el sensor no habla sin permiso: se prueba al tocar el botón.
     const tGyro = window.setTimeout(() => {
-      if (GIROSCOPIO && "DeviceOrientationEvent" in window && matchMedia("(pointer: coarse)").matches) setGyro("off");
+      if (!GIROSCOPIO_360 || !("DeviceOrientationEvent" in window) || !matchMedia("(pointer: coarse)").matches) return;
+      if (pidePermiso()) return setGyro("off");
+      void probarGiroscopio().then((r) => alive && r.ok && setGyro("off"));
     }, 0);
     return () => {
       window.clearTimeout(tGyro);
@@ -239,13 +273,22 @@ export function MontajeViewer({ url, alt, file, lang = "es", compacto = false }:
 
   const toggleGyro = async () => {
     const next = gyro !== "on";
-    const D = DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> };
-    if (next && typeof D.requestPermission === "function") {
-      const ok = await D.requestPermission().catch(() => "denied");
-      if (ok !== "granted") return;
+    if (next && pidePermiso()) {
+      // iPhone: primero el permiso y luego la prueba del sensor
+      if (!(await pedirPermiso())) return avisar(MENSAJE_PRUEBA.permiso);
+      const r = await probarGiroscopio(900);
+      if (!r.ok) {
+        setGyro("no");
+        return avisar(MENSAJE_PRUEBA[r.motivo]);
+      }
     }
     api.current?.gyro(next);
     setGyro(next ? "on" : "off");
+    setHint(false);
+  };
+  const avisar = (m: string) => {
+    setAviso(t(lang, m));
+    window.setTimeout(() => setAviso(null), 4500);
   };
 
   return (
@@ -262,6 +305,11 @@ export function MontajeViewer({ url, alt, file, lang = "es", compacto = false }:
       {state === "error" ? (
         <div className="absolute inset-0 flex items-center justify-center bg-[#d9d3c7] p-6 text-center text-sm text-[#1c1b19]/70">
           {t(lang, "Imagen pendiente: {file}", { file })}
+        </div>
+      ) : null}
+      {aviso ? (
+        <div role="status" className="pointer-events-none absolute inset-x-3 bottom-16 flex justify-center">
+          <span className="rounded-2xl bg-black/70 px-3 py-2 text-center text-xs leading-snug text-white">{aviso}</span>
         </div>
       ) : null}
       {hint && state === "ready" ? (

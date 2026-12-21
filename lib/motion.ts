@@ -19,3 +19,10 @@ export function lessMotion(): boolean {
  * Lo usan el visor 360° (botón «Mover con el teléfono», MontajeViewer) y las fotos que se miran (LookImage).
  */
 export const GIROSCOPIO = false;
+
+/**
+ * «Mover con el teléfono» en los 360° (MontajeViewer), rehecho y prendido el 2026-12-21: cuentas con
+ * cuaterniones, suavizado y prueba del sensor antes de ofrecer el botón (lib/giroscopio.ts). Las fotos
+ * que se inclinan (LookImage) siguen con GIROSCOPIO apagado.
+ */
+export const GIROSCOPIO_360 = true;
