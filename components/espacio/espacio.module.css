@@ -1,0 +1,1086 @@
+/* La página de un colegio en /e (2026-12-20, docs/COLEGIO.md). Papel marfil con tinta azul noche; el azul
+   pleno queda para el recorrido y para agendar. Bodoni Moda itálica en títulos, Cinzel solo para el nombre
+   del colegio, Jost en el texto. El verde suave es el de la huerta y los arrayanes. */
+
+.root {
+  --azul: #111b33;
+  --noche: #0e1730;
+  --marfil: #f1eee7;
+  --papel: #f4f0e8;
+  --champan: #d2b88c;
+  --bronce: #7f6038;
+  --verde: #5c7759;
+  --verde-claro: #cbd8c2;
+  --arena: #e7d6ae;
+  --cancha: #e6dfcf;
+  --linea: rgb(241 238 231 / 0.16);
+  --raya: rgb(17 27 51 / 0.14);
+  --suave: rgb(17 27 51 / 0.72);
+  min-height: 100svh;
+  background: var(--papel);
+  color: var(--azul);
+  font:
+    400 16px/1.6 var(--font-jost),
+    ui-sans-serif,
+    system-ui,
+    sans-serif;
+}
+.root :focus-visible {
+  outline: 2px solid var(--bronce);
+  outline-offset: 3px;
+}
+.root [id] {
+  scroll-margin-top: 60px;
+}
+
+/* ---------- arriba: el aviso de demo y la barra fija ---------- */
+
+.aviso {
+  margin: 0;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  padding: 7px 16px;
+  background: var(--azul);
+  color: rgb(241 238 231 / 0.82);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+.aviso a {
+  color: var(--champan);
+  text-underline-offset: 3px;
+}
+
+.barra {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 56px;
+  padding: 0 16px;
+  background: rgb(244 240 232 / 0.9);
+  border-bottom: 1px solid var(--raya);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.marca {
+  margin: 0;
+  color: var(--azul);
+  font:
+    600 13px/1.1 var(--font-cinzel),
+    serif;
+  letter-spacing: 0.1em;
+  text-decoration: none;
+}
+.barraNav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.barraEnlace,
+.barraBoton {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.barraEnlace {
+  color: var(--azul);
+  box-shadow: inset 0 0 0 1px var(--raya);
+}
+.barraBoton {
+  display: none;
+  background: var(--azul);
+  color: var(--marfil);
+}
+
+/* ---------- botones ---------- */
+
+.botonOscuro,
+.botonClaro,
+.enlaceOscuro,
+.enlaceClaro {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  font:
+    500 15px/1 var(--font-jost),
+    sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    box-shadow 0.2s;
+}
+.botonOscuro {
+  background: var(--azul);
+  color: var(--marfil);
+}
+.botonOscuro:hover {
+  background: #1d2b4f;
+}
+.enlaceOscuro {
+  background: none;
+  color: var(--azul);
+  box-shadow: inset 0 0 0 1px rgb(17 27 51 / 0.3);
+}
+.enlaceOscuro:hover {
+  box-shadow: inset 0 0 0 1px var(--azul);
+}
+.enlaceOscuro:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.botonClaro {
+  background: var(--champan);
+  color: var(--azul);
+}
+.botonClaro:hover {
+  background: #dcc6a0;
+}
+.enlaceClaro {
+  background: none;
+  color: var(--marfil);
+  box-shadow: inset 0 0 0 1px rgb(241 238 231 / 0.35);
+}
+.enlaceClaro:hover {
+  box-shadow: inset 0 0 0 1px var(--champan);
+}
+
+/* ---------- portada ---------- */
+
+.portada {
+  display: grid;
+  gap: 28px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 34px 20px 48px;
+}
+.portadaLugar {
+  margin: 0 0 14px;
+  color: var(--bronce);
+  font-size: 14px;
+  letter-spacing: 0.02em;
+}
+.portadaTitulo {
+  margin: 0;
+  font:
+    italic 400 clamp(42px, 6.4vw, 86px) / 0.98 var(--font-bodoni),
+    Georgia,
+    serif;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.portadaSub {
+  max-width: 30ch;
+  margin: 18px 0 0;
+  color: var(--suave);
+  font-size: 18px;
+  line-height: 1.5;
+}
+.portadaAcciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 26px;
+}
+.portadaPlano {
+  margin: 0;
+}
+.portadaPlano figcaption {
+  margin-top: 10px;
+  color: var(--suave);
+  font-size: 13px;
+}
+
+/* la planta dibujada (PlanoDibujo) */
+.dibujo {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.dibujoTrazo {
+  animation: trazar 2.2s cubic-bezier(0.45, 0, 0.2, 1) 0.2s both;
+}
+@keyframes trazar {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+.dibujoMuro {
+  fill: var(--azul);
+}
+/* la reja del lote: más liviana que un muro */
+.dibujoReja {
+  fill: var(--verde);
+}
+.dibujoVentana {
+  stroke: var(--bronce);
+  stroke-width: 9;
+}
+.dibujoArbol {
+  fill: rgb(92 119 89 / 0.34);
+  stroke: var(--verde);
+  stroke-width: 7;
+}
+.dibujoZona {
+  cursor: pointer;
+  outline: none;
+}
+.dibujoZona text {
+  fill: var(--azul);
+  font:
+    italic 400 205px/1 var(--font-bodoni),
+    Georgia,
+    serif;
+  paint-order: stroke;
+  stroke: var(--papel);
+  stroke-width: 52px;
+  stroke-linejoin: round;
+  transition: fill 0.2s;
+}
+.dibujoZona:hover text,
+.dibujoZona:focus-visible text,
+.dibujoZona[data-on] text {
+  fill: var(--bronce);
+  text-decoration: underline;
+}
+/* sin WebGL, el mismo dibujo sobre el azul del recorrido */
+.dibujo[data-tono='noche'] .dibujoMuro {
+  fill: var(--marfil);
+}
+.dibujo[data-tono='noche'] .dibujoVentana {
+  stroke: var(--champan);
+}
+.dibujo[data-tono='noche'] .dibujoReja {
+  fill: var(--verde-claro);
+}
+.dibujo[data-tono='noche'] .dibujoZona text {
+  fill: var(--marfil);
+  stroke: var(--noche);
+}
+.dibujo[data-tono='noche'] .dibujoZona:hover text,
+.dibujo[data-tono='noche'] .dibujoZona[data-on] text {
+  fill: var(--champan);
+}
+.dibujo[data-tono='noche'] polygon {
+  opacity: 0.35;
+}
+
+/* ---------- secciones ---------- */
+
+.seccion {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 56px 20px;
+  border-top: 1px solid var(--raya);
+}
+.titulo {
+  margin: 0;
+  font:
+    italic 400 clamp(32px, 4.2vw, 52px) / 1.05 var(--font-bodoni),
+    Georgia,
+    serif;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.entrada {
+  max-width: 52ch;
+  margin: 12px 0 0;
+  color: var(--suave);
+  font-size: 17px;
+}
+
+/* las etapas */
+.etapas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 28px;
+}
+.etapa {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  min-height: 84px;
+  padding: 14px 12px;
+  border: 0;
+  border-radius: 14px;
+  background: #ebe5d9;
+  color: var(--azul);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.etapa:hover {
+  background: #e3dccd;
+}
+.etapa[aria-pressed='true'] {
+  background: var(--azul);
+  color: var(--marfil);
+}
+.etapaNombre {
+  font:
+    italic 400 clamp(20px, 2.2vw, 28px) / 1.05 var(--font-bodoni),
+    Georgia,
+    serif;
+}
+.etapaLema {
+  font-size: 12.5px;
+  line-height: 1.35;
+  opacity: 0.75;
+}
+.etapaVacia {
+  margin: 18px 0 0;
+  color: var(--suave);
+  font-size: 14px;
+}
+.ficha {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+  margin-top: 26px;
+  animation: aparecer 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+.fichaTexto {
+  max-width: 58ch;
+  margin: 0;
+  font:
+    italic 400 21px/1.45 var(--font-bodoni),
+    Georgia,
+    serif;
+}
+.fichaSub {
+  margin: 4px 0 -6px;
+  color: var(--bronce);
+  font-size: 14px;
+  font-weight: 500;
+}
+.fichaZonas {
+  display: grid;
+  gap: 0;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fichaZonas li + li {
+  border-top: 1px solid var(--raya);
+}
+.fichaZonas button {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 13px 0;
+  border: 0;
+  background: none;
+  color: var(--azul);
+  text-align: left;
+  cursor: pointer;
+}
+.fichaZonas button span {
+  font-size: 17px;
+  font-weight: 500;
+}
+.fichaZonas button small {
+  color: var(--suave);
+  font-size: 14px;
+}
+.fichaZonas button:hover span {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ---------- el recorrido (la escena viene de reforma.module.css) ---------- */
+
+.escena {
+  scroll-margin-top: 56px;
+}
+.escenaTitulo {
+  margin: 0;
+  font:
+    italic 400 clamp(30px, 4.4vw, 52px) / 1 var(--font-bodoni),
+    Georgia,
+    serif;
+}
+.zonas {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 14px;
+  z-index: 6;
+  display: flex;
+  gap: 8px;
+  padding: 2px 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.6s,
+    right 0.5s;
+}
+.zonas::-webkit-scrollbar {
+  display: none;
+}
+.zonas[data-listo] {
+  opacity: 1;
+  pointer-events: auto;
+}
+.zona {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--linea);
+  border-radius: 999px;
+  background: rgb(14 23 48 / 0.82);
+  color: var(--marfil);
+  font:
+    500 13.5px/1 var(--font-jost),
+    sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+.zona:hover {
+  border-color: rgb(210 184 140 / 0.7);
+}
+.zona[aria-pressed='true'] {
+  background: var(--champan);
+  border-color: var(--champan);
+  color: var(--azul);
+}
+/* los espacios de la etapa escogida llevan un punto champán */
+.zona[data-etapa]::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--champan);
+}
+.zona[data-etapa][aria-pressed='true']::after {
+  background: var(--azul);
+}
+
+/* el panel de una zona (dentro de PanelAmbiente) */
+.zonaFicha {
+  display: grid;
+  gap: 14px;
+  color: rgb(241 238 231 / 0.9);
+  font-size: 15.5px;
+  line-height: 1.55;
+}
+.zonaFicha p {
+  margin: 0;
+}
+.zonaFicha .zonaResumen {
+  margin-top: -8px;
+  color: var(--champan);
+  font:
+    italic 400 18px/1.3 var(--font-bodoni),
+    Georgia,
+    serif;
+}
+.cuidado {
+  display: flex;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 12px;
+  background: rgb(241 238 231 / 0.07);
+  color: var(--marfil);
+}
+.cuidado svg {
+  color: var(--champan);
+  margin-top: 2px;
+}
+.zonaFicha .zonaEtapa {
+  color: var(--champan);
+  font-size: 14px;
+}
+.zonaFicha .botonClaro {
+  justify-self: start;
+}
+.zonaPasar {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 10px;
+  border-top: 1px solid var(--linea);
+}
+.zonaPasar button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: rgb(241 238 231 / 0.8);
+  font-size: 14px;
+  cursor: pointer;
+}
+.zonaPasar button:hover {
+  color: var(--champan);
+}
+
+/* ---------- un día en el colegio ---------- */
+
+.diaSeccion {
+  background: #ebe5d9;
+}
+.diaCaja {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 56px 20px;
+}
+.diaLinea {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 30px 0 0;
+  padding: 0;
+  list-style: none;
+}
+/* la línea del día, detrás de los puntos */
+.diaLinea::before {
+  content: '';
+  position: absolute;
+  top: 7px;
+  left: 10%;
+  right: 10%;
+  height: 1px;
+  background: rgb(17 27 51 / 0.25);
+}
+.diaLinea button {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 0 2px 6px;
+  border: 0;
+  background: none;
+  color: var(--suave);
+  cursor: pointer;
+}
+.diaPunto {
+  width: 15px;
+  height: 15px;
+  border-radius: 999px;
+  border: 1px solid rgb(17 27 51 / 0.45);
+  background: #ebe5d9;
+  transition: background 0.25s;
+}
+.diaLinea button[data-hecho] .diaPunto {
+  background: rgb(17 27 51 / 0.45);
+}
+.diaLinea button[aria-current] .diaPunto {
+  background: var(--azul);
+  border-color: var(--azul);
+  box-shadow: 0 0 0 4px rgb(17 27 51 / 0.12);
+}
+.diaLinea button[aria-current] {
+  color: var(--azul);
+}
+.diaMomento {
+  font-size: 12px;
+  line-height: 1.25;
+  text-align: center;
+}
+.diaPaso {
+  margin-top: 26px;
+  padding: 24px 22px;
+  border-radius: 18px;
+  background: var(--papel);
+  animation: aparecer 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.diaContador {
+  margin: 0;
+  color: var(--bronce);
+  font-size: 13.5px;
+}
+.diaPaso h3 {
+  margin: 6px 0 0;
+  font:
+    italic 400 clamp(30px, 3.4vw, 42px) / 1.05 var(--font-bodoni),
+    Georgia,
+    serif;
+}
+.diaPaso > p:not(.diaContador) {
+  max-width: 54ch;
+  margin: 12px 0 0;
+  font-size: 17px;
+}
+.diaVer {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  margin-top: 14px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--bronce);
+  font:
+    500 15px/1 var(--font-jost),
+    sans-serif;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.diaBotones {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+/* ---------- voces y admisión ---------- */
+
+.voces {
+  display: grid;
+  gap: 28px;
+  margin-top: 30px;
+}
+.voz {
+  margin: 0;
+  padding-left: 18px;
+  border-left: 2px solid var(--verde);
+}
+.voz blockquote {
+  margin: 0;
+  font:
+    italic 400 22px/1.4 var(--font-bodoni),
+    Georgia,
+    serif;
+}
+.voz figcaption {
+  margin-top: 10px;
+  color: var(--suave);
+  font-size: 14px;
+}
+.voz figcaption span {
+  color: var(--bronce);
+}
+
+.pasos {
+  position: relative;
+  display: grid;
+  gap: 26px;
+  margin: 30px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: paso;
+}
+.pasos li {
+  position: relative;
+  padding-left: 54px;
+  counter-increment: paso;
+}
+.pasos li::before {
+  content: counter(paso);
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  background: var(--azul);
+  color: var(--marfil);
+  font:
+    italic 400 19px/1 var(--font-bodoni),
+    Georgia,
+    serif;
+}
+/* la línea que une los pasos */
+.pasos li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 19px;
+  top: 44px;
+  bottom: -22px;
+  width: 1px;
+  background: rgb(17 27 51 / 0.25);
+}
+.pasos h3 {
+  margin: 4px 0 0;
+  font:
+    italic 400 26px/1.1 var(--font-bodoni),
+    Georgia,
+    serif;
+}
+.pasos p {
+  max-width: 40ch;
+  margin: 6px 0 0;
+  color: var(--suave);
+}
+
+/* ---------- agendar ---------- */
+
+.agendarSeccion {
+  background: var(--azul);
+  color: var(--marfil);
+}
+.agendarSeccion .entrada {
+  color: rgb(241 238 231 / 0.75);
+}
+.agendarCaja {
+  display: grid;
+  gap: 28px;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 56px 20px 64px;
+}
+.agendar {
+  display: grid;
+  gap: 22px;
+}
+.campo {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.campo legend,
+.campoNombre {
+  margin-bottom: 10px;
+  padding: 0;
+  color: var(--champan);
+  font-size: 14.5px;
+  font-weight: 500;
+}
+.campoNombre {
+  margin-bottom: 0;
+}
+.opciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.opciones button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid rgb(241 238 231 / 0.25);
+  border-radius: 999px;
+  background: none;
+  color: var(--marfil);
+  font:
+    400 15px/1 var(--font-jost),
+    sans-serif;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+.opciones button:hover {
+  border-color: var(--champan);
+}
+.opciones button[aria-pressed='true'] {
+  background: var(--champan);
+  border-color: var(--champan);
+  color: var(--azul);
+}
+/* los días: el nombre corto arriba y el número grande */
+.opciones[data-dias] {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  min-height: 64px;
+}
+.opciones[data-dias] button {
+  display: grid;
+  place-content: center;
+  gap: 4px;
+  min-height: 64px;
+  padding: 0;
+  border-radius: 14px;
+}
+.opciones[data-dias] span {
+  font-size: 12px;
+  text-transform: capitalize;
+  opacity: 0.8;
+}
+.opciones[data-dias] strong {
+  font:
+    italic 400 22px/1 var(--font-bodoni),
+    Georgia,
+    serif;
+}
+.campo input {
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid rgb(241 238 231 / 0.25);
+  border-radius: 12px;
+  background: rgb(241 238 231 / 0.06);
+  color: var(--marfil);
+  font:
+    400 16px/1 var(--font-jost),
+    sans-serif;
+}
+.campo input::placeholder {
+  color: rgb(241 238 231 / 0.45);
+}
+.campo input:focus-visible {
+  outline: 2px solid var(--champan);
+  outline-offset: 1px;
+}
+.agendarAcciones {
+  display: grid;
+  gap: 10px;
+}
+.agendarNota {
+  margin: -6px 0 0;
+  color: rgb(241 238 231 / 0.6);
+  font-size: 13.5px;
+}
+.agendarSeccion :focus-visible {
+  outline-color: var(--champan);
+}
+
+/* ---------- preguntas y pie ---------- */
+
+.preguntas {
+  margin-top: 26px;
+  border-top: 1px solid var(--raya);
+}
+.preguntas details {
+  border-bottom: 1px solid var(--raya);
+}
+.preguntas summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  min-height: 60px;
+  padding: 14px 0;
+  font-size: 17px;
+  font-weight: 500;
+  list-style: none;
+  cursor: pointer;
+}
+.preguntas summary::-webkit-details-marker {
+  display: none;
+}
+.preguntas summary::after {
+  content: '+';
+  flex: none;
+  color: var(--bronce);
+  font:
+    300 24px/1 var(--font-jost),
+    sans-serif;
+  transition: rotate 0.25s;
+}
+.preguntas details[open] summary::after {
+  rotate: 45deg;
+}
+.preguntas details p {
+  max-width: 60ch;
+  margin: -4px 0 18px;
+  color: var(--suave);
+}
+
+.pie {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 44px 20px 110px;
+  border-top: 1px solid var(--raya);
+  color: var(--suave);
+  font-size: 14px;
+  text-align: center;
+}
+.pie p {
+  margin: 0;
+}
+.pieAviso {
+  max-width: 44ch;
+  margin-top: 10px !important;
+  font-size: 13px;
+}
+.pieAntesala {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+  color: var(--azul);
+  font-size: 13.5px;
+  text-decoration: none;
+}
+.pieAntesala:hover {
+  text-decoration: underline;
+}
+
+/* celular: agendar siempre a mano */
+.fija {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 40;
+  display: flex;
+  gap: 8px;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgb(244 240 232 / 0.94);
+  box-shadow: 0 10px 30px rgb(17 27 51 / 0.22);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  translate: 0 140%;
+  transition: translate 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.fija[data-ver] {
+  translate: 0 0;
+}
+.fija .botonOscuro {
+  flex: 1;
+}
+.fijaWa {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: 999px;
+  background: var(--verde);
+  color: #fff;
+}
+
+/* ---------- computador ---------- */
+
+@media (min-width: 761px) {
+  .barra {
+    height: 64px;
+    padding: 0 32px;
+  }
+  .marca {
+    font-size: 15px;
+  }
+  .barraBoton {
+    display: inline-flex;
+  }
+  .root [id] {
+    scroll-margin-top: 64px;
+  }
+  .portada {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: center;
+    gap: 56px;
+    min-height: calc(100svh - 64px - 32px);
+    padding: 40px 40px 56px;
+  }
+  .seccion,
+  .diaCaja,
+  .agendarCaja {
+    padding: 88px 40px;
+  }
+  .etapa {
+    min-height: 112px;
+    padding: 22px 22px;
+  }
+  .etapaLema {
+    font-size: 14px;
+  }
+  .ficha {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    column-gap: 56px;
+    align-items: start;
+  }
+  .fichaTexto {
+    grid-row: span 3;
+    font-size: 24px;
+  }
+  .fichaSub {
+    margin: 0;
+  }
+  .fichaZonas {
+    grid-column: 2;
+  }
+  .ficha > .botonOscuro {
+    grid-column: 2;
+  }
+  .escena[data-panel] .zonas {
+    right: calc(min(420px, 38vw) + 32px);
+  }
+  .zonas {
+    justify-content: safe center;
+    bottom: 22px;
+  }
+  .diaMomento {
+    font-size: 14px;
+  }
+  .diaPaso {
+    padding: 34px 38px;
+  }
+  .voces {
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+  }
+  .voz blockquote {
+    font-size: 26px;
+  }
+  .pasos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 40px;
+  }
+  .pasos li {
+    padding: 56px 0 0;
+  }
+  .pasos li:not(:last-child)::after {
+    left: 48px;
+    right: -32px;
+    top: 19px;
+    bottom: auto;
+    width: auto;
+    height: 1px;
+  }
+  .agendarCaja {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 64px;
+  }
+  .agendarAcciones {
+    grid-auto-flow: column;
+    justify-content: start;
+  }
+  .fija {
+    display: none;
+  }
+  .pie {
+    padding-bottom: 56px;
+  }
+}

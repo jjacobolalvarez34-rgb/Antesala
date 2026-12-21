@@ -1,19 +1,165 @@
 {
-  "nota": "Colegio ficticio para la demo de Antesala (docs/COLEGIO.md). Nada de cifras que parezcan reales: ni pensiones, ni número de estudiantes, ni resultados.",
+  "nota": "Colegio ficticio para la demo de Antesala (docs/COLEGIO.md, docs/INVESTIGACION-COLEGIOS.md). Nada de cifras que parezcan reales: ni pensiones, ni número de estudiantes, ni resultados, ni acreditaciones.",
   "nombre": "Colegio Los Arrayanes",
   "ciudad": "Bogotá",
   "aviso": "Demo de Antesala · colegio de ejemplo",
   "titulo": "Conozca el colegio antes de la visita.",
   "subtitulo": "Recorra cada espacio desde su celular y agende su visita.",
   "whatsapp": "573222736749",
+  "etapas": [
+    {
+      "id": "preescolar",
+      "nombre": "Preescolar",
+      "lema": "Los primeros años",
+      "texto": "Un salón propio junto a la entrada, con mesas bajas, luz de lado y una huerta que ellos mismos cuidan. Aprenden jugando, en grupos pequeños y siempre con su profesora.",
+      "zonas": ["preescolar", "entrada", "comedor", "coliseo"]
+    },
+    {
+      "id": "primaria",
+      "nombre": "Primaria",
+      "lema": "De aprender a leer a investigar",
+      "texto": "Salones con ventanas al patio de los arrayanes, biblioteca a pocos pasos y laboratorio para las primeras prácticas de ciencias.",
+      "zonas": ["primaria", "biblioteca", "laboratorios", "coliseo"]
+    },
+    {
+      "id": "bachillerato",
+      "nombre": "Bachillerato",
+      "lema": "Listos para lo que sigue",
+      "texto": "Salones junto al coliseo para trabajar en equipo, laboratorio de ciencias, sala de cómputo y una biblioteca abierta en la tarde para estudiar.",
+      "zonas": ["bachillerato", "laboratorios", "biblioteca", "coliseo"]
+    }
+  ],
   "zonas": [
-    { "id": "entrada", "nombre": "Entrada", "ambientes": ["entrada", "hall", "lockers", "paso"] },
-    { "id": "preescolar", "nombre": "Preescolar", "ambientes": ["sala1", "jardin"] },
-    { "id": "primaria", "nombre": "Primaria", "ambientes": ["sala2", "sala3"] },
-    { "id": "bachillerato", "nombre": "Bachillerato", "ambientes": ["sala4", "sala5"] },
-    { "id": "laboratorios", "nombre": "Laboratorios", "ambientes": ["labs", "computo"] },
-    { "id": "biblioteca", "nombre": "Biblioteca", "ambientes": ["biblioteca"] },
-    { "id": "coliseo", "nombre": "Coliseo y canchas", "ambientes": ["cancha", "patio", "voley"] },
-    { "id": "comedor", "nombre": "Comedor", "ambientes": ["comedor"] }
-  ]
+    {
+      "id": "entrada",
+      "nombre": "Entrada",
+      "ambientes": ["entrada", "hall", "lockers", "paso"],
+      "resumen": "Donde empieza y termina el día",
+      "texto": "Por aquí llegan todas las mañanas. La recepción recibe a cada niño, los lockers quedan en el camino y el pasillo cubierto lleva a los salones sin mojarse.",
+      "cuidado": "A la salida, los niños solo se entregan a los adultos que la familia autorizó."
+    },
+    {
+      "id": "preescolar",
+      "nombre": "Preescolar",
+      "ambientes": ["sala1", "jardin"],
+      "resumen": "El salón y la huerta de los más pequeños",
+      "texto": "Un salón amplio junto a la entrada, con mesas redondas y bajas, estantes a su altura y salida directa a la huerta, donde siembran y cuidan lo que crece.",
+      "cuidado": "Están siempre con su profesora y no comparten patio ni horario de recreo con los grandes."
+    },
+    {
+      "id": "primaria",
+      "nombre": "Primaria",
+      "ambientes": ["sala2", "sala3"],
+      "resumen": "Dos salones sobre el patio",
+      "texto": "Salones con ventanas al patio de los arrayanes, tablero al frente y pupitres que se juntan para trabajar en grupo.",
+      "cuidado": "Cada curso tiene un director de grupo que conoce a cada niño y habla con la familia."
+    },
+    {
+      "id": "bachillerato",
+      "nombre": "Bachillerato",
+      "ambientes": ["sala4", "sala5"],
+      "resumen": "Los salones de los mayores",
+      "texto": "Salones junto al coliseo, pensados para clases con debate, exposiciones y trabajo en equipo.",
+      "cuidado": "Un orientador acompaña a cada curso en la decisión de qué estudiar después del colegio."
+    },
+    {
+      "id": "laboratorios",
+      "nombre": "Laboratorios",
+      "ambientes": ["labs", "computo"],
+      "resumen": "Ciencias y cómputo",
+      "texto": "Mesones de laboratorio para física, química y biología, y al lado una sala de cómputo con un equipo por estudiante.",
+      "cuidado": "Las prácticas se hacen siempre con el profesor, con bata y gafas."
+    },
+    {
+      "id": "biblioteca",
+      "nombre": "Biblioteca",
+      "ambientes": ["biblioteca"],
+      "resumen": "Leer y estudiar en silencio",
+      "texto": "Estantes abiertos, mesas largas para estudiar y un rincón de lectura para los más pequeños.",
+      "cuidado": "Queda abierta en la tarde para hacer tareas con acompañamiento."
+    },
+    {
+      "id": "coliseo",
+      "nombre": "Coliseo y canchas",
+      "ambientes": ["cancha", "patio", "voley"],
+      "resumen": "Recreo, deporte y actos del colegio",
+      "texto": "Coliseo cubierto con cancha de microfútbol, el patio de los arrayanes y una cancha de voleibol en arena. Aquí se hacen el recreo, la educación física y las izadas de bandera.",
+      "cuidado": "En el recreo hay profesores en cada patio, y los más pequeños tienen su propio horario."
+    },
+    {
+      "id": "comedor",
+      "nombre": "Comedor",
+      "ambientes": ["comedor"],
+      "resumen": "El almuerzo de todos",
+      "texto": "Mesas largas y buena luz. El almuerzo se sirve por turnos, empezando por los más pequeños.",
+      "cuidado": "El menú se comparte cada semana y se ajusta a las alergias que indique la familia."
+    }
+  ],
+  "dia": [
+    {
+      "momento": "En la mañana",
+      "titulo": "La llegada",
+      "texto": "Lo reciben en la entrada, deja sus cosas en el locker y sigue por el pasillo cubierto hasta su salón.",
+      "zona": "entrada"
+    },
+    {
+      "momento": "Las primeras horas",
+      "titulo": "En su salón",
+      "texto": "Las primeras clases son con su curso y su profesor, en el salón de su etapa.",
+      "zona": "etapa"
+    },
+    {
+      "momento": "A media mañana",
+      "titulo": "El recreo",
+      "texto": "Sale al patio de los arrayanes o a las canchas del coliseo, con profesores pendientes de cada grupo.",
+      "zona": "coliseo"
+    },
+    {
+      "momento": "Al mediodía",
+      "titulo": "El almuerzo",
+      "texto": "Almuerza en el comedor con su curso. Los más pequeños pasan primero y siempre acompañados.",
+      "zona": "comedor"
+    },
+    {
+      "momento": "En la tarde",
+      "titulo": "La salida",
+      "texto": "Quien se queda pasa a la biblioteca o a deportes. Los demás salen por cursos y se entregan solo a los adultos autorizados.",
+      "zona": "entrada"
+    }
+  ],
+  "voces": [
+    {
+      "texto": "Antes de ir ya sabíamos dónde iba a estar nuestra hija y por dónde iba a entrar. La visita fue para conocer a las profesoras, no para ubicarnos.",
+      "quien": "Mamá de una niña de Preescolar"
+    },
+    {
+      "texto": "Vi el laboratorio y la biblioteca desde el celular antes de cambiarme de colegio. Cuando llegué el primer día, ya sabía para dónde iba.",
+      "quien": "Estudiante de Bachillerato"
+    }
+  ],
+  "admision": [
+    { "titulo": "Pregunte", "texto": "Escríbanos por WhatsApp con la etapa de su hijo y le contamos los cupos y las fechas." },
+    { "titulo": "Visite", "texto": "Venga con su hijo a conocer el colegio. Ya sabrá por dónde entrar y qué quiere ver." },
+    { "titulo": "Inscríbase", "texto": "Le enviamos el formulario y la lista de documentos para iniciar la admisión." }
+  ],
+  "preguntas": [
+    {
+      "p": "¿Cómo es la visita?",
+      "r": "Dura cerca de una hora. Lo recibe alguien de admisiones, recorren los espacios de la etapa de su hijo y resuelven sus preguntas."
+    },
+    { "p": "¿Puedo ir con mi hijo?", "r": "Sí, y se lo recomendamos: es la mejor forma de que conozca su salón antes del primer día." },
+    { "p": "¿Qué debo llevar?", "r": "Para la visita, nada. Para la inscripción le enviamos por WhatsApp la lista de documentos." },
+    {
+      "p": "¿Cuánto cuesta?",
+      "r": "Los costos dependen de la etapa. Se los entregamos en la visita o por WhatsApp, junto con las fechas de admisión."
+    },
+    {
+      "p": "¿Hay transporte y almuerzo?",
+      "r": "El almuerzo se sirve en el comedor del colegio. Las rutas de transporte se consultan en admisiones, según su barrio."
+    }
+  ],
+  "mensajes": {
+    "visita": "Hola, quiero agendar una visita al {colegio}. Es para {etapa}. Me queda bien el {dia}, en la {franja}. Mi nombre es {nombre}.",
+    "admision": "Hola, quiero iniciar la admisión en el {colegio}. Es para {etapa}."
+  }
 }

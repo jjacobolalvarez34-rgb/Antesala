@@ -16,39 +16,48 @@ import { planoSchema } from './reformas';
 const DIR = path.join(process.cwd(), 'content', 'espacios');
 const id = z.string().regex(/^[a-z0-9][a-z0-9-]*$/);
 
+const texto = z.string().min(1);
+
 const lugarSchema = z.object({
-  nombre: z.string().min(1),
-  ciudad: z.string().min(1),
-  aviso: z.string().min(1),
-  titulo: z.string().min(1),
-  subtitulo: z.string().min(1),
+  nombre: texto,
+  ciudad: texto,
+  aviso: texto,
+  titulo: texto,
+  subtitulo: texto,
   whatsapp: z.string().regex(/^\d{10,15}$/),
+  /** las etapas que escoge la familia (Preescolar, Primaria…): cada una resalta sus zonas */
+  etapas: z.array(z.object({ id, nombre: texto, lema: texto, texto, zonas: z.array(id).min(1) })).min(1),
   zonas: z
     .array(
       z.object({
         id,
-        nombre: z.string().min(1),
+        nombre: texto,
         ambientes: z.array(id).min(1),
+        /** una línea bajo el nombre */
+        resumen: texto,
+        /** qué se hace ahí, en palabras de familia */
+        texto,
+        /** cómo cuidan a los niños ahí */
+        cuidado: texto,
       }),
     )
     .min(1),
+  /** «Un día en el colegio»: cada paso apunta a una zona; "etapa" es la zona de la etapa escogida */
+  dia: z.array(z.object({ momento: texto, titulo: texto, texto, zona: id })).min(2),
+  /** voces de ejemplo: la página las marca como ejemplo */
+  voces: z.array(z.object({ texto, quien: texto })),
+  admision: z.array(z.object({ titulo: texto, texto })).min(1),
+  preguntas: z.array(z.object({ p: texto, r: texto })),
+  /** mensajes de WhatsApp con {colegio}, {etapa}, {dia}, {franja}, {nombre}: la frase con un dato vacío se quita */
+  mensajes: z.object({ visita: texto, admision: texto }),
 });
 
-export interface ZonaEspacio {
-  id: string;
-  nombre: string;
-  ambientes: string[];
-}
+type Lugar = z.infer<typeof lugarSchema>;
+export type ZonaEspacio = Lugar['zonas'][number];
+export type EtapaEspacio = Lugar['etapas'][number];
 
-export interface Espacio {
+export interface Espacio extends Lugar {
   slug: string;
-  nombre: string;
-  ciudad: string;
-  aviso: string;
-  titulo: string;
-  subtitulo: string;
-  whatsapp: string;
-  zonas: ZonaEspacio[];
   plano: PlanoReforma;
 }
 
@@ -64,6 +73,10 @@ async function leer(slug: string): Promise<Espacio> {
       if (usados.has(a)) throw new Error(`${slug}: el ambiente ${a} está en dos zonas`);
       usados.add(a);
     }
+  const zonas = new Set(l.zonas.map((z) => z.id));
+  for (const e of l.etapas) for (const z of e.zonas) if (!zonas.has(z)) throw new Error(`${slug}: la etapa ${e.id} apunta a una zona que no existe (${z})`);
+  for (const d of l.dia) if (d.zona !== 'etapa' && !zonas.has(d.zona)) throw new Error(`${slug}: el paso «${d.titulo}» apunta a una zona que no existe (${d.zona})`);
+  for (const e of l.etapas) if (!zonas.has(e.id)) throw new Error(`${slug}: la etapa ${e.id} no tiene una zona con su mismo id (su salón)`);
   return { slug, ...l, plano: { ...p, imagen: { ...p.imagen, src: `/${slug}/plano.png` } } };
 }
 
