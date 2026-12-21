@@ -757,6 +757,6 @@ export const EN: Record<string, string> = {
   'Su nombre': 'Your name',
   'Opcional': 'Optional',
   'Agendar visita por WhatsApp': 'Schedule a visit on WhatsApp',
-  'Prefiero iniciar la admisión': 'I would rather start the admission',
+  'Prefiero iniciar la admisión': 'Start the admission instead',
   'El mensaje sale escrito con lo que escogió. Usted lo revisa y lo envía desde su WhatsApp.': 'The message is written with what you chose. You review it and send it from your WhatsApp.',
 };

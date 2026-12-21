@@ -154,11 +154,12 @@ export function EspacioView({ espacio }: { espacio: Espacio }) {
 
   return (
     <div className={c.root}>
-      <p className={c.aviso}>
+      {/* div y no p: el selector de idioma es un div y no puede ir dentro de un párrafo */}
+      <div className={c.aviso}>
         <span>{espacio.aviso}</span>
         <Link href="/">{tr('Conozca Antesala')}</Link>
         <LangSwitch />
-      </p>
+      </div>
 
       <header className={c.barra}>
         <a href="#portada" className={c.marca}>
