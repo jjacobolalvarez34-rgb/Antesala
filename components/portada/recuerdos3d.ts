@@ -457,7 +457,7 @@ function textoPunto() {
 export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
   const desechos0: { dispose: () => void }[] = [];
   const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
-  const dpr = Math.min(window.devicePixelRatio || 1, o.movil ? 1.25 : 1.5);
+  let dpr = Math.min(window.devicePixelRatio || 1, o.movil ? 1.25 : 1.5);
   renderer.setPixelRatio(dpr);
   renderer.setSize(container.clientWidth, container.clientHeight);
   renderer.toneMapping = THREE.NoToneMapping;
@@ -889,12 +889,38 @@ export function crearEscena(container: HTMLElement, o: Opciones): Escena3D {
   // en pausa mientras la pantalla está en negro (la entrada y la pregunta): el texto anima sin competir
   let pausado = false;
   let cuadros = 0;
+  // calidad que se ajusta sola (Jacobo, 2026-12-20: "en algunos dispositivos se traba"): si los cuadros
+  // tardan más de ~34 ms seguido, primero baja la resolución y, si no alcanza, apaga el brillo
+  let lentitud = 0;
+  let nivel = 0;
+  let previo = 0;
+  const bajarCalidad = () => {
+    nivel++;
+    if (nivel === 1) dpr = Math.min(dpr, o.movil ? 0.9 : 1);
+    else {
+      bloom.enabled = false;
+      dpr = Math.min(dpr, o.movil ? 0.75 : 0.85);
+    }
+    renderer.setPixelRatio(dpr);
+    composer.setPixelRatio(dpr);
+    resize(persp);
+  };
   const loop = () => {
     raf = 0;
     if (!visible || document.hidden) return;
     // los primeros cuadros sí se dibujan: compilan los shaders detrás del negro
     if (pausado && cuadros > 3) return;
     cuadros++;
+    const ms = performance.now() - previo;
+    previo = performance.now();
+    // solo cuenta con la escena andando (no tras una pausa ni mientras compila)
+    if (cuadros > 40 && ms < 250) {
+      lentitud = lentitud * 0.96 + (ms > 34 ? 0.04 : 0);
+      if (lentitud > 0.6 && nivel < 2) {
+        lentitud = 0;
+        bajarCalidad();
+      }
+    }
     const t = (performance.now() - t0) / 1000;
     polvoMat.uniforms.uTime!.value = t;
     for (const r of recuerdos) r.uni.uTime.value = t;

@@ -125,7 +125,8 @@ export function Nav({ aparecerDespues }: { aparecerDespues?: string } = {}) {
         setSolid(window.scrollY > 24);
         if (aparecerDespues) {
           const el = document.getElementById(aparecerDespues);
-          setOculto(!!el && el.getBoundingClientRect().bottom > 80);
+          // aparece con la luz del final del pasillo (la bienvenida empieza justo debajo)
+          setOculto(!!el && el.getBoundingClientRect().bottom > window.innerHeight + 40);
         }
       });
     };

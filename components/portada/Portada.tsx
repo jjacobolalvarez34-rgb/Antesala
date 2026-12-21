@@ -327,6 +327,11 @@ export function Portada() {
     let target = 0;
     let cur = 0;
     let raf = 0;
+    // la animación sigue al scroll con un tope de velocidad: un deslizón fuerte (dedo, touchpad) ya no cruza
+    // dos o tres puertas en medio segundo; cada puerta tarda al menos ~2 s en pasar (Jacobo, 2026-12-20:
+    // "pasa súper rápido el scroll en las puertas y no deja verlas")
+    const VEL = 0.085; // progreso por segundo
+    let antes = 0;
     const read = () => {
       const el = sec.current;
       if (!el) return;
@@ -364,10 +369,15 @@ export function Portada() {
         if (target > 0.002) skip();
         else return;
       }
-      cur += (target - cur) * 0.12;
+      const ahora = performance.now();
+      const dt = antes ? Math.min(0.1, (ahora - antes) / 1000) : 1 / 60;
+      antes = ahora;
+      const tope = VEL * dt;
+      cur += Math.max(-tope, Math.min(tope, (target - cur) * 0.12));
       if (Math.abs(target - cur) < 0.0002) cur = target;
       tl?.progress(cur);
       if (cur !== target) raf = requestAnimationFrame(tick);
+      else antes = 0;
     };
     const onScroll = () => {
       read();

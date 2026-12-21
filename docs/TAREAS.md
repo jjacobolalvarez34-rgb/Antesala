@@ -699,6 +699,12 @@ Vista guiada, 3D del piso (2026-12-19, D-127):
 - [ ] Probar el 3D del piso de la guiada en el celular de Jacobo (giro con el dedo, toque a una habitación)
 - [ ] Decidir (Jacobo) si además de la introducción corta, Zavalía lleva la portada con la foto `comedor-2` (sugerencia del otro Claude)
 
+**Orden de Jacobo (2026-12-20, noche): primero esto, en este orden**
+1. [ ] **Portada de Antesala después de la intro animada:** al bajar y aparecer el último texto sobre blanco, de ahí en adelante entran la marca «Antesala», el encabezado y una landing bien organizada que se entienda (hoy no se entiende). La intro no se rediseña ahora, pero sí se arregla que en algunos equipos el scroll de las puertas se traba o pasa tan rápido que no se ven.
+2. [ ] **El colegio como página completa de colegio**, no solo la maqueta (Jacobo: «esta haciendo una base toda fea para los demos… nosotros estábamos haciendo páginas enteras»). Guía: `docs/INVESTIGACION-COLEGIOS.md` (portada para la familia nueva con «Ver el recorrido» y «Agendar visita», escoger la etapa, maqueta, un día en el colegio, voces de ejemplo, admisión en tres pasos, WhatsApp fijo).
+3. [ ] **Mejorar la página de la casa (Zavalía, `/r/…`)**: Jacobo: «bajamos el nivel mucho», que se vea como las páginas enteras de los demos.
+4. [ ] **Terminar el modelo del colegio** y, si las fotos salen de Colab, pasarle a Jacobo el cuaderno listo para subir.
+
 Demo para colegios: Colegio Los Arrayanes, `/e/colegio-demo` (plan en `docs/COLEGIO.md`, 2026-12-19; Jacobo aprobó el plano ampliado el 2026-12-20 y se empezó):
 - [x] Plan escrito con los planos de Descargas (`plano-colegio.svg` y `.json`, copiados a `.tmp/trabajo/colegio/`)
 - [x] Jacobo decide: plano ampliado, Bodoni, pública y fotos sacadas del 3D (D-128); plano ampliado aprobado el 2026-12-20

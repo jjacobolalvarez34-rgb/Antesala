@@ -2710,3 +2710,162 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ── Bienvenida de la portada nueva (2026-12-20): la luz del fondo del pasillo se vuelve la página ── */
+.bienvenida {
+  position: relative;
+  color: var(--noche);
+  /* arranca en el tono del borde de la luz del pasillo y se asienta en marfil */
+  background: linear-gradient(180deg, #ecdec6 0%, #f3ead9 26%, var(--marfil) 60%);
+  padding: clamp(84px, 13svh, 140px) 0 clamp(80px, 11vw, 128px);
+  overflow: hidden;
+}
+.bvCabeza {
+  width: min(760px, 100% - 48px);
+  margin-inline: auto;
+  text-align: center;
+  display: grid;
+  justify-items: center;
+}
+.bvSimbolo {
+  width: auto;
+  height: 66px;
+}
+.bienvenida .bvMarca {
+  margin: 18px 0 0;
+  font: 500 15px/1 var(--font-cinzel), var(--f-title);
+  letter-spacing: 0.42em;
+  margin-right: -0.42em;
+  text-transform: uppercase;
+  color: var(--noche);
+}
+.bienvenida .bvTitulo {
+  margin-top: clamp(28px, 5svh, 44px);
+  font: italic 400 clamp(42px, 7.4vw, 96px) / 1.02 var(--f-title);
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--noche);
+  text-wrap: balance;
+}
+.bvQue {
+  margin: 24px 0 0;
+  max-width: 34em;
+  font: 400 clamp(17px, 1.6vw, 20px) / 1.6 var(--f-body);
+  color: #2c3654;
+  text-wrap: pretty;
+}
+.bvAcciones {
+  margin-top: 34px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+.root a.bvSecundario {
+  border-color: rgb(17 27 51 / 0.55);
+  color: var(--noche);
+}
+.root a.bvSecundario:hover {
+  background: rgb(17 27 51 / 0.06);
+}
+
+/* cómo lo vive el cliente: tres pasos unidos por la rendija del logo */
+.bvComo {
+  width: min(1080px, 100% - 48px);
+  margin: clamp(72px, 11vw, 120px) auto 0;
+}
+.bienvenida .bvComoTitulo {
+  font: italic 400 clamp(26px, 3vw, 36px) / 1.15 var(--f-title);
+  letter-spacing: 0;
+  text-transform: none;
+  text-align: center;
+  color: var(--noche);
+}
+.bvPasos {
+  --x: 22px;
+  list-style: none;
+  margin: 40px 0 0;
+  padding: 0;
+  position: relative;
+  display: grid;
+  gap: 34px;
+}
+/* la rendija: una línea de luz champaña que baja por los números */
+.bvPasos::before {
+  content: '';
+  position: absolute;
+  left: var(--x);
+  top: 6px;
+  bottom: 6px;
+  width: 2px;
+  margin-left: -1px;
+  background: linear-gradient(180deg, transparent, var(--champ) 12%, var(--champ) 88%, transparent);
+  box-shadow: 0 0 14px rgb(210 184 140 / 0.7);
+}
+.bvPasos li {
+  position: relative;
+  padding-left: calc(var(--x) * 2 + 18px);
+}
+.bvN {
+  position: absolute;
+  left: 0;
+  top: -4px;
+  width: calc(var(--x) * 2);
+  height: calc(var(--x) * 2);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--marfil);
+  border: 1px solid var(--champ);
+  font: italic 400 22px/1 var(--f-title);
+  color: var(--bisel);
+}
+.bienvenida .bvPasos h3 {
+  font: 500 19px/1.3 var(--f-body);
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: var(--noche);
+}
+.bvPasos p {
+  margin: 8px 0 0;
+  max-width: 30em;
+  font: 400 16px/1.6 var(--f-body);
+  color: #3a4462;
+}
+.bvPara {
+  margin: 48px auto 0;
+  max-width: 36em;
+  text-align: center;
+  font: italic 400 clamp(18px, 1.8vw, 22px) / 1.45 var(--f-title);
+  color: #4a5370;
+}
+@media (min-width: 900px) {
+  .bvPasos {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 48px;
+    margin-top: 56px;
+  }
+  /* en el computador la rendija corre de lado, por encima de los textos */
+  .bvPasos::before {
+    left: 6%;
+    right: 6%;
+    top: var(--x);
+    bottom: auto;
+    width: auto;
+    height: 2px;
+    margin: -1px 0 0;
+    background: linear-gradient(90deg, transparent, var(--champ) 10%, var(--champ) 90%, transparent);
+  }
+  .bvPasos li {
+    padding: calc(var(--x) * 2 + 26px) 0 0;
+    text-align: center;
+  }
+  .bvN {
+    left: 50%;
+    top: 0;
+    transform: translateX(-50%);
+  }
+  .bvPasos p {
+    margin-inline: auto;
+  }
+}

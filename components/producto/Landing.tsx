@@ -11,6 +11,7 @@ import { Nav, QuoteForm, RecorridoConAviso, ReplayIntro } from '@/components/pro
 import s from '@/components/producto/landing.module.css';
 import a360 from '@/components/producto/antesala360.module.css';
 import type { RecorridoData } from '@/components/producto/Recorrido';
+import { Bienvenida } from '@/components/producto/Bienvenida';
 import { Flujo } from '@/components/producto/Flujo';
 import { SavingsCalculator } from '@/components/producto/SavingsCalculator';
 import { ANTESALA } from '@/lib/antesala';
@@ -343,17 +344,9 @@ export async function Landing({ pasillo }: { pasillo?: ReactNode } = {}) {
     // los ficticios primero (del más chico al más grande) y Akuare, que es de prueba, al final
     .sort((a, b) => DEMO_ORDER.indexOf(a.key) - DEMO_ORDER.indexOf(b.key));
 
-  return (
-    <div className={`${s.root} marca-antesala`}>
-      {/* antes de pintar: decide si hay intro y tapa la página desde el primer cuadro */}
-      {pasillo ? null : <script dangerouslySetInnerHTML={{ __html: INTRO_PREPAINT }} />}
-      <script dangerouslySetInnerHTML={{ __html: TEMA_PREPAINT }} />
-      {pasillo ? null : <Intro />}
-      <Nav aparecerDespues={pasillo ? 'pasillo' : undefined} />
-
-      <main id="top">
-        {pasillo ?? (recorrido ? <RecorridoConAviso data={recorrido} /> : null)}
-
+  // las secciones van en variables: la portada nueva las ordena distinto (2026-12-20)
+  const paraQuien = (
+  <>
         {/* Para quién (2026-12-05): la visita antes de llegar sirve a cualquier lugar que se vende o se reserva */}
         <section className={`${s.blk} ${s.alt}`} id="para-quien">
           <div className={s.wrap}>
@@ -407,8 +400,10 @@ export async function Landing({ pasillo }: { pasillo?: ReactNode } = {}) {
             </div>
           </div>
         </section>
-        {/* "Así se entra" (Pelicula) se quitó: Jacobo no le vio razón de ser (D-073). El componente sigue en el repo. */}
-
+  </>
+);
+  const s360 = (
+  <>
         {/* Antesala 360° (2026-12-11): el producto rápido y económico para locales, antes de las demos */}
         <section className={s.blk} id="antesala-360">
           <div className={`${s.wrap} ${a360.enPortada}`}>
@@ -431,7 +426,10 @@ export async function Landing({ pasillo }: { pasillo?: ReactNode } = {}) {
             </div>
           </div>
         </section>
-
+  </>
+);
+  const demosSec = (
+  <>
         {/* 3 · Demos */}
         <section className={`${s.blk} ${s.alt}`} id="demos">
           <div className={s.wrap}>
@@ -493,7 +491,10 @@ export async function Landing({ pasillo }: { pasillo?: ReactNode } = {}) {
             <p className={s.fict}>{DEMOS_NOTE}</p>
           </div>
         </section>
-
+  </>
+);
+  const paraSu = (
+  <>
         {/* 4 · Para su lugar */}
         <section className={`${s.blk} ${s.ivory}`} id="para-su-hotel">
           <div className={s.wrap}>
@@ -552,7 +553,10 @@ export async function Landing({ pasillo }: { pasillo?: ReactNode } = {}) {
             )}
           </div>
         </section>
-
+  </>
+);
+  const como = (
+  <>
         {/* 5 · Cómo trabajamos */}
         <section className={s.blk} id="como">
           <div className={s.wrap}>
@@ -586,7 +590,10 @@ export async function Landing({ pasillo }: { pasillo?: ReactNode } = {}) {
             </div>
           </div>
         </section>
-
+  </>
+);
+  const precios = (
+  <>
         {/* 6 · Lo que hacemos (2026-12-15): sin precios en la portada, cada servicio con su ejemplo y "se cotiza" */}
         <section className={`${s.blk} ${s.alt}`} id="precios">
           <div className={s.wrap}>
@@ -644,6 +651,43 @@ export async function Landing({ pasillo }: { pasillo?: ReactNode } = {}) {
             </ul>
           </div>
         </section>
+  </>
+);
+
+  return (
+    <div className={`${s.root} marca-antesala`}>
+      {/* antes de pintar: decide si hay intro y tapa la página desde el primer cuadro */}
+      {pasillo ? null : <script dangerouslySetInnerHTML={{ __html: INTRO_PREPAINT }} />}
+      <script dangerouslySetInnerHTML={{ __html: TEMA_PREPAINT }} />
+      {pasillo ? null : <Intro />}
+      <Nav aparecerDespues={pasillo ? 'pasillo' : undefined} />
+
+      <main id="top">
+        {pasillo ?? (recorrido ? <RecorridoConAviso data={recorrido} /> : null)}
+
+        {pasillo ? (
+          // portada nueva: la luz del pasillo se vuelve la bienvenida y la página se lee como una historia
+          // (qué es, pruébelo, por qué sirve, cómo trabajamos, lo que hacemos); "Para quién" repetía las demos
+          <>
+            <Bienvenida />
+            {demosSec}
+            {paraSu}
+            {como}
+            {precios}
+            {s360}
+          </>
+        ) : (
+          <>
+            {paraQuien}
+            {/* "Así se entra" (Pelicula) se quitó: Jacobo no le vio razón de ser (D-073). El componente sigue en el repo. */}
+
+            {s360}
+            {demosSec}
+            {paraSu}
+            {como}
+            {precios}
+          </>
+        )}
 
         {/* 7 · Clientes: oculta hasta el primer caso real */}
 
