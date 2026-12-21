@@ -700,8 +700,8 @@ Vista guiada, 3D del piso (2026-12-19, D-127):
 - [ ] Decidir (Jacobo) si además de la introducción corta, Zavalía lleva la portada con la foto `comedor-2` (sugerencia del otro Claude)
 
 **Orden de Jacobo (2026-12-20, noche): primero esto, en este orden**
-1. [ ] **Portada de Antesala después de la intro animada:** al bajar y aparecer el último texto sobre blanco, de ahí en adelante entran la marca «Antesala», el encabezado y una landing bien organizada que se entienda (hoy no se entiende). La intro no se rediseña ahora, pero sí se arregla que en algunos equipos el scroll de las puertas se traba o pasa tan rápido que no se ven.
-2. [ ] **El colegio como página completa de colegio**, no solo la maqueta (Jacobo: «esta haciendo una base toda fea para los demos… nosotros estábamos haciendo páginas enteras»). Guía: `docs/INVESTIGACION-COLEGIOS.md` (portada para la familia nueva con «Ver el recorrido» y «Agendar visita», escoger la etapa, maqueta, un día en el colegio, voces de ejemplo, admisión en tres pasos, WhatsApp fijo).
+1. [x] (2026-12-20: bienvenida con la marca, qué es y los tres pasos, después la landing en orden; tope de velocidad en el pasillo; falta probarlo en un celular real) **Portada de Antesala después de la intro animada:** al bajar y aparecer el último texto sobre blanco, de ahí en adelante entran la marca «Antesala», el encabezado y una landing bien organizada que se entienda (hoy no se entiende). La intro no se rediseña ahora, pero sí se arregla que en algunos equipos el scroll de las puertas se traba o pasa tan rápido que no se ven.
+2. [x] (2026-12-20: `/e/colegio-demo` completa: portada con la planta dibujada, etapas, recorrido 3D con fila de zonas y panel por zona, un día, voces de ejemplo, admisión, agendar por WhatsApp, preguntas y barra fija; revisada en 390 y 1440) **El colegio como página completa de colegio**, no solo la maqueta (Jacobo: «esta haciendo una base toda fea para los demos… nosotros estábamos haciendo páginas enteras»). Guía: `docs/INVESTIGACION-COLEGIOS.md` (portada para la familia nueva con «Ver el recorrido» y «Agendar visita», escoger la etapa, maqueta, un día en el colegio, voces de ejemplo, admisión en tres pasos, WhatsApp fijo).
 3. [ ] **Mejorar la página de la casa (Zavalía, `/r/…`)**: Jacobo: «bajamos el nivel mucho», que se vea como las páginas enteras de los demos.
 4. [ ] **Terminar el modelo del colegio** y, si las fotos salen de Colab, pasarle a Jacobo el cuaderno listo para subir.
 
@@ -710,7 +710,8 @@ Demo para colegios: Colegio Los Arrayanes, `/e/colegio-demo` (plan en `docs/COLE
 - [x] Jacobo decide: plano ampliado, Bodoni, pública y fotos sacadas del 3D (D-128); plano ampliado aprobado el 2026-12-20
 - [x] Paso 2: `plano.json` con `gen.mjs`, `lib/espacios.ts` (lugares de /e) y `/e/colegio-demo/debug`
 - [x] Paso 3: `Maqueta3D` con zonas y `/e/colegio-demo` (primera versión, sin indexar); Zavalía igual antes y después
-- [ ] Etiquetas del colegio: «Biblioteca» se esconde en el computador (choca con Comedor y Laboratorios); quitar el ícono de cámara mientras no haya fotos
+- [x] Etiquetas del colegio: sin ícono de cámara mientras no haya fotos; todas las zonas se alcanzan desde la fila de abajo aunque «Biblioteca» se esconda en la vista general del computador
+- [ ] Colegio, después: inglés, vista previa al compartir, tarjeta en «Demos» de la portada e indexarla (hoy sin índice)
 - [ ] Aislar Entrada y Coliseo solo con sus ambientes (hoy la caja de corte también encierra salones vecinos)
 - [x] Paso 4 (casi): pasto, canchas con líneas, arcos y malla, arrayanes, cubiertas sobre vigas, muebles por uso, muros de 3 m, tablero en el muro sin puerta ni ventana (2026-12-20)
 - [ ] **Al retomar (pausa pedida por Jacobo, 2026-12-20):** capturar `/e/colegio-demo` (Bachillerato, Laboratorios, Preescolar) para revisar que los muebles miren al tablero (commit 9fee231, ya en producción, sin revisar); medir peso y FPS en el celular
