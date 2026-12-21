@@ -1,4 +1,4 @@
-import { Bodoni_Moda, Cinzel, DM_Mono, Fraunces, Hanken_Grotesk, Inter, Instrument_Serif, Italiana, Jost, Manrope } from 'next/font/google';
+import { Bodoni_Moda, Cinzel, DM_Mono, Fraunces, Hanken_Grotesk, Inter, Instrument_Serif, Italiana, Jost, Literata, Manrope } from 'next/font/google';
 
 import type { DisplayFont, TextFont } from './types';
 
@@ -106,7 +106,20 @@ export const dmMono = DM_Mono({
   preload: false,
 });
 
-export const fontVariables = `${fraunces.variable} ${hanken.variable} ${dmMono.variable} ${instrumentSerif.variable} ${inter.variable} ${cinzel.variable} ${bodoni.variable} ${jost.variable} ${italiana.variable} ${manrope.variable}`;
+/**
+ * Colegios y lugares de /e (Jacobo, 2026-12-21: la Bodoni itálica «confunde la vista»): Literata, una serif
+ * de libro, derecha y tranquila, para títulos y frases. Sin precarga: solo la baja /e/<lugar>.
+ */
+export const literata = Literata({
+  subsets: ['latin'],
+  weight: 'variable',
+  axes: ['opsz'],
+  variable: '--font-literata',
+  display: 'swap',
+  preload: false,
+});
+
+export const fontVariables = `${literata.variable} ${fraunces.variable} ${hanken.variable} ${dmMono.variable} ${instrumentSerif.variable} ${inter.variable} ${cinzel.variable} ${bodoni.variable} ${jost.variable} ${italiana.variable} ${manrope.variable}`;
 
 export const displayFontVar: Record<DisplayFont, string> = {
   'Instrument Serif': 'var(--font-instrument-serif)',
