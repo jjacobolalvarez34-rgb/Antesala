@@ -3,7 +3,7 @@
 /* eslint-disable @next/next/no-img-element -- fotos estáticas livianas en public/demo */
 import gsap from 'gsap';
 import Link from 'next/link';
-import { ChevronsUp, Mouse, Volume2, VolumeX } from 'lucide-react';
+import { ChevronsUp, Mouse, RotateCcw, Volume2, VolumeX } from 'lucide-react';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 
 import { AntesalaLogo, AntesalaSymbol } from '@/components/brand/AntesalaLogo';
@@ -143,6 +143,8 @@ export function Portada() {
   const enNegro = useRef(true);
   // lo llena el efecto: arranca la intro con o sin sonido
   const entrarRef = useRef<((conSonido: boolean) => void) | null>(null);
+  // al final del pasillo: volver al comienzo de una vez (subiendo con el tope de velocidad tomaba ~12 s)
+  const volverRef = useRef<(() => void) | null>(null);
   const pregunta = useRef<HTMLDivElement>(null);
   const botonSonido = useRef<HTMLButtonElement>(null);
   const sonido = useRef<Sonido | null>(null);
@@ -334,6 +336,8 @@ export function Portada() {
     let antes = 0;
     // fuera del pasillo (se bajó de golpe hasta la bienvenida) no hay tope: la escena salta a la luz final
     let fuera = false;
+    // «Volver a las puertas»: un salto sin tope
+    let saltar = false;
     const read = () => {
       const el = sec.current;
       if (!el) return;
@@ -376,11 +380,18 @@ export function Portada() {
       const dt = antes ? Math.min(0.1, (ahora - antes) / 1000) : 1 / 60;
       antes = ahora;
       const tope = VEL * dt;
-      cur = fuera ? target : cur + Math.max(-tope, Math.min(tope, (target - cur) * 0.12));
+      cur = fuera || saltar ? target : cur + Math.max(-tope, Math.min(tope, (target - cur) * 0.12));
+      saltar = false;
       if (Math.abs(target - cur) < 0.0002) cur = target;
       tl?.progress(cur);
       if (cur !== target) raf = requestAnimationFrame(tick);
       else antes = 0;
+    };
+    volverRef.current = () => {
+      const el = sec.current;
+      if (!el) return;
+      saltar = true;
+      window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + 2, behavior: 'instant' });
     };
     const onScroll = () => {
       read();
@@ -610,6 +621,10 @@ export function Portada() {
           <div ref={finTxt} className={s.finTxt}>
             <p className={s.kicker}>Al fondo del pasillo</p>
             <h2>¿Qué hay detrás de la suya?</h2>
+            <button type="button" className={s.volver} onClick={() => volverRef.current?.()}>
+              <RotateCcw aria-hidden className="size-4" strokeWidth={1.5} />
+              Volver a las puertas
+            </button>
           </div>
 
           {/* la puerta de la intro */}

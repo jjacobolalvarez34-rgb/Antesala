@@ -1099,6 +1099,235 @@
 .calc {
   margin-top: 70px;
 }
+
+/* «Para su lugar» (2026-12-21): el titular y, al lado, el mismo espacio en foto y en 360° */
+.paraHead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: clamp(28px, 4vw, 64px);
+  align-items: center;
+  margin-bottom: 64px;
+}
+.paraHead .secHead {
+  margin-bottom: 0;
+}
+.galeria {
+  display: flex;
+  gap: 8px;
+  height: clamp(300px, 34vw, 440px);
+}
+.galTile {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  background: var(--noche-2);
+  border: 1px solid color-mix(in oklab, currentColor 16%, transparent);
+  transition: flex-grow 0.7s var(--ease);
+}
+.galTile:hover,
+.galTile:focus-within {
+  flex-grow: 2.2;
+}
+.galTile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* la foto se queda quieta y algo apagada: es la galería */
+  filter: saturate(0.85);
+}
+.galTile figcaption {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  z-index: 2;
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  pointer-events: none;
+}
+.galTile figcaption b {
+  font: 500 10.5px/1 var(--f-body);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--luz);
+  background: rgb(11 18 36 / 0.72);
+  padding: 6px 8px;
+}
+.galTile[data-pano] figcaption b {
+  color: var(--noche);
+  background: var(--champ);
+}
+.galTile figcaption span {
+  font: 400 13px/1.3 var(--f-body);
+  color: var(--luz);
+  background: rgb(11 18 36 / 0.6);
+  padding: 4px 8px;
+}
+
+/* las tres razones, cada una con su dibujo arriba */
+.razones > div {
+  display: flex;
+  flex-direction: column;
+}
+.razonVis {
+  height: 118px;
+  margin-bottom: 26px;
+  display: flex;
+  align-items: flex-end;
+}
+.canal {
+  display: grid;
+  gap: 4px;
+  padding: 10px 14px;
+  border-left: 2px solid var(--champ);
+  font: 400 13px/1.25 var(--f-body);
+}
+.canal + .canal {
+  margin-left: 12px;
+}
+.canal b {
+  font: 500 17px/1.1 var(--f-body);
+}
+.canal[data-off] {
+  border-left-color: color-mix(in oklab, currentColor 30%, transparent);
+  opacity: 0.55;
+}
+.canal[data-off] b {
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+.cats {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+}
+.cat {
+  display: grid;
+  gap: 8px;
+  font: 500 11px/1 var(--f-body);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.cat i {
+  display: block;
+  width: 62px;
+  height: 62px;
+  border: 1.5px solid currentColor;
+}
+.cat[data-grande] i {
+  width: 118px;
+  height: 86px;
+  border-color: var(--champ);
+  /* la suite: un muro con puerta separa el dormitorio */
+  background: linear-gradient(90deg, transparent 58%, var(--champ) 58%, var(--champ) calc(58% + 1.5px), transparent calc(58% + 1.5px)) no-repeat 0 0 / 100% 62%;
+}
+.cat[data-grande] span {
+  color: var(--champ);
+}
+.fachada {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, 18px);
+  gap: 6px;
+  padding: 10px;
+  border: 1.5px solid color-mix(in oklab, currentColor 40%, transparent);
+}
+.fachada i {
+  display: block;
+  height: 14px;
+  background: color-mix(in oklab, currentColor 14%, transparent);
+}
+.fachada i[data-luz] {
+  background: var(--champ);
+  box-shadow: 0 0 14px rgb(210 184 140 / 0.7);
+}
+.fachada span {
+  position: absolute;
+  left: calc(100% + 14px);
+  top: 8px;
+  white-space: nowrap;
+  font: 500 11px/1 var(--f-body);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--champ);
+}
+
+/* página web (2026-12-21): sección propia, firmada por Mamut Herd */
+.webSec {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: clamp(36px, 5vw, 80px);
+  align-items: center;
+}
+.webLista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 1px solid var(--line);
+}
+.webLista li {
+  display: grid;
+  gap: 6px;
+  padding: 22px 20px 22px 0;
+  border-bottom: 1px solid var(--line-2);
+}
+.webLista li:nth-child(odd) {
+  border-right: 1px solid var(--line-2);
+}
+.webLista li:nth-child(even) {
+  padding-left: 20px;
+}
+.webLista b {
+  font: 500 16px/1.3 var(--f-body);
+  color: var(--txt);
+}
+.webLista span {
+  font: 400 14px/1.45 var(--f-body);
+  color: var(--txt-2);
+}
+.needNota {
+  margin: 22px 0 0;
+  padding: 16px 18px;
+  border-left: 2px solid var(--champ);
+  background: rgb(210 184 140 / 0.07);
+  font: 400 15px/1.55 var(--f-body);
+  color: var(--txt-2);
+}
+.needNota b {
+  color: var(--txt);
+  font-weight: 500;
+}
+@media (max-width: 860px) {
+  .paraHead,
+  .webSec {
+    grid-template-columns: 1fr;
+  }
+  .galeria {
+    height: 280px;
+  }
+  .razonVis {
+    height: auto;
+    min-height: 90px;
+    margin-bottom: 18px;
+  }
+}
+@media (max-width: 520px) {
+  .webLista {
+    grid-template-columns: 1fr;
+  }
+  .webLista li:nth-child(odd) {
+    border-right: 0;
+  }
+  .webLista li:nth-child(even) {
+    padding-left: 0;
+  }
+}
 @media (max-width: 860px) {
   .three {
     grid-template-columns: 1fr;
@@ -2868,4 +3097,14 @@
   .bvPasos p {
     margin-inline: auto;
   }
+}
+
+/* «Para su lugar» sobre marfil: el champán no alcanza como texto; en bronce (en oscuro vuelve al champán) */
+.ivory .cat[data-grande] span,
+.ivory .fachada span {
+  color: var(--bisel);
+}
+:global(html[data-tema='oscuro']) .ivory .cat[data-grande] span,
+:global(html[data-tema='oscuro']) .ivory .fachada span {
+  color: var(--champ);
 }

@@ -13,6 +13,7 @@ import a360 from '@/components/producto/antesala360.module.css';
 import type { RecorridoData } from '@/components/producto/Recorrido';
 import { Bienvenida } from '@/components/producto/Bienvenida';
 import { Flujo } from '@/components/producto/Flujo';
+import { GaleriaY360 } from '@/components/producto/GaleriaY360';
 import { SavingsCalculator } from '@/components/producto/SavingsCalculator';
 import { ANTESALA } from '@/lib/antesala';
 import { mediaUrl } from '@/lib/media';
@@ -515,13 +516,28 @@ export async function Landing({ pasillo }: { pasillo?: ReactNode } = {}) {
         {/* 4 · Para su lugar */}
         <section className={`${s.blk} ${s.ivory}`} id="para-su-hotel">
           <div className={s.wrap}>
-            <div className={`${s.secHead} ${s.reveal}`}>
-              <div className={s.kicker}>Para su lugar</div>
-              <h2>Lo que una galería no alcanza a explicar.</h2>
-              <p className={s.lead}>Para lugares que venden o reservan espacios distintos entre sí.</p>
+            {/* el titular y, al lado, el mismo dormitorio en foto y en 360° (Jacobo, 2026-12-21) */}
+            <div className={`${s.paraHead} ${s.reveal}`}>
+              <div className={s.secHead}>
+                <div className={s.kicker}>Para su lugar</div>
+                <h2>Lo que una galería no alcanza a explicar.</h2>
+                <p className={s.lead}>Para lugares que venden o reservan espacios distintos entre sí.</p>
+              </div>
+              <GaleriaY360 foto={photo('suite-dormitorio', 1600)} pano="/demo/suite-dormitorio-360.jpg" espacio="Dormitorio" />
             </div>
-            <div className={`${s.three} ${s.reveal}`}>
+            {/* cada razón con su dibujo: la comisión, dos categorías lado a lado y la ventana exacta */}
+            <div className={`${s.three} ${s.razones} ${s.reveal}`}>
               <div>
+                <div className={s.razonVis} aria-hidden="true">
+                  <div className={s.canal} data-off>
+                    <span>Por una plataforma</span>
+                    <b>15 % de comisión</b>
+                  </div>
+                  <div className={s.canal}>
+                    <span>Directo a su WhatsApp o su motor</span>
+                    <b>Sin comisión</b>
+                  </div>
+                </div>
                 <span className={s.n}>i.</span>
                 <h3>Más reservas directas</h3>
                 <p>
@@ -531,33 +547,35 @@ export async function Landing({ pasillo }: { pasillo?: ReactNode } = {}) {
                 <span className={s.src}>En Booking, la comisión suele rondar el 15 %.</span>
               </div>
               <div>
+                <div className={s.razonVis} aria-hidden="true">
+                  <div className={s.cats}>
+                    <div className={s.cat}>
+                      <i />
+                      <span>Estudio</span>
+                    </div>
+                    <div className={s.cat} data-grande>
+                      <i />
+                      <span>Suite</span>
+                    </div>
+                  </div>
+                </div>
                 <span className={s.n}>ii.</span>
                 <h3>Categorías que se entienden</h3>
                 <p>Estudio o suite, domo o cabaña, apartamento tipo A o B: viéndolos, sus clientes entienden la diferencia y eligen lo que quieren pagar.</p>
               </div>
               <div>
+                <div className={s.razonVis} aria-hidden="true">
+                  <div className={s.fachada}>
+                    {Array.from({ length: 20 }, (_, k) => (
+                      <i key={k} data-luz={k === 4 || undefined} />
+                    ))}
+                    <span>Piso alto · esquina</span>
+                  </div>
+                </div>
                 <span className={s.n}>iii.</span>
                 <h3>El espacio exacto</h3>
                 <p>El piso alto, la vista, la esquina. Lo que antes se pedía por chat ahora se elige en el recorrido, y puede tener su propio valor.</p>
               </div>
-            </div>
-
-            <div className={`${s.web} ${s.reveal}`} id="pagina-web">
-              <div>
-                <div className={s.kicker}>¿Su lugar no tiene página web?</div>
-                <h3 style={{ marginTop: 18, fontSize: 24 }}>Se la hacemos.</h3>
-                <p className={s.lead} style={{ fontSize: 21 }}>
-                  Puede empezar solo con la página y sumar la visita cuando quiera.
-                </p>
-              </div>
-              <ul>
-                <li>Portada con su lugar</li>
-                <li>Sus espacios y precios</li>
-                <li>Servicios y zonas comunes</li>
-                <li>Ubicación y políticas</li>
-                <li>Reserva directa por WhatsApp</li>
-                <li>Con su dominio</li>
-              </ul>
             </div>
 
             {/* la calculadora de comisión es solo de hoteles: la portada nueva habla de cualquier lugar (Jacobo 2026-12-17) */}
@@ -568,6 +586,58 @@ export async function Landing({ pasillo }: { pasillo?: ReactNode } = {}) {
                 <SavingsCalculator />
               </div>
             )}
+          </div>
+        </section>
+  </>
+);
+  const webSec = (
+  <>
+        {/* Página web (Jacobo, 2026-12-21): sección aparte, con más peso, y dicho que la hace Mamut Herd */}
+        <section className={`${s.blk} ${s.alt}`} id="pagina-web">
+          <div className={`${s.wrap} ${s.webSec}`}>
+            <div className={s.reveal}>
+              <div className={s.mk}>
+                <MamutMark className="h-auto w-[48px]" />
+                <span>
+                  Un servicio de
+                  <br />
+                  {ANTESALA.brandOwner}
+                </span>
+              </div>
+              <div className={s.kicker} style={{ marginTop: 34 }}>
+                ¿Su lugar no tiene página web?
+              </div>
+              <h2 style={{ marginTop: 22 }}>Se la hacemos.</h2>
+              <p className={s.lead}>
+                La hace {ANTESALA.brandOwner}, la casa detrás de Antesala. Puede empezar solo con la página y sumar la visita cuando quiera.
+              </p>
+            </div>
+            <ul className={`${s.webLista} ${s.reveal}`}>
+              <li>
+                <b>Portada con su lugar</b>
+                <span>Lo primero que ve su cliente, con sus fotos.</span>
+              </li>
+              <li>
+                <b>Sus espacios y precios</b>
+                <span>Cada habitación, cabaña o salón con su ficha.</span>
+              </li>
+              <li>
+                <b>Servicios y zonas comunes</b>
+                <span>Lo que tiene su lugar, sin buscarlo en chats.</span>
+              </li>
+              <li>
+                <b>Ubicación y políticas</b>
+                <span>Cómo llegar, horarios y condiciones.</span>
+              </li>
+              <li>
+                <b>Reserva directa por WhatsApp</b>
+                <span>El mensaje sale escrito; usted solo responde.</span>
+              </li>
+              <li>
+                <b>Con su dominio</b>
+                <span>Su nombre en la dirección, no el nuestro.</span>
+              </li>
+            </ul>
           </div>
         </section>
   </>
@@ -596,9 +666,13 @@ export async function Landing({ pasillo }: { pasillo?: ReactNode } = {}) {
                 <p className={s.lead} style={{ fontSize: 21 }}>
                   No movemos su web ni su correo. La visita se suma a lo que ya tiene.
                 </p>
+                <p className={s.needNota}>
+                  <b>¿Ya tiene modelos 3D, renders o planos?</b> No empezamos de cero: con lo que tenga construimos la experiencia. Y si no tiene nada, también.
+                </p>
               </div>
               <ul>
-                <li>Planos o medidas.</li>
+                <li>Planos o medidas, si los tiene. No son obligatorios: si no, los levantamos.</li>
+                <li>Sus modelos 3D o renders, si ya existen.</li>
                 <li>Entrar a tomar fotos, o las suyas.</li>
                 <li>Su logo y sus colores.</li>
                 <li>Su WhatsApp o su motor de reservas.</li>
@@ -689,6 +763,7 @@ export async function Landing({ pasillo }: { pasillo?: ReactNode } = {}) {
             <Bienvenida />
             {demosSec}
             {paraSu}
+            {webSec}
             {como}
             {precios}
             {s360}
@@ -701,6 +776,7 @@ export async function Landing({ pasillo }: { pasillo?: ReactNode } = {}) {
             {s360}
             {demosSec}
             {paraSu}
+            {webSec}
             {como}
             {precios}
           </>
