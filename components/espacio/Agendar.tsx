@@ -3,7 +3,9 @@
 import { MessageCircle } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
+import { useLang, useT } from '@/components/i18n/Lang';
 import type { Espacio } from '@/lib/espacios';
+import type { Lang } from '@/lib/i18n';
 
 import c from './espacio.module.css';
 
@@ -29,10 +31,11 @@ const FRANJAS = [
 const FIESTAS = ['12-24', '12-25', '12-31', '01-01'];
 const mesDia = (d: Date) => `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-/** Los próximos seis días hábiles desde mañana. */
-function proximosDias() {
-  const largo = new Intl.DateTimeFormat('es-CO', { weekday: 'long', day: 'numeric', month: 'long' });
-  const semana = new Intl.DateTimeFormat('es-CO', { weekday: 'short' });
+/** Los próximos seis días hábiles desde mañana, con sus nombres en el idioma de la página. */
+function proximosDias(lang: Lang) {
+  const locale = lang === 'en' ? 'en-US' : 'es-CO';
+  const largo = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' });
+  const semana = new Intl.DateTimeFormat(locale, { weekday: 'short' });
   const dias: { id: string; corto: string; numero: number; largo: string }[] = [];
   const d = new Date();
   while (dias.length < 6) {
@@ -54,6 +57,8 @@ function proximosDias() {
  * (como «Reservar» en los hoteles). Al lado, «Iniciar admisión» con su propio mensaje.
  */
 export function Agendar({ espacio, etapa, onEtapa }: { espacio: Espacio; etapa: string | null; onEtapa: (id: string) => void }) {
+  const tr = useT();
+  const lang = useLang();
   const [dias, setDias] = useState<ReturnType<typeof proximosDias>>([]);
   const [dia, setDia] = useState<string | null>(null);
   const [franja, setFranja] = useState<string | null>(null);
@@ -62,15 +67,15 @@ export function Agendar({ espacio, etapa, onEtapa }: { espacio: Espacio; etapa: 
   useEffect(() => {
     // las fechas dependen del día de quien abre la página: se calculan en el navegador
     // eslint-disable-next-line react-hooks/set-state-in-effect -- una sola vez, al montar
-    setDias(proximosDias());
-  }, []);
+    setDias(proximosDias(lang));
+  }, [lang]);
 
   const nombreEtapa = espacio.etapas.find((e) => e.id === etapa)?.nombre;
   const datos = {
     colegio: espacio.nombre,
     etapa: nombreEtapa,
     dia: dias.find((d) => d.id === dia)?.largo,
-    franja: franja ?? undefined,
+    franja: franja ? tr(franja) : undefined,
     nombre: nombre.trim() || undefined,
   };
   const visita = enlaceWhatsApp(espacio.whatsapp, mensaje(espacio.mensajes.visita, datos));
@@ -79,7 +84,7 @@ export function Agendar({ espacio, etapa, onEtapa }: { espacio: Espacio; etapa: 
   return (
     <form className={c.agendar} onSubmit={(ev) => ev.preventDefault()}>
       <fieldset className={c.campo}>
-        <legend>¿Para qué etapa?</legend>
+        <legend>{tr('¿Para qué etapa?')}</legend>
         <div className={c.opciones}>
           {espacio.etapas.map((e) => (
             <button key={e.id} type="button" aria-pressed={etapa === e.id} onClick={() => onEtapa(e.id)}>
@@ -90,7 +95,7 @@ export function Agendar({ espacio, etapa, onEtapa }: { espacio: Espacio; etapa: 
       </fieldset>
 
       <fieldset className={c.campo}>
-        <legend>¿Qué día le queda bien?</legend>
+        <legend>{tr('¿Qué día le queda bien?')}</legend>
         <div className={c.opciones} data-dias>
           {dias.map((d) => (
             <button key={d.id} type="button" aria-pressed={dia === d.id} aria-label={d.largo} onClick={() => setDia(d.id)}>
@@ -102,31 +107,31 @@ export function Agendar({ espacio, etapa, onEtapa }: { espacio: Espacio; etapa: 
       </fieldset>
 
       <fieldset className={c.campo}>
-        <legend>¿En qué franja?</legend>
+        <legend>{tr('¿En qué franja?')}</legend>
         <div className={c.opciones}>
           {FRANJAS.map((f) => (
             <button key={f.id} type="button" aria-pressed={franja === f.id} onClick={() => setFranja(f.id)}>
-              {f.nombre}
+              {tr(f.nombre)}
             </button>
           ))}
         </div>
       </fieldset>
 
       <label className={c.campo}>
-        <span className={c.campoNombre}>Su nombre</span>
-        <input type="text" name="nombre" autoComplete="name" value={nombre} onChange={(ev) => setNombre(ev.target.value)} placeholder="Opcional" />
+        <span className={c.campoNombre}>{tr('Su nombre')}</span>
+        <input type="text" name="nombre" autoComplete="name" value={nombre} onChange={(ev) => setNombre(ev.target.value)} placeholder={tr('Opcional')} />
       </label>
 
       <div className={c.agendarAcciones}>
         <a className={c.botonClaro} href={visita} target="_blank" rel="noopener noreferrer">
           <MessageCircle className="size-[18px]" strokeWidth={1.6} aria-hidden />
-          Agendar visita por WhatsApp
+          {tr('Agendar visita por WhatsApp')}
         </a>
         <a className={c.enlaceClaro} href={admision} target="_blank" rel="noopener noreferrer">
-          Prefiero iniciar la admisión
+          {tr('Prefiero iniciar la admisión')}
         </a>
       </div>
-      <p className={c.agendarNota}>El mensaje sale escrito con lo que escogió. Usted lo revisa y lo envía desde su WhatsApp.</p>
+      <p className={c.agendarNota}>{tr('El mensaje sale escrito con lo que escogió. Usted lo revisa y lo envía desde su WhatsApp.')}</p>
     </form>
   );
 }

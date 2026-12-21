@@ -2,6 +2,7 @@
 
 import { useMemo } from 'react';
 
+import { useT } from '@/components/i18n/Lang';
 import type { ZonaEspacio } from '@/lib/espacios';
 import type { PlanoReforma } from '@/lib/reforma-types';
 
@@ -33,6 +34,7 @@ export function PlanoDibujo({
   activa?: string | null;
   onZona: (id: string) => void;
 }) {
+  const tr = useT();
   const g = useMemo(() => {
     const xs: number[] = [];
     const ys: number[] = [];
@@ -63,7 +65,7 @@ export function PlanoDibujo({
   }, [plano, zonas]);
 
   return (
-    <svg className={c.dibujo} data-tono={tono} viewBox={g.vb} role="group" aria-label="Planta del colegio">
+    <svg className={c.dibujo} data-tono={tono} viewBox={g.vb} role="group" aria-label={tr('Planta del colegio')}>
       <g className={c.dibujoTrazo}>
         {plano.ambientes.map((a) =>
           a.tipo && RELLENO[a.tipo] ? <polygon key={a.id} points={a.puntos.map((q) => q.join(',')).join(' ')} fill={RELLENO[a.tipo]} /> : null,
@@ -85,7 +87,7 @@ export function PlanoDibujo({
           data-on={activa === n.id || undefined}
           role="button"
           tabIndex={0}
-          aria-label={`Ver ${n.nombre} en el recorrido`}
+          aria-label={tr('Ver {x} en el recorrido', { x: n.nombre })}
           onClick={() => onZona(n.id)}
           onKeyDown={(ev) => {
             if (ev.key === 'Enter' || ev.key === ' ') {

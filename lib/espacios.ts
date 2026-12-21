@@ -3,6 +3,7 @@ import path from 'node:path';
 import { cache } from 'react';
 import { z } from 'zod';
 
+import { type Lang, translateDeep } from './i18n';
 import type { PlanoReforma } from './reforma-types';
 import { planoSchema } from './reformas';
 
@@ -85,6 +86,26 @@ export const espacios = cache(async (): Promise<Espacio[]> => {
   return Promise.all(slugs.map(leer));
 });
 
-export async function espacioPorSlug(slug: string): Promise<Espacio | undefined> {
-  return (await espacios()).find((e) => e.slug === slug);
+/**
+ * El lugar en un idioma (D-094): en inglés los textos se traducen con content/espacios/<slug>/i18n/en.json
+ * (y el diccionario común); los ids (zonas de cada etapa, ambientes, zona de cada paso) quedan como están.
+ */
+export async function espacioPorSlug(slug: string, lang: Lang = 'es'): Promise<Espacio | undefined> {
+  const e = (await espacios()).find((x) => x.slug === slug);
+  if (!e || lang === 'es') return e;
+  const tabla = await readFile(path.join(DIR, slug, 'i18n', `${lang}.json`), 'utf8').then(
+    (t) => JSON.parse(t) as Record<string, string>,
+    () => ({}),
+  );
+  const { plano, ...lugar } = e;
+  const t = translateDeep(lugar, tabla);
+  return {
+    ...t,
+    slug,
+    whatsapp: e.whatsapp,
+    plano,
+    etapas: t.etapas.map((x, i) => ({ ...x, id: e.etapas[i]!.id, zonas: e.etapas[i]!.zonas })),
+    zonas: t.zonas.map((x, i) => ({ ...x, id: e.zonas[i]!.id, ambientes: e.zonas[i]!.ambientes })),
+    dia: t.dia.map((x, i) => ({ ...x, zona: e.dia[i]!.zona })),
+  };
 }

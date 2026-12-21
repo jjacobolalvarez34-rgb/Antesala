@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { AnimatePresence, motion, useDragControls } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 
+import { useT } from '@/components/i18n/Lang';
 import type { AmbienteReforma, FotoReforma, ParReforma } from '@/lib/reforma-types';
 
 import { AntesDespues } from './AntesDespues';
@@ -31,6 +32,7 @@ export function PanelAmbiente({
   /** contenido propio del lugar, antes de las fotos (las zonas de un colegio en /e) */
   children?: React.ReactNode;
 }) {
+  const tr = useT();
   const [grande, setGrande] = useState<number | null>(null);
   // en el celular el panel es una hoja que sube: se cierra también deslizándola hacia abajo desde el encabezado
   const arrastre = useDragControls();
@@ -84,7 +86,7 @@ export function PanelAmbiente({
                 <h2>{ambiente.nombre}</h2>
                 {ambiente.medidas && <p>{ambiente.medidas.replace(' x ', ' × ')} m</p>}
               </div>
-              <button type="button" className={s.cerrar} onClick={onCerrar} aria-label="Cerrar">
+              <button type="button" className={s.cerrar} onClick={onCerrar} aria-label={tr('Cerrar')}>
                 <X className="size-5" strokeWidth={1.5} aria-hidden />
               </button>
             </header>
