@@ -52,8 +52,8 @@ export function GaleriaY360({ foto, pano, espacio }: { foto: string; pano: strin
           </div>
         ) : null}
         <figcaption>
+          {/* el visor ya dice «Arrastre para mirar alrededor» */}
           <b>En Antesala</b>
-          <span>Arrastre y mire todo el espacio.</span>
         </figcaption>
       </figure>
     </div>
