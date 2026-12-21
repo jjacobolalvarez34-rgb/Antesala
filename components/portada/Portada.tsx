@@ -166,6 +166,8 @@ export function Portada() {
     const cam = { x: 0, y: 0, z: ZSTART, yaw: 0 };
     const leaf = PUERTAS.map(() => ({ a: 0 }));
     const fin = { a: 0 };
+    // la luz blanca del final, para su sonido
+    const brillo = { a: 0 };
     // cuándo se ve cada texto (en tiempo de la línea de tiempo): entra de a→b, sale de c→d.
     // Se calcula en apply() en vez de con tweens, así ningún texto queda pegado al subir o bajar rápido.
     const ventanas: { a: number; b: number; c: number; d: number }[] = [];
@@ -175,6 +177,7 @@ export function Portada() {
     const abiertas = PUERTAS.map(() => false);
     const tandas = PUERTAS.map(() => 0);
     let finAbierta = false;
+    let luzSono = false;
     let persp = 900;
 
     const hinge = (i: number) => {
@@ -221,7 +224,11 @@ export function Portada() {
         tandas[i] = tanda;
       });
       if (fin.a > 6 && !finAbierta) sonido.current?.final();
+      if (fin.a <= 6 && finAbierta) sonido.current?.volver();
       finAbierta = fin.a > 6;
+      // la luz blanca suena una vez al entrar (y otra si se vuelve a llegar)
+      if (brillo.a > 0.04 && !luzSono) sonido.current?.luz();
+      luzSono = brillo.a > 0.04;
       if (finL.current) finL.current.style.transform = `translate3d(${-EW / 2}px,${H / 2 - EH / 2}px,${ZEND + 1}px) rotateY(${-fin.a}deg) translate(0,-50%)`;
       if (finR.current) finR.current.style.transform = `translate3d(${EW / 2}px,${H / 2 - EH / 2}px,${ZEND + 1}px) rotateY(${180 + fin.a}deg) translate(0,-50%)`;
       // niebla: lo lejano se oscurece
@@ -320,6 +327,7 @@ export function Portada() {
       t.to(finRendija.current, { opacity: 0, duration: 3 }, at + 2);
       t.to(cam, { z: ZEND + 60, duration: 10, ease: 'power2.in' }, at + 3);
       t.fromTo(luz.current, { autoAlpha: 0 }, { autoAlpha: 1, duration: 5, ease: 'power1.in', immediateRender: false }, at + 8);
+      t.to(brillo, { a: 1, duration: 5, ease: 'power1.in' }, at + 8);
       t.fromTo(finTxt.current, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 4, ease: 'power2.out', immediateRender: false }, at + 12);
       t.to({}, { duration: 5 }, at + 16);
       tl = t;

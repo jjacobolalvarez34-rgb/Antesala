@@ -3,13 +3,16 @@
  * descargar. Solo suena cuando la persona lo activa (los navegadores no dejan sonar sin un toque).
  * - fondo: un acorde grave y aire filtrado, que respira despacio.
  * - puerta: un soplo de aire y un golpe sordo cuando una puerta se abre.
- * - final: el acorde sube y se abre cuando la puerta del fondo deja entrar la luz.
+ * - final: el acorde sube y se abre cuando la puerta del fondo se abre, y el fondo se apaga.
+ * - luz: un «wooo» que crece con la luz blanca y se apaga; Antesala aparece en silencio (Jacobo, 2026-12-21).
  */
 export class Sonido {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
   private filtro: BiquadFilterNode | null = null;
   private ruido: AudioBuffer | null = null;
+  /** el fondo del pasillo (acorde y aire): se apaga al abrirse la puerta del fondo */
+  private ambiente: GainNode | null = null;
   on = false;
 
   private crear() {
@@ -18,6 +21,9 @@ export class Sonido {
     const master = ctx.createGain();
     master.gain.value = 0;
     master.connect(ctx.destination);
+    const ambiente = ctx.createGain();
+    ambiente.gain.value = 1;
+    ambiente.connect(master);
 
     // ruido para el aire y las puertas
     const len = ctx.sampleRate * 2;
@@ -36,7 +42,7 @@ export class Sonido {
     filtro.Q.value = 0.7;
     const fondo = ctx.createGain();
     fondo.gain.value = 0.5;
-    filtro.connect(fondo).connect(master);
+    filtro.connect(fondo).connect(ambiente);
     for (const [f, det, g] of [
       [55, -4, 0.32],
       [55, 5, 0.32],
@@ -69,13 +75,14 @@ export class Sonido {
     aireF.Q.value = 0.6;
     const aireG = ctx.createGain();
     aireG.gain.value = 0.05;
-    aire.connect(aireF).connect(aireG).connect(master);
+    aire.connect(aireF).connect(aireG).connect(ambiente);
     aire.start();
 
     this.ctx = ctx;
     this.master = master;
     this.filtro = filtro;
     this.ruido = buf;
+    this.ambiente = ambiente;
   }
 
   activar() {
@@ -170,6 +177,65 @@ export class Sonido {
       o.start(t);
       o.stop(t + 10.5);
     }
+    // el pasillo se queda atrás: el fondo se apaga mientras la puerta se abre
+    if (this.ambiente) {
+      const a = this.ambiente.gain;
+      a.cancelScheduledValues(t);
+      a.setValueAtTime(a.value, t);
+      a.linearRampToValueAtTime(0, t + 6);
+    }
+  }
+
+  /** la luz blanca: un «wooo» de aire que sube y un acorde claro que crece y se apaga */
+  luz() {
+    if (!this.on || !this.ctx || !this.master || !this.ruido) return;
+    const ctx = this.ctx;
+    const t = ctx.currentTime;
+    const sopla = ctx.createBufferSource();
+    sopla.buffer = this.ruido;
+    sopla.loop = true;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.Q.value = 1.2;
+    bp.frequency.setValueAtTime(260, t);
+    bp.frequency.exponentialRampToValueAtTime(2600, t + 3.2);
+    bp.frequency.exponentialRampToValueAtTime(1800, t + 7);
+    const sg = ctx.createGain();
+    sg.gain.setValueAtTime(0, t);
+    sg.gain.linearRampToValueAtTime(0.22, t + 2.8);
+    sg.gain.linearRampToValueAtTime(0, t + 7);
+    sopla.connect(bp).connect(sg).connect(this.master);
+    sopla.start(t);
+    sopla.stop(t + 7.2);
+    for (const [f, g] of [
+      [440, 0.05],
+      [554.37, 0.04],
+      [659.25, 0.04],
+      [880, 0.025],
+    ] as const) {
+      const o = ctx.createOscillator();
+      o.type = 'sine';
+      // sube apenas mientras crece, como la luz que se abre
+      o.frequency.setValueAtTime(f * 0.985, t);
+      o.frequency.linearRampToValueAtTime(f, t + 3);
+      const og = ctx.createGain();
+      og.gain.setValueAtTime(0, t);
+      og.gain.linearRampToValueAtTime(g, t + 3);
+      og.gain.linearRampToValueAtTime(0, t + 7);
+      o.connect(og).connect(this.master);
+      o.start(t);
+      o.stop(t + 7.2);
+    }
+  }
+
+  /** de vuelta en el pasillo («Volver a las puertas» o subiendo): el fondo regresa */
+  volver() {
+    if (!this.ctx || !this.ambiente) return;
+    const t = this.ctx.currentTime;
+    const a = this.ambiente.gain;
+    a.cancelScheduledValues(t);
+    a.setValueAtTime(a.value, t);
+    a.linearRampToValueAtTime(1, t + 2);
   }
 
   cerrar() {
