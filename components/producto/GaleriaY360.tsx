@@ -37,23 +37,28 @@ export function GaleriaY360({ foto, pano, espacio }: { foto: string; pano: strin
   return (
     <div ref={caja} className={s.galeria}>
       <figure className={s.galTile}>
-        <img src={foto} alt={`${espacio} en una foto (imagen ilustrativa)`} width={1600} height={1200} loading="lazy" />
+        <div className={s.galMedia}>
+          <img src={foto} alt={`${espacio} en una foto (imagen ilustrativa)`} width={1600} height={1200} loading="lazy" />
+        </div>
         <figcaption>
           <b>En una galería</b>
           <span>Una foto, un ángulo.</span>
         </figcaption>
       </figure>
       <figure className={s.galTile} data-pano>
-        {/* mientras carga (o sin WebGL) se ve el centro de la imagen 360° */}
-        <img src={pano} alt="" aria-hidden="true" className={s.galPoster} width={2048} height={1024} loading="lazy" />
-        {cerca ? (
-          <div className={s.tilePano}>
-            <Visor360 url={pano} alt={`${espacio} en 360° (imagen ilustrativa)`} file={pano} compacto />
-          </div>
-        ) : null}
+        <div className={s.galMedia}>
+          {/* mientras carga (o sin WebGL) se ve el centro de la imagen 360° */}
+          <img src={pano} alt="" aria-hidden="true" className={s.galPoster} width={2048} height={1024} loading="lazy" />
+          {cerca ? (
+            <div className={s.tilePano}>
+              <Visor360 url={pano} alt={`${espacio} en 360° (imagen ilustrativa)`} file={pano} compacto />
+            </div>
+          ) : null}
+        </div>
+        {/* debajo de la imagen (Jacobo, 2026-12-21) */}
         <figcaption>
-          {/* el visor ya dice «Arrastre para mirar alrededor» */}
           <b>En Antesala</b>
+          <span>Se mira todo el espacio.</span>
         </figcaption>
       </figure>
     </div>

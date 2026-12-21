@@ -1113,24 +1113,31 @@
 }
 .galeria {
   display: flex;
-  gap: 8px;
-  height: clamp(300px, 34vw, 440px);
+  gap: 10px;
+  height: clamp(340px, 38vw, 490px);
 }
 .galTile {
-  position: relative;
   flex: 1 1 0;
   min-width: 0;
   margin: 0;
-  overflow: hidden;
-  background: var(--noche-2);
-  border: 1px solid color-mix(in oklab, currentColor 16%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
   transition: flex-grow 0.7s var(--ease);
 }
 .galTile:hover,
 .galTile:focus-within {
   flex-grow: 2.2;
 }
-.galTile img {
+.galMedia {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--noche-2);
+  border: 1px solid color-mix(in oklab, currentColor 16%, transparent);
+}
+.galMedia img {
   display: block;
   width: 100%;
   height: 100%;
@@ -1139,38 +1146,27 @@
   filter: saturate(0.85);
 }
 .galTile figcaption {
-  position: absolute;
-  left: 10px;
-  right: 10px;
-  bottom: 10px;
-  z-index: 2;
   display: grid;
-  gap: 4px;
-  justify-items: start;
-  pointer-events: none;
+  gap: 5px;
+  padding-left: 12px;
+  border-left: 2px solid color-mix(in oklab, currentColor 30%, transparent);
+}
+.galTile[data-pano] figcaption {
+  border-left-color: var(--champ);
 }
 .galTile figcaption b {
-  font: 500 10.5px/1 var(--f-body);
+  font: 500 11px/1 var(--f-body);
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--luz);
-  background: rgb(11 18 36 / 0.72);
-  padding: 6px 8px;
+}
+.galTile figcaption span {
+  font: 400 14px/1.35 var(--f-body);
+  opacity: 0.72;
 }
 .galPoster {
   position: absolute;
   inset: 0;
   object-position: 50% 50%;
-}
-.galTile[data-pano] figcaption b {
-  color: var(--noche);
-  background: var(--champ);
-}
-.galTile figcaption span {
-  font: 400 13px/1.3 var(--f-body);
-  color: var(--luz);
-  background: rgb(11 18 36 / 0.6);
-  padding: 4px 8px;
 }
 
 /* las tres razones, cada una con su dibujo arriba */
@@ -1320,7 +1316,7 @@
     grid-template-columns: 1fr;
   }
   .galeria {
-    height: 280px;
+    height: 330px;
   }
   .razonVis {
     height: auto;
