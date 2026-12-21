@@ -158,15 +158,45 @@ function computo(o: Caja[], a: AmbienteReforma) {
 function laboratorio(o: Caja[], a: AmbienteReforma) {
   const m = marco(a);
   tablero(o, m, 'blanco');
-  // mesones con cubierta oscura y grifo, y alacenas contra el muro del fondo
+  // la tabla periódica junto al tablero y el mesón del profesor delante
+  m.pon(o, { u: m.U / 2 + Math.min(m.U * 0.25, 210) + 110, v: 4, w: 130, d: 3, z0: 1.15, z1: 1.95, c: 'champan' });
+  m.pon(o, { u: m.U / 2, v: 115, w: 240, d: 75, z0: 0, z1: 0.88, c: 'maderaOscura' });
+  m.pon(o, { u: m.U / 2, v: 115, w: 250, d: 80, z0: 0.88, z1: 0.93, c: 'pantalla' });
+  // mesones de trabajo: mueble de madera, cubierta oscura, grifo y poceta en un extremo, bancos a los dos lados
+  // y algo encima (frascos y un microscopio) para que se lea como laboratorio
+  const largo = m.U - 380;
   for (let j = 0; j < 3; j++) {
     const v = 290 + j * ((m.V - 470) / 2);
-    m.pon(o, { u: m.U / 2, v, w: m.U - 380, d: 120, z0: 0, z1: 0.88, c: 'blanco' });
-    m.pon(o, { u: m.U / 2, v, w: m.U - 370, d: 130, z0: 0.88, z1: 0.93, c: 'pantalla' });
-    m.pon(o, { u: m.U / 2, v, w: 8, d: 8, z0: 0.93, z1: 1.3, c: 'metal' });
+    m.pon(o, { u: m.U / 2, v, w: largo, d: 120, z0: 0, z1: 0.88, c: 'madera' });
+    m.pon(o, { u: m.U / 2, v, w: largo + 10, d: 130, z0: 0.88, z1: 0.93, c: 'pantalla' });
+    const extremo = m.U / 2 + largo / 2 - 45;
+    m.pon(o, { u: extremo, v, w: 50, d: 40, z0: 0.9, z1: 0.935, c: 'metal' });
+    m.pon(o, { u: extremo, v: v - 22, w: 6, d: 6, z0: 0.93, z1: 1.28, c: 'metal' });
+    m.pon(o, { u: extremo, v: v - 12, w: 6, d: 26, z0: 1.24, z1: 1.28, c: 'metal' });
+    const n = Math.max(2, Math.floor(largo / 95));
+    for (let k = 0; k < n; k++) {
+      const u = m.U / 2 - largo / 2 + largo * ((k + 0.5) / n);
+      for (const lado of [-1, 1]) {
+        m.pon(o, { u, v: v + lado * 98, w: 34, d: 34, z0: 0.62, z1: 0.66, c: 'azul' });
+        m.pon(o, { u, v: v + lado * 98, w: 6, d: 6, z0: 0, z1: 0.62, c: 'metal' });
+        m.pon(o, { u, v: v + lado * 98, w: 30, d: 3, z0: 0.22, z1: 0.25, c: 'metal' });
+      }
+      if (k % 2 === 0 && k < n - 1) {
+        // un microscopio y dos frascos de colores
+        m.pon(o, { u: u - 15, v: v + 30, w: 16, d: 20, z0: 0.93, z1: 0.96, c: 'metal' });
+        m.pon(o, { u: u - 15, v: v + 36, w: 5, d: 5, z0: 0.96, z1: 1.2, c: 'metal' });
+        m.pon(o, { u: u + 20, v: v - 30, w: 8, d: 8, z0: 0.93, z1: 1.08, c: 'hojaClara' });
+        m.pon(o, { u: u + 34, v: v - 28, w: 8, d: 8, z0: 0.93, z1: 1.04, c: 'terracota' });
+      }
+    }
   }
-  m.pon(o, { u: m.U / 2, v: m.V - 35, w: m.U - 200, d: 50, z0: 0, z1: 0.9, c: 'blanco' });
-  m.pon(o, { u: m.U / 2, v: m.V - 25, w: m.U - 200, d: 30, z0: 1.5, z1: 2.2, c: 'blanco' });
+  // contra el muro del fondo: mueble bajo, alacenas arriba y una fila de frascos sobre el mueble
+  m.pon(o, { u: m.U / 2, v: m.V - 35, w: m.U - 200, d: 50, z0: 0, z1: 0.9, c: 'madera' });
+  m.pon(o, { u: m.U / 2, v: m.V - 35, w: m.U - 190, d: 55, z0: 0.9, z1: 0.94, c: 'pantalla' });
+  m.pon(o, { u: m.U / 2, v: m.V - 22, w: m.U - 200, d: 30, z0: 1.5, z1: 2.2, c: 'blanco' });
+  const frascos = Math.floor((m.U - 260) / 40);
+  for (let k = 0; k < frascos; k++)
+    m.pon(o, { u: 130 + k * 40, v: m.V - 40, w: 10, d: 10, z0: 0.94, z1: 1.06 + (k % 3) * 0.04, c: k % 3 === 0 ? 'hojaClara' : k % 3 === 1 ? 'champan' : 'azul' });
 }
 
 function biblioteca(o: Caja[], a: AmbienteReforma) {
