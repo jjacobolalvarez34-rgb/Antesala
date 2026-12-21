@@ -332,12 +332,15 @@ export function Portada() {
     // "pasa súper rápido el scroll en las puertas y no deja verlas")
     const VEL = 0.085; // progreso por segundo
     let antes = 0;
+    // fuera del pasillo (se bajó de golpe hasta la bienvenida) no hay tope: la escena salta a la luz final
+    let fuera = false;
     const read = () => {
       const el = sec.current;
       if (!el) return;
       const r = el.getBoundingClientRect();
       const span = r.height - window.innerHeight;
       target = span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 0;
+      fuera = r.bottom < window.innerHeight - 4 || r.top > 4;
     };
     const skip = (e?: Event) => {
       // tocar un botón no salta la intro; antes de entrar, solo el scroll la salta
@@ -373,7 +376,7 @@ export function Portada() {
       const dt = antes ? Math.min(0.1, (ahora - antes) / 1000) : 1 / 60;
       antes = ahora;
       const tope = VEL * dt;
-      cur += Math.max(-tope, Math.min(tope, (target - cur) * 0.12));
+      cur = fuera ? target : cur + Math.max(-tope, Math.min(tope, (target - cur) * 0.12));
       if (Math.abs(target - cur) < 0.0002) cur = target;
       tl?.progress(cur);
       if (cur !== target) raf = requestAnimationFrame(tick);
