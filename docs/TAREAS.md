@@ -714,7 +714,7 @@ Demo para colegios: Colegio Los Arrayanes, `/e/colegio-demo` (plan en `docs/COLE
 - [ ] Colegio: con el .zip de Colab, poner la foto y el 360° de cada zona en su panel y en «Un día en el colegio» (`fotos.json` dice cuál es cuál)
 - [x] (2026-12-21: mesones de madera con poceta, bancos, microscopios, frascos, mesón del profesor y tabla periódica; GLB y cuaderno rehechos) Colegio: el laboratorio se ve vacío en las fotos (solo mesones): agregar bancos, estantes y lavamanos en `acabados.ts` y volver a exportar
 - [x] (2026-12-21) Colegio: tarjeta en «Demos» de la portada (maqueta y, al pasar, la planta) y vista previa al compartir; como las demás demos, sin índice en buscadores
-- [ ] Colegio en inglés (`/en/e/colegio-demo`, con `i18n/en.json` como la preventa)
+- [x] (2026-12-21) Colegio en inglés (`/en/e/colegio-demo`): contenido en `content/espacios/colegio-demo/i18n/en.json`, textos de la página por el diccionario, fechas y mensaje de WhatsApp en inglés, selector ES · EN en el aviso
 - [ ] Aislar Entrada y Coliseo solo con sus ambientes (hoy la caja de corte también encierra salones vecinos)
 - [x] Paso 4 (casi): pasto, canchas con líneas, arcos y malla, arrayanes, cubiertas sobre vigas, muebles por uso, muros de 3 m, tablero en el muro sin puerta ni ventana (2026-12-20)
 - [ ] **Al retomar (pausa pedida por Jacobo, 2026-12-20):** capturar `/e/colegio-demo` (Bachillerato, Laboratorios, Preescolar) para revisar que los muebles miren al tablero (commit 9fee231, ya en producción, sin revisar); medir peso y FPS en el celular

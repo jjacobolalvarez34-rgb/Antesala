@@ -25,6 +25,27 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 
 ---
 
+## 2026-12-21 · Colegio: tarjeta en «Demos», vista previa e inglés
+
+**Hecho**
+- La tarjeta del colegio en «Demos» de la portada (maqueta y, al pasar, la planta) y su vista previa al compartir (`public/og/colegio-demo.jpg`). Como las demás demos, no entra a los buscadores.
+- El colegio en inglés en `/en/e/colegio-demo`:
+  - el contenido se traduce al cargarlo con `content/espacios/colegio-demo/i18n/en.json` (los ids quedan iguales);
+  - los textos de la página van por el diccionario (`lib/i18n-en.ts`);
+  - fechas, franja y mensaje de WhatsApp en inglés;
+  - selector ES · EN en el aviso de arriba.
+- La página vive en `app/_demo/lugar-e.tsx` y la usan `/e` y `/en/e`.
+- En inglés, «Primary» y «Sports grounds» para que quepan en la planta.
+
+**Problemas / bloqueos**
+- El selector de idioma (un div) quedó dentro del párrafo del aviso y daba error de hidratación (#418). El aviso pasó a ser div, y en producción ya no hay errores.
+- Por un nombre repetido se pisó un momento `app/_demo/espacio.tsx` (la página de un espacio del hotel). Se restauró desde git antes de subir nada.
+
+**Siguiente sesión**
+- Empezar por: Jacobo corre el cuaderno de Colab (`.tmp/trabajo/colab/colegio-demo_fotos.ipynb`). Después, las fotos y los 360° entran a los paneles del colegio y a «Un día en el colegio».
+
+---
+
 ## 2026-12-20 (noche) · Orden de Jacobo: portada, colegio completo, casa mejorada y fotos del colegio
 
 **Hecho**
