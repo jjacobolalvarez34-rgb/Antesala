@@ -124,6 +124,7 @@ async function leer(slug: string): Promise<Reforma> {
     titulo: r.titulo,
     subtitulo: r.subtitulo,
     whatsappUrl: `https://wa.me/${r.whatsapp.numero}?text=${encodeURIComponent(r.whatsapp.texto)}`,
+    whatsapp: r.whatsapp,
     plano: { ...p, imagen: { ...p.imagen, src: `${dir}/plano.png` } },
     fotos: r.fotos.map((f) => ({
       id: f.id,

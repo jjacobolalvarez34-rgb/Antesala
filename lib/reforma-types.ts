@@ -106,6 +106,8 @@ export interface Reforma {
   titulo: string;
   subtitulo: string;
   whatsappUrl: string;
+  /** para armar otros mensajes (el de «Quiero reformar» con lo que escoge el visitante) */
+  whatsapp: { numero: string; texto: string };
   plano: PlanoReforma;
   fotos: FotoReforma[];
   pares: ParReforma[];
