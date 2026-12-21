@@ -59,7 +59,17 @@ const PIEZAS = [
     line: 'Lotes campestres · recorra el terreno y escoja el suyo',
     note: 'Demo de Antesala · parcelación ficticia',
   },
+  {
+    slug: 'colegio-demo',
+    // la maqueta levantada del colegio, sacada de su propia página (cap de /e/colegio-demo, 2026-12-21)
+    src: 'public/demo/colegio-maqueta-1600.webp',
+    name: 'Colegio Los Arrayanes',
+    line: 'Conozca el colegio antes de la visita',
+    note: 'Demo de Antesala · colegio de ejemplo',
+  },
 ];
+// SOLO=colegio-demo: solo esa pieza (las demás no se tocan)
+const SOLO = process.env.SOLO;
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -89,7 +99,7 @@ const fondo = async (src) => {
 };
 
 await mkdir(OUT, { recursive: true });
-for (const p of PIEZAS) {
+for (const p of PIEZAS.filter((x) => !SOLO || x.slug === SOLO)) {
   const file = path.join(OUT, `${p.slug}.jpg`);
   const info = await sharp(await fondo(p.src))
     .composite([{ input: capa(p) }])
@@ -100,7 +110,7 @@ for (const p of PIEZAS) {
 
 // Antesala 360° (2026-12-11): pieza propia con la marca: azul noche, el texto a la izquierda y la foto en
 // el arco tipo puerta a la derecha (la firma de la marca en Instagram)
-{
+if (!SOLO) {
   const AW = 330;
   const AH = 470;
   const AX = W - AW - 110;

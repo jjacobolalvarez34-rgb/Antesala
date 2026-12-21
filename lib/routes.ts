@@ -17,4 +17,6 @@ export const routes = {
   proyecto: (pr: string) => `/p/${pr}` as Route,
   /** parcelaciones de lotes (2026-12-10) */
   lotes: (l: string) => `/l/${l}` as Route,
+  /** lugares por zonas: colegios, clubes (2026-12-20, docs/COLEGIO.md) */
+  lugar: (l: string) => `/e/${l}` as Route,
 };

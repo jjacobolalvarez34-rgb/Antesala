@@ -17,6 +17,7 @@ import { SavingsCalculator } from '@/components/producto/SavingsCalculator';
 import { ANTESALA } from '@/lib/antesala';
 import { mediaUrl } from '@/lib/media';
 import { getHotelBundle } from '@/lib/content';
+import { espacioPorSlug } from '@/lib/espacios';
 import { getLoteo } from '@/lib/lotes';
 import { getProyecto } from '@/lib/proyecto';
 import { getSalon } from '@/lib/salon';
@@ -121,7 +122,7 @@ const FAQ = [
   },
 ];
 
-const DEMO_ORDER = ['niebla', 'cenit', 'frailejon', 'casa-almendro', 'pradera'];
+const DEMO_ORDER = ['niebla', 'cenit', 'frailejon', 'casa-almendro', 'pradera', 'colegio'];
 const SALON_HREF = routes.salon('casa-almendro');
 
 /**
@@ -134,6 +135,8 @@ export async function Landing({ pasillo }: { pasillo?: ReactNode } = {}) {
   const frailejon = await getHotelBundle('frailejon');
   const almendro = await getSalon('casa-almendro');
   const pradera = await getLoteo('pradera');
+  // el colegio de ejemplo (2026-12-20, D-128: público en «Demos»)
+  const colegio = await espacioPorSlug('colegio-demo');
   // Cénit volvió a las demos (2026-12-09): habitaciones de hotel para invertir, con recorrido guiado
   const cenit = await getHotelBundle('cenit');
   const cenitP = await getProyecto('cenit');
@@ -337,6 +340,20 @@ export async function Landing({ pasillo }: { pasillo?: ReactNode } = {}) {
           name: pradera.name,
           text: `${pradera.lots.length} lotes alrededor de un lago y una casa club: se mira el loteo desde arriba, se escoge el lote por su vista, su área y su precio, y se separa.`,
           href: routes.lotes('pradera'),
+        }
+      : null,
+    colegio
+      ? {
+          key: 'colegio',
+          // la maqueta del colegio levantada y, al pasar, su planta (las dos sacadas de su propia página)
+          img: photo('colegio-maqueta'),
+          imgHover: photo('colegio-plano'),
+          imgAlt: `${colegio.nombre}: maqueta del colegio con salones, coliseo, patio y canchas (imagen ilustrativa)`,
+          art: null,
+          badge: `Colegio · ${colegio.ciudad}`,
+          name: colegio.nombre,
+          text: `La página que el colegio le manda a cada familia que pregunta: escoge la etapa de su hijo, recorre ${colegio.zonas.length} espacios en 3D, ve cómo es un día y agenda la visita.`,
+          href: routes.lugar(colegio.slug),
         }
       : null,
   ]

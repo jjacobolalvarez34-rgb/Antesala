@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 
 import { EspacioView } from '@/components/espacio/EspacioView';
 import { espacioPorSlug, espacios } from '@/lib/espacios';
+import { shareMeta } from '@/lib/og';
 
 /**
  * Lugares de /e (colegios, clubes, coworkings), 2026-12-20, docs/COLEGIO.md. Mientras se construye
@@ -17,11 +18,10 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<'/e/[lugar]'>): Promise<Metadata> {
   const e = await espacioPorSlug((await params).lugar);
   if (!e) return {};
-  return {
-    title: `${e.nombre} · ${e.aviso}`,
-    description: e.subtitulo,
-    robots: { index: false, follow: false },
-  };
+  const title = `${e.nombre} · ${e.titulo}`;
+  const description = `${e.subtitulo} ${e.aviso}.`;
+  // como las demás demos: se comparte con su vista previa y no entra a los buscadores
+  return { title, description, robots: { index: false }, ...shareMeta(e.slug, title, description) };
 }
 
 export const viewport: Viewport = { themeColor: '#111B33' };
