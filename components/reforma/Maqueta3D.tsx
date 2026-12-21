@@ -12,6 +12,7 @@ import type { AmbienteReforma, PlanoReforma, Segmento } from '@/lib/reforma-type
 
 import { COLORES, construirAcabados, texturaPiso, tonoPiso, uvCaja } from './acabados';
 import { areaM2, centro, limites } from './geo';
+import { ExportarMaqueta } from './ExportarMaqueta';
 import s from './reforma.module.css';
 
 /**
@@ -121,6 +122,7 @@ export default function Maqueta3D(props: MaquetaProps) {
       />
       <directionalLight position={[-8, 10, -6]} intensity={0.35} color="#c9d4ff" />
       <Escena {...props} />
+      <ExportarMaqueta />
       <OrbitControls makeDefault enableDamping dampingFactor={0.08} enablePan={false} minDistance={4} maxDistance={Math.max(140, 3 * Math.hypot(L.w, L.h) * S)} maxPolarAngle={1.3} rotateSpeed={0.6} />
     </Canvas>
   );
