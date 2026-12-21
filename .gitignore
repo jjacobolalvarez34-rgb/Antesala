@@ -33,3 +33,7 @@ tests/__shots__/
 docs/estado/Antesala-estado.html
 
 __pycache__/
+
+# material de Jacobo en docs/ que no se versiona (repo público, 2026-12-20)
+docs/*.zip
+docs/*.html
