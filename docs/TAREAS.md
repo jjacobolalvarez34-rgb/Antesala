@@ -726,4 +726,11 @@ Demo para colegios: Colegio Los Arrayanes, `/e/colegio-demo` (plan en `docs/COLE
 - [ ] Pasos 5 a 10 de `docs/COLEGIO.md`
 
 Mover con el teléfono (giroscopio), 2026-12-19:
-- [ ] **Revisar y calibrar «Mover con el teléfono»** (Jacobo, 2026-12-19: no lo pidió y no está calibrado; le gusta la idea, pero hay que probarlo mejor). Está **apagado** con `GIROSCOPIO = false` en `lib/motion.ts`: el botón del visor 360° (`MontajeViewer`) y la inclinación de las fotos que se miran (`LookImage`). Para prenderlo: calibrar la sensibilidad y el punto de partida, probar en el celular de Jacobo (Android y iPhone, que pide permiso) y poner `true`
+- [x] (2026-12-21) **«Mover con el teléfono» rehecho en los 360°** (`lib/giroscopio.ts`, `MontajeViewer`). Jacobo: en su celular funcionaba «terrible». Ahora:
+  - orientación completa con cuaterniones (no salta con el celular de frente y respeta la pantalla acostada);
+  - arranca desde donde se miraba y tiene suavizado;
+  - antes de mostrar el botón prueba el sensor: giroscopio real, ≥15 lecturas por segundo y sin saltos de ruido;
+  - en iPhone se prueba después del permiso y se avisa si no sirve.
+
+  Probado con las cuentas en Node y con un celular simulado en producción (`/360`). `GIROSCOPIO_360 = true`; las fotos que se inclinan (`LookImage`) siguen apagadas.
+- [ ] Jacobo prueba «Mover con el teléfono» en su celular (`/360` → ampliar → botón del teléfono) y en un iPhone. Si su celular no tiene giroscopio, el botón ya no aparece

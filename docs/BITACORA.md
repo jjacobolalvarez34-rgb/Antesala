@@ -36,6 +36,10 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
   - «Volver a las puertas» al final del pasillo;
   - el sonido de fondo se apaga al abrirse la puerta del fondo y con la luz suena un «wooo» que crece y se apaga.
 - **Colegio y Zavalía:** Literata en vez de la Bodoni itálica (D-130).
+- **«Mover con el teléfono» rehecho y prendido en los 360°** (`lib/giroscopio.ts`). Jacobo: «en el mío funcionó terrible». Lo viejo usaba dos ángulos sueltos y saltaba con el celular de frente. Ahora:
+  - orientación completa (cuaterniones), pantalla acostada, arranque sin salto y suavizado;
+  - validación del celular antes de mostrar el botón: giroscopio real, datos suficientes y sin ruido;
+  - en iPhone se valida después del permiso y se avisa si no sirve.
 - La tarjeta del colegio en «Demos» de la portada (maqueta y, al pasar, la planta) y su vista previa al compartir (`public/og/colegio-demo.jpg`). Como las demás demos, no entra a los buscadores.
 - El colegio en inglés en `/en/e/colegio-demo`:
   - el contenido se traduce al cargarlo con `content/espacios/colegio-demo/i18n/en.json` (los ids quedan iguales);
@@ -52,6 +56,14 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 
 **Siguiente sesión**
 - Empezar por: Jacobo corre el cuaderno de Colab (`.tmp/trabajo/colab/colegio-demo_fotos.ipynb`). Después, las fotos y los 360° entran a los paneles del colegio y a «Un día en el colegio».
+
+**Mediciones**
+- Giroscopio, 12 pruebas de las cuentas en Node, todas bien. Con el celular de frente, la vista se mueve 4° en vez de saltar.
+- Celular simulado en producción (`/360`), 7 escenarios:
+  - **Con giroscopio:** el botón aparece y al prender no salta. Girar 90° a la izquierda da −90°, inclinar 45° arriba da 44° y la pantalla acostada deja el horizonte derecho. El dedo corre la vista y al apagar no salta.
+  - **Sin giroscopio, con ruido o sin sensor:** sin botón.
+  - **iPhone sin datos:** avisa y quita el botón.
+
 
 ---
 
