@@ -25,6 +25,25 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 
 ---
 
+## 2026-12-21 · Colegio: las fotos y los 360° de Colab
+
+**Hecho**
+- Colab terminó (cuaderno sin la maqueta pegada): 8 fotos de 1600 × 1000 y 8 360° de 4096 × 2048, uno por zona.
+- En la página: el panel de cada zona abre con su 360° («Mirar alrededor») y la foto a un toque; cada paso de «Un día en el colegio» lleva la foto de su zona (arriba en el celular, al lado en el computador).
+- `lib/espacios.ts` detecta las imágenes en `public/<slug>/` (`medios` por zona); una zona sin imágenes queda como antes (regla 2).
+- Biblioteca y comedor salían muy naranjas: se bajó la saturación al convertirlas.
+
+**Problemas / bloqueos**
+- La entrada quedó pobre (paredes vacías y un mostrador) y el 360° del coliseo tiene una columna pegada a la cámara: anotados para repetir.
+
+**Mediciones**
+- Las 24 imágenes pesan 0,7 MB en total; cada 360° entre 35 y 74 KB en webp.
+
+**Siguiente sesión**
+- Empezar por: «que se sienta la experiencia» (la página empieza adentro, en la entrada, con el día en primera persona).
+
+---
+
 ## 2026-12-21 · Colegio en «Demos» e inglés; la portada del pasillo pasa a ser la principal
 
 **Hecho**
