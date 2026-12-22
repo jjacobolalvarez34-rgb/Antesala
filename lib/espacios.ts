@@ -25,6 +25,8 @@ const lugarSchema = z.object({
   aviso: texto,
   titulo: texto,
   subtitulo: texto,
+  /** la zona cuya foto va detrás del título, al abrir la página (si no, la del primer paso del día) */
+  portada: id.optional(),
   whatsapp: z.string().regex(/^\d{10,15}$/),
   /** las etapas que escoge la familia (Preescolar, Primaria…): cada una resalta sus zonas */
   etapas: z.array(z.object({ id, nombre: texto, lema: texto, texto, zonas: z.array(id).min(1) })).min(1),
@@ -91,6 +93,7 @@ async function leer(slug: string): Promise<Espacio> {
   const zonas = new Set(l.zonas.map((z) => z.id));
   for (const e of l.etapas) for (const z of e.zonas) if (!zonas.has(z)) throw new Error(`${slug}: la etapa ${e.id} apunta a una zona que no existe (${z})`);
   for (const d of l.dia) if (d.zona !== 'etapa' && !zonas.has(d.zona)) throw new Error(`${slug}: el paso «${d.titulo}» apunta a una zona que no existe (${d.zona})`);
+  if (l.portada && !zonas.has(l.portada)) throw new Error(`${slug}: la portada apunta a una zona que no existe (${l.portada})`);
   for (const e of l.etapas) if (!zonas.has(e.id)) throw new Error(`${slug}: la etapa ${e.id} no tiene una zona con su mismo id (su salón)`);
   const pub = path.join(process.cwd(), 'public', slug);
   const medios: Record<string, MediosZona> = {};

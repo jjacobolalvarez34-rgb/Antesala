@@ -5,6 +5,7 @@
   "aviso": "Demo de Antesala · colegio de ejemplo",
   "titulo": "Conozca el colegio antes de la visita.",
   "subtitulo": "Recorra cada espacio desde su celular y agende su visita.",
+  "portada": "coliseo",
   "whatsapp": "573222736749",
   "etapas": [
     {
@@ -122,9 +123,9 @@
     },
     {
       "momento": "En la tarde",
-      "titulo": "La salida",
+      "titulo": "Después de clases",
       "texto": "Quien se queda pasa a la biblioteca o a deportes. Los demás salen por cursos y se entregan solo a los adultos autorizados.",
-      "zona": "entrada"
+      "zona": "biblioteca"
     }
   ],
   "voces": [

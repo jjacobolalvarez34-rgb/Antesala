@@ -1173,3 +1173,375 @@
 .root.root.root * {
   font-style: normal;
 }
+
+/* ---------- la portada: el día del hijo a pantalla completa (2026-12-21, regla 10) ---------- */
+
+.inm {
+  position: relative;
+  isolation: isolate;
+  /* debajo del aviso y la barra: los botones de pasar quedan a la vista sin bajar */
+  height: calc(100svh - 104px);
+  min-height: 560px;
+  max-height: 1000px;
+  overflow: hidden;
+  background: var(--noche);
+  color: var(--marfil);
+  touch-action: pan-y;
+}
+.inmFondo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.inmFondo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* en el celular la foto es más ancha que la pantalla: se pasea despacio, como quien mira alrededor */
+  animation: inmPaneo 20s ease-in-out infinite alternate;
+}
+@keyframes inmPaneo {
+  from {
+    object-position: 28% 50%;
+  }
+  to {
+    object-position: 72% 50%;
+  }
+}
+.inmSinFoto {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  background: radial-gradient(circle at 50% 40%, #233059, var(--noche));
+  color: rgb(241 238 231 / 0.3);
+  font:
+    500 40px/1 var(--font-literata),
+    Georgia,
+    serif;
+}
+.inmVelo {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, rgb(9 14 30 / 0.55) 0, rgb(9 14 30 / 0) 20%),
+    linear-gradient(to top, rgb(9 14 30 / 0.95) 0, rgb(9 14 30 / 0.78) 36%, rgb(9 14 30 / 0.12) 64%, rgb(9 14 30 / 0) 78%);
+}
+.inmLado {
+  position: absolute;
+  z-index: 2;
+  top: 56px;
+  bottom: 45%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.inmLado[data-lado='izq'] {
+  left: 0;
+  width: 32%;
+  cursor: w-resize;
+}
+.inmLado[data-lado='der'] {
+  right: 0;
+  width: 68%;
+  cursor: e-resize;
+}
+.inmArriba {
+  position: absolute;
+  z-index: 3;
+  top: 10px;
+  left: 16px;
+  right: 16px;
+}
+.inmBarras {
+  display: flex;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.inmBarras li {
+  flex: 1;
+}
+.inmBarras button {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.inmBarras button::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 10px;
+  height: 3px;
+  border-radius: 3px;
+  background: rgb(241 238 231 / 0.32);
+  transition: background 0.3s;
+}
+.inmBarras button[data-hecho]::before {
+  background: rgb(241 238 231 / 0.85);
+}
+.inmBarras button[aria-current]::before {
+  background: var(--champan);
+}
+.inmIlustrativa {
+  margin: 2px 0 0;
+  color: rgb(241 238 231 / 0.72);
+  font-size: 11.5px;
+  text-align: right;
+}
+.inmTexto {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0 20px 20px;
+}
+.inmKicker {
+  margin: 0 0 10px;
+  color: var(--champan);
+  font-size: 14px;
+  letter-spacing: 0.02em;
+}
+.inmTitulo {
+  max-width: 16ch;
+  margin: 0;
+  font:
+    500 clamp(32px, 4.6vw, 60px) / 1.08 var(--font-literata),
+    Georgia,
+    serif;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.inmLead {
+  max-width: 46ch;
+  margin: 12px 0 0;
+  color: rgb(241 238 231 / 0.9);
+  font-size: 17px;
+  line-height: 1.55;
+}
+.inmAcciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-top: 20px;
+}
+.inmUbicar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--marfil);
+  font:
+    500 15px/1.2 var(--font-jost),
+    sans-serif;
+  text-decoration: underline;
+  text-decoration-color: rgb(241 238 231 / 0.45);
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.inmUbicar:hover {
+  text-decoration-color: var(--champan);
+}
+.inmEtapas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+.inmEtapas span {
+  width: 100%;
+  color: rgb(241 238 231 / 0.75);
+  font-size: 13.5px;
+}
+.inmEtapas button {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid rgb(241 238 231 / 0.35);
+  border-radius: 999px;
+  background: rgb(9 14 30 / 0.35);
+  color: var(--marfil);
+  font:
+    500 14px/1 var(--font-jost),
+    sans-serif;
+  cursor: pointer;
+}
+.inmEtapas button[aria-pressed='true'] {
+  border-color: var(--marfil);
+  background: var(--marfil);
+  color: var(--azul);
+}
+.inmPasar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid rgb(241 238 231 / 0.18);
+}
+.inmFlecha {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid rgb(241 238 231 / 0.35);
+  border-radius: 999px;
+  background: none;
+  color: var(--marfil);
+  cursor: pointer;
+}
+.inmFlecha:hover {
+  border-color: var(--champan);
+}
+.inm :focus-visible {
+  outline-color: var(--champan);
+}
+.inm360 {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #000;
+}
+.inm360Cab {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: max(12px, env(safe-area-inset-top)) 14px 24px 20px;
+  background: linear-gradient(rgb(0 0 0 / 0.6), rgb(0 0 0 / 0));
+  color: var(--marfil);
+  pointer-events: none;
+}
+.inm360Cab p {
+  margin: 0;
+  font:
+    500 21px/1.2 var(--font-literata),
+    Georgia,
+    serif;
+}
+.inm360Cab button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.55);
+  color: #fff;
+  cursor: pointer;
+  pointer-events: auto;
+}
+@media (min-width: 761px) {
+  .inm {
+    height: calc(100svh - 88px);
+  }
+  .inmFondo img {
+    animation: inmAcerca 16s ease-out both;
+  }
+  .inmVelo {
+    background:
+      linear-gradient(to bottom, rgb(9 14 30 / 0.5) 0, rgb(9 14 30 / 0) 16%),
+      linear-gradient(to right, rgb(9 14 30 / 0.88) 0, rgb(9 14 30 / 0.55) 34%, rgb(9 14 30 / 0) 62%),
+      linear-gradient(to top, rgb(9 14 30 / 0.6) 0, rgb(9 14 30 / 0) 40%);
+  }
+  .inmArriba {
+    top: 18px;
+    left: 56px;
+    right: 56px;
+  }
+  .inmTexto {
+    right: auto;
+    left: 56px;
+    bottom: 48px;
+    width: min(600px, 48vw);
+    padding: 0;
+  }
+  .inmLado {
+    top: 64px;
+    bottom: 0;
+  }
+}
+@keyframes inmAcerca {
+  from {
+    transform: scale(1.07);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+/* ---------- el recorrido en el computador: el 360° de la zona en el escenario ---------- */
+
+.escenario {
+  position: absolute;
+  z-index: 7;
+  top: 104px;
+  left: 16px;
+  right: calc(min(420px, 38vw) + 32px);
+  bottom: 78px;
+  overflow: hidden;
+  border: 1px solid var(--linea);
+  border-radius: 18px;
+  background: #1c2440;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.45);
+  animation: aparecer 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.medios[data-grande] {
+  position: relative;
+  height: 100%;
+}
+.medios[data-grande] .mediosCaja {
+  height: 100%;
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+.medios[data-grande] .mediosModo {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  border-color: rgb(241 238 231 / 0.25);
+  background: rgb(14 23 48 / 0.82);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+/* la planta chica: solo el nombre de la zona abierta, para saber dónde queda */
+.ubicacion {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  width: 200px;
+  padding: 10px;
+  border: 1px solid var(--linea);
+  border-radius: 12px;
+  background: rgb(14 23 48 / 0.85);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.ubicacion .dibujoZona text {
+  display: none;
+}
+.ubicacion .dibujoZona[data-on] text {
+  display: inline;
+  font-size: 460px;
+  stroke-width: 120px;
+  text-decoration: none;
+}

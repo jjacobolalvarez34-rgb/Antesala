@@ -22,9 +22,9 @@ const hayWebGL = () => {
 
 /**
  * Lo que se ve de una zona en su panel (2026-12-21, renders de Colab): primero el 360° para mirar alrededor,
- * y la foto a un toque. Sin WebGL, o sin 360°, queda la foto; sin nada, no se dibuja (regla 2).
+ * y la foto a un toque. `grande`: llena el escenario del recorrido en el computador. Sin WebGL, o sin 360°, queda la foto; sin nada, no se dibuja (regla 2).
  */
-export function MediosZona({ medios, nombre }: { medios: Medios | undefined; nombre: string }) {
+export function MediosZona({ medios, nombre, grande = false }: { medios: Medios | undefined; nombre: string; grande?: boolean }) {
   const tr = useT();
   const lang = useLang();
   const [gl, setGl] = useState<boolean | null>(null);
@@ -37,12 +37,12 @@ export function MediosZona({ medios, nombre }: { medios: Medios | undefined; nom
   const modo = con360 && (ver === '360' || !foto) ? '360' : 'foto';
   const alt = tr('{x} (imagen ilustrativa)', { x: nombre });
   return (
-    <figure className={c.medios}>
+    <figure className={c.medios} data-grande={grande || undefined}>
       <div className={c.mediosCaja}>
         {modo === '360' && pano ? (
           <Visor360 key={pano} url={pano} alt={alt} file={pano} lang={lang} />
         ) : foto ? (
-          <img src={foto.chica} srcSet={`${foto.chica} 800w, ${foto.src} 1600w`} sizes="(max-width: 760px) 100vw, 420px" alt={alt} />
+          <img src={foto.chica} srcSet={`${foto.chica} 800w, ${foto.src} 1600w`} sizes={grande ? '70vw' : '(max-width: 760px) 100vw, 420px'} alt={alt} />
         ) : pano ? (
           <img src={pano} alt={alt} className={c.mediosCentro} />
         ) : null}
