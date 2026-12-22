@@ -1,9 +1,11 @@
 # Arma el cuaderno de Google Colab para las fotos y los 360° de un lugar de /e (2026-12-20, docs/COLEGIO.md).
-# Lleva todo adentro (la maqueta GLB, el plano, los textos y lugar_fotos.py): no hace falta Kaggle ni subir nada.
+# El cuaderno es liviano: baja la maqueta, el plano, los textos y lugar_fotos.py del repositorio (público) con wget.
+# Antes los llevaba pegados adentro y la maqueta era una línea de 3 millones de letras: el editor de Colab se colgaba
+# en la celda 3 (Jacobo, 2026-12-21). No hace falta Kaggle, claves ni subir nada.
 #   node pipeline/realista/exportar-lugar.mjs colegio-demo      (la maqueta, desde producción)
+#   cp .tmp/realista/<lugar>.glb pipeline/realista/modelos/      y subirla a main (git add del archivo)
 #   python pipeline/realista/lugar_notebook.py colegio-demo     →  .tmp/trabajo/colab/<lugar>_fotos.ipynb
 # La salida queda en Google Drive: Mi unidad / antesala-render / <lugar>, y un .zip para bajarla.
-import base64
 import json
 import pathlib
 import sys
@@ -13,11 +15,11 @@ LUGAR = sys.argv[1] if len(sys.argv) > 1 else 'colegio-demo'
 MUESTRAS = 128
 ANCHO = 4096
 
-glb = base64.b64encode((RAIZ / f'.tmp/realista/{LUGAR}.glb').read_bytes()).decode()
-plano = (RAIZ / f'content/espacios/{LUGAR}/plano.json').read_text(encoding='utf-8')
+if not (RAIZ / f'pipeline/realista/modelos/{LUGAR}.glb').exists():
+    sys.exit(f'Falta pipeline/realista/modelos/{LUGAR}.glb (cópiela de .tmp/realista y súbala a main)')
 lugar = (RAIZ / f'content/espacios/{LUGAR}/lugar.json').read_text(encoding='utf-8')
-script = (RAIZ / 'pipeline/realista/lugar_fotos.py').read_text(encoding='utf-8')
 zonas = [z['nombre'] for z in json.loads(lugar)['zonas']]
+RAW = 'https://raw.githubusercontent.com/jjacobolalvarez34-rgb/Antesala/main'
 
 
 def md(t):
@@ -55,15 +57,14 @@ celdas = [
         '!/content/blender-5.2.4-linux-x64/blender --version | head -1'
     ),
     code(
-        '# 3 · La maqueta, el plano y los textos (van dentro de este cuaderno)\n'
-        'import base64, pathlib\n'
-        "d = pathlib.Path('/content/lugar'); d.mkdir(exist_ok=True)\n"
-        f"(d / 'maqueta.glb').write_bytes(base64.b64decode('{glb}'))\n"
-        f"(d / 'plano.json').write_text({plano!r}, encoding='utf-8')\n"
-        f"(d / 'lugar.json').write_text({lugar!r}, encoding='utf-8')\n"
-        "print('maqueta:', (d / 'maqueta.glb').stat().st_size // 1024, 'KB')"
+        '# 3 · La maqueta, el plano, los textos y el programa de Blender (se bajan del repositorio de Antesala)\n'
+        '!mkdir -p /content/lugar\n'
+        f'!wget -q -O /content/lugar/maqueta.glb {RAW}/pipeline/realista/modelos/{LUGAR}.glb\n'
+        f'!wget -q -O /content/lugar/plano.json {RAW}/content/espacios/{LUGAR}/plano.json\n'
+        f'!wget -q -O /content/lugar/lugar.json {RAW}/content/espacios/{LUGAR}/lugar.json\n'
+        f'!wget -q -O /content/lugar/lugar_fotos.py {RAW}/pipeline/realista/lugar_fotos.py\n'
+        '!ls -la /content/lugar'
     ),
-    code('%%writefile /content/lugar/lugar_fotos.py\n' + script),
     code(
         f'# 4 · Las fotos y los 360° ({MUESTRAS} muestras, 360° de {ANCHO} px). Se puede volver a correr: salta lo que ya está.\n'
         f'!/content/blender-5.2.4-linux-x64/blender -b -P /content/lugar/lugar_fotos.py -- /content/lugar/maqueta.glb /content/lugar/plano.json /content/lugar/lugar.json {DRIVE} {MUESTRAS} {ANCHO} 2>&1 | grep -E "GPU|foto |360 |listo|Error|error" \n'
