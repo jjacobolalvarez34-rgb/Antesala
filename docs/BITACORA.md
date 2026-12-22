@@ -49,7 +49,15 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 - La página vive en `app/_demo/lugar-e.tsx` y la usan `/e` y `/en/e`.
 - En inglés, «Primary» y «Sports grounds» para que quepan en la planta.
 
+- **Antesala 360° (`/360`) rediseñada** (Jacobo: «se ve un poco pobre»):
+  - la portada es el 360° del salón girando despacio detrás del titular (CSS, sin WebGL);
+  - nueva sección «Dónde lo ven sus clientes», con la bio de Instagram, un chat de WhatsApp y la ficha del mapa de un café de ejemplo;
+  - «Para quién» sin cajas;
+  - el arco de «¿Necesita más?» con una imagen que carga.
+- **Cuaderno de Colab del colegio rehecho:** se colgaba en la celda 3 porque llevaba la maqueta pegada (una línea de 3 millones de letras). Ahora baja todo del repositorio con `wget` y pesa 3 KB. La maqueta queda en `pipeline/realista/modelos/`.
+
 **Problemas / bloqueos**
+- En PC sin WebGL, `/360` no cargaba (el visor 360° tumbaba la página). Ahora el visor muestra el centro de la imagen, quieto.
 - El visor 360° nuevo de la portada tumbaba toda la página en equipos sin WebGL. Ahora solo se monta si hay WebGL y debajo queda la imagen.
 - El selector de idioma (un div) quedó dentro del párrafo del aviso y daba error de hidratación (#418). El aviso pasó a ser div, y en producción ya no hay errores.
 - Por un nombre repetido se pisó un momento `app/_demo/espacio.tsx` (la página de un espacio del hotel). Se restauró desde git antes de subir nada.

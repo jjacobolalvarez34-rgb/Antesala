@@ -629,9 +629,11 @@
     padding: 96px 0 92px;
   }
   .portadaPie {
-    left: 20px;
-    right: auto;
-    bottom: 84px;
+    top: 84px;
+    right: 16px;
+    bottom: auto;
+    max-width: 16ch;
+    text-align: right;
   }
 }
 

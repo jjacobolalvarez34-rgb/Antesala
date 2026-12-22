@@ -97,7 +97,7 @@ export default function Antesala360() {
               </a>
             </div>
             <p className={a.precioLinea}>
-              Desde {precio} · pago único · una sola visita, sin interrumpir su día
+              Desde {precio} · pago único
             </p>
           </div>
           <p className={a.portadaPie}>Salón de una de nuestras demos (imagen ilustrativa)</p>

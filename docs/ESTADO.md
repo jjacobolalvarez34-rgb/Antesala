@@ -161,6 +161,8 @@ Se cobra por tipo de habitación, no por habitación. La página tiene una calcu
   - **Qué necesitamos:** los planos no son obligatorios y, con modelos 3D o renders, se construye la experiencia.
   - **Final del pasillo:** botón «Volver a las puertas»; el sonido de fondo se apaga con la puerta y con la luz suena un «wooo».
   - **Colegio y Zavalía:** Literata en vez de la Bodoni itálica (D-130).
+  - **Antesala 360° (`/360`):** portada con el 360° girando, «Dónde lo ven sus clientes» (Instagram, WhatsApp, Google Maps) y para quién sin cajas.
+  - **Cuaderno de Colab del colegio:** arreglado. Se colgaba en la celda 3; ahora pesa 3 KB y baja la maqueta del repositorio.
   - **«Mover con el teléfono»** en los 360°: rehecho (no salta, pantalla acostada, suavizado) y con validación del celular. Si el sensor no sirve, el botón no aparece. Falta que Jacobo lo pruebe en su celular.
 - **2026-12-20 (noche):** **Colegio y casa como páginas completas** (D-129).
   - **Colegio Los Arrayanes (`/e/colegio-demo`; desde el 2026-12-21 con tarjeta en «Demos», vista previa al compartir y en inglés en `/en/e/colegio-demo`):** planta dibujada en la portada, «Escoja la etapa de su hijo», recorrido 3D por zonas con panel (qué se hace ahí y cómo cuidan a los niños), «Un día en el colegio», voces de ejemplo, admisión en tres pasos, agendar visita por WhatsApp con día y franja, y preguntas.

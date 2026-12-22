@@ -306,8 +306,9 @@ export function MontajeViewer({ url, alt, file, lang = "es", compacto = false }:
     >
       <div ref={host} className="absolute inset-0 cursor-grab active:cursor-grabbing" role="img" aria-label={alt} />
       {state === "sin-gl" ? (
+        // el panorama entero se ve aplastado: se muestra solo su centro, como si se mirara de frente
         // eslint-disable-next-line @next/next/no-img-element -- el centro del panorama, quieto, cuando no hay WebGL
-        <img src={url} alt={alt} className="absolute inset-0 h-full w-full object-cover" />
+        <img src={url} alt={alt} className="absolute left-1/2 top-1/2 h-[150%] w-auto max-w-none -translate-x-1/2 -translate-y-1/2" />
       ) : null}
       {state === "loading" ? (
         <div className="pointer-events-none absolute inset-x-0 top-3 flex justify-center">
