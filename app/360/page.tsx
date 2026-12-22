@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- fotos estáticas livianas */
 import type { Metadata, Viewport } from 'next';
 import Link from 'next/link';
-import { Camera, Dumbbell, Link2, MapPin, Store, Stethoscope, UtensilsCrossed, Wine } from 'lucide-react';
+import { Camera, Dumbbell, Link2, MapPin, Rotate3d, Store, Stethoscope, UtensilsCrossed, Wine } from 'lucide-react';
 
 import { AntesalaLogo } from '@/components/brand/AntesalaLogo';
 import { Ejemplo360 } from '@/components/producto/Ejemplo360';
@@ -48,8 +48,10 @@ export default function Antesala360() {
     { id: 'habitacion', name: 'Habitación', url: mediaUrl('cenit-hotel', 'media/fotos/superior-der/habitacion-360.jpg') },
     { id: 'domo', name: 'Domo', url: mediaUrl('frailejon', 'media/fotos/sietecueros/sala-360.jpg') },
   ];
-  const heroImg = '/demo/casa-almendro-salon-arco.webp';
-  const masImg = mediaUrl('frailejon', 'media/fotos/domo-exterior-dia.jpg');
+  // la portada es el 360° del salón, deslizándose despacio (sin WebGL: no pesa ni se roba el scroll)
+  const panoHero = espacios[0]!.url;
+  // la del domo no cargaba (el arco salía vacío): el edificio de la demo, que sí está en public/demo
+  const masImg = '/demo/exterior-edificio-1600.webp';
   const quiero = (clase = '') => (
     <a className={`${s.btn} ${s.solid} ${clase}`} href={WHATSAPP_360} target="_blank" rel="noopener noreferrer">
       Quiero mi recorrido <span className={s.arr}>→</span>
@@ -74,32 +76,31 @@ export default function Antesala360() {
       </header>
 
       <main>
-        {/* hero */}
-        <section className={a.hero}>
-          <div className={`${s.wrap} ${a.heroGrid}`}>
-            <div>
-              <div className={s.kicker}>Antesala 360°</div>
-              <h1>
-                Su negocio, <em>visto por dentro.</em>
-              </h1>
-              <p className={s.lead}>Recorrido 360° de su restaurante, local o consultorio, listo para Instagram, WhatsApp y Google Maps. Se entrega en pocos días.</p>
-              <div className={a.acts}>
-                <div className={a.conLinea}>
-                  {quiero()}
-                  <p className={a.linea}>Una sola visita. Sin interrumpir su día.</p>
-                </div>
-                <a className={s.btn} href="#ejemplo">
-                  Ver un ejemplo <span className={s.arr}>↓</span>
-                </a>
-              </div>
-              <p className={a.precioLinea}>Desde {precio} · pago único</p>
-            </div>
-            <div className={a.arcoHero}>
-              <div className={a.arco}>
-                <img src={heroImg} alt="Salón de eventos montado para una boda, de una demo (imagen ilustrativa)" width={800} height={1000} />
-              </div>
+        {/* portada (2026-12-21): el 360° mismo, girando despacio detrás del titular; abajo se mira con la mano */}
+        <section className={a.portada360}>
+          <div className={a.panoFondo} aria-hidden="true">
+            <div className={a.panoTira}>
+              <img src={panoHero} alt="" width={4096} height={2048} />
+              <img src={panoHero} alt="" width={4096} height={2048} />
             </div>
           </div>
+          <div className={`${s.wrap} ${a.portadaTexto}`}>
+            <div className={s.kicker}>Antesala 360°</div>
+            <h1>
+              Su negocio, <em>visto por dentro.</em>
+            </h1>
+            <p className={a.portadaLead}>Un recorrido 360° de su restaurante, local o consultorio, listo para Instagram, WhatsApp y Google Maps. Se entrega en pocos días.</p>
+            <div className={a.acts}>
+              {quiero()}
+              <a className={`${s.btn} ${a.btnClaro}`} href="#ejemplo">
+                <Rotate3d aria-hidden className="size-4" strokeWidth={1.5} /> Mirar alrededor
+              </a>
+            </div>
+            <p className={a.precioLinea}>
+              Desde {precio} · pago único · una sola visita, sin interrumpir su día
+            </p>
+          </div>
+          <p className={a.portadaPie}>Salón de una de nuestras demos (imagen ilustrativa)</p>
         </section>
 
         {/* el ejemplo */}
@@ -117,6 +118,94 @@ export default function Antesala360() {
           </div>
         </section>
 
+        {/* dónde lo ven (2026-12-21): el recorrido en los tres lugares donde su cliente ya está */}
+        <section className={`${s.blk} ${s.ivory} ${a.blk}`} id="donde">
+          <div className={s.wrap}>
+            <div className={s.secHead}>
+              <div className={s.kicker}>Dónde lo ven sus clientes</div>
+              <h2>Donde ya lo buscan.</h2>
+              <p className={s.lead}>Un enlace que funciona en todas partes: no hay que descargar nada para entrar.</p>
+            </div>
+            <div className={a.donde}>
+              <figure className={a.dondeCaso}>
+                <div className={a.mock} aria-hidden="true">
+                  <div className={a.igCab}>
+                    <span className={a.igFoto}>V</span>
+                    <div>
+                      <b>cafelaventana</b>
+                      <span>Café de especialidad · Chapinero</span>
+                    </div>
+                  </div>
+                  <p className={a.igBio}>Brunch todos los días. Reservas por WhatsApp.</p>
+                  <p className={a.igLink}>
+                    <Link2 className="size-3.5" strokeWidth={1.8} /> antesala.co/la-ventana
+                  </p>
+                  <div className={a.igDestacadas}>
+                    <span data-activa>
+                      <i style={{ backgroundImage: `url(${panoHero})` }} />
+                      360°
+                    </span>
+                    <span>
+                      <i />
+                      Menú
+                    </span>
+                    <span>
+                      <i />
+                      Eventos
+                    </span>
+                  </div>
+                </div>
+                <figcaption>
+                  <b>Instagram</b>
+                  En la biografía y en una historia destacada.
+                </figcaption>
+              </figure>
+              <figure className={a.dondeCaso}>
+                <div className={a.mock} aria-hidden="true">
+                  <p className={a.waEllos}>Hola, ¿tienen mesa para ocho el sábado?</p>
+                  <div className={a.waUsted}>
+                    <p>¡Claro! Mire el salón por dentro y escoja la mesa:</p>
+                    <div className={a.waTarjeta}>
+                      <i style={{ backgroundImage: `url(${panoHero})` }}>
+                        <Rotate3d className="size-5" strokeWidth={1.5} />
+                      </i>
+                      <b>Café La Ventana · recorrido 360°</b>
+                      <span>antesala.co</span>
+                    </div>
+                  </div>
+                </div>
+                <figcaption>
+                  <b>WhatsApp</b>
+                  En cada respuesta, para que decidan antes de llegar.
+                </figcaption>
+              </figure>
+              <figure className={a.dondeCaso}>
+                <div className={a.mock} aria-hidden="true">
+                  <div className={a.mapa}>
+                    <MapPin className="size-6" strokeWidth={1.6} />
+                  </div>
+                  <b className={a.mapaNombre}>Café La Ventana</b>
+                  <span className={a.mapaDato}>Café · Abierto ahora</span>
+                  <div className={a.mapaFotos}>
+                    <i data-pano style={{ backgroundImage: `url(${panoHero})` }}>
+                      <span>360°</span>
+                    </i>
+                    <i />
+                    <i />
+                  </div>
+                </div>
+                <figcaption>
+                  <b>Google Maps</b>
+                  En su ficha: quien lo busca en el mapa entra antes de ir.
+                </figcaption>
+              </figure>
+            </div>
+            <p className={a.nota} style={{ textAlign: 'left' }}>
+              Café de ejemplo, para mostrar dónde va el recorrido.
+            </p>
+          </div>
+        </section>
+
         {/* para quién */}
         <section className={`${s.blk} ${a.blk}`} id="para-quien">
           <div className={s.wrap}>
@@ -124,9 +213,9 @@ export default function Antesala360() {
               <div className={s.kicker}>Para quién</div>
               <h2>Para el lugar que se decide al verlo.</h2>
             </div>
-            <div className={`${a.negocios}`}>
+            <div className={a.tipos}>
               {NEGOCIOS.map(({ Icon, name, text }) => (
-                <article key={name} className={a.negocio}>
+                <article key={name} className={a.tipo}>
                   <Icon aria-hidden />
                   <h3>{name}</h3>
                   <p>{text}</p>
@@ -202,7 +291,7 @@ export default function Antesala360() {
           <div className={`${s.wrap} ${a.mas}`}>
             <div className={`${a.arcoMas}`}>
               <div className={a.arco}>
-                <img src={masImg} alt="Domo de un glamping de ejemplo (imagen ilustrativa)" width={800} height={1000} loading="lazy" />
+                <img src={masImg} alt="Edificio de un hotel de ejemplo (imagen ilustrativa)" width={800} height={1000} loading="lazy" />
               </div>
             </div>
             <div>

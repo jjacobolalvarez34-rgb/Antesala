@@ -18,6 +18,7 @@ import { GIROSCOPIO_360 } from "@/lib/motion";
  * `compacto`: para cajas angostas (el mosaico de la portada, ~170 px). El botón del giroscopio queda
  * solo con su ícono y arriba a la izquierda, así no choca con el nombre del espacio que va abajo.
  */
+/** Sin WebGL no se crea el visor (reventaba la página): queda el centro de la imagen, quieto. */
 export function MontajeViewer({ url, alt, file, lang = "es", compacto = false }: { url: string; alt: string; file: string; lang?: Lang; compacto?: boolean }) {
   const host = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLDivElement>(null);
@@ -26,7 +27,7 @@ export function MontajeViewer({ url, alt, file, lang = "es", compacto = false }:
   // pantalla completa: la del navegador si existe; si no (iPhone), la caja ocupa toda la ventana
   const [full, setFull] = useState<"no" | "api" | "css">("no");
   const api = useRef<{ show: (u: string) => void; gyro: (on: boolean) => void } | null>(null);
-  const [state, setState] = useState<"loading" | "ready" | "error">("loading");
+  const [state, setState] = useState<"loading" | "ready" | "error" | "sin-gl">("loading");
   const [gyro, setGyro] = useState<"no" | "off" | "on">("no");
   // por qué no se pudo usar el movimiento (se muestra un momento y se va)
   const [aviso, setAviso] = useState<string | null>(null);
@@ -34,7 +35,14 @@ export function MontajeViewer({ url, alt, file, lang = "es", compacto = false }:
   useEffect(() => {
     const el = host.current;
     if (!el) return;
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+    } catch {
+      // sin WebGL: la imagen quieta (se decide en el navegador, después de montar)
+      const t = window.setTimeout(() => setState("sin-gl"), 0);
+      return () => window.clearTimeout(t);
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(el.clientWidth, el.clientHeight);
     el.appendChild(renderer.domElement);
@@ -297,6 +305,10 @@ export function MontajeViewer({ url, alt, file, lang = "es", compacto = false }:
       className={`touch-none select-none overflow-hidden bg-[#1c1b19] ${full === "css" ? "fixed inset-0 z-[100]" : "relative h-full w-full"}`}
     >
       <div ref={host} className="absolute inset-0 cursor-grab active:cursor-grabbing" role="img" aria-label={alt} />
+      {state === "sin-gl" ? (
+        // eslint-disable-next-line @next/next/no-img-element -- el centro del panorama, quieto, cuando no hay WebGL
+        <img src={url} alt={alt} className="absolute inset-0 h-full w-full object-cover" />
+      ) : null}
       {state === "loading" ? (
         <div className="pointer-events-none absolute inset-x-0 top-3 flex justify-center">
           <span className="rounded-full bg-black/45 px-3 py-1 text-xs text-white/90">{t(lang, "Cargando el 360°…")}</span>
@@ -320,6 +332,7 @@ export function MontajeViewer({ url, alt, file, lang = "es", compacto = false }:
           <span className="rounded-full bg-black/45 px-3 py-1 text-xs text-white/95">{t(lang, "Arrastre para mirar alrededor")}</span>
         </div>
       ) : null}
+      {state !== "sin-gl" ? (
       <button
         type="button"
         onClick={toggleFull}
@@ -329,6 +342,7 @@ export function MontajeViewer({ url, alt, file, lang = "es", compacto = false }:
       >
         {full === "no" ? <Maximize2 className="h-5 w-5" aria-hidden /> : <Minimize2 className="h-5 w-5" aria-hidden />}
       </button>
+      ) : null}
       {gyro !== "no" ? (
         <button
           type="button"

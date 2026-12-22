@@ -545,3 +545,370 @@
   width: 20px;
   height: 20px;
 }
+
+/* ---------------------------------------------------------------- portada (2026-12-21)
+   El 360° del salón se desliza despacio detrás del titular: dos copias seguidas de la imagen
+   equirectangular, recortada arriba y abajo (donde se estira), que corren hacia la izquierda sin corte. */
+.portada360 {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: min(88svh, 780px);
+  padding: 120px 0 64px;
+  overflow: hidden;
+  background: var(--noche);
+  isolation: isolate;
+}
+.panoFondo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+.panoTira {
+  position: absolute;
+  top: -22%;
+  left: 0;
+  height: 144%;
+  display: flex;
+  width: max-content;
+  animation: panoGira 150s linear infinite;
+  will-change: transform;
+}
+.panoTira img {
+  display: block;
+  height: 100%;
+  width: auto;
+  max-width: none;
+}
+@keyframes panoGira {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+/* el titular se lee: el salón se oscurece abajo y a la izquierda */
+.panoFondo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgb(11 18 36 / 0.35) 0%, rgb(11 18 36 / 0.1) 35%, rgb(11 18 36 / 0.88) 100%),
+    linear-gradient(90deg, rgb(11 18 36 / 0.55) 0%, rgb(11 18 36 / 0) 65%);
+}
+.portadaTexto h1 {
+  margin: 22px 0 0;
+  max-width: 12ch;
+  color: var(--marfil);
+}
+.portadaLead {
+  max-width: 46ch;
+  margin: 20px 0 0;
+  font: 400 clamp(16px, 1.5vw, 19px) / 1.6 var(--f-body);
+  color: rgb(241 238 231 / 0.86);
+}
+.btnClaro {
+  color: var(--marfil);
+  border-color: rgb(241 238 231 / 0.5);
+  gap: 10px;
+}
+.btnClaro:hover {
+  border-color: var(--champ);
+  color: var(--champ);
+}
+.portadaPie {
+  position: absolute;
+  right: 20px;
+  bottom: 16px;
+  margin: 0;
+  font: 400 11px/1.3 var(--f-body);
+  color: rgb(241 238 231 / 0.55);
+}
+@media (max-width: 899px) {
+  .portada360 {
+    min-height: 92svh;
+    padding: 96px 0 92px;
+  }
+  .portadaPie {
+    left: 20px;
+    right: auto;
+    bottom: 84px;
+  }
+}
+
+/* ---------------------------------------------------------------- dónde lo ven sus clientes
+   Tres maquetas sencillas (sin logos): la bio de Instagram, un chat de WhatsApp y la ficha del mapa. */
+.donde {
+  display: grid;
+  gap: 18px;
+}
+@media (min-width: 900px) {
+  .donde {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+}
+.dondeCaso {
+  margin: 0;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 16px;
+}
+.dondeCaso figcaption {
+  display: grid;
+  gap: 4px;
+  padding-left: 12px;
+  border-left: 2px solid var(--champ);
+  font: 400 15px/1.45 var(--f-body);
+  color: color-mix(in oklab, currentColor 75%, transparent);
+}
+.dondeCaso figcaption b {
+  font: 500 11px/1 var(--f-body);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: currentColor;
+}
+/* la "pantalla": tarjeta clara con el borde de un celular */
+.mock {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 250px;
+  padding: 20px 18px;
+  border-radius: 22px;
+  border: 6px solid #0b1224;
+  background: #fbfaf7;
+  color: #1a1f2b;
+  font: 400 13.5px/1.4 var(--f-body);
+  box-shadow: 0 24px 50px -30px rgb(11 18 36 / 0.6);
+}
+.igCab {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.igCab b {
+  display: block;
+  font-weight: 600;
+}
+.igCab span {
+  font-size: 12px;
+  color: #6b7080;
+}
+.igFoto {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 2px solid var(--champ);
+  background: var(--noche);
+  color: var(--champ);
+  font: 500 20px/1 var(--f-title);
+}
+.igBio {
+  margin: 0;
+}
+.igLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: #2f4d8a;
+  font-weight: 500;
+}
+.igDestacadas {
+  display: flex;
+  gap: 16px;
+  margin-top: auto;
+}
+.igDestacadas span {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: #6b7080;
+}
+.igDestacadas i {
+  display: block;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 2px solid #e2ddd3;
+  background: #ece7dd center / cover;
+}
+.igDestacadas [data-activa] {
+  color: #1a1f2b;
+  font-weight: 600;
+}
+.igDestacadas [data-activa] i {
+  border-color: var(--champ);
+  box-shadow: 0 0 0 3px #fbfaf7 inset;
+  background-size: auto 180%;
+  animation: panoMini 40s linear infinite;
+}
+@keyframes panoMini {
+  to {
+    background-position-x: -216px;
+  }
+}
+.waEllos,
+.waUsted {
+  max-width: 86%;
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 14px;
+}
+.waEllos {
+  align-self: flex-start;
+  background: #eeebe4;
+  border-top-left-radius: 4px;
+}
+.waUsted {
+  align-self: flex-end;
+  display: grid;
+  gap: 8px;
+  background: #f1e6cf;
+  border-top-right-radius: 4px;
+}
+.waUsted p {
+  margin: 0;
+}
+.waTarjeta {
+  display: grid;
+  gap: 3px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #fbfaf7;
+  padding-bottom: 8px;
+}
+.waTarjeta i {
+  display: grid;
+  place-items: center;
+  height: 84px;
+  margin-bottom: 4px;
+  background: #333 center / cover;
+  color: #fff;
+}
+.waTarjeta i svg {
+  filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.6));
+}
+.waTarjeta b,
+.waTarjeta span {
+  padding: 0 10px;
+}
+.waTarjeta b {
+  font-weight: 600;
+  font-size: 12.5px;
+}
+.waTarjeta span {
+  font-size: 11px;
+  color: #6b7080;
+}
+.mapa {
+  display: grid;
+  place-items: center;
+  height: 86px;
+  margin: -20px -18px 0;
+  border-radius: 14px 14px 0 0;
+  color: #b0412e;
+  background:
+    linear-gradient(90deg, transparent 47%, #fff 47%, #fff 53%, transparent 53%) 0 0 / 100% 100%,
+    linear-gradient(0deg, transparent 40%, #fff 40%, #fff 46%, transparent 46%) 0 0 / 100% 100%,
+    linear-gradient(28deg, transparent 60%, #f3efe6 60%, #f3efe6 64%, transparent 64%),
+    #e7e3d8;
+}
+.mapaNombre {
+  font: 600 16px/1.2 var(--f-body);
+}
+.mapaDato {
+  margin-top: -8px;
+  font-size: 12px;
+  color: #2f7a4b;
+}
+.mapaFotos {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 4px;
+  margin-top: auto;
+}
+.mapaFotos i {
+  display: block;
+  height: 72px;
+  border-radius: 8px;
+  background: #e5e0d5;
+}
+.mapaFotos i[data-pano] {
+  position: relative;
+  background: #333 center / auto 170%;
+  animation: panoMini 40s linear infinite;
+}
+.mapaFotos i[data-pano] span {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  padding: 3px 6px;
+  border-radius: 6px;
+  background: rgb(0 0 0 / 0.6);
+  color: #fff;
+  font: 600 10.5px/1 var(--f-body);
+  font-style: normal;
+}
+
+/* ---------------------------------------------------------------- para quién, sin cajas */
+.tipos {
+  display: grid;
+  border-top: 1px solid var(--line);
+}
+@media (min-width: 700px) {
+  .tipos {
+    grid-template-columns: repeat(2, 1fr);
+    column-gap: 40px;
+  }
+}
+@media (min-width: 1000px) {
+  .tipos {
+    grid-template-columns: repeat(5, 1fr);
+    column-gap: 28px;
+    border-top: 0;
+  }
+}
+.tipo {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  column-gap: 14px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line-2);
+}
+.tipo svg {
+  grid-row: span 2;
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+  color: var(--champ);
+  stroke-width: 1.5;
+}
+.tipo h3 {
+  margin: 0 0 6px;
+  font: 500 15px/1.3 var(--f-body);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--txt);
+}
+.tipo p {
+  margin: 0;
+  font: 400 14px/1.5 var(--f-body);
+  color: var(--txt-2);
+}
+@media (min-width: 1000px) {
+  .tipo {
+    grid-template-columns: 1fr;
+    row-gap: 14px;
+    padding: 26px 0 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 0;
+  }
+  .tipo svg {
+    grid-row: auto;
+  }
+}
