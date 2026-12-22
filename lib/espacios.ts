@@ -1,4 +1,4 @@
-import { readdir, readFile } from 'node:fs/promises';
+import { access, readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { cache } from 'react';
 import { z } from 'zod';
@@ -57,10 +57,24 @@ type Lugar = z.infer<typeof lugarSchema>;
 export type ZonaEspacio = Lugar['zonas'][number];
 export type EtapaEspacio = Lugar['etapas'][number];
 
+/** las imágenes de una zona, si existen en public/<slug>/ (<zona>-foto.webp, <zona>-foto-800.webp y <zona>-360.webp) */
+export interface MediosZona {
+  foto?: { src: string; chica: string };
+  pano?: string;
+}
+
 export interface Espacio extends Lugar {
   slug: string;
   plano: PlanoReforma;
+  /** por id de zona; una zona sin imágenes no aparece (regla 2: se muestra lo que haya) */
+  medios: Record<string, MediosZona>;
 }
+
+const existe = (f: string) =>
+  access(f).then(
+    () => true,
+    () => false,
+  );
 
 async function leer(slug: string): Promise<Espacio> {
   const base = path.join(DIR, slug);
@@ -78,7 +92,16 @@ async function leer(slug: string): Promise<Espacio> {
   for (const e of l.etapas) for (const z of e.zonas) if (!zonas.has(z)) throw new Error(`${slug}: la etapa ${e.id} apunta a una zona que no existe (${z})`);
   for (const d of l.dia) if (d.zona !== 'etapa' && !zonas.has(d.zona)) throw new Error(`${slug}: el paso «${d.titulo}» apunta a una zona que no existe (${d.zona})`);
   for (const e of l.etapas) if (!zonas.has(e.id)) throw new Error(`${slug}: la etapa ${e.id} no tiene una zona con su mismo id (su salón)`);
-  return { slug, ...l, plano: { ...p, imagen: { ...p.imagen, src: `/${slug}/plano.png` } } };
+  const pub = path.join(process.cwd(), 'public', slug);
+  const medios: Record<string, MediosZona> = {};
+  for (const z of l.zonas) {
+    const m: MediosZona = {};
+    if ((await existe(path.join(pub, `${z.id}-foto.webp`))) && (await existe(path.join(pub, `${z.id}-foto-800.webp`))))
+      m.foto = { src: `/${slug}/${z.id}-foto.webp`, chica: `/${slug}/${z.id}-foto-800.webp` };
+    if (await existe(path.join(pub, `${z.id}-360.webp`))) m.pano = `/${slug}/${z.id}-360.webp`;
+    if (m.foto || m.pano) medios[z.id] = m;
+  }
+  return { slug, ...l, medios, plano: { ...p, imagen: { ...p.imagen, src: `/${slug}/plano.png` } } };
 }
 
 export const espacios = cache(async (): Promise<Espacio[]> => {
@@ -104,6 +127,7 @@ export async function espacioPorSlug(slug: string, lang: Lang = 'es'): Promise<E
     slug,
     whatsapp: e.whatsapp,
     plano,
+    medios: e.medios,
     etapas: t.etapas.map((x, i) => ({ ...x, id: e.etapas[i]!.id, zonas: e.etapas[i]!.zonas })),
     zonas: t.zonas.map((x, i) => ({ ...x, id: e.zonas[i]!.id, ambientes: e.zonas[i]!.ambientes })),
     dia: t.dia.map((x, i) => ({ ...x, zona: e.dia[i]!.zona })),

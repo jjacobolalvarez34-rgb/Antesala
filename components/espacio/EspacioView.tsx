@@ -10,10 +10,11 @@ import { useT } from '@/components/i18n/Lang';
 import { LangSwitch } from '@/components/i18n/LangSwitch';
 import { PanelAmbiente } from '@/components/reforma/PanelAmbiente';
 import r from '@/components/reforma/reforma.module.css';
-import type { Espacio, EtapaEspacio, ZonaEspacio } from '@/lib/espacios';
+import type { Espacio, EtapaEspacio, MediosZona as MediosZonaTipo, ZonaEspacio } from '@/lib/espacios';
 
 import { Agendar, enlaceWhatsApp, mensaje } from './Agendar';
 import c from './espacio.module.css';
+import { MediosZona } from './MediosZona';
 import { PlanoDibujo } from './PlanoDibujo';
 
 const Maqueta3D = dynamic(() => import('@/components/reforma/Maqueta3D'), {
@@ -283,7 +284,7 @@ export function EspacioView({ espacio }: { espacio: Espacio }) {
           </div>
 
           <PanelAmbiente ambiente={zona ? { id: zona.id, nombre: zona.nombre, puntos: [] } : null} fotos={[]} pares={[]} onCerrar={cerrar} movil={movil}>
-            {zona && <FichaZona zona={zona} etapa={etapaSel} onPasar={pasar} />}
+            {zona && <FichaZona key={zona.id} zona={zona} medios={espacio.medios[zona.id]} etapa={etapaSel} onPasar={pasar} />}
           </PanelAmbiente>
         </section>
 
@@ -402,11 +403,22 @@ function FichaEtapa({ etapa, zonas, onZona }: { etapa: EtapaEspacio; zonas: Zona
 }
 
 /** El panel de una zona: qué se hace ahí y cómo cuidan a los niños, con agendar al final. */
-function FichaZona({ zona, etapa, onPasar }: { zona: ZonaEspacio; etapa: EtapaEspacio | null; onPasar: (d: number) => void }) {
+function FichaZona({
+  zona,
+  medios,
+  etapa,
+  onPasar,
+}: {
+  zona: ZonaEspacio;
+  medios: MediosZonaTipo | undefined;
+  etapa: EtapaEspacio | null;
+  onPasar: (d: number) => void;
+}) {
   const tr = useT();
   return (
     <div className={c.zonaFicha}>
       <p className={c.zonaResumen}>{zona.resumen}</p>
+      <MediosZona medios={medios} nombre={zona.nombre} />
       <p>{zona.texto}</p>
       <div className={c.cuidado}>
         <HeartHandshake className="size-5 flex-none" strokeWidth={1.4} aria-hidden />
@@ -439,6 +451,7 @@ function Dia({ espacio, etapa, onZona }: { espacio: Espacio; etapa: EtapaEspacio
   if (!paso) return null;
   const zonaId = paso.zona === 'etapa' ? (etapa?.id ?? espacio.etapas[0]?.id) : paso.zona;
   const zona = espacio.zonas.find((z) => z.id === zonaId);
+  const foto = zona ? espacio.medios[zona.id]?.foto : undefined;
   return (
     <section className={c.diaSeccion} aria-labelledby="t-dia">
       <div className={c.diaCaja}>
@@ -456,7 +469,18 @@ function Dia({ espacio, etapa, onZona }: { espacio: Espacio; etapa: EtapaEspacio
             </li>
           ))}
         </ol>
-        <div className={c.diaPaso} key={i} aria-live="polite">
+        <div className={c.diaPaso} key={i} aria-live="polite" data-foto={foto ? '' : undefined}>
+          {foto && zona && (
+            // eslint-disable-next-line @next/next/no-img-element -- webp de public/<lugar>, ya del tamaño justo
+            <img
+              className={c.diaFoto}
+              src={foto.chica}
+              srcSet={`${foto.chica} 800w, ${foto.src} 1600w`}
+              sizes="(max-width: 760px) 100vw, 560px"
+              alt={tr('{x} (imagen ilustrativa)', { x: zona.nombre })}
+            />
+          )}
+          <div className={c.diaTexto}>
           <p className={c.diaContador}>
             {tr('{i} de {n}', { i: i + 1, n: pasos.length })} · {paso.momento}
           </p>
@@ -468,6 +492,7 @@ function Dia({ espacio, etapa, onZona }: { espacio: Espacio; etapa: EtapaEspacio
               {tr('Ver {x} en 3D', { x: zona.nombre })}
             </button>
           )}
+          </div>
         </div>
         <div className={c.diaBotones}>
           <button type="button" className={c.enlaceOscuro} disabled={i === 0} onClick={() => setI(i - 1)}>

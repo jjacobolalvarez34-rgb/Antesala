@@ -536,6 +536,60 @@
 .zonaFicha .botonClaro {
   justify-self: start;
 }
+/* las imágenes de la zona en su panel: el 360° y la foto */
+.medios {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+.mediosCaja {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border-radius: 14px;
+  background: #1c2440;
+}
+.mediosCaja > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mediosCaja > img.mediosCentro {
+  object-position: 50% 50%;
+  width: auto;
+  max-width: none;
+  height: 150%;
+  margin: -12.5% 0 0 50%;
+  transform: translateX(-50%);
+}
+.mediosModo {
+  display: inline-flex;
+  justify-self: start;
+  padding: 3px;
+  border: 1px solid var(--linea);
+  border-radius: 999px;
+}
+.mediosModo button {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: rgb(241 238 231 / 0.75);
+  font:
+    500 13.5px/1 var(--font-jost),
+    sans-serif;
+  cursor: pointer;
+}
+.mediosModo button[aria-pressed='true'] {
+  background: var(--champan);
+  color: #111b33;
+}
+.mediosModo button:focus-visible {
+  outline: 2px solid var(--champan);
+  outline-offset: 2px;
+}
 .zonaPasar {
   display: flex;
   justify-content: space-between;
@@ -641,10 +695,38 @@
     Georgia,
     serif;
 }
-.diaPaso > p:not(.diaContador) {
+.diaTexto > p:not(.diaContador) {
   max-width: 54ch;
   margin: 12px 0 0;
   font-size: 17px;
+}
+/* con la foto de su zona: arriba en el celular, al lado en el computador */
+.diaPaso[data-foto] {
+  display: grid;
+  gap: 20px;
+  padding: 12px 12px 22px;
+}
+.diaPaso[data-foto] .diaTexto {
+  padding: 0 10px;
+}
+.diaFoto {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 12px;
+  background: #e4ddd0;
+}
+@media (min-width: 761px) {
+  .diaPaso[data-foto] {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 30px;
+    padding: 14px 30px 14px 14px;
+  }
+  .diaPaso[data-foto] .diaTexto {
+    padding: 0;
+  }
 }
 .diaVer {
   display: inline-flex;
