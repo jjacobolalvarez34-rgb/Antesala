@@ -39,7 +39,8 @@
 /* el escenario: la sección es alta y el escenario queda fijo mientras se baja */
 .escena {
   position: relative;
-  height: 2100svh;
+  /* ~410svh por puerta (seis) y el final */
+  height: 2480svh;
 }
 .stage {
   position: sticky;

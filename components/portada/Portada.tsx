@@ -62,6 +62,14 @@ const PUERTAS = [
     href: routes.salon('casa-almendro'),
   },
   {
+    tipo: 'Colegio',
+    frase: 'Un colegio para su hijo.',
+    gana: 'La familia vive un día de clases y agenda la visita.',
+    demo: 'Los Arrayanes',
+    img: '/demo/colegio-salon-960.webp',
+    href: routes.lugar('colegio-demo'),
+  },
+  {
     tipo: 'Lotes',
     frase: 'Un lote en el campo.',
     gana: 'Cada lote con su precio, su vista y si está disponible.',
