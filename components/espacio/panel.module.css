@@ -1,0 +1,263 @@
+/* El panel del rector (/e/<lugar>/panel). El mismo papel y la misma tinta de la página del colegio;
+   el azul en cinco tonos dice cuánto se mira cada espacio. */
+
+.panel {
+  --t0: #e3e6ec;
+  --t1: #b8c1d2;
+  --t2: #8594b0;
+  --t3: #4f618a;
+  --t4: #1f2f57;
+}
+.barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 14px 20px;
+}
+.abre {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 36px 20px 52px;
+}
+.abre h1 {
+  max-width: 17ch;
+  margin: 0;
+  font:
+    500 clamp(38px, 6vw, 72px) / 1.06 var(--font-literata),
+    Georgia,
+    serif;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.abre p {
+  max-width: 54ch;
+  margin: 20px 0 0;
+  color: var(--suave);
+  font-size: 18px;
+}
+.abre .ejemplo {
+  color: var(--bronce);
+  font-size: 15px;
+}
+.periodo {
+  display: flex;
+  gap: 8px;
+  margin-top: 22px;
+}
+.periodo a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--raya);
+  color: var(--azul);
+  text-decoration: none;
+}
+.periodo a[aria-current] {
+  background: var(--azul);
+  color: var(--marfil);
+}
+.vacio {
+  margin: 28px 0 0;
+  color: var(--suave);
+}
+
+/* las visitas pedidas, como una agenda */
+.citas {
+  width: 100%;
+  margin-top: 28px;
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: left;
+}
+.citas th,
+.citas td {
+  padding: 13px 12px 13px 0;
+  border-bottom: 1px solid var(--raya);
+  font-weight: 400;
+  vertical-align: top;
+}
+.citas thead th {
+  color: var(--suave);
+  font-size: 14px;
+}
+.citas tbody th {
+  font:
+    500 17px/1.35 var(--font-literata),
+    Georgia,
+    serif;
+}
+.citas tbody th::first-letter {
+  text-transform: uppercase;
+}
+.citas td span {
+  display: block;
+  line-height: 1.5;
+}
+.citas b {
+  font-weight: 600;
+}
+.citas td i {
+  color: rgb(17 27 51 / 0.62);
+  font-style: normal;
+}
+
+/* la planta pintada y la lista */
+.mapa {
+  display: grid;
+  gap: 28px;
+  margin-top: 28px;
+}
+.mapaPlano {
+  margin: 0;
+}
+.mapaPlano figcaption {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 14px;
+  color: var(--suave);
+  font-size: 14px;
+}
+.mapaPlano figcaption i {
+  width: 22px;
+  height: 12px;
+  background: var(--t0);
+}
+.mapaPlano figcaption i:first-of-type {
+  margin-left: 6px;
+}
+.mapaPlano figcaption i:last-of-type {
+  margin-right: 6px;
+}
+.mapaPlano figcaption i[data-tono='1'] {
+  background: var(--t1);
+}
+.mapaPlano figcaption i[data-tono='2'] {
+  background: var(--t2);
+}
+.mapaPlano figcaption i[data-tono='3'] {
+  background: var(--t3);
+}
+.mapaPlano figcaption i[data-tono='4'] {
+  background: var(--t4);
+}
+.puestos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.puestos button {
+  display: grid;
+  grid-template-columns: 26px 1fr auto;
+  align-items: baseline;
+  width: 100%;
+  min-height: 48px;
+  padding: 9px 8px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.puestos button:hover {
+  background: rgb(17 27 51 / 0.05);
+}
+.puestos button[aria-pressed='true'] {
+  background: rgb(210 184 140 / 0.32);
+}
+.puesto {
+  color: var(--suave);
+}
+.puestoNombre {
+  font-weight: 500;
+}
+.puestoN {
+  font-variant-numeric: tabular-nums;
+}
+.puestoBarra {
+  grid-column: 2 / -1;
+  height: 4px;
+  margin-top: 5px;
+}
+.puestoBarra i {
+  display: block;
+  height: 100%;
+  border-radius: 0 2px 2px 0;
+  background: var(--t3);
+}
+
+/* a qué horas entran */
+.horas {
+  display: flex;
+  gap: 2px;
+  height: 200px;
+  margin: 32px 0 28px;
+  border-bottom: 1px solid var(--raya);
+}
+.horas span {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+}
+.horas i {
+  display: block;
+  width: 100%;
+  border-radius: 3px 3px 0 0;
+  background: var(--t4);
+}
+.horas span[data-abierto] i,
+.leyenda i[data-abierto] {
+  background: var(--t1);
+}
+.horas small {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  color: var(--suave);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.leyenda {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--suave);
+  font-size: 14px;
+}
+.leyenda i {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--t4);
+}
+.leyenda i + i,
+.leyenda i[data-abierto] {
+  margin-left: 14px;
+}
+.serie {
+  margin-top: 24px;
+}
+
+@media (min-width: 900px) {
+  .abre {
+    padding: 64px 20px 80px;
+  }
+  .mapa {
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: 56px;
+    align-items: start;
+  }
+  .horas {
+    height: 260px;
+    gap: 4px;
+  }
+}

@@ -44,7 +44,7 @@ export function DailyChart({ points, label }: { points: { date: string; value: n
           {ticks.map((t) => (
             <g key={t}>
               <line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} className="stroke-border" strokeWidth={1} />
-              <text x={pad.l - 6} y={y(t) + 3} textAnchor="end" className="fill-muted-foreground text-[10px]">
+              <text x={pad.l - 6} y={y(t) + 3} textAnchor="end" className="fill-muted-foreground text-[18px] md:text-[11px]">
                 {t}
               </text>
             </g>
@@ -58,7 +58,7 @@ export function DailyChart({ points, label }: { points: { date: string; value: n
             </g>
           ) : null}
           {[0, Math.floor(points.length / 2), points.length - 1].map((i) => (
-            <text key={i} x={x(i)} y={H - 6} textAnchor={i === 0 ? 'start' : i === points.length - 1 ? 'end' : 'middle'} className="fill-muted-foreground text-[10px]">
+            <text key={i} x={x(i)} y={H - 6} textAnchor={i === 0 ? 'start' : i === points.length - 1 ? 'end' : 'middle'} className="fill-muted-foreground text-[18px] md:text-[11px]">
               {fmt.format(day(points[i]!.date))}
             </text>
           ))}

@@ -15,6 +15,9 @@ export interface PanelData {
   pano: number;
   celular: number;
   unidades: { unidad: string; vistas: number }[];
+  /** lugares de /e: a qué horas entran y qué visitas pidieron (docs/ANALITICA.md, paso 1b); sin ese SQL no vienen */
+  horas?: { hora: number; visitas: number }[];
+  citas?: { dia: string; franja: string; etapa: string; n: number }[];
 }
 
 export async function loadPanel(hotel: string, token: string, dias: number): Promise<PanelData | null> {

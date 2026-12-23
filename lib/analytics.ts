@@ -16,6 +16,8 @@ const KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? process.env.NEXT
 export function whereAmI(): { hotel: string; modo?: 'guiado' | 'libre'; piso?: string; unidad?: string; espacio?: string } | null {
   if (typeof window === 'undefined') return null;
   const parts = window.location.pathname.replace(/^\/en(?=\/)/, '').split('/').filter(Boolean);
+  // un lugar de /e es una sola página: las zonas las avisa EspacioView, no la dirección
+  if (parts[0] === 'e' && parts[1] && !parts[2]) return { hotel: parts[1] };
   if (parts[0] !== 'h' || !parts[1]) return null;
   const [, hotel, stage, a, b] = parts;
   // el panel lo abre el gerente: no es una visita del huésped
@@ -41,6 +43,18 @@ function session(): string | undefined {
   } catch {
     return undefined;
   }
+}
+
+/** true la primera vez en la sesión (la visita y la entrada al recorrido se cuentan una vez) */
+export function primeraVez(hotel: string, key: string) {
+  try {
+    const k = `antesala:visto:${hotel}:${key}`;
+    if (sessionStorage.getItem(k)) return false;
+    sessionStorage.setItem(k, '1');
+  } catch {
+    /* sin almacenamiento: se cuenta igual */
+  }
+  return true;
 }
 
 export function track(tipo: EventType, extra: { modo?: 'guiado' | 'libre'; piso?: string; unidad?: string; espacio?: string } = {}) {

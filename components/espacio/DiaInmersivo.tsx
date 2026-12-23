@@ -6,6 +6,7 @@ import dynamic from 'next/dynamic';
 import { useEffect, useRef, useState } from 'react';
 
 import { useLang, useT } from '@/components/i18n/Lang';
+import { primeraVez, track } from '@/lib/analytics';
 import type { Espacio } from '@/lib/espacios';
 
 import c from './espacio.module.css';
@@ -192,7 +193,14 @@ export function DiaInmersivo({
                 <h1 className={c.inmTitulo}>{espacio.titulo}</h1>
                 <p className={c.inmLead}>{tr('Acompañe a su hijo en un día de colegio, de la llegada a la salida.')}</p>
                 <div className={c.inmAcciones}>
-                  <button type="button" className={c.botonClaro} onClick={() => ir(0)}>
+                  <button
+                    type="button"
+                    className={c.botonClaro}
+                    onClick={() => {
+                      if (primeraVez(espacio.slug, 'recorrido')) track('recorrido');
+                      ir(0);
+                    }}
+                  >
                     {tr('Empezar el día')}
                     <ArrowRight className="size-4" strokeWidth={1.6} aria-hidden />
                   </button>

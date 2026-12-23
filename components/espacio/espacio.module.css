@@ -305,6 +305,28 @@
   fill: var(--bronce);
   text-decoration: underline;
 }
+/* en el panel del rector: el puesto de cada zona sobre su tono de azul */
+.dibujoZona[data-calor] text {
+  fill: var(--azul);
+  font-size: 300px;
+  stroke: none;
+  text-decoration: none;
+}
+.dibujoZona[data-calor='3'] text,
+.dibujoZona[data-calor='4'] text {
+  fill: var(--marfil);
+}
+.dibujoZona[data-calor='2'][data-on] text,
+.dibujoZona[data-calor='1'][data-on] text,
+.dibujoZona[data-calor='0'][data-on] text {
+  fill: var(--azul);
+  text-decoration: underline;
+}
+.dibujoZona[data-calor='3'][data-on] text,
+.dibujoZona[data-calor='4'][data-on] text {
+  fill: var(--champan);
+  text-decoration: underline;
+}
 /* sin WebGL, el mismo dibujo sobre el azul del recorrido */
 .dibujo[data-tono='noche'] .dibujoMuro {
   fill: var(--marfil);

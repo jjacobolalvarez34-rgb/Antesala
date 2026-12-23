@@ -28,6 +28,8 @@ const lugarSchema = z.object({
   /** la zona cuya foto va detrás del título, al abrir la página (si no, la del primer paso del día) */
   portada: id.optional(),
   whatsapp: z.string().regex(/^\d{10,15}$/),
+  /** solo en las demos: /e/<slug>/panel abre un panel con datos de ejemplo, enlazado desde el pie */
+  panelEjemplo: z.boolean().optional(),
   /** las etapas que escoge la familia (Preescolar, Primaria…): cada una resalta sus zonas */
   etapas: z.array(z.object({ id, nombre: texto, lema: texto, texto, zonas: z.array(id).min(1) })).min(1),
   zonas: z

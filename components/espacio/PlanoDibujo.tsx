@@ -26,12 +26,15 @@ export function PlanoDibujo({
   zonas,
   tono = 'papel',
   activa,
+  calor,
   onZona,
 }: {
   plano: PlanoReforma;
   zonas: ZonaEspacio[];
   tono?: 'papel' | 'noche';
   activa?: string | null;
+  /** el panel del rector: cada zona pintada según cuánto se mira (0 a 4), con su puesto en vez del nombre */
+  calor?: Record<string, { puesto: number; tono: number }>;
   onZona: (id: string) => void;
 }) {
   const tr = useT();
@@ -68,9 +71,16 @@ export function PlanoDibujo({
     <svg className={c.dibujo} data-tono={tono} viewBox={g.vb} role="group" aria-label={tr('Planta del colegio')}>
       <g className={c.dibujoTrazo}>
         {plano.ambientes.map((a) =>
-          a.tipo && RELLENO[a.tipo] ? <polygon key={a.id} points={a.puntos.map((q) => q.join(',')).join(' ')} fill={RELLENO[a.tipo]} /> : null,
+          !calor && a.tipo && RELLENO[a.tipo] ? <polygon key={a.id} points={a.puntos.map((q) => q.join(',')).join(' ')} fill={RELLENO[a.tipo]} /> : null,
         )}
-        {(plano.arboles ?? []).map(([x, y], i) => (
+        {calor &&
+          zonas.flatMap((z) =>
+            z.ambientes.map((id) => {
+              const a = plano.ambientes.find((x) => x.id === id);
+              return a ? <polygon key={id} points={a.puntos.map((q) => q.join(',')).join(' ')} fill={`var(--t${calor[z.id]?.tono ?? 0})`} /> : null;
+            }),
+          )}
+        {(calor ? [] : (plano.arboles ?? [])).map(([x, y], i) => (
           <circle key={i} cx={x} cy={y} r={130} className={c.dibujoArbol} />
         ))}
         {plano.paredes.map((p, i) => (
@@ -87,7 +97,9 @@ export function PlanoDibujo({
           data-on={activa === n.id || undefined}
           role="button"
           tabIndex={0}
-          aria-label={tr('Ver {x} en el recorrido', { x: n.nombre })}
+          data-calor={calor ? (calor[n.id]?.tono ?? 0) : undefined}
+          aria-pressed={calor ? activa === n.id : undefined}
+          aria-label={calor ? n.nombre : tr('Ver {x} en el recorrido', { x: n.nombre })}
           onClick={() => onZona(n.id)}
           onKeyDown={(ev) => {
             if (ev.key === 'Enter' || ev.key === ' ') {
@@ -97,7 +109,7 @@ export function PlanoDibujo({
           }}
         >
           <text x={n.x} y={n.y} textAnchor="middle" dominantBaseline="middle">
-            {n.nombre}
+            {calor ? calor[n.id]?.puesto : n.nombre}
           </text>
         </g>
       ))}

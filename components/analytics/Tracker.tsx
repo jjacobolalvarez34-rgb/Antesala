@@ -3,7 +3,7 @@
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 
-import { track, whereAmI } from '@/lib/analytics';
+import { primeraVez, track, whereAmI } from '@/lib/analytics';
 
 /**
  * Registra lo que se ve, según la dirección (docs/ANALITICA.md): la visita y la entrada al
@@ -17,16 +17,7 @@ export function Tracker() {
   useEffect(() => {
     const here = whereAmI();
     if (!here) return;
-    const once = (key: string) => {
-      try {
-        const k = `antesala:visto:${here.hotel}:${key}`;
-        if (sessionStorage.getItem(k)) return false;
-        sessionStorage.setItem(k, '1');
-      } catch {
-        /* sin almacenamiento: se cuenta igual */
-      }
-      return true;
-    };
+    const once = (key: string) => primeraVez(here.hotel, key);
     if (once('visita')) track('visita');
     if (here.modo && once(`recorrido-${here.modo}`)) track('recorrido');
     const prev = last.current;

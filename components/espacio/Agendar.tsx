@@ -5,7 +5,9 @@ import { useEffect, useState } from 'react';
 
 import { useLang, useT } from '@/components/i18n/Lang';
 import type { Espacio } from '@/lib/espacios';
+import { track } from '@/lib/analytics';
 import type { Lang } from '@/lib/i18n';
+import { FIESTAS } from '@/lib/panel-espacio';
 
 import c from './espacio.module.css';
 
@@ -28,7 +30,6 @@ const FRANJAS = [
   { id: 'tarde', nombre: 'Tarde' },
 ];
 
-const FIESTAS = ['12-24', '12-25', '12-31', '01-01'];
 const mesDia = (d: Date) => `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 /** Los próximos seis días hábiles desde mañana, con sus nombres en el idioma de la página. */
@@ -81,6 +82,9 @@ export function Agendar({ espacio, etapa, onEtapa }: { espacio: Espacio; etapa: 
   const visita = enlaceWhatsApp(espacio.whatsapp, mensaje(espacio.mensajes.visita, datos));
   const admision = enlaceWhatsApp(espacio.whatsapp, mensaje(espacio.mensajes.admision, datos));
 
+  // para el panel del rector: la etapa y el día con su franja, sin el nombre
+  const pedida = () => track('whatsapp', { unidad: etapa ?? undefined, espacio: dia && franja ? `${dia}|${franja}` : undefined });
+
   return (
     <form className={c.agendar} onSubmit={(ev) => ev.preventDefault()}>
       <fieldset className={c.campo}>
@@ -123,11 +127,11 @@ export function Agendar({ espacio, etapa, onEtapa }: { espacio: Espacio; etapa: 
       </label>
 
       <div className={c.agendarAcciones}>
-        <a className={c.botonClaro} href={visita} target="_blank" rel="noopener noreferrer">
+        <a className={c.botonClaro} href={visita} target="_blank" rel="noopener noreferrer" onClick={pedida}>
           <MessageCircle className="size-[18px]" strokeWidth={1.6} aria-hidden />
           {tr('Agendar visita por WhatsApp')}
         </a>
-        <a className={c.enlaceClaro} href={admision} target="_blank" rel="noopener noreferrer">
+        <a className={c.enlaceClaro} href={admision} target="_blank" rel="noopener noreferrer" onClick={() => track('whatsapp')}>
           {tr('Prefiero iniciar la admisión')}
         </a>
       </div>

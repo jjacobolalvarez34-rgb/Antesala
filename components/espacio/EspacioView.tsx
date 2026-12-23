@@ -11,7 +11,9 @@ import { useT } from '@/components/i18n/Lang';
 import { LangSwitch } from '@/components/i18n/LangSwitch';
 import { PanelAmbiente } from '@/components/reforma/PanelAmbiente';
 import r from '@/components/reforma/reforma.module.css';
+import { primeraVez, track } from '@/lib/analytics';
 import type { Espacio, EtapaEspacio, MediosZona as MediosZonaTipo, ZonaEspacio } from '@/lib/espacios';
+import { routes } from '@/lib/routes';
 
 import { Agendar, enlaceWhatsApp, mensaje } from './Agendar';
 import c from './espacio.module.css';
@@ -132,6 +134,14 @@ export function EspacioView({ espacio }: { espacio: Espacio }) {
     if (zonaId) u.searchParams.set('zona', zonaId);
     else u.searchParams.delete('zona');
     window.history.replaceState(null, '', u);
+  }, [zonaId]);
+
+  // lo que cuenta el panel del rector (docs/ANALITICA.md): la visita y cada zona que se abre
+  useEffect(() => {
+    if (primeraVez(espacio.slug, 'visita')) track('visita');
+  }, [espacio.slug]);
+  useEffect(() => {
+    if (zonaId) track('unidad', { unidad: zonaId });
   }, [zonaId]);
 
   const abrirZona = useCallback((id: string, bajar = false) => {
@@ -354,6 +364,11 @@ export function EspacioView({ espacio }: { espacio: Espacio }) {
         <p className={c.pieAviso}>
           {espacio.aviso}. {tr('Los espacios, textos y voces son ilustrativos.')}
         </p>
+        {espacio.panelEjemplo && (
+          <Link href={routes.panelLugar(espacio.slug)} className={c.pieAntesala}>
+            {tr('Vea el panel que recibe el colegio')}
+          </Link>
+        )}
         <Link href="/" className={c.pieAntesala}>
           <AntesalaSymbol tone="tinta" className="size-5" />
           {tr('Página hecha con Antesala')}
@@ -365,7 +380,7 @@ export function EspacioView({ espacio }: { espacio: Espacio }) {
         <a href="#agendar" className={c.botonOscuro}>
           {tr('Agendar visita')}
         </a>
-        <a href={whatsappDirecto} className={c.fijaWa} target="_blank" rel="noopener noreferrer" aria-label={tr('Escribir por WhatsApp')}>
+        <a href={whatsappDirecto} className={c.fijaWa} target="_blank" rel="noopener noreferrer" onClick={() => track('whatsapp')} aria-label={tr('Escribir por WhatsApp')}>
           <MessageCircle className="size-5" strokeWidth={1.6} aria-hidden />
         </a>
       </div>

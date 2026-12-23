@@ -7,6 +7,7 @@ import { DailyChart } from '@/components/panel/DailyChart';
 import { fillDays, loadPanel, type PanelData } from '@/lib/analytics-server';
 import { getHotelBundle } from '@/lib/content';
 import { formatCOP, unitPrice } from '@/lib/hotel';
+import { azar } from '@/lib/panel-espacio';
 import type { Hotel } from '@/lib/types';
 
 export const metadata: Metadata = {
@@ -19,16 +20,6 @@ export const metadata: Metadata = {
  * Antesala. Muestra el argumento de venta: reservas directas = comisión de
  * OTA ahorrada. Datos deterministas generados desde el contenido del hotel.
  */
-
-function mulberry32(seed: number) {
-  return () => {
-    seed |= 0;
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 const OTA_COMMISSION = 0.15;
 
@@ -46,7 +37,7 @@ export default async function PanelPage({ params, searchParams }: PageProps<'/h/
     if (!data) notFound();
     return <RealPanel hotel={hotel} data={data} dias={dias} k={k} />;
   }
-  const rand = mulberry32(hotel.slug.length * 977);
+  const rand = azar(hotel.slug.length * 977);
 
   // 30 días de visitas con estacionalidad semanal (fines de semana más altos)
   const end = new Date('2026-11-03T12:00:00Z');
