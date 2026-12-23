@@ -155,6 +155,11 @@ Se cobra por tipo de habitación, no por habitación. La página tiene una calcu
 
 ## 6. Qué está en curso
 
+- **2026-12-22:** **El colegio entra al pasillo de la portada y se revisaron todas las demos.**
+  - **Colegio:** sexta puerta del pasillo, logo propio y página que empieza adentro, con el día del hijo a pantalla completa.
+  - **Fotos nuevas listas para sacar:** biblioteca con libros, recepción con el nombre del colegio, salones con carteleras, árboles y sol. **Falta que Jacobo corra el cuaderno v2 en Colab**; mientras tanto se ven las fotos anteriores.
+  - **Demás demos en el celular:** el aviso de Cénit y Casa Almendro ya no se aprieta; el nombre del lugar se lee sobre la foto en Niebla Alta y Frailejón; en `/360` el botón de abajo no repite el de la portada.
+  - **Pendiente de Jacobo:** crear la tabla de inventario en Supabase (`docs/INVENTARIO.md`) para que Cénit muestre la disponibilidad en vivo.
 - **2026-12-21:** **La portada del pasillo ya es la principal** (D-131). La anterior quedó en `/portada-anterior`.
   - **Para su lugar:** el dormitorio en foto y en 360° lado a lado, y las tres razones con su dibujo.
   - **Página web:** sección propia, «un servicio de Mamut Herd».

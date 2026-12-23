@@ -839,3 +839,14 @@ Un salón de eventos no se vende por habitaciones sino montado para cada evento.
 - Al final del pasillo hay un botón «Volver a las puertas».
 - **Sonido:** el fondo se apaga al abrirse la puerta del fondo. Con la luz suena un «wooo» y Antesala aparece en silencio.
 
+## D-132 · Las fotos de /e llevan acabados propios, foto vertical y el logo del lugar (2026-12-22)
+
+**Contexto.** Las primeras fotos del colegio salían de la maqueta tal cual: paredes vacías, muebles macizos, ventanas negras. En la maqueta, vista desde arriba, eso no se nota; parado adentro, sí. Jacobo: «presenta, no se siente la experiencia».
+
+**Decisión.**
+- `pipeline/realista/lugar_acabados.py` viste el mismo GLB antes de renderizar: texturas, cielo raso con luces, vidrios limpios, libros, carteleras, matas, árboles, pasto y sol. No mueve muros, ventanas ni muebles.
+- Lo que cambie lo que hay en un espacio (como las sillas de la biblioteca) va también en `components/reforma/acabados.ts`, para que la maqueta y la foto coincidan (regla 9).
+- Cada zona puede tener `<zona>-foto-v.webp`, vertical, para el celular. Sin ella se usa la apaisada (regla 2).
+- El logo del lugar es `public/<slug>/logo.svg`, a una tinta; `Simbolo.tsx` lo pinta del color del texto. Sin logo queda solo el nombre.
+
+**Por qué.** Se vende conocer el lugar (regla 10): la foto en primera persona es lo que más se mira, y sale de la misma maqueta sin gastar créditos.

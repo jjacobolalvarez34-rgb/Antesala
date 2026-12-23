@@ -712,7 +712,13 @@ Demo para colegios: Colegio Los Arrayanes, `/e/colegio-demo` (plan en `docs/COLE
 - [x] Paso 3: `Maqueta3D` con zonas y `/e/colegio-demo` (primera versión, sin indexar); Zavalía igual antes y después
 - [x] Etiquetas del colegio: sin ícono de cámara mientras no haya fotos; todas las zonas se alcanzan desde la fila de abajo aunque «Biblioteca» se esconda en la vista general del computador
 - [x] (2026-12-21) Colegio: con el .zip de Colab, poner la foto y el 360° de cada zona en su panel y en «Un día en el colegio» (`fotos.json` dice cuál es cuál). Las 8 zonas en `public/colegio-demo/<zona>-foto(-800)/-360.webp`; el loader las detecta solas
-- [ ] Colegio: repetir en Colab **la entrada** (paredes vacías y un mostrador; es la primera foto de «Un día») con más cosas: lockers, banca, cartelera, plantas; y **el 360° del coliseo** con la cámara lejos de la columna
+- [ ] (Jacobo) Colegio: correr en Colab `.tmp/trabajo/colab/colegio-demo_fotos_v2.ipynb` (GPU T4): fotos nuevas con acabados, verticales para el celular y 360°. Reemplaza las tareas de repetir la entrada y el coliseo
+- [ ] Colegio: con el .zip v2, pasar a webp (foto, foto-800, foto-v, 360) **sin** bajar la saturación y reemplazar en `public/colegio-demo/`; revisar 390 y 1440
+- [x] (2026-12-22) Colegio: logo propio (árbol con tronco de lápiz sobre un libro abierto), en la portada, el encabezado y el pie
+- [x] (2026-12-22) Colegio: sexta puerta en el pasillo de la portada
+- [ ] (Jacobo) Cénit: la tabla `inventario` no existe en Supabase (404 en cada visita; la página usa los datos del contenido). Correr el SQL de `docs/INVENTARIO.md`
+- [ ] Colegio: si se vuelve a exportar la maqueta a GLB, quitar de `lugar_acabados.py` las sillas de la biblioteca (ya están en `acabados.ts` y saldrían dobles)
+- [-] (reemplazada por el cuaderno v2) Colegio: repetir en Colab **la entrada** (paredes vacías y un mostrador; es la primera foto de «Un día») con más cosas: lockers, banca, cartelera, plantas; y **el 360° del coliseo** con la cámara lejos de la columna
 - [x] (2026-12-21: mesones de madera con poceta, bancos, microscopios, frascos, mesón del profesor y tabla periódica; GLB y cuaderno rehechos) Colegio: el laboratorio se ve vacío en las fotos (solo mesones): agregar bancos, estantes y lavamanos en `acabados.ts` y volver a exportar
 - [x] (2026-12-21) Colegio: tarjeta en «Demos» de la portada (maqueta y, al pasar, la planta) y vista previa al compartir; como las demás demos, sin índice en buscadores
 - [x] (Jacobo, 2026-12-21) Colegio: **la letra**. Literata en vez de la Bodoni itálica, también en Zavalía (D-130)
