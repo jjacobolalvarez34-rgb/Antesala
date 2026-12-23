@@ -156,6 +156,8 @@ Se cobra por tipo de habitación, no por habitación. La página tiene una calcu
 ## 6. Qué está en curso
 
 - **2026-12-23:** **Casa Almendro, Cénit y La Pradera muestran primero lo que vende.** Afuera de Casa Almendro ya se ve con fotos y 360°, la Superior de Cénit se presenta con su cama, y La Pradera empieza por los lotes en venta (los vendidos quedan detrás de un botón).
+  - **Inglés revisado en todas las demos.** Lo más visible: Niebla Alta en inglés había perdido su diseño de noche y ya lo recuperó.
+  - **Comparador de habitaciones:** ya no promete un dormitorio aparte donde no lo hay (Estudio y domos).
 - **2026-12-22:** **El colegio entra al pasillo de la portada y se revisaron todas las demos.**
   - **Colegio:** sexta puerta del pasillo, logo propio y página que empieza adentro, con el día del hijo a pantalla completa.
   - **Fotos nuevas listas para sacar:** biblioteca con libros, recepción con el nombre del colegio, salones con carteleras, árboles y sol. **Falta que Jacobo corra el cuaderno v2 en Colab**; mientras tanto se ven las fotos anteriores.

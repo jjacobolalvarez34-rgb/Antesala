@@ -33,6 +33,8 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 - **La Pradera:** la lista empieza por lo que está en venta; los vendidos se abren con un botón. En computador, el panel del mapa ya trae los lotes disponibles.
 - **Inglés:** los nombres y las fotos de afuera de Casa Almendro salían en español (`translateDeep` se saltaba todo lo que se llamara `plan`; ahora solo cuando es una ruta), y en los hoteles faltaban varios textos («por vista», «con tecnología de», «Comparar las categorías», «Ver unidad»).
 - **Páginas de habitación:** la pista «Arrastra para mirar» ya no tapa «Ampliar» en el celular, «Otros espacios» no repite el que se está viendo y en Frailejón se habla de alojamientos, sin el esquema de pisos.
+- **Niebla Alta en inglés** salía con fondo claro, sin su diseño de noche: la traducción cambiaba el nombre interno del tema (`noche` → `night`). `theme` ya no se traduce.
+- **Comparador:** decía que el Estudio tenía «Dormitorio aparte». Los espacios sin muro llevan `abierto: true` en `hotel.json` (Estudio y domos) y no cuentan; la Suite ya muestra el dormitorio aparte como lo que se gana.
 - Herramienta nueva: `pipeline/foto_de_360.mjs` saca una foto normal de un 360° que ya existe, sin renderizar.
 
 **Siguiente sesión**
