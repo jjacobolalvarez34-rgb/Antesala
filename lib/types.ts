@@ -56,6 +56,8 @@ export interface Space {
   id: string;
   name: string;
   type: SpaceType;
+  /** sin muro que lo separe (la cama de un estudio o de un domo): no cuenta como «dormitorio aparte» */
+  abierto?: boolean;
   areaM2?: number;
   /** texto corto para la ficha del espacio */
   description?: string;

@@ -300,7 +300,7 @@ export function Recorrido360({ titulo, espacios, inicio, onClose }: { titulo: st
             <span className="montaje-manito grid size-14 place-items-center rounded-full bg-ink/55 backdrop-blur-sm">
               <Hand className="size-6" />
             </span>
-            <span className="rounded-full bg-ink/55 px-3 py-1 text-xs backdrop-blur-sm">{tr('Arrastre para mirar alrededor')}</span>
+            <span className="rounded-full bg-ink/55 px-3 py-1 text-xs backdrop-blur-sm">{tr('Arrastra para mirar alrededor')}</span>
           </span>
         </div>
       ) : null}

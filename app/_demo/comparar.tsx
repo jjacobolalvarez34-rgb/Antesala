@@ -38,7 +38,8 @@ export async function CompararPage({ params }: DemoProps<{ hotel: string }>, lan
         from: prices.length ? Math.min(...prices) : undefined,
         area: Math.max(...areas),
         capacity: Math.max(...units.map((u) => u.capacity)),
-        rooms: rep.spaces.filter((s) => s.type === 'dormitorio').length,
+        // aparte de verdad: con muro, y con otro ambiente del que separarse (una habitación de hotel no lo es)
+        rooms: rep.spaces.some((s) => s.type === 'sala' || s.type === 'cocina') ? rep.spaces.filter((s) => s.type === 'dormitorio' && !s.abierto).length : 0,
         outdoor,
         count: units.length,
       },
@@ -105,7 +106,7 @@ export async function CompararPage({ params }: DemoProps<{ hotel: string }>, lan
         <Comparador
           items={items}
           labels={{
-            choose: tr('Escoja dos o tres para ponerlas lado a lado'),
+            choose: tr('Escoge dos o tres para ponerlas lado a lado'),
             price: tr('Desde'),
             area: tr('Área'),
             people: tr('Capacidad'),

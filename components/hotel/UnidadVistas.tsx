@@ -223,7 +223,7 @@ export function UnidadVistas({
                     className="mx-auto max-w-[17rem] md:max-w-sm"
                   />
                 </div>
-                <p className="mt-2 text-xs text-muted-foreground">{tr('Toque un espacio para ver sus fotos')}</p>
+                <p className="mt-2 text-xs text-muted-foreground">{tr('Toca un espacio para ver sus fotos')}</p>
               </>
             ) : null}
 
@@ -243,7 +243,7 @@ export function UnidadVistas({
                   </div>
                 ) : null}
                 <p className="pointer-events-none absolute bottom-3 left-1/2 w-max max-w-[calc(100%-1.5rem)] -translate-x-1/2 rounded-2xl bg-background/85 px-3 py-1 text-center text-xs text-balance text-muted-foreground">
-                  {tr(espacios360.length ? 'Arrastre para girar · toque dos veces un espacio para verlo en 360°' : 'Arrastre para girar · toque dos veces un espacio para entrar')}
+                  {tr(espacios360.length ? 'Arrastra para girar · toca dos veces un espacio para verlo en 360°' : 'Arrastra para girar · toca dos veces un espacio para entrar')}
                 </p>
               </div>
             ) : null}
@@ -296,7 +296,7 @@ export function UnidadVistas({
 
             {vista === '360' ? (
               <>
-                <p className="text-sm text-muted-foreground">{tr('Toque un espacio para entrar; adentro pasa de uno a otro.')}</p>
+                <p className="text-sm text-muted-foreground">{tr('Toca un espacio para entrar; adentro pasa de uno a otro.')}</p>
                 <ul className="mt-3 grid grid-cols-2 gap-2.5">
                   {espacios360.map((e) => (
                     <li key={e.id}>

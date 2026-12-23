@@ -367,6 +367,7 @@
           "id": "descanso",
           "name": "Zona de descanso",
           "type": "dormitorio",
+          "abierto": true,
           "areaM2": 8,
           "description": "La cama queda contra el muro interior, lejos de la calle. Cortinas blackout en toda la ventana.",
           "features": [
@@ -662,6 +663,7 @@
           "id": "descanso",
           "name": "Zona de descanso",
           "type": "dormitorio",
+          "abierto": true,
           "areaM2": 8,
           "description": "La cama queda contra el muro interior, lejos de la calle. Cortinas blackout en toda la ventana.",
           "features": [

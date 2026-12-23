@@ -151,6 +151,7 @@
           "id": "altillo",
           "name": "Dormitorio en el altillo",
           "type": "dormitorio",
+          "abierto": true,
           "areaM2": 16.1,
           "description": "Cama king en el altillo, bajo la cúpula, con cobijas de lana para las noches frías.",
           "features": [
@@ -362,6 +363,7 @@
           "id": "altillo",
           "name": "Dormitorio en el altillo",
           "type": "dormitorio",
+          "abierto": true,
           "areaM2": 16.1,
           "description": "Cama king en el altillo, bajo la cúpula, con cobijas de lana para las noches frías.",
           "features": [
@@ -574,6 +576,7 @@
           "id": "dormitorio",
           "name": "Dormitorio",
           "type": "dormitorio",
+          "abierto": true,
           "areaM2": 21.1,
           "description": "Cama queen frente al ventanal: se amanece mirando el embalse.",
           "features": [
@@ -752,6 +755,7 @@
           "id": "dormitorio",
           "name": "Dormitorio",
           "type": "dormitorio",
+          "abierto": true,
           "areaM2": 21.1,
           "description": "Cama queen frente al ventanal: se amanece mirando el embalse.",
           "features": [

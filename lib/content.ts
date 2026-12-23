@@ -51,6 +51,7 @@ const space = z.object({
   id,
   name: z.string().min(1),
   type: z.enum(['dormitorio', 'bano', 'sala', 'cocina', 'comedor', 'balcon', 'terraza', 'estudio', 'vestier', 'otro']),
+  abierto: z.boolean().optional(),
   areaM2: z.number().positive().optional(),
   description: z.string().optional(),
   features: z.array(z.string()),

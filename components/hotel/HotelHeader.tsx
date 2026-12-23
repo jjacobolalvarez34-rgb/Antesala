@@ -126,7 +126,7 @@ export function HotelHeader({
         <BackLink data={summary} className="-mr-4 -ml-2 text-bone hover:bg-bone/10" />
         <Link href={routes.hotel(slug)} className="flex min-h-11 flex-col justify-center">
           <span className={upper ? 'font-display text-[1.125rem] leading-none tracking-[0.2em] uppercase' : 'font-display text-[1.5rem] leading-none tracking-tight'}>{name}</span>
-          <span className={cn('mt-1 text-[0.625rem] tracking-[0.22em] uppercase', over ? 'text-bone/75' : 'text-bone/55')}>{place}</span>
+          <span className={cn('mt-1 line-clamp-1 text-[0.625rem] tracking-[0.12em] uppercase sm:tracking-[0.22em]', over ? 'text-bone/75' : 'text-bone/55')}>{place}</span>
         </Link>
         <nav aria-label={tr('Secciones')} className="ml-auto hidden items-center gap-7 text-[0.8125rem] lg:flex">
           {SECTIONS.map(([id, label]) => [id, summary.siteKind === 'terreno' ? (id === 'edificio' ? 'El terreno' : id === 'habitaciones' ? 'Alojamientos' : label) : id === 'habitaciones' && unitsLabel ? unitsLabel : label] as const).map(([id, label]) => (

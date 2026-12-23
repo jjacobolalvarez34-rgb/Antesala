@@ -103,7 +103,7 @@ export function UnidadExperiencia({
         <RoomViewer {...room} onPick={onPick} onReady={() => setLista(true)} />
         {!lista ? <span aria-hidden className="cristal-brillo pointer-events-none absolute inset-0" /> : null}
         <p className="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 rounded-full bg-background/85 px-3 py-1 text-center text-xs whitespace-nowrap text-muted-foreground">
-          {tr('Arrastre para girar · toque dos veces un espacio para verlo en 360°')}
+          {tr('Arrastra para girar · toca dos veces un espacio para verlo en 360°')}
         </p>
       </div>
     ) : null;
