@@ -25,6 +25,19 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 
 ---
 
+## 2026-12-23 · Casa Almendro, Cénit y La Pradera: lo que se ve primero
+
+**Hecho**
+- **Casa Almendro:** la terraza y el jardín se muestran con fotos (antes, un esquema con cuadros verdes) y su 360° se abre ahí mismo, mirando hacia lo mismo que la foto. El 360° de la boda abre hacia las mesas y no hacia la tarima vacía. El botón fijo del celular se esconde en la portada y en el calendario.
+- **Cénit:** la Habitación Superior se presenta con su cama y los baños con el lavamanos. En el celular, la planta del piso se lee (número, área y precio), los tres botones de cada tipo caben en una fila y los filtros en dos.
+- **La Pradera:** la lista empieza por lo que está en venta; los vendidos se abren con un botón. En computador, el panel del mapa ya trae los lotes disponibles.
+- Herramienta nueva: `pipeline/foto_de_360.mjs` saca una foto normal de un 360° que ya existe, sin renderizar.
+
+**Siguiente sesión**
+- Empezar por: el .zip v2 de Colab → webp → `public/colegio-demo/`.
+
+---
+
 ## 2026-12-22 · Colegio en el pasillo, logo, acabados de las fotos y revisión de las demos
 
 **Hecho**
