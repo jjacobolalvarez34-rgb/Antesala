@@ -170,7 +170,7 @@ export function EspacioView({ espacio }: { espacio: Espacio }) {
     <div className={c.root}>
       {/* div y no p: el selector de idioma es un div y no puede ir dentro de un párrafo */}
       <div className={c.aviso}>
-        <VolverAntesala className={c.avisoVolver} />
+        <VolverAntesala className={c.avisoVolver} srLabel={tr(': volver a la página de Antesala')} />
         <span className={c.avisoTexto}>{espacio.aviso}</span>
         <LangSwitch className={c.avisoIdioma} />
       </div>

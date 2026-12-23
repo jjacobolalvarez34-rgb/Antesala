@@ -46,7 +46,7 @@ export function UnitSheet({
             <span className="text-bone/65">{offerOf(hotel, lang).suffix}</span>
             {unit.viewPremiumCOP ? (
               <span className="block text-xs font-medium text-accent-on-dark">
-                Incluye {formatCOP(unit.viewPremiumCOP)} por vista
+                {tr('Incluye {x} por vista', { x: formatCOP(unit.viewPremiumCOP) })}
               </span>
             ) : null}
           </p>

@@ -85,7 +85,7 @@ function Vista({ p, urls, plans, guiada }: ViewProps) {
   return (
     <main style={tema} className="min-h-dvh bg-[color:var(--p-bg)] pb-24 text-[color:var(--p-ink)] md:pb-0">
       <div className="grid grid-cols-[1fr_auto] items-center gap-x-3 border-b border-[color:var(--p-line)] px-3 py-1 text-[11px] tracking-wide text-[color:var(--p-muted)] md:grid-cols-[1fr_auto_1fr] md:px-6">
-        <VolverAntesala className="justify-self-start" />
+        <VolverAntesala className="justify-self-start" srLabel={tr(': volver a la página de Antesala')} />
         <span className="order-last col-span-2 min-w-0 pb-1 text-center md:order-none md:col-span-1 md:pb-0">{p.notice}</span>
         {/* el selector usa los colores del hotel (bone, ink): aquí se los dan los de la página */}
         <span className="justify-self-end" style={{ '--hotel-base': 'var(--p-ink)', '--hotel-ink': 'var(--p-bg)' } as CSSProperties}>

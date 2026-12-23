@@ -79,7 +79,7 @@ export function UnitCard({
               <span className="text-muted-foreground">{offerTexts(offer, lang).suffix}</span>
               {unit.viewPremiumCOP ? (
                 <span className="mt-0.5 block text-xs font-medium text-accent">
-                  Incluye {formatCOP(unit.viewPremiumCOP)} por vista
+                  {tr('Incluye {x} por vista', { x: formatCOP(unit.viewPremiumCOP) })}
                 </span>
               ) : null}
             </p>

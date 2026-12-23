@@ -258,7 +258,7 @@ export async function HotelLayout({ children, params }: DemoLayoutProps, lang: L
             return m ? mediaUrl(hotel.slug, m.src) : undefined;
           })()}
         />
-        <PoweredBy />
+        <PoweredBy lang={lang} />
       </div>
     </LangProvider>
   );

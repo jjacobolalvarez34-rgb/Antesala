@@ -406,7 +406,7 @@ export async function EntradaPage({ params }: DemoProps<{ hotel: string }>, lang
                 <article className="grid items-center gap-8 md:grid-cols-12 md:gap-14">
                   <div className={`relative overflow-hidden rounded-[var(--hotel-r-card,3px)] md:col-span-7 ${i % 2 ? 'md:order-2' : ''}`}>
                     {c.show ? (
-                      <FichaLink href={routes.unidad(hotel.slug, c.show.id)} aria-label={`Ver ${c.name}`} className="noche-foto group block">
+                      <FichaLink href={routes.unidad(hotel.slug, c.show.id)} aria-label={tr('Ver {x}', { x: c.name })} className="noche-foto group block">
                         <NivelImg
                           premium={c.photo?.premium}
                           base={c.photo?.base}

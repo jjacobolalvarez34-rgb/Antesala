@@ -122,7 +122,7 @@ export function ExactUnitPicker({
                       <span className={cn('text-xs font-medium', dark ? 'text-accent-on-dark' : 'text-accent')}>
                         {diff > 0 ? '+' : '−'}
                         {formatCOP(Math.abs(diff))}
-                        {s.viewPremiumCOP ? ' por vista' : ''}
+                        {s.viewPremiumCOP ? ` ${tr('por vista')}` : ''}
                       </span>
                     ) : (
                       <span className={cn('text-xs', dark ? 'text-bone/60' : 'text-muted-foreground')}>{tr('mismo precio')}</span>
@@ -139,7 +139,7 @@ export function ExactUnitPicker({
       </div>
       {others > 0 ? (
         <p className={cn('mt-3 text-xs', dark ? 'text-bone/60' : 'text-muted-foreground')}>
-          Y {others} más de este tipo hacia otras fachadas.{' '}
+          {tr('Y {n} más de este tipo hacia otras fachadas.', { n: others })}{' '}
           <Link href={routes.lista(hotel.slug)} className={cn('font-medium underline-offset-4 hover:underline', dark ? 'text-accent-on-dark' : 'text-accent')}>
             {tr('Ver todas')}
           </Link>

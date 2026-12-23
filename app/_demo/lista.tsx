@@ -45,7 +45,7 @@ export async function ListaPage({ params }: DemoProps<{ hotel: string }>, lang: 
           href={routes.comparar(hotel.slug)}
           className="mt-4 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium underline-offset-4 hover:underline"
         >
-          Comparar las categorías <ArrowRight aria-hidden className="size-4" />
+          {tr('Comparar las categorías')} <ArrowRight aria-hidden className="size-4" />
         </Link>
         <Suspense>
           <NoSceneNotice slug={hotel.slug} />

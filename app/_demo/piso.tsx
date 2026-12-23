@@ -212,7 +212,7 @@ export async function PisoPage({ params }: DemoProps<{ hotel: string; nivel: str
                           <span className="text-lg font-semibold">{formatCOP(price)}</span>
                           <span className="text-sm text-muted-foreground">{offerOf(hotel, lang).suffix}</span>
                           {u.viewPremiumCOP ? (
-                            <span className="block text-xs font-medium text-accent">Incluye {formatCOP(u.viewPremiumCOP)} por vista</span>
+                            <span className="block text-xs font-medium text-accent">{tr('Incluye {x} por vista', { x: formatCOP(u.viewPremiumCOP) })}</span>
                           ) : null}
                         </p>
                       ) : (
@@ -222,7 +222,7 @@ export async function PisoPage({ params }: DemoProps<{ hotel: string; nivel: str
                         href={routes.unidad(hotel.slug, u.id)}
                         className="inline-flex min-h-11 items-center gap-2 rounded-md bg-ink px-5 text-sm font-medium text-bone transition-colors hover:bg-ink/88"
                       >
-                        Ver unidad <ArrowRight aria-hidden className="size-4" />
+                        {tr('Ver unidad')} <ArrowRight aria-hidden className="size-4" />
                       </Link>
                     </div>
                   </div>
