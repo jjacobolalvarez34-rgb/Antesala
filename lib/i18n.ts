@@ -144,7 +144,9 @@ export function translateDeep<T>(value: T, table: Record<string, string>, key = 
   if (Array.isArray(value)) return value.map((v) => translateDeep(v, table, key)) as T;
   if (value && typeof value === 'object') {
     const out: Record<string, unknown> = {};
-    for (const [k, v] of Object.entries(value as Record<string, unknown>)) out[k] = SKIP.has(k) ? v : translateDeep(v, table, k);
+    // `plan` es una ruta en los hoteles, pero en los salones es un objeto con nombres: ese sí se traduce
+    const salta = (k: string, v: unknown) => SKIP.has(k) && !(k === 'plan' && typeof v === 'object');
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) out[k] = salta(k, v) ? v : translateDeep(v, table, k);
     return out as T;
   }
   return value;
