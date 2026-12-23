@@ -25,6 +25,25 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 
 ---
 
+## 2026-12-22 · Colegio en el pasillo, logo, acabados de las fotos y revisión de las demos
+
+**Hecho**
+- **Colegio:** sexta puerta en el pasillo de la portada, logo propio y, en el celular, aviso en una línea con la foto en los dos tercios de arriba.
+- **Acabados para las fotos** (`lugar_acabados.py`, D-132): texturas, cielo raso con luces, libros, carteleras, recepción con el nombre, matas, árboles, pasto y sol. Probadas las 8 zonas en pequeño y una vertical.
+- **Cuaderno v2 de Colab** en `.tmp/trabajo/colab/colegio-demo_fotos_v2.ipynb`: guarda en `colegio-demo-v2` para no saltarse las fotos nuevas.
+- **Demás demos en el celular:** aviso de Cénit y Casa Almendro en su línea, el nombre del lugar legible sobre la foto en los hoteles y el botón fijo de `/360` escondido mientras se ve el de la portada.
+- Revisado en producción a 390 y en computador, sin errores de JavaScript: colegio (portada, primeros pasos del día y biblioteca con 360°), Cénit, Almendro, Niebla Alta y `/360`.
+
+**Problemas / bloqueos**
+- La página del colegio sigue con las fotos del 2026-12-21 hasta que Jacobo corra el cuaderno v2.
+- Cénit: la tabla `inventario` no existe en Supabase (404); la página usa los datos del contenido.
+- Sin revisar: rendimiento en un celular real (aquí no hay GPU).
+
+**Siguiente sesión**
+- Empezar por: el .zip v2 de Colab → webp → `public/colegio-demo/`.
+
+---
+
 ## 2026-12-21 · Colegio: las fotos y los 360° de Colab
 
 **Hecho**
