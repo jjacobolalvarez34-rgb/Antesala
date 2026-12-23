@@ -850,3 +850,13 @@ Un salón de eventos no se vende por habitaciones sino montado para cada evento.
 - El logo del lugar es `public/<slug>/logo.svg`, a una tinta; `Simbolo.tsx` lo pinta del color del texto. Sin logo queda solo el nombre.
 
 **Por qué.** Se vende conocer el lugar (regla 10): la foto en primera persona es lo que más se mira, y sale de la misma maqueta sin gastar créditos.
+
+## D-133 · El panel del rector: la planta pintada con lo que más miran (2026-12-22)
+
+**Contexto.** El panel de los hoteles vende el ahorro en comisiones. Un colegio no paga comisiones: le interesa qué familias vienen, qué les llama la atención y cuándo.
+
+**Decisión.** `/e/<slug>/panel`, con cuatro bloques: visitas por confirmar (día, franja y etapa), la planta del colegio pintada según lo que más se abre, a qué horas entran (y cuántas con el colegio cerrado) y visitas por día.
+- Sin `?k=` muestra datos de ejemplo, solo en lugares con `panelEjemplo: true` en `lugar.json`. Con el enlace secreto trae los datos reales.
+- La página del colegio mide con la misma tabla `eventos` de los hoteles: visita, empezar el día, zona abierta y mensaje por WhatsApp con etapa, día y franja. El nombre de la familia no se guarda.
+
+**Por qué.** Lo que se muestra en la demo es lo que se entrega (regla 7), y la planta es algo que el rector reconoce de una.

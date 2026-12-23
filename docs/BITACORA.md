@@ -30,6 +30,7 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 **Hecho**
 - **Colegio:** sexta puerta en el pasillo de la portada, logo propio y, en el celular, aviso en una línea con la foto en los dos tercios de arriba.
 - **Acabados para las fotos** (`lugar_acabados.py`, D-132): texturas, cielo raso con luces, libros, carteleras, recepción con el nombre, matas, árboles, pasto y sol. Probadas las 8 zonas en pequeño y una vertical.
+- **Panel del rector** (`/e/colegio-demo/panel`, D-133) y medición en la página del colegio, con la misma tabla de los hoteles.
 - **Cuaderno v2 de Colab** en `.tmp/trabajo/colab/colegio-demo_fotos_v2.ipynb`: guarda en `colegio-demo-v2` para no saltarse las fotos nuevas.
 - **Demás demos en el celular:** aviso de Cénit y Casa Almendro en su línea, el nombre del lugar legible sobre la foto en los hoteles y el botón fijo de `/360` escondido mientras se ve el de la portada.
 - Revisado en producción a 390 y en computador, sin errores de JavaScript: colegio (portada, primeros pasos del día y biblioteca con 360°), Cénit, Almendro, Niebla Alta y `/360`.

@@ -113,6 +113,54 @@ revoke all on function public.panel_resumen(text, text, int) from public;
 grant execute on function public.panel_resumen(text, text, int) to anon;
 ```
 
+### Paso 1b · Horas y visitas pedidas (colegios, 2026-12-23)
+
+El panel de un lugar de `/e` (`/e/<slug>/panel`) también muestra a qué horas entran las familias y qué visitas pidieron. Para eso la función lleva dos listas más. Sin este paso el panel funciona, pero sin esos dos bloques. No borra ni cambia datos: guarda la función anterior con otro nombre y la envuelve.
+
+```sql
+alter function public.panel_resumen(text, text, int) rename to panel_resumen_base;
+revoke all on function public.panel_resumen_base(text, text, int) from public, anon;
+
+create function public.panel_resumen(p_hotel text, p_token text, p_dias int default 30)
+returns json
+language plpgsql
+stable
+security definer
+set search_path = public
+as $$
+declare
+  base jsonb := panel_resumen_base(p_hotel, p_token, p_dias)::jsonb;
+  desde timestamptz := now() - make_interval(days => greatest(1, least(coalesce(p_dias, 30), 90)));
+begin
+  if base is null then return null; end if; -- enlace secreto equivocado
+  return (base || jsonb_build_object(
+    'horas', (
+      select coalesce(jsonb_agg(h), '[]'::jsonb) from (
+        select extract(hour from creado at time zone 'America/Bogota')::int as hora,
+               count(distinct coalesce(sesion::text, id::text)) as visitas
+        from eventos where hotel = p_hotel and tipo = 'visita' and creado >= desde
+        group by 1
+      ) h
+    ),
+    'citas', (
+      select coalesce(jsonb_agg(c), '[]'::jsonb) from (
+        select split_part(espacio, '|', 1) as dia, split_part(espacio, '|', 2) as franja,
+               coalesce(unidad, '') as etapa, count(distinct coalesce(sesion::text, id::text)) as n
+        from eventos
+        where hotel = p_hotel and tipo = 'whatsapp' and espacio ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}[|]'
+          and split_part(espacio, '|', 1) >= ((now() at time zone 'America/Bogota')::date)::text
+        group by 1, 2, 3 order by 1, 2 desc
+      ) c
+    )
+  ))::json;
+end;
+$$;
+revoke all on function public.panel_resumen(text, text, int) from public;
+grant execute on function public.panel_resumen(text, text, int) to anon;
+```
+
+En `/e`, `unidad` es la zona que se abrió y, al escribir por WhatsApp, `unidad` es la etapa y `espacio` es `día|franja`. El nombre que escribe la familia no se guarda.
+
 ## Paso 2 · Darle acceso a un hotel
 
 1. En Supabase → SQL Editor, crea su enlace secreto. Va con el slug del hotel, el nombre de su carpeta en `content/hotels/`:
