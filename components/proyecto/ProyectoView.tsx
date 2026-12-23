@@ -28,6 +28,8 @@ const PRICE_CAPS = [
 const PANEL = 'rounded-2xl border border-[color:var(--p-line)] bg-[color:var(--p-panel)] backdrop-blur-md';
 const BTN_MAIN = 'inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[color:var(--p-cta)] px-6 text-sm font-medium tracking-wide text-[color:var(--p-ctaInk)] transition-transform hover:-translate-y-px';
 const BTN_GLASS = 'inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[color:var(--p-line)] bg-[color:var(--p-panel)] px-6 text-sm font-medium tracking-wide backdrop-blur-md transition-colors hover:border-[color:var(--p-accent)]';
+/** los tres botones de cada tipo caben en una fila en el celular */
+const BTN_CARTA = 'min-h-11! whitespace-nowrap px-4! max-md:flex-1 max-md:gap-1.5! max-md:px-2! max-md:text-[13px]! max-md:tracking-normal!';
 const EYEBROW = 'text-[11px] uppercase tracking-[0.22em] text-[color:var(--p-muted)]';
 
 /**
@@ -177,7 +179,7 @@ function Vista({ p, urls, plans, guiada }: ViewProps) {
               type="button"
               aria-pressed={group === g}
               onClick={() => setGroup(g)}
-              className={`min-h-11 rounded-full border px-4 text-sm transition-colors ${group === g ? 'border-[color:var(--p-cta)] bg-[color:var(--p-cta)] text-[color:var(--p-ctaInk)]' : 'border-[color:var(--p-line)] bg-[color:var(--p-panel)] hover:border-[color:var(--p-accent)]'}`}
+              className={`min-h-11 rounded-full border px-4 text-sm transition-colors max-md:px-3 max-md:text-[13px] ${group === g ? 'border-[color:var(--p-cta)] bg-[color:var(--p-cta)] text-[color:var(--p-ctaInk)]' : 'border-[color:var(--p-line)] bg-[color:var(--p-panel)] hover:border-[color:var(--p-accent)]'}`}
             >
               {g ?? tr('Todas')}
             </button>
@@ -186,7 +188,7 @@ function Vista({ p, urls, plans, guiada }: ViewProps) {
             value={cap}
             onChange={(e) => setCap(Number(e.target.value))}
             aria-label={tr('Rango de precio')}
-            className="min-h-11 rounded-full border border-[color:var(--p-line)] bg-[color:var(--p-bg2)] px-4 text-sm"
+            className="min-h-11 rounded-full border border-[color:var(--p-line)] bg-[color:var(--p-bg2)] px-4 text-sm max-md:px-3 max-md:text-[13px]"
           >
             {PRICE_CAPS.map((c, i) => (
               <option key={c.label} value={i}>
@@ -194,7 +196,7 @@ function Vista({ p, urls, plans, guiada }: ViewProps) {
               </option>
             ))}
           </select>
-          <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-[color:var(--p-line)] bg-[color:var(--p-panel)] px-4 text-sm">
+          <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-[color:var(--p-line)] bg-[color:var(--p-panel)] px-4 text-sm max-md:px-3 max-md:text-[13px]">
             <input type="checkbox" checked={onlyFree} onChange={(e) => setOnlyFree(e.target.checked)} className="h-4 w-4 accent-[color:var(--p-free)]" />
             {tr('Solo disponibles')}
           </label>
@@ -467,16 +469,16 @@ function Tipos({
                 </p>
                 <div className="mt-4 flex flex-wrap gap-2">
                   {has3d ? (
-                    <button type="button" onClick={() => onOpen(best, '3D')} className={`${BTN_GLASS} min-h-11 px-4`}>
+                    <button type="button" onClick={() => onOpen(best, '3D')} className={`${BTN_GLASS} ${BTN_CARTA}`}>
                       <Box className="h-4 w-4" aria-hidden /> {tr('Ver en 3D')}
                     </button>
                   ) : null}
                   {has360 ? (
-                    <button type="button" onClick={() => onOpen(best, 'Por dentro')} className="boton-360 inline-flex min-h-11 items-center justify-center gap-2 rounded-full border px-4 text-sm">
+                    <button type="button" onClick={() => onOpen(best, 'Por dentro')} className={`boton-360 inline-flex items-center justify-center gap-2 rounded-full border text-sm ${BTN_CARTA}`}>
                       <Rotate3d className="icono-360 h-4 w-4" aria-hidden /> {tr('Ver en 360°')}
                     </button>
                   ) : null}
-                  <button type="button" onClick={() => onOpen(best, 'Plano')} className={`${BTN_GLASS} min-h-11 px-4`}>
+                  <button type="button" onClick={() => onOpen(best, 'Plano')} className={`${BTN_GLASS} ${BTN_CARTA}`}>
                     {tr('Plano')}
                   </button>
                 </div>
@@ -589,7 +591,7 @@ function Planta({
           <rect key={i} x={r[0]} y={r[1]} width={r[2]} height={r[3]} style={{ fill: 'var(--p-bg2)' }} />
         ))}
         <rect x={cx} y={cy} width={cw} height={ch} style={{ fill: 'var(--p-glass)' }} />
-        <text x={cx + cw / 2} y={cy + ch / 2 + 0.14} textAnchor="middle" fontSize={0.42} style={{ fill: 'var(--p-muted)' }}>
+        <text x={cx + cw / 2} y={cy + ch / 2 + 0.14} textAnchor="middle" className="text-[0.56px] md:text-[0.42px]" style={{ fill: 'var(--p-muted)' }}>
           {tr('Ascensores')}
         </text>
         {us.map((u) => {
@@ -615,14 +617,15 @@ function Planta({
               {u.rects.map((r, i) => (
                 <rect key={`s${i}`} className="proy-borde" x={r[0]} y={r[1]} width={r[2]} height={r[3]} fill="none" strokeWidth={0.06} style={{ stroke: st.dot }} />
               ))}
-              <text x={label.x} y={label.y - 0.35} textAnchor="middle" fontSize={0.62} fontWeight={600} style={{ fill: 'var(--p-ink)' }}>
+              <text x={label.x} y={label.y - 0.35} textAnchor="middle" className="text-[0.86px] md:text-[0.62px]" fontWeight={600} style={{ fill: 'var(--p-ink)' }}>
                 {u.id}
                 {compare.includes(u.id) ? ' ✓' : ''}
               </text>
-              <text x={label.x} y={label.y + 0.35} textAnchor="middle" fontSize={0.42} style={{ fill: 'var(--p-muted)' }}>
+              {/* en el celular el tipo no se lee a este tamaño: queda el número, el área y el precio */}
+              <text x={label.x} y={label.y + 1.05} textAnchor="middle" fontSize={0.42} className="max-md:hidden" style={{ fill: 'var(--p-muted)' }}>
                 {p.tipos[u.tipo]!.name}
               </text>
-              <text x={label.x} y={label.y + 0.95} textAnchor="middle" fontSize={0.42} style={{ fill: st.ink }}>
+              <text x={label.x} y={label.y + 0.45} textAnchor="middle" className="text-[0.6px] md:text-[0.45px]" style={{ fill: st.ink }}>
                 {u.status === 'vendido' ? tr('Vendido') : `${m2(u.areaM2)} · ${millones(u.priceCOP).replace(' millones', ' M')}`}
               </text>
             </g>
@@ -635,7 +638,7 @@ function Planta({
             N
           </text>
         </g>
-        <text x={W / 2} y={-0.55} textAnchor="middle" fontSize={0.4} style={{ fill: 'var(--p-muted)' }}>
+        <text x={W / 2} y={-0.55} textAnchor="middle" className="text-[0.58px] md:text-[0.4px]" style={{ fill: 'var(--p-muted)' }}>
           {tr('Norte · Cerros al oriente (derecha)')}
         </text>
       </svg>

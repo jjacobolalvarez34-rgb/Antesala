@@ -141,7 +141,7 @@
         },
         {
           "label": "Baño",
-          "src": "media/fotos/deluxe-izq/bano-amplia.jpg"
+          "src": "media/fotos/deluxe-izq/bano-detalle.jpg"
         }
       ]
     },
@@ -153,11 +153,11 @@
       "interiors": [
         {
           "label": "Habitación",
-          "src": "media/fotos/superior-der/habitacion-amplia.jpg"
+          "src": "media/fotos/superior-der/habitacion-detalle.jpg"
         },
         {
           "label": "Baño",
-          "src": "media/fotos/superior-der/bano-amplia.jpg"
+          "src": "media/fotos/superior-der/bano-detalle.jpg"
         }
       ]
     }
@@ -198,8 +198,8 @@
           "name": "Baño",
           "type": "bano",
           "photos": [
-            "media/fotos/deluxe-izq/bano-amplia.jpg",
-            "media/fotos/deluxe-izq/bano-detalle.jpg"
+            "media/fotos/deluxe-izq/bano-detalle.jpg",
+            "media/fotos/deluxe-izq/bano-amplia.jpg"
           ],
           "pano": {
             "src": "media/fotos/deluxe-izq/bano-360.jpg",
@@ -243,8 +243,8 @@
           "name": "Baño",
           "type": "bano",
           "photos": [
-            "media/fotos/deluxe-der/bano-amplia.jpg",
-            "media/fotos/deluxe-der/bano-detalle.jpg"
+            "media/fotos/deluxe-der/bano-detalle.jpg",
+            "media/fotos/deluxe-der/bano-amplia.jpg"
           ],
           "pano": {
             "src": "media/fotos/deluxe-der/bano-360.jpg",
@@ -262,8 +262,8 @@
           "name": "Habitación",
           "type": "dormitorio",
           "photos": [
-            "media/fotos/superior-der/habitacion-amplia.jpg",
-            "media/fotos/superior-der/habitacion-detalle.jpg"
+            "media/fotos/superior-der/habitacion-detalle.jpg",
+            "media/fotos/superior-der/habitacion-amplia.jpg"
           ],
           "pano": {
             "src": "media/fotos/superior-der/habitacion-360.jpg",
@@ -275,8 +275,8 @@
           "name": "Baño",
           "type": "bano",
           "photos": [
-            "media/fotos/superior-der/bano-amplia.jpg",
-            "media/fotos/superior-der/bano-detalle.jpg"
+            "media/fotos/superior-der/bano-detalle.jpg",
+            "media/fotos/superior-der/bano-amplia.jpg"
           ],
           "pano": {
             "src": "media/fotos/superior-der/bano-360.jpg",
@@ -294,8 +294,8 @@
           "name": "Habitación",
           "type": "dormitorio",
           "photos": [
-            "media/fotos/superior-izq/habitacion-amplia.jpg",
-            "media/fotos/superior-izq/habitacion-detalle.jpg"
+            "media/fotos/superior-izq/habitacion-detalle.jpg",
+            "media/fotos/superior-izq/habitacion-amplia.jpg"
           ],
           "pano": {
             "src": "media/fotos/superior-izq/habitacion-360.jpg",
@@ -307,8 +307,8 @@
           "name": "Baño",
           "type": "bano",
           "photos": [
-            "media/fotos/superior-izq/bano-amplia.jpg",
-            "media/fotos/superior-izq/bano-detalle.jpg"
+            "media/fotos/superior-izq/bano-detalle.jpg",
+            "media/fotos/superior-izq/bano-amplia.jpg"
           ],
           "pano": {
             "src": "media/fotos/superior-izq/bano-360.jpg",

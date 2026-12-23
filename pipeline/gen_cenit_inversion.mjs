@@ -112,7 +112,8 @@ const price = Object.fromEntries(units.map((u) => [u.id, u.priceCOP]));
 // ---------------------------------------------------------------- tipos
 const interiorsOf = (cat) => {
   const u = hotel.units.find((x) => x.categoryId === cat && x.spaces);
-  return u.spaces.map((s) => ({ label: s.name, src: s.media.find((x) => x.kind === 'photo' && /amplia/.test(x.src))?.src ?? s.media.find((x) => x.kind === 'photo').src }));
+  // la primera foto de cada espacio en hotel.json es la que mejor lo cuenta (en la Superior y los baños, la de detalle)
+  return u.spaces.map((s) => ({ label: s.name, src: s.media.find((x) => x.kind === 'photo').src }));
 };
 const tipos = {
   deluxe: { name: 'Suite Deluxe', group: 'Suite Deluxe', alcobas: 1, banos: 1, interiors: interiorsOf('deluxe') },

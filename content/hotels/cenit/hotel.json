@@ -430,19 +430,19 @@
               ]
             },
             {
-              "id": "foto-301-bano-amplia",
+              "id": "foto-301-bano-detalle",
               "kind": "photo",
-              "src": "media/fotos/deluxe-izq/bano-amplia.jpg",
-              "alt": "Baño: vista general (imagen ilustrativa)",
+              "src": "media/fotos/deluxe-izq/bano-detalle.jpg",
+              "alt": "Baño: detalle (imagen ilustrativa)",
               "fidelity": "ilustrativa",
               "width": 1600,
               "height": 1000
             },
             {
-              "id": "foto-301-bano-detalle",
+              "id": "foto-301-bano-amplia",
               "kind": "photo",
-              "src": "media/fotos/deluxe-izq/bano-detalle.jpg",
-              "alt": "Baño: detalle (imagen ilustrativa)",
+              "src": "media/fotos/deluxe-izq/bano-amplia.jpg",
+              "alt": "Baño: vista general (imagen ilustrativa)",
               "fidelity": "ilustrativa",
               "width": 1600,
               "height": 1000
@@ -601,19 +601,19 @@
               ]
             },
             {
-              "id": "foto-302-bano-amplia",
+              "id": "foto-302-bano-detalle",
               "kind": "photo",
-              "src": "media/fotos/deluxe-der/bano-amplia.jpg",
-              "alt": "Baño: vista general (imagen ilustrativa)",
+              "src": "media/fotos/deluxe-der/bano-detalle.jpg",
+              "alt": "Baño: detalle (imagen ilustrativa)",
               "fidelity": "ilustrativa",
               "width": 1600,
               "height": 1000
             },
             {
-              "id": "foto-302-bano-detalle",
+              "id": "foto-302-bano-amplia",
               "kind": "photo",
-              "src": "media/fotos/deluxe-der/bano-detalle.jpg",
-              "alt": "Baño: detalle (imagen ilustrativa)",
+              "src": "media/fotos/deluxe-der/bano-amplia.jpg",
+              "alt": "Baño: vista general (imagen ilustrativa)",
               "fidelity": "ilustrativa",
               "width": 1600,
               "height": 1000
@@ -679,19 +679,19 @@
               ]
             },
             {
-              "id": "foto-303-habitacion-amplia",
+              "id": "foto-303-habitacion-detalle",
               "kind": "photo",
-              "src": "media/fotos/superior-der/habitacion-amplia.jpg",
-              "alt": "Habitación: vista general (imagen ilustrativa)",
+              "src": "media/fotos/superior-der/habitacion-detalle.jpg",
+              "alt": "Habitación: detalle (imagen ilustrativa)",
               "fidelity": "ilustrativa",
               "width": 1600,
               "height": 1000
             },
             {
-              "id": "foto-303-habitacion-detalle",
+              "id": "foto-303-habitacion-amplia",
               "kind": "photo",
-              "src": "media/fotos/superior-der/habitacion-detalle.jpg",
-              "alt": "Habitación: detalle (imagen ilustrativa)",
+              "src": "media/fotos/superior-der/habitacion-amplia.jpg",
+              "alt": "Habitación: vista general (imagen ilustrativa)",
               "fidelity": "ilustrativa",
               "width": 1600,
               "height": 1000
@@ -724,19 +724,19 @@
               ]
             },
             {
-              "id": "foto-303-bano-amplia",
+              "id": "foto-303-bano-detalle",
               "kind": "photo",
-              "src": "media/fotos/superior-der/bano-amplia.jpg",
-              "alt": "Baño: vista general (imagen ilustrativa)",
+              "src": "media/fotos/superior-der/bano-detalle.jpg",
+              "alt": "Baño: detalle (imagen ilustrativa)",
               "fidelity": "ilustrativa",
               "width": 1600,
               "height": 1000
             },
             {
-              "id": "foto-303-bano-detalle",
+              "id": "foto-303-bano-amplia",
               "kind": "photo",
-              "src": "media/fotos/superior-der/bano-detalle.jpg",
-              "alt": "Baño: detalle (imagen ilustrativa)",
+              "src": "media/fotos/superior-der/bano-amplia.jpg",
+              "alt": "Baño: vista general (imagen ilustrativa)",
               "fidelity": "ilustrativa",
               "width": 1600,
               "height": 1000
@@ -802,19 +802,19 @@
               ]
             },
             {
-              "id": "foto-304-habitacion-amplia",
+              "id": "foto-304-habitacion-detalle",
               "kind": "photo",
-              "src": "media/fotos/superior-izq/habitacion-amplia.jpg",
-              "alt": "Habitación: vista general (imagen ilustrativa)",
+              "src": "media/fotos/superior-izq/habitacion-detalle.jpg",
+              "alt": "Habitación: detalle (imagen ilustrativa)",
               "fidelity": "ilustrativa",
               "width": 1600,
               "height": 1000
             },
             {
-              "id": "foto-304-habitacion-detalle",
+              "id": "foto-304-habitacion-amplia",
               "kind": "photo",
-              "src": "media/fotos/superior-izq/habitacion-detalle.jpg",
-              "alt": "Habitación: detalle (imagen ilustrativa)",
+              "src": "media/fotos/superior-izq/habitacion-amplia.jpg",
+              "alt": "Habitación: vista general (imagen ilustrativa)",
               "fidelity": "ilustrativa",
               "width": 1600,
               "height": 1000
@@ -847,19 +847,19 @@
               ]
             },
             {
-              "id": "foto-304-bano-amplia",
+              "id": "foto-304-bano-detalle",
               "kind": "photo",
-              "src": "media/fotos/superior-izq/bano-amplia.jpg",
-              "alt": "Baño: vista general (imagen ilustrativa)",
+              "src": "media/fotos/superior-izq/bano-detalle.jpg",
+              "alt": "Baño: detalle (imagen ilustrativa)",
               "fidelity": "ilustrativa",
               "width": 1600,
               "height": 1000
             },
             {
-              "id": "foto-304-bano-detalle",
+              "id": "foto-304-bano-amplia",
               "kind": "photo",
-              "src": "media/fotos/superior-izq/bano-detalle.jpg",
-              "alt": "Baño: detalle (imagen ilustrativa)",
+              "src": "media/fotos/superior-izq/bano-amplia.jpg",
+              "alt": "Baño: vista general (imagen ilustrativa)",
               "fidelity": "ilustrativa",
               "width": 1600,
               "height": 1000

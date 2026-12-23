@@ -176,6 +176,8 @@ export function Ficha({
                         <figcaption className={`mt-1.5 text-xs ${MUTED}`}>
                           {s.name} · {tipo.name}
                         </figcaption>
+                        {/* donde se duerme se ven todas las fotos: una sola no muestra la cama y las ventanas */}
+                        {s.type === 'dormitorio' ? s.photos.slice(1).map((f) => <div key={f} className="mt-4"><Imagen src={f} url={urls[f]} label={`${s.name} · ${tipo.name}`} bare /></div>) : null}
                       </figure>
                     ))
                   : tipo.interiors.map((im) => <Imagen key={im.src} src={im.src} url={urls[im.src]} label={`${im.label} · ${tipo.name}`} />)}
