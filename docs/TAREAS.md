@@ -716,6 +716,7 @@ Demo para colegios: Colegio Los Arrayanes, `/e/colegio-demo` (plan en `docs/COLE
 - [x] (2026-12-23) Casa Almendro: fotos de la terraza y el jardín con su 360° en el mismo sitio, y mirada inicial por lugar (`pano.giro`)
 - [x] (2026-12-23) Cénit: la Superior con su cama, planta legible y botones en una fila en el celular
 - [x] (2026-12-23) La Pradera: primero los lotes en venta, vendidos aparte y disponibles en el panel del mapa
+- [x] (2026-12-23) Inglés: revisado el HTML de 15 páginas en `/en` y traducidos los textos que seguían en español. Lo que se dibuja en el navegador (piso, guiada, explorar) falta mirarlo en pantalla
 - [ ] Cénit: repetir las fotos del vestier y de los baños de la Superior (casi solo muestran pared); hace falta renderizar
 - [x] (2026-12-22) Frailejón: aclarar 22 imágenes oscuras y quitar dos rincones vacíos. Si se vuelven a renderizar, subir la exposición de terrazas y baños en Blender
 - [x] (2026-12-22) Colegio: panel del rector en `/e/colegio-demo/panel` (D-133), y la página del colegio ya mide visitas, zonas y mensajes
