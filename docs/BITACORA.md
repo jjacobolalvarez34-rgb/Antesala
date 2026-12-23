@@ -32,6 +32,7 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 - **Cénit:** la Habitación Superior se presenta con su cama y los baños con el lavamanos. En el celular, la planta del piso se lee (número, área y precio), los tres botones de cada tipo caben en una fila y los filtros en dos.
 - **La Pradera:** la lista empieza por lo que está en venta; los vendidos se abren con un botón. En computador, el panel del mapa ya trae los lotes disponibles.
 - **Inglés:** los nombres y las fotos de afuera de Casa Almendro salían en español (`translateDeep` se saltaba todo lo que se llamara `plan`; ahora solo cuando es una ruta), y en los hoteles faltaban varios textos («por vista», «con tecnología de», «Comparar las categorías», «Ver unidad»).
+- **Páginas de habitación:** la pista «Arrastra para mirar» ya no tapa «Ampliar» en el celular, «Otros espacios» no repite el que se está viendo y en Frailejón se habla de alojamientos, sin el esquema de pisos.
 - Herramienta nueva: `pipeline/foto_de_360.mjs` saca una foto normal de un 360° que ya existe, sin renderizar.
 
 **Siguiente sesión**
