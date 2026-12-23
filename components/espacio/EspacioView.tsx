@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { AntesalaSymbol } from '@/components/brand/AntesalaLogo';
+import { VolverAntesala } from '@/components/brand/VolverAntesala';
 import { useT } from '@/components/i18n/Lang';
 import { LangSwitch } from '@/components/i18n/LangSwitch';
 import { PanelAmbiente } from '@/components/reforma/PanelAmbiente';
@@ -17,6 +18,7 @@ import c from './espacio.module.css';
 import { DiaInmersivo } from './DiaInmersivo';
 import { MediosZona } from './MediosZona';
 import { PlanoDibujo } from './PlanoDibujo';
+import { Simbolo } from './Simbolo';
 
 const Maqueta3D = dynamic(() => import('@/components/reforma/Maqueta3D'), {
   ssr: false,
@@ -158,13 +160,14 @@ export function EspacioView({ espacio }: { espacio: Espacio }) {
     <div className={c.root}>
       {/* div y no p: el selector de idioma es un div y no puede ir dentro de un párrafo */}
       <div className={c.aviso}>
-        <span>{espacio.aviso}</span>
-        <Link href="/">{tr('Conozca Antesala')}</Link>
-        <LangSwitch />
+        <VolverAntesala className={c.avisoVolver} />
+        <span className={c.avisoTexto}>{espacio.aviso}</span>
+        <LangSwitch className={c.avisoIdioma} />
       </div>
 
       <header className={c.barra}>
         <a href="#portada" className={c.marca}>
+          <Simbolo logo={espacio.logo} />
           {espacio.nombre}
         </a>
         <nav className={c.barraNav} aria-label={tr('Secciones')}>
@@ -343,7 +346,10 @@ export function EspacioView({ espacio }: { espacio: Espacio }) {
       </main>
 
       <footer className={c.pie}>
-        <p className={c.marca}>{espacio.nombre}</p>
+        <p className={c.marca}>
+          <Simbolo logo={espacio.logo} />
+          {espacio.nombre}
+        </p>
         <p>{espacio.ciudad}</p>
         <p className={c.pieAviso}>
           {espacio.aviso}. {tr('Los espacios, textos y voces son ilustrativos.')}

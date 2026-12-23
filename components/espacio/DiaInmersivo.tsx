@@ -1,6 +1,5 @@
 'use client';
 
-/* eslint-disable @next/next/no-img-element -- webp de public/<lugar>, ya del tamaño justo */
 import { ArrowLeft, ArrowRight, MapPin, RotateCcw, Rotate3d, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import dynamic from 'next/dynamic';
@@ -10,6 +9,7 @@ import { useLang, useT } from '@/components/i18n/Lang';
 import type { Espacio } from '@/lib/espacios';
 
 import c from './espacio.module.css';
+import { Simbolo } from './Simbolo';
 
 const Visor360 = dynamic(() => import('@/components/salon/MontajeViewer').then((m) => m.MontajeViewer), { ssr: false });
 
@@ -68,8 +68,10 @@ export function DiaInmersivo({
   // la foto que sigue (y la anterior) ya cargada, para que el cambio sea inmediato
   useEffect(() => {
     for (const k of [i - 1, i + 1]) {
-      const f = k >= 0 && k < n ? espacio.medios[zonaDe(k)?.id ?? '']?.foto : undefined;
-      if (f) {
+      const m = k >= 0 && k < n ? espacio.medios[zonaDe(k)?.id ?? ''] : undefined;
+      const f = m?.foto;
+      if (m?.vertical && window.innerWidth <= 760) new Image().src = m.vertical;
+      else if (f) {
         const img = new Image();
         img.sizes = '100vw';
         img.srcset = `${f.chica} 800w, ${f.src} 1600w`;
@@ -124,19 +126,23 @@ export function DiaInmersivo({
         <motion.div
           key={`${fondoId ?? 'nada'}-${i === n ? 'fin' : ''}`}
           className={c.inmFondo}
+          data-vertical={fondo?.vertical ? '' : undefined}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.7, ease: 'easeOut' }}
         >
           {fondo?.foto ? (
-            <img
-              src={fondo.foto.chica}
-              srcSet={`${fondo.foto.chica} 800w, ${fondo.foto.src} 1600w`}
-              sizes="100vw"
-              alt={i === -1 || i === n ? '' : tr('{x} (imagen ilustrativa)', { x: zona?.nombre ?? '' })}
-              fetchPriority={i === -1 ? 'high' : undefined}
-            />
+            <picture>
+              {fondo.vertical && <source media="(max-width: 760px)" srcSet={fondo.vertical} />}
+              <img
+                src={fondo.foto.chica}
+                srcSet={`${fondo.foto.chica} 800w, ${fondo.foto.src} 1600w`}
+                sizes="(max-width: 760px) 170vw, 100vw"
+                alt={i === -1 || i === n ? '' : tr('{x} (imagen ilustrativa)', { x: zona?.nombre ?? '' })}
+                fetchPriority={i === -1 ? 'high' : undefined}
+              />
+            </picture>
           ) : (
             <div className={c.inmSinFoto} aria-hidden>
               {zona?.nombre}
@@ -179,8 +185,9 @@ export function DiaInmersivo({
           >
             {i === -1 && (
               <>
+                <Simbolo logo={espacio.logo} grande />
                 <p className={c.inmKicker}>
-                  {espacio.nombre} · {espacio.ciudad}
+                  {espacio.nombre}, {espacio.ciudad}
                 </p>
                 <h1 className={c.inmTitulo}>{espacio.titulo}</h1>
                 <p className={c.inmLead}>{tr('Acompañe a su hijo en un día de colegio, de la llegada a la salida.')}</p>
@@ -223,7 +230,7 @@ export function DiaInmersivo({
                   {zona && (
                     <button type="button" className={c.inmUbicar} onClick={() => onUbicar(zona.id)}>
                       <MapPin className="size-4" strokeWidth={1.5} aria-hidden />
-                      {tr('¿Dónde queda {x}?', { x: zona.nombre })}
+                      {tr('Ver dónde queda')}
                     </button>
                   )}
                 </div>

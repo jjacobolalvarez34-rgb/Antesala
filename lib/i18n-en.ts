@@ -751,7 +751,6 @@ export const EN: Record<string, string> = {
   'Empezar el día': 'Start the day',
   'Paso {i}: {x}': 'Step {i}: {x}',
   'Su hijo está en': 'Your child is in',
-  '¿Dónde queda {x}?': 'Where is {x}?',
   'Ahora, véalo en persona.': 'Now, see it in person.',
   'Agende la visita y le mostramos estos mismos espacios.': 'Schedule a visit and we will show you these same spaces.',
   'Ver todo el colegio': 'See the whole school',

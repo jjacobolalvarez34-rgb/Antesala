@@ -62,6 +62,8 @@ export type EtapaEspacio = Lugar['etapas'][number];
 /** las imágenes de una zona, si existen en public/<slug>/ (<zona>-foto.webp, <zona>-foto-800.webp y <zona>-360.webp) */
 export interface MediosZona {
   foto?: { src: string; chica: string };
+  /** la misma zona en vertical, para la portada en el celular (<zona>-foto-v.webp) */
+  vertical?: string;
   pano?: string;
 }
 
@@ -70,6 +72,8 @@ export interface Espacio extends Lugar {
   plano: PlanoReforma;
   /** por id de zona; una zona sin imágenes no aparece (regla 2: se muestra lo que haya) */
   medios: Record<string, MediosZona>;
+  /** el símbolo del lugar, de una tinta (public/<slug>/logo.svg), si lo hay: la página le pone el color */
+  logo?: string;
 }
 
 const existe = (f: string) =>
@@ -101,10 +105,12 @@ async function leer(slug: string): Promise<Espacio> {
     const m: MediosZona = {};
     if ((await existe(path.join(pub, `${z.id}-foto.webp`))) && (await existe(path.join(pub, `${z.id}-foto-800.webp`))))
       m.foto = { src: `/${slug}/${z.id}-foto.webp`, chica: `/${slug}/${z.id}-foto-800.webp` };
+    if (await existe(path.join(pub, `${z.id}-foto-v.webp`))) m.vertical = `/${slug}/${z.id}-foto-v.webp`;
     if (await existe(path.join(pub, `${z.id}-360.webp`))) m.pano = `/${slug}/${z.id}-360.webp`;
     if (m.foto || m.pano) medios[z.id] = m;
   }
-  return { slug, ...l, medios, plano: { ...p, imagen: { ...p.imagen, src: `/${slug}/plano.png` } } };
+  const logo = (await existe(path.join(pub, 'logo.svg'))) ? `/${slug}/logo.svg` : undefined;
+  return { slug, ...l, medios, logo, plano: { ...p, imagen: { ...p.imagen, src: `/${slug}/plano.png` } } };
 }
 
 export const espacios = cache(async (): Promise<Espacio[]> => {
@@ -131,6 +137,7 @@ export async function espacioPorSlug(slug: string, lang: Lang = 'es'): Promise<E
     whatsapp: e.whatsapp,
     plano,
     medios: e.medios,
+    logo: e.logo,
     etapas: t.etapas.map((x, i) => ({ ...x, id: e.etapas[i]!.id, zonas: e.etapas[i]!.zonas })),
     zonas: t.zonas.map((x, i) => ({ ...x, id: e.zonas[i]!.id, ambientes: e.zonas[i]!.ambientes })),
     dia: t.dia.map((x, i) => ({ ...x, zona: e.dia[i]!.zona })),
