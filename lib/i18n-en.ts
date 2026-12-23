@@ -64,6 +64,7 @@ export const EN: Record<string, string> = {
   'El {x}': 'The {x}',
   'Este piso no tiene habitaciones de muestra en la demo.': 'This floor has no sample rooms in the demo.',
   'Elige tu habitación exacta': 'Choose your exact room',
+  'Elige tu alojamiento exacto': 'Choose your exact cabin',
   'Dónde quedan en el edificio: {x}': 'Where they are in the building: {x}',
   'Habitaciones del {x}': 'Rooms on {x}',
   'Espacios de la habitación': 'Spaces in the room',

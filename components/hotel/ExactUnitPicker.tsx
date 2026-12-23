@@ -43,38 +43,42 @@ export function ExactUnitPicker({
   const base = unitPrice(unit) ?? 0;
   const levels = sortedLevels(hotel).reverse();
   const dark = tone === 'dark';
+  // en un terreno (domos, cabañas) no hay pisos que mostrar
+  const enTerreno = hotel.site.kind === 'terreno';
 
   return (
     <section aria-labelledby={`exacta-${unit.id}`} className={className}>
       <h2 id={`exacta-${unit.id}`} className={dark ? 'text-xs tracking-[0.12em] text-bone/60 uppercase' : 'eyebrow'}>
-        {tr('Elige tu habitación exacta')}
+        {tr(enTerreno ? 'Elige tu alojamiento exacto' : 'Elige tu habitación exacta')}
       </h2>
       <div className="mt-3 flex gap-4">
         {/* alzado esquemático: un rectángulo por piso; se marcan las unidades de la categoría */}
-        <svg
-          viewBox={`0 0 40 ${levels.length * 12 + 4}`}
-          className="w-10 shrink-0"
-          role="img"
-          aria-label={tr('Dónde quedan en el edificio: {x}', { x: siblings.map((s) => s.name).join(', ') })}
-        >
-          {levels.map((l, i) => {
-            const here = siblings.find((s) => s.levelId === l.id);
-            const current = here?.id === unit.id;
-            return (
-              <rect
-                key={l.id}
-                x={2}
-                y={2 + i * 12}
-                width={36}
-                height={10}
-                rx={1.5}
-                className={cn(
-                  current ? 'fill-accent' : here ? (dark ? 'fill-bone/45' : 'fill-ink/35') : dark ? 'fill-bone/10' : 'fill-ink/8',
-                )}
-              />
-            );
-          })}
-        </svg>
+        {enTerreno ? null : (
+          <svg
+            viewBox={`0 0 40 ${levels.length * 12 + 4}`}
+            className="w-10 shrink-0"
+            role="img"
+            aria-label={tr('Dónde quedan en el edificio: {x}', { x: siblings.map((s) => s.name).join(', ') })}
+          >
+            {levels.map((l, i) => {
+              const here = siblings.find((s) => s.levelId === l.id);
+              const current = here?.id === unit.id;
+              return (
+                <rect
+                  key={l.id}
+                  x={2}
+                  y={2 + i * 12}
+                  width={36}
+                  height={10}
+                  rx={1.5}
+                  className={cn(
+                    current ? 'fill-accent' : here ? (dark ? 'fill-bone/45' : 'fill-ink/35') : dark ? 'fill-bone/10' : 'fill-ink/8',
+                  )}
+                />
+              );
+            })}
+          </svg>
+        )}
         <ul className="flex min-w-0 flex-1 flex-col gap-2">
           {siblings.map((s) => {
             const price = unitPrice(s);
@@ -101,10 +105,12 @@ export function ExactUnitPicker({
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-medium">
                       {s.name}
-                      <span className={dark ? 'font-normal text-bone/60' : 'font-normal text-muted-foreground'}>
-                        {' · '}
-                        {findLevel(hotel, s.levelId)?.name}
-                      </span>
+                      {enTerreno ? null : (
+                        <span className={dark ? 'font-normal text-bone/60' : 'font-normal text-muted-foreground'}>
+                          {' · '}
+                          {findLevel(hotel, s.levelId)?.name}
+                        </span>
+                      )}
                     </span>
                     {s.view && !compact ? (
                       <span className={cn('block truncate text-xs', dark ? 'text-bone/65' : 'text-muted-foreground')}>
