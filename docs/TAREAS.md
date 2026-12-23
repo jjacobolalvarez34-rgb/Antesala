@@ -713,6 +713,7 @@ Demo para colegios: Colegio Los Arrayanes, `/e/colegio-demo` (plan en `docs/COLE
 - [x] Etiquetas del colegio: sin ícono de cámara mientras no haya fotos; todas las zonas se alcanzan desde la fila de abajo aunque «Biblioteca» se esconda en la vista general del computador
 - [x] (2026-12-21) Colegio: con el .zip de Colab, poner la foto y el 360° de cada zona en su panel y en «Un día en el colegio» (`fotos.json` dice cuál es cuál). Las 8 zonas en `public/colegio-demo/<zona>-foto(-800)/-360.webp`; el loader las detecta solas
 - [ ] (Jacobo) Colegio: correr en Colab `.tmp/trabajo/colab/colegio-demo_fotos_v2.ipynb` (GPU T4): fotos nuevas con acabados, verticales para el celular y 360°. Reemplaza las tareas de repetir la entrada y el coliseo
+- [x] (2026-12-22) Frailejón: aclarar 22 imágenes oscuras y quitar dos rincones vacíos. Si se vuelven a renderizar, subir la exposición de terrazas y baños en Blender
 - [x] (2026-12-22) Colegio: panel del rector en `/e/colegio-demo/panel` (D-133), y la página del colegio ya mide visitas, zonas y mensajes
 - [ ] (Jacobo) Panel del colegio con datos reales: correr en Supabase el SQL del paso 1b de `docs/ANALITICA.md` (horas y visitas pedidas)
 - [ ] Colegio: con el .zip v2, pasar a webp (foto, foto-800, foto-v, 360) **sin** bajar la saturación y reemplazar en `public/colegio-demo/`; revisar 390 y 1440

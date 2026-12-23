@@ -651,15 +651,6 @@
               ]
             },
             {
-              "id": "foto-aliso-estar-detalle",
-              "kind": "photo",
-              "src": "media/fotos/aliso/estar-detalle.jpg",
-              "alt": "Rincón de estar: detalle (imagen ilustrativa)",
-              "fidelity": "ilustrativa",
-              "width": 1600,
-              "height": 1000
-            },
-            {
               "id": "foto-domo-interior",
               "kind": "photo",
               "src": "media/fotos/domo-interior.jpg",
@@ -836,15 +827,6 @@
                 0.72,
                 -3.58
               ]
-            },
-            {
-              "id": "foto-romero-estar-detalle",
-              "kind": "photo",
-              "src": "media/fotos/romero/estar-detalle.jpg",
-              "alt": "Rincón de estar: detalle (imagen ilustrativa)",
-              "fidelity": "ilustrativa",
-              "width": 1600,
-              "height": 1000
             },
             {
               "id": "foto-domo-interior",
@@ -1118,19 +1100,19 @@
               ]
             },
             {
-              "id": "foto-arrayan-alcoba-amplia",
+              "id": "foto-arrayan-alcoba-detalle",
               "kind": "photo",
-              "src": "media/fotos/arrayan/alcoba-amplia.jpg",
-              "alt": "Alcoba principal: vista general (imagen ilustrativa)",
+              "src": "media/fotos/arrayan/alcoba-detalle.jpg",
+              "alt": "Alcoba principal (imagen ilustrativa)",
               "fidelity": "ilustrativa",
               "width": 1600,
               "height": 1000
             },
             {
-              "id": "foto-arrayan-alcoba-detalle",
+              "id": "foto-arrayan-alcoba-amplia",
               "kind": "photo",
-              "src": "media/fotos/arrayan/alcoba-detalle.jpg",
-              "alt": "Alcoba principal: detalle (imagen ilustrativa)",
+              "src": "media/fotos/arrayan/alcoba-amplia.jpg",
+              "alt": "Alcoba principal: el clóset (imagen ilustrativa)",
               "fidelity": "ilustrativa",
               "width": 1600,
               "height": 1000
