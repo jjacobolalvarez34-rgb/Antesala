@@ -1,13 +1,15 @@
 """
 Una foto y un 360° por zona de un lugar de /e (2026-12-20, docs/COLEGIO.md), en Blender Cycles, desde la
 maqueta del visor exportada a GLB (pipeline/realista/exportar-lugar.mjs): las fotos coinciden con la maqueta
-(regla 9) porque son el mismo 3D. Agrega lo que la maqueta no tiene por ser vista desde arriba: techos en los
-espacios cerrados, una luz de techo en cada uno, cielo con sol y un terreno alrededor.
+(regla 9) porque son el mismo 3D. Lo que la maqueta no tiene por ser vista desde arriba (cielo raso, texturas,
+libros, carteleras, matas, árboles con hojas, cielo real) lo pone lugar_acabados.py.
 
 Uso:  blender -b -P lugar_fotos.py -- <maqueta.glb> <plano.json> <lugar.json> <salida/> [muestras] [ancho 360]
       PRUEBA=1: cuadros chicos y pocas muestras, para revisar cámaras en un computador sin GPU.
+      MUESTRAS=24 con PRUEBA=1: menos grano (así salió la imagen de la puerta de la portada).
       ZONAS=biblioteca,comedor: solo esas.
-Sale: <salida>/<zona>-foto.jpg (1600 × 1000), <zona>-360.jpg (ancho × ancho/2) y fotos.json.
+Sale: <salida>/<zona>-foto.jpg (1600 × 1000), <zona>-foto-v.jpg (1000 × 1500, para el celular),
+<zona>-360.jpg (ancho × ancho/2) y fotos.json. SOLO=foto, foto-v o 360 saca solo esas.
 Se puede volver a correr: salta lo que ya está.
 """
 import json
@@ -24,9 +26,10 @@ SALIDA = os.path.abspath(SALIDA)  # Blender guarda las rutas relativas desde la 
 MUESTRAS = int(argv[4]) if len(argv) > 4 else 96
 ANCHO = int(argv[5]) if len(argv) > 5 else 4096
 PRUEBA = os.environ.get('PRUEBA') == '1'
+TIPOS = [t for t in os.environ.get('SOLO', 'foto,foto-v,360').split(',') if t]
 SOLO = [z for z in os.environ.get('ZONAS', '').split(',') if z]
 if PRUEBA:
-    MUESTRAS, ANCHO = 8, 1024
+    MUESTRAS, ANCHO = int(os.environ.get('MUESTRAS', 8)), 1024
 
 plano = json.load(open(PLANO, encoding='utf-8'))
 lugar = json.load(open(LUGAR, encoding='utf-8'))
@@ -64,71 +67,11 @@ for o in list(bpy.data.objects):
 sc = bpy.context.scene
 
 
-def material(nombre, color, rugosidad=0.9, emision=0.0):
-    m = bpy.data.materials.new(nombre)
-    m.use_nodes = True
-    b = m.node_tree.nodes['Principled BSDF']
-    b.inputs['Base Color'].default_value = (*color, 1)
-    b.inputs['Roughness'].default_value = rugosidad
-    if emision:
-        b.inputs['Emission Color'].default_value = (*color, 1)
-        b.inputs['Emission Strength'].default_value = emision
-    return m
+# materiales, cielo raso, muebles con detalle, matas, árboles, terreno, cielo y sol (lugar_acabados.py)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import lugar_acabados  # noqa: E402
 
-
-def losa(nombre, pts, z, mat):
-    me = bpy.data.meshes.new(nombre)
-    me.from_pydata([P(x, y, z) for x, y in pts], [], [list(range(len(pts)))])
-    ob = bpy.data.objects.new(nombre, me)
-    ob.data.materials.append(mat)
-    sc.collection.objects.link(ob)
-    return ob
-
-
-# terreno alrededor del lote
-techo = material('techo', (0.93, 0.92, 0.89), 0.95)
-terreno = material('terreno', (0.30, 0.36, 0.24), 1.0)
-m = 20000
-losa('terreno', [(X0 - m, Y0 - m), (X1 + m, Y0 - m), (X1 + m, Y1 + m), (X0 - m, Y1 + m)], -0.03, terreno)
-
-# techos y una luz de techo en cada espacio cerrado
-for a in plano['ambientes']:
-    if a.get('tipo') in ABIERTOS or a.get('cubierta'):
-        continue
-    losa(f"techo-{a['id']}", a['puntos'], ALTO, techo)
-    x0, y0, x1, y1 = caja(a)
-    w, h = (x1 - x0) / 100, (y1 - y0) / 100
-    d = bpy.data.lights.new(f"luz-{a['id']}", 'AREA')
-    d.shape = 'RECTANGLE'
-    d.size, d.size_y = w * 0.7, h * 0.7
-    d.energy = 5 * w * h
-    d.color = (1.0, 0.95, 0.88)
-    ob = bpy.data.objects.new(d.name, d)
-    ob.location = P((x0 + x1) / 2, (y0 + y1) / 2, ALTO - 0.03)
-    sc.collection.objects.link(ob)
-
-# cielo con sol (de mañana, desde el oriente) y un sol nítido para las sombras
-mundo = bpy.data.worlds.new('cielo')
-sc.world = mundo
-mundo.use_nodes = True
-nt = mundo.node_tree
-cielo = nt.nodes.new('ShaderNodeTexSky')
-try:
-    cielo.sky_type = 'NISHITA'
-    cielo.sun_elevation = math.radians(38)
-    cielo.sun_rotation = math.radians(115)
-    cielo.sun_intensity = 0.35
-except Exception as e:  # otro tipo de cielo en otra versión de Blender
-    print('cielo:', e)
-nt.links.new(cielo.outputs['Color'], nt.nodes['Background'].inputs['Color'])
-nt.nodes['Background'].inputs['Strength'].default_value = 0.6
-sol = bpy.data.lights.new('sol', 'SUN')
-sol.energy = 3.2
-sol.angle = math.radians(1.5)
-sol.color = (1.0, 0.96, 0.9)
-so = bpy.data.objects.new('sol', sol)
-so.rotation_euler = (math.radians(52), 0, math.radians(115))
-sc.collection.objects.link(so)
+lugar_acabados.aplicar(plano, lugar, P, caja, ALTO, ABIERTOS)
 
 # ---------- render ----------
 sc.render.engine = 'CYCLES'
@@ -162,7 +105,7 @@ except Exception as e:
 try:
     sc.view_settings.view_transform = 'AgX'
     sc.view_settings.look = 'AgX - Medium High Contrast'
-    sc.view_settings.exposure = -0.6
+    sc.view_settings.exposure = 0.2
 except Exception as e:
     print('color:', e)
 sc.render.image_settings.file_format = 'JPEG'
@@ -186,7 +129,7 @@ def puntos(a):
     mx, my = (x0 + x1) / 2, (y0 + y1) / 2
     abierto = a.get('tipo') in ABIERTOS
     dentro = 160 if abierto else 70
-    alto = 1.6
+    alto = 1.5
     f = a.get('frente')
     # desde la esquina del fondo, del lado contrario al tablero, mirando al centro del tablero: se ve el
     # salón con profundidad, el tablero y las ventanas de un lado
@@ -213,26 +156,34 @@ for z in lugar['zonas']:
     desde, hacia, f = puntos(a)
     x0, y0, x1, y1 = caja(a)
 
-    # la foto: gran angular a la altura de los ojos
+    # la foto a la altura de los ojos: apaisada y, para el celular, vertical. Miran un poco hacia abajo, a los
+    # muebles: antes media foto era techo
     foto = os.path.join(SALIDA, f"{z['id']}-foto.jpg")
-    if not os.path.exists(foto):
+    for clave, archivo, tam, lente in (
+        ('foto', foto, (960, 600) if PRUEBA and MUESTRAS > 8 else (640, 400) if PRUEBA else (1600, 1000), 18),
+        ('foto-v', os.path.join(SALIDA, f"{z['id']}-foto-v.jpg"), (320, 480) if PRUEBA else (1000, 1500), 20),
+    ):
+        if clave not in TIPOS or os.path.exists(archivo):
+            continue
         cam_d.type = 'PERSP'
-        cam_d.lens = 16
+        cam_d.lens = lente
         cam_d.sensor_width = 36
         cam_d.clip_start = 0.05
-        cam_d.shift_y = 0.04
+        cam_d.shift_y = -0.05
         mirar(desde, hacia)
-        sc.render.resolution_x, sc.render.resolution_y = (640, 400) if PRUEBA else (1600, 1000)
-        sc.render.filepath = foto
+        sc.render.resolution_x, sc.render.resolution_y = tam
+        sc.render.filepath = archivo
         bpy.ops.render.render(write_still=True)
-        print('foto', z['id'], flush=True)
+        print(clave, z['id'], flush=True)
 
     # el 360°: a 1,5 m; en un salón, delante de los pupitres
     pano = os.path.join(SALIDA, f"{z['id']}-360.jpg")
     mx, my = (x0 + x1) / 2, (y0 + y1) / 2
     adelante = {'o': (x0 + 170, my), 'e': (x1 - 170, my), 'n': (mx, y0 + 170), 's': (mx, y1 - 170)}
-    centro = P(*adelante.get(f, (mx, my)), 1.5)
-    if not os.path.exists(pano):
+    # en una cancha, a un lado del centro: en la mitad, una columna quedaba pegada a la cámara
+    medio = (mx - (x1 - x0) * 0.17, my + (y1 - y0) * 0.12) if a.get('tipo') in ABIERTOS else (mx, my)
+    centro = P(*adelante.get(f, medio), 1.5)
+    if '360' in TIPOS and not os.path.exists(pano):
         cam_d.type = 'PANO'
         cam_d.shift_y = 0
         try:

@@ -218,6 +218,13 @@ function biblioteca(o: Caja[], a: AmbienteReforma) {
       const x = r.cx + dx * (r.w / 4 - 30);
       o.push({ x, y, w: 200, d: 90, z0: 0.72, z1: 0.76, c: 'maderaOscura' });
       o.push({ x, y, w: 180, d: 70, z0: 0, z1: 0.72, c: 'maderaOscura' });
+      // cuatro sillas por mesa (las mismas de las fotos: lugar_acabados.py)
+      for (const sx of [-50, 50])
+        for (const sy of [-1, 1]) {
+          o.push({ x: x + sx, y: y + sy * 62, w: 40, d: 38, z0: 0.42, z1: 0.46, c: 'azul' });
+          o.push({ x: x + sx, y: y + sy * 80, w: 40, d: 4, z0: 0.46, z1: 0.82, c: 'azul' });
+          o.push({ x: x + sx, y: y + sy * 62, w: 34, d: 30, z0: 0, z1: 0.42, c: 'metal' });
+        }
     }
 }
 

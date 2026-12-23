@@ -30,15 +30,16 @@ def code(t):
     return {'cell_type': 'code', 'metadata': {}, 'execution_count': None, 'outputs': [], 'source': t}
 
 
-DRIVE = f'/content/drive/MyDrive/antesala-render/{LUGAR}'
+# v2 (2026-12-22): acabados nuevos; en otra carpeta, porque lo que ya está hecho se salta
+DRIVE = f'/content/drive/MyDrive/antesala-render/{LUGAR}-v2'
 celdas = [
     md(
         f'# Antesala · fotos y 360° de {LUGAR}\n\n'
-        f'Una foto y un 360° por zona ({len(zonas)}: {", ".join(zonas)}), sacadas en Blender de la misma maqueta de la página.\n\n'
+        f'Una foto apaisada, una vertical (para el celular) y un 360° por zona ({len(zonas)}: {", ".join(zonas)}), sacadas en Blender de la misma maqueta de la página.\n\n'
         'Antes de correr:\n'
         '1. **Entorno de ejecución → Cambiar tipo de entorno de ejecución → GPU T4.**\n'
         '2. **Entorno de ejecución → Ejecutar todas.** Acepte el permiso de Google Drive.\n\n'
-        f'Todo queda en **Mi unidad / antesala-render / {LUGAR}** y al final en un `.zip` en la misma carpeta.\n'
+        f'Todo queda en **Mi unidad / antesala-render / {LUGAR}-v2** y al final en un `.zip` en la misma carpeta.\n'
         'Si Colab se corta, vuelva a **Ejecutar todas**: sigue donde quedó. No necesita ninguna clave.'
     ),
     code(
@@ -63,11 +64,12 @@ celdas = [
         f'!wget -q -O /content/lugar/plano.json {RAW}/content/espacios/{LUGAR}/plano.json\n'
         f'!wget -q -O /content/lugar/lugar.json {RAW}/content/espacios/{LUGAR}/lugar.json\n'
         f'!wget -q -O /content/lugar/lugar_fotos.py {RAW}/pipeline/realista/lugar_fotos.py\n'
+        f'!wget -q -O /content/lugar/lugar_acabados.py {RAW}/pipeline/realista/lugar_acabados.py\n'
         '!ls -la /content/lugar'
     ),
     code(
         f'# 4 · Las fotos y los 360° ({MUESTRAS} muestras, 360° de {ANCHO} px). Se puede volver a correr: salta lo que ya está.\n'
-        f'!/content/blender-5.2.4-linux-x64/blender -b -P /content/lugar/lugar_fotos.py -- /content/lugar/maqueta.glb /content/lugar/plano.json /content/lugar/lugar.json {DRIVE} {MUESTRAS} {ANCHO} 2>&1 | grep -E "GPU|foto |360 |listo|Error|error" \n'
+        f'!POLYHAVEN=/content/polyhaven /content/blender-5.2.4-linux-x64/blender -b -P /content/lugar/lugar_fotos.py -- /content/lugar/maqueta.glb /content/lugar/plano.json /content/lugar/lugar.json {DRIVE} {MUESTRAS} {ANCHO} 2>&1 | grep --line-buffered -E "GPU|acabados|foto |foto-v |360 |listo|Error|error|line " \n'
         f'!ls -la {DRIVE}'
     ),
     code(
@@ -76,7 +78,7 @@ celdas = [
         'import glob\n'
         f"for f in sorted(glob.glob('{DRIVE}/*-foto.jpg'))[:8]:\n"
         '    print(f); display(Image(f, width=640))\n'
-        f'!cd {DRIVE} && zip -q -r ../{LUGAR}-fotos.zip . && ls -la ../{LUGAR}-fotos.zip'
+        f'!cd {DRIVE} && zip -q -r ../{LUGAR}-fotos-v2.zip . && ls -la ../{LUGAR}-fotos-v2.zip'
     ),
 ]
 
@@ -86,7 +88,7 @@ nb = {
     'nbformat': 4,
     'nbformat_minor': 0,
 }
-out = RAIZ / f'.tmp/trabajo/colab/{LUGAR}_fotos.ipynb'
+out = RAIZ / f'.tmp/trabajo/colab/{LUGAR}_fotos_v2.ipynb'
 out.parent.mkdir(parents=True, exist_ok=True)
 out.write_text(json.dumps(nb, ensure_ascii=False), encoding='utf-8')
 print(out, out.stat().st_size // 1024, 'KB')
