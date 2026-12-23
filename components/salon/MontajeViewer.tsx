@@ -18,10 +18,12 @@ import { GIROSCOPIO_360 } from "@/lib/motion";
  * `compacto`: para cajas angostas (el mosaico de la portada, ~170 px). El botón del giroscopio queda
  * solo con su ícono y arriba a la izquierda, así no choca con el nombre del espacio que va abajo.
  */
+/** `giro`: hacia dónde se mira al abrir (grados desde el centro, positivo a la derecha). Después manda la persona. */
 /** Sin WebGL no se crea el visor (reventaba la página): queda el centro de la imagen, quieto. */
-export function MontajeViewer({ url, alt, file, lang = "es", compacto = false }: { url: string; alt: string; file: string; lang?: Lang; compacto?: boolean }) {
+export function MontajeViewer({ url, alt, file, lang = "es", compacto = false, giro = 0 }: { url: string; alt: string; file: string; lang?: Lang; compacto?: boolean; giro?: number }) {
   const host = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLDivElement>(null);
+  const giroInicial = useRef(giro);
   // la manito que indica que se puede mover: se va con el primer toque (Jacobo, 2026-12-09)
   const [hint, setHint] = useState(true);
   // pantalla completa: la del navegador si existe; si no (iPhone), la caja ocupa toda la ventana
@@ -108,7 +110,7 @@ export function MontajeViewer({ url, alt, file, lang = "es", compacto = false }:
     };
 
     // mirada: el centro de la imagen mira a la tarima; arranca un poco hacia abajo
-    let lon = -Math.PI / 2;
+    let lon = -Math.PI / 2 + THREE.MathUtils.degToRad(giroInicial.current);
     let lat = -0.06;
     let vLon = 0;
     let vLat = 0;
@@ -308,7 +310,7 @@ export function MontajeViewer({ url, alt, file, lang = "es", compacto = false }:
       {state === "sin-gl" ? (
         // el panorama entero se ve aplastado: se muestra solo su centro, como si se mirara de frente
         // eslint-disable-next-line @next/next/no-img-element -- el centro del panorama, quieto, cuando no hay WebGL
-        <img src={url} alt={alt} className="absolute left-1/2 top-1/2 h-[150%] w-auto max-w-none -translate-x-1/2 -translate-y-1/2" />
+        <img src={url} alt={alt} className="absolute left-1/2 top-1/2 h-[150%] w-auto max-w-none" style={{ transform: `translate(${-50 - (giro / 360) * 100}%, -50%)` }} />
       ) : null}
       {state === "loading" ? (
         <div className="pointer-events-none absolute inset-x-0 top-3 flex justify-center">

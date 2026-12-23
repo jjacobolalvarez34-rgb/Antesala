@@ -42,7 +42,8 @@
       ],
       "pano": {
         "src": "media/360-boda.jpg",
-        "alt": "El salón montado para una boda, en 360° (imagen ilustrativa)"
+        "alt": "El salón montado para una boda, en 360° (imagen ilustrativa)",
+        "giro": 35
       }
     },
     {
@@ -130,7 +131,12 @@
         ],
         "pano": {
           "src": "media/360-terraza.jpg",
-          "alt": "La terraza de piedra con luces, en 360° (imagen ilustrativa)"
+          "alt": "La terraza de piedra con luces, en 360° (imagen ilustrativa)",
+          "giro": 48
+        },
+        "foto": {
+          "src": "media/terraza.jpg",
+          "alt": "La terraza de piedra junto al corredor, con guirnaldas de luces (imagen ilustrativa)"
         }
       },
       {
@@ -144,7 +150,12 @@
         ],
         "pano": {
           "src": "media/360-jardin.jpg",
-          "alt": "El jardín con los jacarandás y la pérgola, en 360° (imagen ilustrativa)"
+          "alt": "El jardín con los jacarandás y la pérgola, en 360° (imagen ilustrativa)",
+          "giro": 48
+        },
+        "foto": {
+          "src": "media/jardin.jpg",
+          "alt": "El jardín, con el camino de piedra que llega a la casa (imagen ilustrativa)"
         }
       }
     ]

@@ -14,7 +14,9 @@ import { translateDeep, type Lang } from './i18n';
 const rel = z.string().regex(/^(?!\/)(?!.*\.\.)[\w\-./]+$/);
 const id = z.string().regex(/^[a-z0-9][a-z0-9-]*$/);
 
-const pano = z.object({ src: rel, alt: z.string().min(3) });
+const foto = z.object({ src: rel, alt: z.string().min(3) });
+/** `giro`: hacia dónde se mira al abrir, en grados desde el centro de la imagen (positivo a la derecha) */
+const pano = foto.extend({ giro: z.number().min(-180).max(180).optional() });
 
 const salonSchema = z.object({
   slug: id,
@@ -24,7 +26,7 @@ const salonSchema = z.object({
   /** etiqueta de transparencia (regla 7) */
   notice: z.string().min(1),
   whatsapp: z.string().regex(/^\d{10,15}$/),
-  cover: z.object({ src: rel, alt: z.string().min(3) }),
+  cover: foto,
   facts: z.array(z.object({ label: z.string(), value: z.string() })).min(1),
   /** el salón principal, un 360° por montaje desde el mismo punto */
   montajes: z
@@ -49,6 +51,8 @@ const salonSchema = z.object({
         name: z.string(),
         rect: z.tuple([z.number(), z.number(), z.number(), z.number()]),
         pano: pano.optional(),
+        /** la foto de su tarjeta (se puede sacar del 360° con pipeline/foto_de_360.mjs) */
+        foto: foto.optional(),
       }),
     ),
   }),

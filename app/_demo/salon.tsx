@@ -23,7 +23,7 @@ export async function salonMetadata(slug: string, lang: Lang): Promise<Metadata>
 export async function SalonPage(slug: string, lang: Lang) {
   const salon = await getSalon(slug, lang);
   if (!salon) notFound();
-  const srcs = [salon.cover.src, ...salon.montajes.map((m) => m.pano.src), ...salon.plan.areas.flatMap((a) => (a.pano ? [a.pano.src] : []))];
+  const srcs = [salon.cover.src, ...salon.montajes.map((m) => m.pano.src), ...salon.plan.areas.flatMap((a) => [a.pano, a.foto].flatMap((x) => (x ? [x.src] : [])))];
   const urls: Record<string, string> = Object.fromEntries(srcs.map((s) => [s, mediaUrl(salon.slug, s)]));
   urls.cover = urls[salon.cover.src]!;
   return <SalonView salon={salon} urls={urls} lang={lang} />;

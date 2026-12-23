@@ -1,9 +1,10 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, MessageCircle } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, MessageCircle, Rotate3d } from "lucide-react";
 
 import { VolverAntesala } from "@/components/brand/VolverAntesala";
-import { useMemo, useState } from "react";
+import { BotonFijo } from "@/components/producto/BotonFijo";
+import { useMemo, useRef, useState } from "react";
 
 import { t, type Lang } from "@/lib/i18n";
 import type { Salon } from "@/lib/salon";
@@ -17,11 +18,8 @@ const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart
 
 export function SalonView({ salon, urls, lang = "es" }: { salon: Salon; urls: Record<string, string>; lang?: Lang }) {
   const tr = (es: string, vars?: Record<string, string | number>) => t(lang, es, vars);
-  // lo que se ve en el 360°: un montaje del salón o un espacio de afuera
-  const [vista, setVista] = useState<{ kind: "montaje" | "area"; id: string }>({ kind: "montaje", id: salon.montajes[0]!.id });
-  const montaje = salon.montajes.find((m) => m.id === vista.id) ?? salon.montajes[0]!;
-  const area = vista.kind === "area" ? salon.plan.areas.find((a) => a.id === vista.id) : undefined;
-  const pano = area?.pano ?? montaje.pano;
+  const [montajeId, setMontaje] = useState(salon.montajes[0]!.id);
+  const montaje = salon.montajes.find((m) => m.id === montajeId) ?? salon.montajes[0]!;
 
   const wa = (texto: string) => `https://wa.me/${salon.whatsapp}?text=${encodeURIComponent(texto)}`;
 
@@ -47,18 +45,18 @@ export function SalonView({ salon, urls, lang = "es" }: { salon: Salon; urls: Re
       </div>
 
       {/* portada */}
-      <section className="relative isolate flex min-h-[78svh] items-end overflow-hidden">
+      <section id="portada" className="relative isolate flex min-h-[78svh] items-end overflow-hidden">
         {urls.cover ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={urls.cover} alt={salon.cover.alt} className="absolute inset-0 -z-10 h-full w-full object-cover" />
         ) : (
           <div className="absolute inset-0 -z-10 flex items-center justify-center bg-[#d9d3c7] text-sm text-black/50">{tr("Imagen pendiente: {file}", { file: salon.cover.src })}</div>
         )}
-        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/80 via-black/35 to-transparent" />
         <div className="mx-auto w-full max-w-5xl px-5 pb-10 text-white">
-          <p className="text-xs uppercase tracking-[0.2em] text-white/75">{salon.city} · {tr("salón de eventos")}</p>
-          <h1 className="mt-2 font-display text-5xl leading-none md:text-7xl">{salon.name}</h1>
-          <p className="mt-3 text-lg text-white/90">{salon.tagline}</p>
+          <h1 className="font-display text-5xl leading-none md:text-7xl">{salon.name}</h1>
+          <p className="mt-3 text-lg text-white/95">{salon.tagline}</p>
+          <p className="mt-1 text-sm text-white/85">{tr("Salón de eventos en {city}", { city: salon.city })}</p>
           <div className="mt-6 flex flex-wrap gap-3">
             <a href="#montajes" className="inline-flex min-h-12 items-center rounded-full bg-[#f4f1ea] px-6 text-sm font-medium tracking-wide text-[#1c1b19]">
               {tr("Ver el salón montado")}
@@ -86,14 +84,14 @@ export function SalonView({ salon, urls, lang = "es" }: { salon: Salon; urls: Re
         <p className="mt-2 text-sm text-black/65">{tr("Cambie de montaje: la vista se queda en el mismo punto, así se ve la diferencia.")}</p>
         <div className="mt-5 flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label={tr("Montajes")}>
           {salon.montajes.map((m) => {
-            const on = vista.kind === "montaje" && vista.id === m.id;
+            const on = montaje.id === m.id;
             return (
               <button
                 key={m.id}
                 type="button"
                 role="tab"
                 aria-selected={on}
-                onClick={() => setVista({ kind: "montaje", id: m.id })}
+                onClick={() => setMontaje(m.id)}
                 className={`min-h-11 shrink-0 rounded-full border px-5 text-sm transition-colors ${on ? "border-[#1c1b19] bg-[#1c1b19] text-[#f4f1ea]" : "border-[#d9d3c7] bg-white/60"}`}
               >
                 {m.name}
@@ -104,38 +102,29 @@ export function SalonView({ salon, urls, lang = "es" }: { salon: Salon; urls: Re
       </section>
       <div className="mx-auto mt-4 aspect-[4/5] max-w-5xl md:aspect-[16/8] md:px-5">
         <div className="h-full overflow-hidden md:rounded-2xl">
-          <MontajeViewer url={urls[pano.src] ?? ""} alt={pano.alt} file={pano.src} lang={lang} />
+          <MontajeViewer url={urls[montaje.pano.src] ?? ""} alt={montaje.pano.alt} file={montaje.pano.src} lang={lang} giro={montaje.pano.giro} />
         </div>
       </div>
       <section className="mx-auto max-w-5xl px-5 pt-5">
-        {area ? (
-          <p className="text-sm text-black/70">
-            {area.name}. <button type="button" className="underline" onClick={() => setVista({ kind: "montaje", id: montaje.id })}>{tr("Volver al salón")}</button>
-          </p>
-        ) : (
-          <div className="grid gap-4 md:grid-cols-[1fr_auto] md:items-end">
-            <div>
-              <p className="text-[11px] uppercase tracking-[0.16em] text-[#7d5f3b]">{montaje.name} · {montaje.capacity}</p>
-              <ul className="mt-2 grid gap-1 text-sm sm:grid-cols-2">
-                {montaje.includes.map((i) => (
-                  <li key={i} className="before:mr-2 before:text-[#7d5f3b] before:content-['—']">{i}</li>
-                ))}
-              </ul>
-            </div>
-            <p className="text-sm">
-              {tr("Desde")} <span className="font-display text-2xl">{cop(montaje.priceFrom)}</span>
-              <span className="block text-xs text-black/55">{tr("Precio de ejemplo")}</span>
-            </p>
+        <div className="grid gap-4 md:grid-cols-[1fr_auto] md:items-end">
+          <div>
+            <p className="font-display text-2xl">{montaje.name}</p>
+            <p className="text-sm text-black/65">{montaje.capacity}</p>
+            <ul className="mt-3 grid gap-x-8 gap-y-1 text-sm sm:grid-cols-2">
+              {montaje.includes.map((i) => (
+                <li key={i}>{i}</li>
+              ))}
+            </ul>
           </div>
-        )}
+          <p className="text-sm">
+            {tr("Desde")} <span className="font-display text-2xl">{cop(montaje.priceFrom)}</span>
+            <span className="block text-xs text-black/55">{tr("Precio de ejemplo")}</span>
+          </p>
+        </div>
       </section>
 
       {/* más espacios */}
-      <section className="mx-auto max-w-5xl px-5 pt-14">
-        <h2 className="font-display text-3xl md:text-4xl">{tr("Afuera también hay fiesta")}</h2>
-        <p className="mt-2 text-sm text-black/65">{tr("Toque la terraza o el jardín para verlos en 360°.")}</p>
-        <Plano salon={salon} tr={tr} activo={area?.id} onPick={(id) => { setVista({ kind: "area", id }); document.getElementById("montajes")?.scrollIntoView({ behavior: "smooth" }); }} />
-      </section>
+      <Afuera salon={salon} urls={urls} tr={tr} lang={lang} />
 
       {/* calendario y cotización */}
       <Fecha salon={salon} wa={wa} tr={tr} lang={lang} />
@@ -145,21 +134,95 @@ export function SalonView({ salon, urls, lang = "es" }: { salon: Salon; urls: Re
       </footer>
 
       {/* consultar siempre a la mano (regla 4) */}
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-[#d9d3c7] bg-[#f4f1ea]/95 px-4 py-3 backdrop-blur md:hidden">
+      <BotonFijo tras={["portada", "fecha"]} className="fixed inset-x-0 bottom-0 z-20 border-t border-[#d9d3c7] bg-[#f4f1ea]/95 px-4 py-3 backdrop-blur transition-transform duration-300 data-oculto:translate-y-full md:hidden">
         <a href="#fecha" className="flex min-h-12 items-center justify-center rounded-full bg-[#1c1b19] text-sm font-medium tracking-wide text-[#f4f1ea]">
           {tr("Consultar mi fecha")}
         </a>
-      </div>
+      </BotonFijo>
     </main>
   );
 }
 
 type Tr = (es: string, vars?: Record<string, string | number>) => string;
 
-function Plano({ salon, tr, activo, onPick }: { salon: Salon; tr: Tr; activo?: string; onPick: (id: string) => void }) {
-  const { width, height, areas } = salon.plan;
+/**
+ * Lo de afuera, con sus fotos: tocar una la vuelve 360° ahí mismo, mirando hacia lo mismo que muestra la foto.
+ * El plano, al lado, dice dónde queda cada espacio y también se toca.
+ */
+function Afuera({ salon, urls, tr, lang }: { salon: Salon; urls: Record<string, string>; tr: Tr; lang: Lang }) {
+  const [abierta, setAbierta] = useState<string>();
+  const caja = useRef<HTMLDivElement>(null);
+  const areas = salon.plan.areas.filter((a) => a.pano);
+  const area = areas.find((a) => a.id === abierta);
+  if (!areas.length) return null;
+  const abrir = (id?: string) => {
+    setAbierta(id);
+    // al abrir, las tarjetas dan paso al visor: se deja a la vista desde arriba
+    window.setTimeout(() => caja.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 60);
+  };
   return (
-    <svg viewBox={`0 0 ${width} ${height}`} className="mt-5 w-full max-w-xl rounded-2xl bg-[#e6eedc]" role="group" aria-label={tr("Plano del lugar")}>
+    <section className="mx-auto max-w-5xl px-5 pt-14">
+      <h2 className="font-display text-3xl md:text-4xl">{tr("Afuera también hay fiesta")}</h2>
+      <p className="mt-2 text-sm text-black/65">{tr("Toque la terraza o el jardín para verlos en 360°.")}</p>
+      <div className="mt-5 grid gap-4 md:grid-cols-[1fr_15rem] md:items-stretch">
+        <div ref={caja} className="scroll-mt-4">
+          {area?.pano ? (
+            <>
+              <div className="aspect-[4/5] overflow-hidden rounded-2xl md:aspect-[16/9]">
+                <MontajeViewer key={area.id} url={urls[area.pano.src] ?? ""} alt={area.pano.alt} file={area.pano.src} lang={lang} giro={area.pano.giro} />
+              </div>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {areas.map((a) => (
+                  <button
+                    key={a.id}
+                    type="button"
+                    aria-pressed={a.id === area.id}
+                    onClick={() => abrir(a.id)}
+                    className={`min-h-11 rounded-full border px-5 text-sm transition-colors ${a.id === area.id ? "border-[#1c1b19] bg-[#1c1b19] text-[#f4f1ea]" : "border-[#d9d3c7] bg-white/60"}`}
+                  >
+                    {a.name}
+                  </button>
+                ))}
+                <button type="button" onClick={() => abrir()} className="ml-auto inline-flex min-h-11 items-center gap-2 px-2 text-sm underline-offset-4 hover:underline">
+                  <ArrowLeft className="h-4 w-4" aria-hidden /> {tr("Volver a las fotos")}
+                </button>
+              </div>
+            </>
+          ) : (
+            <div className="grid h-full gap-4 sm:grid-cols-2">
+              {areas.map((a) => (
+                <button key={a.id} type="button" onClick={() => abrir(a.id)} aria-label={tr("Ver {name} en 360°", { name: a.name })} className="group relative block min-h-60 overflow-hidden rounded-2xl bg-[#1c1b19] text-left">
+                  {a.foto && urls[a.foto.src] ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={urls[a.foto.src]} alt={a.foto.alt} width={1200} height={800} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+                  ) : null}
+                  <span aria-hidden className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/75 to-transparent" />
+                  <span className="absolute inset-x-4 bottom-4 flex items-center justify-between gap-3 text-white">
+                    <span className="font-display text-2xl">{a.name}</span>
+                    <span className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-[#f4f1ea] px-3 text-sm text-[#1c1b19]">
+                      <Rotate3d className="h-4 w-4" aria-hidden /> 360°
+                    </span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+        <Plano salon={salon} tr={tr} activo={area?.id} onPick={abrir} />
+      </div>
+    </section>
+  );
+}
+
+function Plano({ salon, tr, activo, onPick }: { salon: Salon; tr: Tr; activo?: string; onPick: (id: string) => void }) {
+  const { areas } = salon.plan;
+  // solo lo construido, con un metro de aire: el lote entero dejaba los nombres muy chiquitos
+  const x0 = Math.min(...areas.map((a) => a.rect[0])) - 1;
+  const y0 = Math.min(...areas.map((a) => a.rect[1])) - 1;
+  const x1 = Math.max(...areas.map((a) => a.rect[0] + a.rect[2])) + 1;
+  const y1 = Math.max(...areas.map((a) => a.rect[1] + a.rect[3])) + 1;
+  return (
+    <svg viewBox={`${x0} ${y0} ${x1 - x0} ${y1 - y0}`} className="mx-auto h-full w-full max-w-xs rounded-2xl bg-[#e6eedc]" role="group" aria-label={tr("Plano del lugar")}>
       {areas.map((a) => {
         const [x, y, w, h] = a.rect;
         const toca = Boolean(a.pano);
@@ -176,8 +239,8 @@ function Plano({ salon, tr, activo, onPick }: { salon: Salon; tr: Tr; activo?: s
             onKeyDown={toca ? (e) => (e.key === "Enter" || e.key === " ") && onPick(a.id) : undefined}
           >
             <rect x={x} y={y} width={w} height={h} rx={0.4} fill={on ? "#7d5f3b" : fill} stroke="#1c1b19" strokeOpacity={0.35} strokeWidth={0.15} />
-            <text x={x + w / 2} y={y + h / 2} textAnchor="middle" dominantBaseline="middle" fontSize={1.6} fill={on ? "#f4f1ea" : "#1c1b19"}>
-              {a.name}{toca ? " · 360°" : ""}
+            <text x={x + w / 2} y={y + h / 2} textAnchor="middle" dominantBaseline="middle" fontSize={2.4} fill={on ? "#f4f1ea" : "#1c1b19"}>
+              {a.name}
             </text>
           </g>
         );
@@ -215,7 +278,7 @@ function Fecha({ salon, wa, tr, lang }: { salon: Salon; wa: (t: string) => strin
             <button type="button" aria-label={tr("Mes anterior")} disabled={mes === 0} onClick={() => setMes(mes - 1)} className="flex h-11 w-11 items-center justify-center rounded-full disabled:opacity-30">
               <ChevronLeft className="h-5 w-5" />
             </button>
-            <p className="text-sm font-medium capitalize">{base.toLocaleDateString(LOCALE[lang], { month: "long", year: "numeric" })}</p>
+            <p className="text-sm font-medium first-letter:uppercase">{base.toLocaleDateString(LOCALE[lang], { month: "long", year: "numeric" })}</p>
             <button type="button" aria-label={tr("Mes siguiente")} disabled={mes === 5} onClick={() => setMes(mes + 1)} className="flex h-11 w-11 items-center justify-center rounded-full disabled:opacity-30">
               <ChevronRight className="h-5 w-5" />
             </button>
