@@ -110,6 +110,8 @@ const SKIP = new Set([
   'style',
   'roof',
   'voice',
+  // el tema de la página (noche, atardecer, bruma): traducido, Niebla Alta en inglés salía de día
+  'theme',
 ]);
 
 /** Traduce un texto del contenido con la tabla del hotel y las reglas comunes; si no, lo deja igual. */
