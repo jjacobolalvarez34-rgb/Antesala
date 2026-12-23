@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Camera, Dumbbell, Link2, MapPin, Rotate3d, Store, Stethoscope, UtensilsCrossed, Wine } from 'lucide-react';
 
 import { AntesalaLogo } from '@/components/brand/AntesalaLogo';
+import { BotonFijo } from '@/components/producto/BotonFijo';
 import { Ejemplo360 } from '@/components/producto/Ejemplo360';
 import a from '@/components/producto/antesala360.module.css';
 import s from '@/components/producto/landing.module.css';
@@ -77,7 +78,7 @@ export default function Antesala360() {
 
       <main>
         {/* portada (2026-12-21): el 360° mismo, girando despacio detrás del titular; abajo se mira con la mano */}
-        <section className={a.portada360}>
+        <section id="portada-360" className={a.portada360}>
           <div className={a.panoFondo} aria-hidden="true">
             <div className={a.panoTira}>
               <img src={panoHero} alt="" width={4096} height={2048} />
@@ -318,7 +319,9 @@ export default function Antesala360() {
       </footer>
 
       {/* celular: el botón siempre a mano */}
-      <div className={a.flota}>{quiero()}</div>
+      <BotonFijo tras="portada-360" className={a.flota}>
+        {quiero()}
+      </BotonFijo>
     </div>
   );
 }

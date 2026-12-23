@@ -247,7 +247,7 @@ export async function EntradaPage({ params }: DemoProps<{ hotel: string }>, lang
           className={`pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t ${bruma ? 'from-background via-background/55 via-35% to-transparent to-70%' : 'from-ink/90 via-ink/30 to-transparent'}`}
         />
         <div className={`mx-auto w-full max-w-7xl px-5 pb-28 md:px-10 md:pb-36 ${centered ? 'text-center' : ''} ${bruma ? 'text-ink' : ''}`}>
-          <p className={`${eyebrow} ${bruma ? 'text-ink/70' : 'text-bone/80'}`}>{place}</p>
+          <p className={`${eyebrow} ${bruma ? 'text-ink/70' : 'text-bone [text-shadow:0_1px_10px_rgb(0_0_0/0.75),0_0_2px_rgb(0_0_0/0.6)]'}`}>{place}</p>
           <h1
             className={
               upper

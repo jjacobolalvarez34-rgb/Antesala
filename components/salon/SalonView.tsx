@@ -27,9 +27,9 @@ export function SalonView({ salon, urls, lang = "es" }: { salon: Salon; urls: Re
 
   return (
     <main lang={lang} className="min-h-dvh bg-[#f4f1ea] text-[#1c1b19]">
-      <div className="flex items-center justify-between gap-3 bg-[#1c1b19] px-3 py-1 text-[11px] tracking-wide text-[#f4f1ea]/85 md:px-6">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 bg-[#1c1b19] px-3 py-1 text-[11px] tracking-wide text-[#f4f1ea]/85 md:px-6">
         <VolverAntesala srLabel={lang === "en" ? ": back to the Antesala page" : undefined} />
-        <span className="min-w-0 text-center">{salon.notice}</span>
+        <span className="order-last w-full pb-1 text-center md:order-none md:w-auto md:pb-0">{salon.notice}</span>
         {/* ES · EN (D-094): la misma página en el otro idioma */}
         <span className="flex shrink-0 gap-1" role="group" aria-label={lang === "en" ? "Language" : "Idioma"}>
           {(["es", "en"] as const).map((l) => (
