@@ -244,13 +244,20 @@
   margin-left: 14px;
 }
 .serie {
+  --accent: var(--t3);
+  --color-accent: var(--t3);
   margin-top: 24px;
 }
 
-@media (min-width: 900px) {
-  .abre {
-    padding: 64px 20px 80px;
+@media (min-width: 761px) {
+  .barra {
+    padding: 18px 40px;
   }
+  .abre {
+    padding: 64px 40px 80px;
+  }
+}
+@media (min-width: 900px) {
   .mapa {
     grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
     gap: 56px;

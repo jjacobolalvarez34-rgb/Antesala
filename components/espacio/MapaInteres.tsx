@@ -15,10 +15,12 @@ import p from './panel.module.css';
 export function MapaInteres({ plano, zonas, vistas }: { plano: PlanoReforma; zonas: ZonaEspacio[]; vistas: { id: string; vistas: number }[] }) {
   const [activa, setActiva] = useState<string | null>(null);
   const max = Math.max(1, ...vistas.map((v) => v.vistas));
-  const calor = useMemo(
-    () => Object.fromEntries(vistas.map((v, i) => [v.id, { puesto: i + 1, tono: Math.min(4, Math.floor((v.vistas / max) * 5)) }])),
-    [vistas, max],
-  );
+  // los cinco tonos van de la menos vista a la más vista: así se distinguen aunque todas se miren parecido
+  const calor = useMemo(() => {
+    const min = Math.min(max, ...vistas.map((v) => v.vistas));
+    const tono = (v: number) => (max === min ? 4 : Math.min(4, Math.floor(((v - min) / (max - min)) * 5)));
+    return Object.fromEntries(vistas.map((v, i) => [v.id, { puesto: i + 1, tono: tono(v.vistas) }]));
+  }, [vistas, max]);
   const nombre = new Map(zonas.map((z) => [z.id, z.nombre]));
   const tocar = (id: string) => setActiva((a) => (a === id ? null : id));
   return (
