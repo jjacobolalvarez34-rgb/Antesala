@@ -320,6 +320,14 @@ function Vista({ p, aereo: perspectiva, arriba, urls }: Props) {
               <p className="hidden text-[15px] leading-relaxed text-[var(--l-muted)] lg:mt-3 lg:block">
                 {tr('Verá su área, hacia dónde mira, una foto de su vista y su precio. Los verdes están disponibles.')}
               </p>
+              {/* en computador hay espacio: los disponibles de una vez, sin buscar el botón de la lista */}
+              <ul className="-mx-5 mt-5 mb-4 hidden min-h-0 flex-1 divide-y divide-dashed divide-[var(--l-line)] overflow-y-auto overscroll-contain border-y border-[var(--l-line)] lg:block">
+                {libres.filter(pasa).map((l) => (
+                  <li key={l.code}>
+                    <FilaLote l={l} onSel={escoger} />
+                  </li>
+                ))}
+              </ul>
               <div className="flex items-center gap-3 lg:mt-auto">
                 <p className="min-w-0 flex-1 leading-tight">
                   <strong className="block font-[family-name:var(--l-display)] text-[19px] leading-tight font-medium italic">{tr('{n} lotes disponibles', { n: libres.length })}</strong>
@@ -1285,6 +1293,29 @@ function PlanoLote({ p, lote: l, grande = false }: { p: Loteo; lote: Lote; grand
   );
 }
 
+/** un lote en una fila: su estado, su vista y su precio (la lista completa y el panel del mapa en computador) */
+function FilaLote({ l, activo = false, onSel }: { l: Lote; activo?: boolean; onSel: (code: string) => void }) {
+  const { tr, vistaDe } = useTr();
+  return (
+    <button
+      type="button"
+      onClick={() => onSel(l.code)}
+      aria-current={activo ? 'true' : undefined}
+      className="grid min-h-14 w-full grid-cols-[14px_52px_1fr_auto] items-center gap-3 px-5 py-3 text-left hover:bg-[var(--l-bg)] aria-[current]:bg-[var(--l-bg)]"
+    >
+      <span aria-hidden className="size-2.5" style={{ background: ESTADO[l.status].color }} />
+      <span className="font-[family-name:var(--l-mono)] text-[13px] font-medium">{l.code}</span>
+      <span className="min-w-0">
+        <span className="block truncate font-[family-name:var(--l-display)] text-[17px] italic">{l.name}</span>
+        <span className="block text-[13px] text-[var(--l-muted)]">
+          {m2(l.areaM2)} · {vistaDe(l.view)}
+        </span>
+      </span>
+      <span className="text-right font-[family-name:var(--l-mono)] text-[12.5px] tabular-nums">{l.status === 'disponible' ? millones(l.priceCOP) : <span className="text-[var(--l-muted)]">{tr(ESTADO[l.status].label)}</span>}</span>
+    </button>
+  );
+}
+
 function Lista({
   p,
   pasa,
@@ -1300,7 +1331,7 @@ function Lista({
   onSel: (code: string) => void;
   onClose: () => void;
 }) {
-  const { tr, vistaDe } = useTr();
+  const { tr } = useTr();
   const lotes = p.lots.filter(pasa);
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -1316,22 +1347,7 @@ function Lista({
       <ul className="min-h-0 flex-1 divide-y divide-dashed divide-[var(--l-line)] overflow-y-auto overscroll-contain border-t-2 border-[var(--l-ink)] pb-[env(safe-area-inset-bottom)]">
         {lotes.map((l) => (
           <li key={l.code}>
-            <button
-              type="button"
-              onClick={() => onSel(l.code)}
-              aria-current={sel === l.code ? 'true' : undefined}
-              className="grid min-h-14 w-full grid-cols-[14px_52px_1fr_auto] items-center gap-3 px-5 py-3 text-left hover:bg-[var(--l-bg)] aria-[current]:bg-[var(--l-bg)]"
-            >
-              <span aria-hidden className="size-2.5" style={{ background: ESTADO[l.status].color }} />
-              <span className="font-[family-name:var(--l-mono)] text-[13px] font-medium">{l.code}</span>
-              <span className="min-w-0">
-                <span className="block truncate font-[family-name:var(--l-display)] text-[17px] italic">{l.name}</span>
-                <span className="block text-[13px] text-[var(--l-muted)]">
-                  {m2(l.areaM2)} · {vistaDe(l.view)}
-                </span>
-              </span>
-              <span className="text-right font-[family-name:var(--l-mono)] text-[12.5px] tabular-nums">{l.status === 'disponible' ? millones(l.priceCOP) : <span className="text-[var(--l-muted)]">{tr(ESTADO[l.status].label)}</span>}</span>
-            </button>
+            <FilaLote l={l} activo={sel === l.code} onSel={onSel} />
           </li>
         ))}
       </ul>
@@ -1365,7 +1381,13 @@ function LotesSinMapa({
   onMapa: (code: string) => void;
 }) {
   const { tr, vistaDe } = useTr();
-  const lotes = p.lots.filter(pasa);
+  // primero lo que se puede comprar; lo vendido se abre aparte, para no obligar a pasar por ahí
+  const [verVendidos, setVerVendidos] = useState(false);
+  const ORDEN = { disponible: 0, separado: 1, vendido: 2 };
+  const todos = p.lots.filter(pasa).sort((a, b) => ORDEN[a.status] - ORDEN[b.status]);
+  const enVenta = todos.filter((l) => l.status !== 'vendido');
+  const vendidos = todos.length - enVenta.length;
+  const lotes = verVendidos || !enVenta.length ? todos : enVenta;
   const foto = (l: Lote) => {
     const v = p.views.find((x) => x.name === l.view);
     return v?.image ? urls[v.image] : undefined;
@@ -1442,6 +1464,11 @@ function LotesSinMapa({
           );
         })}
       </ul>
+      {vendidos && enVenta.length ? (
+        <button type="button" aria-expanded={verVendidos} onClick={() => setVerVendidos((x) => !x)} className="mt-6 min-h-12 w-full rounded-[6px] border border-[var(--l-ink)]/25 px-5 text-[14px] sm:w-auto">
+          {verVendidos ? tr('Ocultar los vendidos') : vendidos > 1 ? tr('Ver también los {n} vendidos', { n: vendidos }) : tr('Ver también el vendido')}
+        </button>
+      ) : null}
     </section>
   );
 }
