@@ -54,6 +54,7 @@ export function CoverHero({
   height: number;
   points: CoverHeroPoint[];
 }) {
+  const tr = useT();
   const box = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const [layout, setLayout] = useState<Layout | null>(null);
@@ -136,7 +137,7 @@ export function CoverHero({
 
       {/* escritorio: puntos sobre el edificio */}
       {layout && wide ? (
-        <ul aria-label="Lugares del edificio" className="pointer-events-none absolute inset-0 z-10">
+        <ul aria-label={tr('Lugares del edificio')} className="pointer-events-none absolute inset-0 z-10">
           {points.map((p) => {
             const pin = layout.pins.find((x) => x.id === p.id);
             if (!pin?.inside) return null;
@@ -165,7 +166,7 @@ export function CoverHero({
 
       {/* escritorio: los que no caben en el encuadre quedan como botones arriba */}
       {layout && wide && layout.pins.some((p) => !p.inside) ? (
-        <div className="absolute top-[5.5rem] left-6 z-10 flex flex-wrap gap-2" role="group" aria-label="Más lugares del edificio">
+        <div className="absolute top-[5.5rem] left-6 z-10 flex flex-wrap gap-2" role="group" aria-label={tr('Más lugares del edificio')}>
           {points
             .filter((p) => !layout.pins.find((x) => x.id === p.id)?.inside)
             .map((p) => (
@@ -184,7 +185,7 @@ export function CoverHero({
 
       {/* celular: fila de botones arriba (el texto de la portada tapa la parte de abajo) */}
       {layout && !wide ? (
-        <div className="absolute inset-x-4 top-[5.25rem] z-10 flex flex-wrap gap-2" role="group" aria-label="Lugares del edificio">
+        <div className="absolute inset-x-4 top-[5.25rem] z-10 flex flex-wrap gap-2" role="group" aria-label={tr('Lugares del edificio')}>
           {points.map((p) => (
             <button
               key={p.id}
@@ -245,9 +246,9 @@ function ClipOverlay({ point, wide, onDone }: { point: CoverHeroPoint; wide: boo
         onError={finish}
       />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-6 pt-24 pb-[calc(2rem+var(--safe-bottom))] text-bone md:px-12">
-        <p className="text-xs tracking-[0.2em] text-bone/70 uppercase">Entrando</p>
+        <p className="text-xs tracking-[0.2em] text-bone/70 uppercase">{tr('Entrando')}</p>
         <p className="mt-2 font-display text-4xl md:text-5xl">{point.label}</p>
-        <p className="mt-2 text-xs text-bone/60">Video ilustrativo</p>
+        <p className="mt-2 text-xs text-bone/60">{tr('Video ilustrativo')}</p>
       </div>
       <button
         type="button"

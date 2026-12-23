@@ -13,14 +13,18 @@ import { useTour } from '@/lib/store';
 import { cn } from '@/lib/utils';
 
 // el 3D de la habitación se baja solo al pedirlo: la ficha sigue liviana
+function Cargando() {
+  const tr = useT();
+  return (
+    <div role="status" aria-label={tr('Cargando')} className="absolute inset-0 overflow-hidden rounded-2xl">
+      <span aria-hidden className="cristal-brillo absolute inset-0" />
+    </div>
+  );
+}
 const loadRoom = () => import('@/components/scene/RoomViewer');
 const RoomViewer = dynamic(loadRoom, {
   ssr: false,
-  loading: () => (
-    <div role="status" aria-label="Cargando" className="absolute inset-0 overflow-hidden rounded-2xl">
-      <span aria-hidden className="cristal-brillo absolute inset-0" />
-    </div>
-  ),
+  loading: () => <Cargando />,
 });
 
 /**

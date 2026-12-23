@@ -62,7 +62,7 @@ export function TerrainPanel({
           {night ? <Sun aria-hidden className="size-4" /> : <Moon aria-hidden className="size-4" />}
         </button>
       </div>
-      <ul aria-label="Refugios" className="scrollbar-none flex gap-2 overflow-x-auto md:flex-col md:overflow-visible">
+      <ul aria-label={tr('Refugios')} className="scrollbar-none flex gap-2 overflow-x-auto md:flex-col md:overflow-visible">
         {cabins.map((c) => (
           <li key={c.id} className="shrink-0">
             <Link
@@ -79,7 +79,7 @@ export function TerrainPanel({
               <span className="min-w-0">
                 <span className="block truncate font-display text-lg leading-tight">{c.name}</span>
                 <span className={cn('block truncate text-xs', hovered === c.id ? 'text-ink/65' : 'text-bone/65')}>
-                  {c.category} · {c.capacity} pers.{c.occupied ? ' · ocupado' : ''}
+                  {c.category} · {c.capacity} {tr('pers.')}{c.occupied ? ` · ${tr('ocupado')}` : ''}
                 </span>
               </span>
               {c.price ? (

@@ -88,8 +88,8 @@ export function Gallery({ items: all, title, className }: { items: GalleryItem[]
         </button>
         {count > 1 ? (
           <>
-            <NavButton side="left" onClick={() => go(-1)} label="Imagen anterior" />
-            <NavButton side="right" onClick={() => go(1)} label="Imagen siguiente" />
+            <NavButton side="left" onClick={() => go(-1)} label={tr('Imagen anterior')} />
+            <NavButton side="right" onClick={() => go(1)} label={tr('Imagen siguiente')} />
             <p className="glass absolute top-3 right-3 rounded-full px-2.5 py-1 text-xs font-medium text-ink tabular-nums">
               {index + 1} / {count}
             </p>
@@ -98,7 +98,7 @@ export function Gallery({ items: all, title, className }: { items: GalleryItem[]
       </div>
 
       {count > 1 ? (
-        <ul className="scrollbar-none mt-3 flex gap-2 overflow-x-auto px-5 pb-1 sm:px-0" aria-label="Miniaturas">
+        <ul className="scrollbar-none mt-3 flex gap-2 overflow-x-auto px-5 pb-1 sm:px-0" aria-label={tr('Miniaturas')}>
           {items.map((item, i) => (
             <li key={item.id} className="shrink-0">
               <button
@@ -107,7 +107,7 @@ export function Gallery({ items: all, title, className }: { items: GalleryItem[]
                 aria-label={tr('Ver imagen {i}: {x}', { i: i + 1, x: item.alt })}
                 aria-current={i === index ? 'true' : undefined}
                 className={cn(
-                  'block h-16 w-24 overflow-hidden rounded-lg ring-offset-2 ring-offset-background transition-[opacity,box-shadow] duration-200 md:h-20 md:w-30',
+                  'block h-16 w-24 overflow-hidden rounded-lg bg-muted ring-offset-2 ring-offset-background transition-[opacity,box-shadow] duration-200 md:h-20 md:w-30',
                   i === index ? 'ring-2 ring-accent' : 'opacity-70 hover:opacity-100',
                 )}
               >

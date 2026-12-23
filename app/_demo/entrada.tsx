@@ -381,7 +381,7 @@ export async function EntradaPage({ params }: DemoProps<{ hotel: string }>, lang
                 href={routes.comparar(hotel.slug)}
                 className="inline-flex min-h-11 items-center gap-1.5 underline-offset-[6px] hover:underline"
               >
-                Comparar <ArrowRight aria-hidden className="size-4" />
+                {tr('Comparar')} <ArrowRight aria-hidden className="size-4" />
               </Link>
               <Link
                 href={
@@ -730,8 +730,8 @@ export async function EntradaPage({ params }: DemoProps<{ hotel: string }>, lang
               {info.checkIn ? (
                 <>
                   <br />
-                  Llegada {info.checkIn}
-                  {info.checkOut ? ` · Salida ${info.checkOut}` : ''}
+                  {tr('Llegada')} {info.checkIn}
+                  {info.checkOut ? ` · ${tr('Salida')} ${info.checkOut}` : ''}
                 </>
               ) : null}
             </p>

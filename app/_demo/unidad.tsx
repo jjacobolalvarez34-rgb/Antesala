@@ -91,6 +91,7 @@ export async function UnidadPage({ params }: DemoProps<{ hotel: string; unidad: 
       <div className="mx-auto max-w-7xl px-5 pb-16 scene:hidden md:px-10">
         <div className="pt-5 md:pt-8">
           <Breadcrumbs
+            label={tr('Ruta')}
             items={
               // en un terreno (glamping) no hay pisos: del lugar a la unidad
               hotel.site.kind === 'terreno'
@@ -118,7 +119,7 @@ export async function UnidadPage({ params }: DemoProps<{ hotel: string; unidad: 
             <div className="hidden flex-none items-center gap-5 md:flex">
               <p className="text-right">
                 <span className="block font-display text-[2rem] leading-none">{formatCOP(price)}</span>
-                <span className="text-sm text-muted-foreground">{offerOf(hotel, lang).suffix || (hotel.offer === 'venta' ? 'precio de referencia' : 'tarifa simulada')}</span>
+                <span className="text-sm text-muted-foreground">{offerOf(hotel, lang).suffix || (tr(hotel.offer === 'venta' ? 'precio de referencia' : 'tarifa simulada'))}</span>
               </p>
               {cta('min-w-[15rem]')}
             </div>
@@ -206,7 +207,7 @@ export async function UnidadPage({ params }: DemoProps<{ hotel: string; unidad: 
                 <p className="eyebrow">{offerOf(hotel, lang).priceLabel}</p>
                 <p className="mt-2">
                   <span className="font-display text-title">{formatCOP(price)}</span>
-                  <span className="text-sm text-muted-foreground"> · {hotel.offer === 'venta' ? 'precio de referencia' : 'tarifa simulada'}</span>
+                  <span className="text-sm text-muted-foreground"> · {tr(hotel.offer === 'venta' ? 'precio de referencia' : 'tarifa simulada')}</span>
                 </p>
                 {unit.viewPremiumCOP && unit.basePriceCOP !== undefined ? (
                   <dl className="mt-4 space-y-1.5 border-t border-border pt-4 text-sm">

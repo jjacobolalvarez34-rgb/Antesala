@@ -83,6 +83,7 @@ export async function PisoPage({ params }: DemoProps<{ hotel: string; nivel: str
       <div className="mx-auto max-w-6xl px-5 scene:hidden md:px-10">
         <div className="pt-6 md:pt-10">
           <Breadcrumbs
+            label={tr('Ruta')}
             items={[
               {
                 label: terrain ? tr('Refugios') : tr('Pisos'),
@@ -272,7 +273,7 @@ export async function PisoPage({ params }: DemoProps<{ hotel: string; nivel: str
               href={routes.lista(hotel.slug)}
               className="mt-4 inline-flex min-h-11 items-center gap-1 text-sm font-medium underline-offset-4 hover:underline"
             >
-              Ver todos los pisos <ArrowRight aria-hidden className="size-4" />
+              {tr('Ver todos los pisos')} <ArrowRight aria-hidden className="size-4" />
             </Link>
           </div>
         ) : null}

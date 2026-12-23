@@ -169,7 +169,7 @@ export function LookImage({
       />
       <p
         aria-hidden
-        className={`glass pointer-events-none absolute bottom-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-2 rounded-full px-3.5 py-2 text-xs font-medium text-ink transition-opacity duration-700 ${hint ? 'opacity-100' : 'opacity-0'}`}
+        className={`glass pointer-events-none absolute bottom-3 left-3 inline-flex min-h-11 items-center md:left-1/2 md:min-h-0 md:-translate-x-1/2 gap-2 rounded-full px-3.5 py-2 text-xs font-medium text-ink transition-opacity duration-700 ${hint ? 'opacity-100' : 'opacity-0'}`}
       >
         <Move className="size-3.5" />
         {tr('Arrastra para mirar')}

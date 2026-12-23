@@ -55,7 +55,7 @@ export function UnitOverlay({ data, visible }: { data: SceneData; visible: boole
         >
           <p className="font-medium whitespace-nowrap">{hoverUnit.name}</p>
           <p className="text-xs whitespace-nowrap text-bone/70">
-            {[hoverUnit.category, price(hoverUnit)].filter(Boolean).join(' · ')} · toca para entrar
+            {[hoverUnit.category, price(hoverUnit)].filter(Boolean).join(' · ')} · {tr('toca para entrar')}
           </p>
         </div>
       ) : null}
@@ -92,8 +92,8 @@ export function UnitOverlay({ data, visible }: { data: SceneData; visible: boole
               </button>
             </div>
             <figcaption className="bg-ink px-5 py-4 text-sm">
-              <span className="font-medium">Vista desde {viewUnit?.name}</span>
-              <span className="text-bone/70"> · simulada a partir del entorno del edificio</span>
+              <span className="font-medium">{tr('Vista desde {x}', { x: viewUnit?.name ?? '' })}</span>
+              <span className="text-bone/70"> · {tr('simulada a partir del entorno del edificio')}</span>
             </figcaption>
           </figure>
         ) : null}

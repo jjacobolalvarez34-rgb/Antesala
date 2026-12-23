@@ -96,12 +96,12 @@ export default function SplatViewer({ url, title, onClose }: { url: string; titl
 
   // en el <body>: dentro de la página quedaba debajo de la franja de la demo y de la barra de reserva
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label={`${title}: recorrido 3D`} className="fixed inset-0 z-[100] bg-ink text-bone">
+    <div role="dialog" aria-modal="true" aria-label={tr('{x}: recorrido 3D', { x: title })} className="fixed inset-0 z-[100] bg-ink text-bone">
       <div ref={host} className="absolute inset-0 touch-none" />
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-4 p-4 md:p-6">
         <div className="pointer-events-auto rounded-2xl px-4 py-2 glass-dark">
           <p className="font-display text-xl leading-none">{title}</p>
-          <p className="mt-1 text-xs text-bone/70">Arrastra para mirar alrededor · rueda o pellizco para acercarte</p>
+          <p className="mt-1 text-xs text-bone/70">{tr('Arrastra para mirar alrededor · rueda o pellizco para acercarte')}</p>
         </div>
         <button
           type="button"
@@ -119,10 +119,10 @@ export default function SplatViewer({ url, title, onClose }: { url: string; titl
               <span className="block h-px w-40 overflow-hidden bg-bone/15">
                 <span className="block h-full bg-bone/80 transition-[width] duration-300" style={{ width: `${Math.round(progress * 100)}%` }} />
               </span>
-              <span className="text-[0.625rem] tracking-[0.3em] text-bone/60 uppercase">Cargando el espacio</span>
+              <span className="text-[0.625rem] tracking-[0.3em] text-bone/60 uppercase">{tr('Cargando el espacio')}</span>
             </div>
           ) : (
-            <p className="text-sm text-bone/80">No se pudo cargar el recorrido 3D de este espacio.</p>
+            <p className="text-sm text-bone/80">{tr('No se pudo cargar el recorrido 3D de este espacio.')}</p>
           )}
         </div>
       ) : null}

@@ -24,7 +24,7 @@ export function ViewpointOverlay({ pois }: { pois: ScenePoi[] }) {
   return (
     <div className="pointer-events-none fixed inset-x-3 bottom-[calc(var(--booking-bar-h)+var(--safe-bottom)+1.25rem)] z-30 flex flex-col items-center gap-2">
       <p className="glass-dark flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs text-bone/80">
-        <Hand aria-hidden className="size-3.5" /> Arrastra para mirar alrededor
+        <Hand aria-hidden className="size-3.5" /> {tr('Arrastra para mirar alrededor')}
       </p>
       <div className="glass-dark pointer-events-auto flex w-full max-w-md items-center gap-1 rounded-2xl p-1.5 shadow-2xl">
         <button

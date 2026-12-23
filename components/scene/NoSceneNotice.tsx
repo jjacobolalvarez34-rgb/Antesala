@@ -34,7 +34,7 @@ export function NoSceneNotice({ slug }: { slug: string }) {
           className="inline-flex min-h-11 items-center gap-2 rounded-md bg-ink px-4 font-medium text-bone transition-colors hover:bg-ink/88"
         >
           <Box aria-hidden className="size-4" />
-          Ver en 3D
+          {tr('Ver en 3D')}
         </button>
       )}
     </div>

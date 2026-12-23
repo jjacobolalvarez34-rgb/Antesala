@@ -53,7 +53,7 @@ export function TerrainExplorar({ hotel, aerial }: { hotel: Hotel; aerial: boole
     <main>
       <div className="mx-auto max-w-3xl px-5 pt-8 scene:hidden md:px-10 md:pt-14">
         <p className="eyebrow">{hotel.name}</p>
-        <h1 className="mt-3 font-display text-display md:text-6xl">Elige tu refugio</h1>
+        <h1 className="mt-3 font-display text-display md:text-6xl">{tr('Elige tu refugio')}</h1>
         <SceneStatus className="mt-4" />
         <ul className="mt-8 divide-y divide-border border-y border-border">
           {hotel.units.map((u) => {
@@ -64,7 +64,7 @@ export function TerrainExplorar({ hotel, aerial }: { hotel: Hotel; aerial: boole
                   <span>
                     <span className="block font-display text-2xl">{u.name}</span>
                     <span className="block text-sm text-muted-foreground">
-                      {findCategory(hotel, u.categoryId)?.name} · {formatArea(u.areaM2)} · {u.capacity} personas
+                      {findCategory(hotel, u.categoryId)?.name} · {formatArea(u.areaM2)} · {u.capacity} {tr('personas')}
                     </span>
                     {u.view ? <span className="mt-1 block text-sm text-pretty">{u.view}</span> : null}
                   </span>
@@ -83,7 +83,7 @@ export function TerrainExplorar({ hotel, aerial }: { hotel: Hotel; aerial: boole
           })}
         </ul>
         <p className="mt-6 text-sm text-muted-foreground">
-          ¿Quieres ver dónde queda cada uno?{' '}
+          {tr('¿Quieres ver dónde queda cada uno?')}{' '}
           <Link href={routes.piso(hotel.slug, map.id)} className="font-medium text-foreground underline-offset-4 hover:underline">
             {tr('Ver el mapa del terreno')}
           </Link>

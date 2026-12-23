@@ -48,7 +48,7 @@ export async function ExplorarPage({ params }: DemoProps<{ hotel: string }>, lan
         <SceneStatus className="mt-4" />
         <LevelPicker slug={hotel.slug} levels={levels} variant="list" className="mt-8" />
         <p className="mt-6 text-sm text-muted-foreground">
-          ¿Prefieres ver todo junto?{' '}
+          {tr('¿Prefieres ver todo junto?')}{' '}
           <Link href={routes.lista(hotel.slug)} className="font-medium text-foreground underline-offset-4 hover:underline">
             {tr('Ver la lista de habitaciones')}
           </Link>

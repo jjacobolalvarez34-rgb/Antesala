@@ -61,7 +61,7 @@ export function FloorSheet({
           </p>
           <h1 className="font-display text-title leading-none">{level.name}</h1>
         </div>
-        <nav aria-label="Otros pisos" className="flex gap-2">
+        <nav aria-label={tr('Otros pisos')} className="flex gap-2">
           {above ? (
             <Link
               href={routes.piso(slug, above.id)}

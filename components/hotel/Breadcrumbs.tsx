@@ -2,9 +2,9 @@ import Link from 'next/link';
 import type { Route } from 'next';
 import { ChevronRight } from 'lucide-react';
 
-export function Breadcrumbs({ items }: { items: { label: string; href?: Route }[] }) {
+export function Breadcrumbs({ items, label = 'Ruta' }: { items: { label: string; href?: Route }[]; label?: string }) {
   return (
-    <nav aria-label="Ruta" className="text-sm text-muted-foreground">
+    <nav aria-label={label} className="text-sm text-muted-foreground">
       <ol className="flex flex-wrap items-center gap-1">
         {items.map((item, i) => (
           <li key={i} className="flex items-center gap-1">

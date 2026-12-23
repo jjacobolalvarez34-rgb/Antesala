@@ -83,6 +83,7 @@ export async function EspacioPage({ params }: DemoProps<{ hotel: string; unidad:
       <div className="mx-auto max-w-6xl px-5 scene:hidden md:px-10">
         <div className="pt-6 md:pt-10">
           <Breadcrumbs
+            label={tr('Ruta')}
             items={[
               hotel.site.kind === 'terreno'
                 ? { label: tr('Los alojamientos'), href: `${routes.hotel(hotel.slug)}#habitaciones` as ReturnType<typeof routes.hotel> }
@@ -171,7 +172,7 @@ export async function EspacioPage({ params }: DemoProps<{ hotel: string; unidad:
           <h2 id="otros" className="font-display text-subtitle">
             {tr('Otros espacios de esta habitación')}
           </h2>
-          <SpaceChips hotel={hotel.slug} unitId={unit.id} spaces={unit.spaces} currentId={space.id} className="mt-4" />
+          <SpaceChips hotel={hotel.slug} unitId={unit.id} spaces={unit.spaces.filter((s) => s.id !== space.id)} className="mt-4" />
           <nav aria-label={tr('Espacio anterior y siguiente')} className="mt-8 grid grid-cols-2 gap-3">
             {prev ? (
               <Link
@@ -179,7 +180,7 @@ export async function EspacioPage({ params }: DemoProps<{ hotel: string; unidad:
                 className="group flex min-h-16 flex-col justify-center rounded-2xl border border-border bg-card px-4 py-3 transition-colors hover:border-ink/25"
               >
                 <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                  <ArrowLeft aria-hidden className="size-3.5" /> Anterior
+                  <ArrowLeft aria-hidden className="size-3.5" /> {tr('Anterior')}
                 </span>
                 <span className="truncate text-sm font-medium">{prev.name}</span>
               </Link>
@@ -192,7 +193,7 @@ export async function EspacioPage({ params }: DemoProps<{ hotel: string; unidad:
                 className="group flex min-h-16 flex-col items-end justify-center rounded-2xl border border-border bg-card px-4 py-3 text-right transition-colors hover:border-ink/25"
               >
                 <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                  Siguiente <ArrowRight aria-hidden className="size-3.5" />
+                  {tr('Siguiente')} <ArrowRight aria-hidden className="size-3.5" />
                 </span>
                 <span className="truncate text-sm font-medium">{next.name}</span>
               </Link>
@@ -202,7 +203,7 @@ export async function EspacioPage({ params }: DemoProps<{ hotel: string; unidad:
                 className="flex min-h-16 flex-col items-end justify-center rounded-2xl border border-border bg-card px-4 py-3 text-right transition-colors hover:border-ink/25"
               >
                 <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                  Volver <ArrowRight aria-hidden className="size-3.5" />
+                  {tr('Volver')} <ArrowRight aria-hidden className="size-3.5" />
                 </span>
                 <span className="truncate text-sm font-medium">{tr('Resumen de la habitación')}</span>
               </Link>

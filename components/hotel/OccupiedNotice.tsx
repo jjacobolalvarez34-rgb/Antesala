@@ -6,7 +6,7 @@ import { ArrowRight, CalendarX2 } from 'lucide-react';
 import { findLevel, formatPrice, freeAlternative, offerOf, unitPrice } from '@/lib/hotel';
 import type { Hotel, Unit } from '@/lib/types';
 import { cn } from '@/lib/utils';
-import { useLang, useRoutes } from '@/components/i18n/Lang';
+import { useLang, useRoutes, useT } from '@/components/i18n/Lang';
 
 /**
  * Aviso de unidad ocupada (D-054): se puede recorrer, pero no reservar en estas
@@ -26,6 +26,7 @@ export function OccupiedNotice({
   compact?: boolean;
   className?: string;
 }) {
+  const tr = useT();
   const routes = useRoutes();
   const lang = useLang();
   if (!unit.occupied) return null;
@@ -50,7 +51,7 @@ export function OccupiedNotice({
             href={routes.unidad(hotel.slug, alt.id)}
             className={cn('inline-flex min-h-8 items-center gap-1 font-medium underline-offset-4 hover:underline', dark ? 'text-accent-on-dark' : 'text-accent')}
           >
-            Ver {alt.name}
+            {tr('Ver {x}', { x: alt.name })}
             <ArrowRight aria-hidden className="size-3.5" />
           </Link>
         ) : null}
