@@ -179,6 +179,9 @@ export function Portada() {
     // cuándo se ve cada texto (en tiempo de la línea de tiempo): entra de a→b, sale de c→d.
     // Se calcula en apply() en vez de con tweens, así ningún texto queda pegado al subir o bajar rápido.
     const ventanas: { a: number; b: number; c: number; d: number }[] = [];
+    // el final (rendija, luz blanca y pregunta) también sale del tiempo: con tweens, quien entraba por
+    // «/#demos» y tocaba «Volver a las puertas» se quedaba con la luz blanca encima de todo
+    let tFin = Infinity;
     let linea: gsap.core.Timeline | null = null;
     const rampa = (x: number) => Math.min(1, Math.max(0, x));
     // para el sonido: qué puertas ya pasaron el punto de abrir
@@ -209,6 +212,19 @@ export function Portada() {
         el.style.visibility = op > 0.001 ? 'visible' : 'hidden';
         el.style.transform = `translateY(${(1 - ent) * 18 - sal * 12}px)`;
       });
+      const rend = finRendija.current;
+      if (rend) rend.style.opacity = String((0.35 + 0.65 * rampa((tt - tFin + 3) / 3)) * (1 - rampa((tt - tFin - 2) / 3)));
+      const claro = rampa((tt - tFin - 8) / 5) ** 2;
+      const preg = 1 - (1 - rampa((tt - tFin - 12) / 4)) ** 3;
+      for (const [el, op] of [
+        [luz.current, claro],
+        [finTxt.current, preg],
+      ] as const) {
+        if (!el) continue;
+        el.style.opacity = String(op);
+        el.style.visibility = op > 0.001 ? 'visible' : 'hidden';
+      }
+      if (finTxt.current) finTxt.current.style.transform = `translateY(${(1 - preg) * 16}px)`;
       // el lema se va con los primeros pasos (antes de eso lo maneja la intro)
       if (tt > 0 || introDone) {
         const op = 1 - rampa(tt / 3);
@@ -330,13 +346,10 @@ export function Portada() {
       // al fondo, la puerta doble se abre con la luz
       t.to(cam, { z: ZEND + 760, duration: 10 }, at);
       at += 10;
-      t.fromTo(finRendija.current, { opacity: 0.35 }, { opacity: 1, duration: 3, immediateRender: false }, at - 3);
+      tFin = at;
       t.to(fin, { a: 95, duration: 7 }, at);
-      t.to(finRendija.current, { opacity: 0, duration: 3 }, at + 2);
       t.to(cam, { z: ZEND + 60, duration: 10, ease: 'power2.in' }, at + 3);
-      t.fromTo(luz.current, { autoAlpha: 0 }, { autoAlpha: 1, duration: 5, ease: 'power1.in', immediateRender: false }, at + 8);
       t.to(brillo, { a: 1, duration: 5, ease: 'power1.in' }, at + 8);
-      t.fromTo(finTxt.current, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 4, ease: 'power2.out', immediateRender: false }, at + 12);
       t.to({}, { duration: 5 }, at + 16);
       tl = t;
       linea = t;
