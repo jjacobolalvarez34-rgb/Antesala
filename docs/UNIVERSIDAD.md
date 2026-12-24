@@ -38,8 +38,8 @@ Los espacios de Psicología: entrada, salones (y sala de cómputo), neurociencia
 
 Los edificios cerrados no llevan foto: ahí la página muestra la maqueta.
 
-Mientras tanto hay fotos provisionales, sacadas en este computador con pocas muestras. Al volver de Colab, `python pipeline/realista/importar_lugar.py universidad-demo <zip>` convierte las fotos a webp en `public/universidad-demo/` (`<zona>-foto.webp`, `-foto-800.webp`, `-foto-v.webp` y `-360.webp`), y solo entonces la página se enlaza en «Demos».
+Desde el 2026-12-24 están las definitivas: nueve espacios con foto, vertical para el celular y 360°, y la página está enlazada en el pasillo de la portada y en «Demos». Si se repiten, al volver de Colab `python pipeline/realista/importar_lugar.py universidad-demo <zip>` convierte las fotos a webp en `public/universidad-demo/` (`<zona>-foto.webp`, `-foto-800.webp`, `-foto-v.webp` y `-360.webp`).
 
 ## Reglas del contenido
 
-Nada de cifras que parezcan reales: ni matrícula, ni número de estudiantes, ni acreditaciones, ni convenios. Las voces son de ejemplo y la página lo dice.
+Nada de cifras que parezcan reales: ni matrícula, ni número de estudiantes, ni acreditaciones, ni convenios. Tampoco testimonios inventados.

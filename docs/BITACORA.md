@@ -28,7 +28,7 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 ## 2026-12-24 · Demo de universidad: campus, Psicología por dentro y cuaderno de Colab
 
 **Hecho**
-- **Universidad Los Alisos (`/e/universidad-demo`, sin enlazar todavía):** campus de cinco edificios en la maqueta. La facultad de Psicología se abre por dentro; los otros cuatro se tocan y cuentan qué hay. En español y en inglés. Detalle en `docs/UNIVERSIDAD.md`.
+- **Universidad Los Alisos (`/e/universidad-demo`):** campus de cinco edificios en la maqueta. La facultad de Psicología se abre por dentro; los otros cuatro se tocan y cuentan qué hay. En español y en inglés. Detalle en `docs/UNIVERSIDAD.md`.
 - **Fotos:** `lugar_fotos.py` y `lugar_acabados.py` ya hacen ladrillo, caminos, agua, pasto en hojas, árboles con ramas y el espejo de la cámara de Gesell. El cuaderno queda en `.tmp/trabajo/colab/universidad-demo_fotos.ipynb`.
 - **Los textos del tipo de lugar** salieron de los componentes y viven en `textos` de `lugar.json`.
 - **Maqueta:** en un equipo lento la cámara podía quedarse sin llegar a la zona; ahora siempre llega. Una zona de varios ambientes se ve sola, sin salones vecinos (colegio: Entrada y Coliseo).
@@ -36,7 +36,9 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 - **Supabase:** se corrió el SQL pendiente (inventario y panel por horas).
 - **Fila de zonas:** el botón de la zona abierta siempre queda a la vista (antes podía quedar cortado).
 - **`importar_lugar.py`:** pasa a webp el zip de Colab de cualquier lugar y avisa si falta una foto o salió muy oscura.
-- **Rediseño de la página de un lugar (D-135):** Jacobo la vio genérica. Ahora se abre como una puerta, tiene un solo margen y dos partes, noche y luz. Aplica a la universidad y al colegio. La universidad lleva fotos provisionales.
+- **Rediseño de la página de un lugar (D-135):** Jacobo la vio genérica. Ahora se abre como una puerta, tiene un solo margen y dos partes, noche y luz. Aplica a la universidad y al colegio. 
+- **Universidad con sus fotos definitivas y enlazada:** nueve espacios con foto, vertical y 360°. Es la sexta puerta del pasillo, tiene tarjeta en «Demos» e imagen para compartir. El alto del pasillo y su velocidad ahora salen del número de puertas.
+- **«Volver a las puertas»:** quien entraba por `/#demos` subía, pero la luz blanca se quedaba encima. El final ahora se calcula según el avance, como los textos de las puertas.
 - **Colegio con sus fotos definitivas:** ocho espacios con foto, vertical para el celular y 360°, del segundo Colab.
 - **Revisado en producción con 3D:** universidad, colegio y Zavalía, sin errores.
 
@@ -47,7 +49,7 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 - `next dev` no sirve en este computador (tarda minutos o se cae). La maqueta se prueba con un banco propio (`cap-banco-tmp.mjs`) y la página, en producción.
 
 **Siguiente sesión**
-- Empezar por: las fotos definitivas de la universidad (`universidad-demo-fotos.zip`), con `importar_lugar.py`; luego enlazarla en «Demos».
+- Empezar por: el panel de ejemplo de la universidad (`PanelLugar` todavía habla de colegio).
 
 ---
 
