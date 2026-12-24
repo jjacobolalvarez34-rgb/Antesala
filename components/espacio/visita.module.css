@@ -1,0 +1,873 @@
+/* La página de un lugar de /e (2026-12-24). Dos partes: de noche se recorre y al final se sale a la luz.
+   El único gesto es la puerta: la de la entrada, el vano por donde se pasa de un espacio a otro, la de cada
+   etapa y la luz del final. Todo va sobre un mismo margen (--margen). Los colores y las letras son los de
+   .root, en espacio.module.css. */
+
+.barra,
+.texto,
+.linea,
+.ilustrativa,
+.escenaCab,
+.planoCaja,
+.etapas,
+.agendar,
+.bloque,
+.pie {
+  --margen: max(20px, calc((100vw - 1240px) / 2));
+}
+
+/* ---------- la barra: transparente sobre la portada ---------- */
+
+.barra {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 60px;
+  margin-bottom: -60px;
+  padding: 0 var(--margen);
+  color: var(--marfil);
+  transition: background 0.35s;
+}
+.barra[data-solida] {
+  background: var(--noche);
+}
+.barra > a {
+  color: inherit;
+}
+.barraNav {
+  display: none;
+}
+.barraEnlace,
+.barraBoton {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--marfil);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.barraEnlace:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--champan);
+  text-underline-offset: 6px;
+}
+.barraBoton {
+  padding: 0 20px;
+  border-radius: 999px;
+  background: var(--marfil);
+  color: var(--azul);
+}
+.barraBoton:hover {
+  background: #fff;
+}
+
+/* ---------- la puerta de la entrada ---------- */
+
+.entradaPuerta {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  perspective: 1500px;
+  pointer-events: none;
+  /* al terminar, las hojas ya no están */
+  animation: hojasFuera 0s 2.3s both;
+}
+@keyframes hojasFuera {
+  to {
+    visibility: hidden;
+  }
+}
+.hoja {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  overflow: hidden;
+  background: #121c37;
+  backface-visibility: hidden;
+}
+.hoja[data-lado='izq'] {
+  left: 0;
+  transform-origin: 0 50%;
+  animation: abrirIzq 1.55s cubic-bezier(0.7, 0, 0.2, 1) 0.7s both;
+}
+.hoja[data-lado='der'] {
+  right: 0;
+  transform-origin: 100% 50%;
+  animation: abrirDer 1.55s cubic-bezier(0.7, 0, 0.2, 1) 0.7s both;
+}
+@keyframes abrirIzq {
+  to {
+    transform: rotateY(96deg);
+    filter: brightness(0.35);
+  }
+}
+@keyframes abrirDer {
+  to {
+    transform: rotateY(-96deg);
+    filter: brightness(0.35);
+  }
+}
+/* los tableros de la hoja: uno alto y uno bajo, como en una puerta de verdad */
+.hoja::before,
+.hoja::after {
+  content: '';
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  background: #162243;
+  box-shadow:
+    inset 0 0 0 1px rgb(210 184 140 / 0.26),
+    inset 0 0 0 10px #121c37,
+    inset 0 0 0 11px rgb(210 184 140 / 0.12);
+}
+.hoja::before {
+  top: 8%;
+  height: 56%;
+}
+.hoja::after {
+  top: 69%;
+  bottom: 7%;
+}
+/* medio símbolo en cada hoja: se parte al abrir */
+.hoja > span {
+  position: absolute;
+  z-index: 1;
+  top: 34%;
+  width: 116px;
+  height: 108px;
+  color: var(--champan);
+}
+.hoja[data-lado='izq'] > span {
+  right: -58px;
+}
+.hoja[data-lado='der'] > span {
+  left: -58px;
+}
+.rendija {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  margin-left: -1px;
+  background: #fff6e2;
+  box-shadow: 0 0 34px 8px rgb(242 226 190 / 0.6);
+  animation: rendija 1.15s ease-out both;
+}
+@keyframes rendija {
+  0% {
+    opacity: 0;
+    transform: scaleY(0.2);
+  }
+  55% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleY(1) scaleX(9);
+  }
+}
+
+/* ---------- la portada y el recorrido ---------- */
+
+.marco {
+  position: absolute;
+  z-index: 20;
+  border: 1.5px solid var(--champan);
+  pointer-events: none;
+}
+.texto {
+  position: absolute;
+  z-index: 25;
+  inset: auto 0 0;
+  pointer-events: none;
+}
+.texto > div {
+  padding: 0 var(--margen) 24px;
+}
+.texto a,
+.texto button {
+  pointer-events: auto;
+}
+/* solo la primera vez, detrás de la puerta que se abre */
+.texto {
+  animation: textoEntra 0.8s cubic-bezier(0.22, 1, 0.36, 1) 1.45s both;
+}
+@keyframes textoEntra {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+.tituloGrande {
+  margin: 0;
+  font:
+    500 clamp(42px, 7.4vw, 108px) / 0.99 var(--font-literata),
+    Georgia,
+    serif;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.momento {
+  margin: 0 0 8px;
+  color: var(--champan);
+  font-size: 15px;
+}
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 20px;
+  margin-top: 20px;
+}
+.acciones > button:first-child {
+  margin-right: -10px;
+}
+.acciones > button:nth-child(2) {
+  flex: 1 1 60%;
+}
+.linea {
+  position: absolute;
+  z-index: 26;
+  top: 58px;
+  left: var(--margen);
+  right: var(--margen);
+  display: flex;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.linea li {
+  flex: 1;
+}
+.linea button {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: rgb(241 238 231 / 0.72);
+  font:
+    400 14.5px/1.3 var(--font-jost),
+    sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+.linea button::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 10px;
+  height: 2px;
+  background: rgb(241 238 231 / 0.34);
+  transition: background 0.3s;
+}
+.linea button[data-hecho]::before {
+  background: rgb(241 238 231 / 0.85);
+}
+.linea button[aria-current] {
+  color: var(--marfil);
+}
+.linea button[aria-current]::before {
+  background: var(--champan);
+}
+.linea span {
+  display: none;
+}
+.ilustrativa {
+  position: absolute;
+  z-index: 24;
+  top: 84px;
+  right: var(--margen);
+  margin: 0;
+  color: rgb(241 238 231 / 0.92);
+  font-size: 12.5px;
+  text-shadow: 0 1px 10px rgb(9 14 30 / 0.9);
+}
+
+/* ---------- títulos ---------- */
+
+.titulo {
+  margin: 0;
+  font:
+    500 clamp(34px, 4.6vw, 64px) / 1.04 var(--font-literata),
+    Georgia,
+    serif;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+.tituloChico {
+  margin: 0;
+  font:
+    500 clamp(27px, 2.7vw, 38px) / 1.12 var(--font-literata),
+    Georgia,
+    serif;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.entrada {
+  max-width: 44ch;
+  margin: 14px 0 0;
+  font-size: 17px;
+  opacity: 0.76;
+}
+
+/* ---------- la maqueta: solo se corrige su cabecera (el resto, en reforma.module.css) ---------- */
+
+.escenaCab.escenaCab {
+  padding: 84px var(--margen) 40px;
+  background: none;
+}
+.escenaCab.escenaCab p {
+  margin-top: 12px;
+  color: rgb(241 238 231 / 0.76);
+  font:
+    400 17px/1.4 var(--font-jost),
+    sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* sin 3D, el plano deja libre el título */
+.planoCaja.planoCaja {
+  inset: 190px 12px 80px;
+}
+
+/* ---------- las etapas: la puerta de cada una ---------- */
+
+.etapas {
+  display: grid;
+  gap: 30px;
+  padding: 72px var(--margen) 88px;
+  background: var(--noche);
+  color: var(--marfil);
+}
+.puerta {
+  min-width: 0;
+  margin: 0;
+}
+/* el vano: la moldura va por fuera, separada, como el marco de una puerta */
+.puertaVano {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  max-height: 76svh;
+  width: calc(100% - 24px);
+  margin: 12px 12px 0;
+  background: #0a1022;
+  outline: 1px solid rgb(210 184 140 / 0.55);
+  outline-offset: 11px;
+}
+.puertaCuarto {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.puertaVano {
+  overflow: hidden;
+}
+.puertaCuarto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.puertaPlano {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 8%;
+  background: #17234a;
+}
+.puerta figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 24px;
+  font-size: 15px;
+}
+.puerta figcaption > span {
+  color: rgb(241 238 231 / 0.76);
+}
+.puerta figcaption strong {
+  display: block;
+  color: var(--marfil);
+  font:
+    500 20px/1.3 var(--font-literata),
+    Georgia,
+    serif;
+}
+.puerta figcaption button {
+  flex: none;
+}
+.etapasLista {
+  display: grid;
+  align-content: start;
+}
+.etapa {
+  border-top: 1px solid var(--linea);
+}
+.etapa:last-child {
+  border-bottom: 1px solid var(--linea);
+}
+.etapaBoton {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 18px;
+  width: 100%;
+  padding: 18px 0;
+  border: 0;
+  background: none;
+  color: rgb(241 238 231 / 0.7);
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.25s;
+}
+.etapaBoton:hover,
+.etapa[data-abierta] .etapaBoton {
+  color: var(--marfil);
+}
+.etapaNombre {
+  font:
+    500 clamp(25px, 2.5vw, 35px) / 1.14 var(--font-literata),
+    Georgia,
+    serif;
+  letter-spacing: -0.01em;
+}
+.etapaLema {
+  font:
+    400 15px/1.4 var(--font-jost),
+    sans-serif;
+}
+.etapa[data-abierta] .etapaLema {
+  color: var(--champan);
+}
+.etapaDentro {
+  padding-bottom: 24px;
+  animation: baja 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes baja {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+.etapaDentro p {
+  max-width: 50ch;
+  margin: 0;
+  color: rgb(241 238 231 / 0.86);
+  font-size: 17px;
+}
+.etapaDentro ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 24px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.etapaDentro li button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: rgb(241 238 231 / 0.76);
+  font:
+    500 16px/1 var(--font-jost),
+    sans-serif;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 8px;
+  cursor: pointer;
+}
+.etapaDentro li button:hover,
+.etapaDentro li button[aria-pressed='true'] {
+  color: var(--marfil);
+  text-decoration-color: var(--champan);
+}
+.etapas :focus-visible,
+.barra :focus-visible {
+  outline-color: var(--champan);
+}
+
+/* ---------- la salida a la luz ---------- */
+
+.luz {
+  background: var(--papel);
+}
+/* la luz entra por una puerta que se abre al bajar; donde no exista, simplemente está abierta */
+@supports (animation-timeline: view()) {
+  .luz {
+    animation: luzAbre linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 32%;
+  }
+}
+@keyframes luzAbre {
+  from {
+    clip-path: inset(0 44% 0 44%);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+.agendar {
+  display: grid;
+  gap: 40px;
+  padding: 80px var(--margen);
+}
+.pasos {
+  display: grid;
+  gap: 18px;
+  margin: 34px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: paso;
+}
+.pasos li {
+  position: relative;
+  max-width: 46ch;
+  padding-left: 40px;
+  counter-increment: paso;
+}
+.pasos li::before {
+  content: counter(paso);
+  position: absolute;
+  left: 0;
+  top: -3px;
+  color: var(--bronce);
+  font:
+    500 27px/1 var(--font-literata),
+    Georgia,
+    serif;
+}
+.pasos h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.pasos p {
+  margin: 3px 0 0;
+  color: var(--suave);
+}
+
+/* el formulario */
+.forma {
+  display: grid;
+  gap: 26px;
+  align-content: start;
+}
+.campo {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.campo legend,
+.campoNombre {
+  margin-bottom: 12px;
+  padding: 0;
+  font-size: 17px;
+  font-weight: 500;
+}
+.opciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.opciones button {
+  min-height: 48px;
+  padding: 0 18px;
+  border: 1px solid rgb(17 27 51 / 0.28);
+  border-radius: 4px;
+  background: none;
+  color: var(--azul);
+  font:
+    400 16px/1 var(--font-jost),
+    sans-serif;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+.opciones button:hover {
+  border-color: var(--azul);
+}
+.opciones button[aria-pressed='true'] {
+  background: var(--azul);
+  border-color: var(--azul);
+  color: var(--marfil);
+}
+/* los días, altos y angostos: seis puertas; la escogida se llena */
+.opciones[data-dias] {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  min-height: 92px;
+}
+.opciones[data-dias] button {
+  display: grid;
+  place-content: center;
+  gap: 8px;
+  min-height: 92px;
+  padding: 0;
+}
+.opciones[data-dias] span {
+  font-size: 13.5px;
+  text-transform: capitalize;
+}
+.opciones[data-dias] strong {
+  font:
+    500 25px/1 var(--font-literata),
+    Georgia,
+    serif;
+}
+.campo input {
+  min-height: 52px;
+  padding: 0 16px;
+  border: 1px solid rgb(17 27 51 / 0.28);
+  border-radius: 4px;
+  background: rgb(255 255 255 / 0.5);
+  color: var(--azul);
+  font:
+    400 16px/1 var(--font-jost),
+    sans-serif;
+}
+.campo input::placeholder {
+  color: rgb(17 27 51 / 0.62);
+}
+.agendarAcciones {
+  display: grid;
+  gap: 10px;
+}
+.agendarNota {
+  max-width: 52ch;
+  margin: -10px 0 0;
+  color: var(--suave);
+  font-size: 14px;
+}
+
+.bloque {
+  display: grid;
+  gap: 24px;
+  padding: 0 var(--margen) 80px;
+}
+.voces {
+  display: grid;
+  gap: 32px;
+}
+.voces figure {
+  margin: 0;
+}
+.voces blockquote {
+  margin: 0;
+  font:
+    400 20px/1.55 var(--font-literata),
+    Georgia,
+    serif;
+}
+.voces figcaption {
+  margin-top: 10px;
+  color: var(--suave);
+  font-size: 15px;
+}
+.preguntas {
+  border-top: 1px solid var(--raya);
+}
+.preguntas details {
+  border-bottom: 1px solid var(--raya);
+}
+.preguntas summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  min-height: 64px;
+  padding: 14px 0;
+  font-size: 18px;
+  font-weight: 500;
+  list-style: none;
+  cursor: pointer;
+}
+.preguntas summary::-webkit-details-marker {
+  display: none;
+}
+.preguntas summary::after {
+  content: '+';
+  flex: none;
+  color: var(--bronce);
+  font:
+    300 26px/1 var(--font-jost),
+    sans-serif;
+  transition: rotate 0.25s;
+}
+.preguntas details[open] summary::after {
+  rotate: 45deg;
+}
+.preguntas details p {
+  max-width: 60ch;
+  margin: -4px 0 20px;
+  color: var(--suave);
+  font-size: 17px;
+}
+
+.pie {
+  display: grid;
+  gap: 24px;
+  padding: 36px var(--margen) 110px;
+  border-top: 1px solid var(--raya);
+  color: var(--suave);
+  font-size: 14px;
+}
+.pie p + p {
+  max-width: 56ch;
+  margin: 10px 0 0;
+}
+.pieEnlaces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+}
+.pieEnlaces a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--azul);
+  text-decoration: none;
+}
+.pieEnlaces a:hover {
+  text-decoration: underline;
+}
+
+/* ---------- computador ---------- */
+
+@media (min-width: 761px) {
+  .barra,
+  .texto,
+  .linea,
+  .ilustrativa,
+  .escenaCab,
+  .planoCaja,
+  .etapas,
+  .agendar,
+  .bloque,
+  .pie {
+    --margen: max(40px, calc((100vw - 1240px) / 2));
+  }
+  .barra {
+    height: 76px;
+    margin-bottom: -76px;
+  }
+  .barraNav {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+  }
+  .hoja > span {
+    width: 168px;
+    height: 156px;
+  }
+  .hoja[data-lado='izq'] > span {
+    right: -84px;
+  }
+  .hoja[data-lado='der'] > span {
+    left: -84px;
+  }
+
+  /* la portada: el título a la izquierda y lo demás a la derecha, sobre la misma línea */
+  .texto > div {
+    padding-bottom: 116px;
+  }
+  .texto > div[data-portada] {
+    padding-bottom: 56px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 380px);
+    align-items: end;
+    gap: 48px;
+  }
+  .momento {
+    display: none;
+  }
+  .acciones > button:nth-child(2) {
+    flex: none;
+  }
+  .linea {
+    top: auto;
+    bottom: 24px;
+    gap: 14px;
+  }
+  .linea button {
+    min-height: 56px;
+    padding: 20px 6px 0 0;
+  }
+  .linea button::before {
+    top: 8px;
+  }
+  .linea button:hover {
+    color: var(--marfil);
+  }
+  .linea span {
+    display: block;
+  }
+
+  .escenaCab.escenaCab {
+    padding-top: 116px;
+    padding-right: 60vw;
+  }
+  .planoCaja.planoCaja {
+    inset: 100px var(--margen) 96px 32vw;
+  }
+
+  .etapas {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 88px;
+    row-gap: 40px;
+    padding-block: 120px 140px;
+  }
+  .puerta {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  .agendar {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 88px;
+    padding-block: 140px 120px;
+  }
+  .agendarAcciones {
+    grid-auto-flow: column;
+    justify-content: start;
+  }
+  .bloque {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 88px;
+    padding-bottom: 120px;
+  }
+  .voces {
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+  }
+  .pie {
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    padding-bottom: 44px;
+  }
+}

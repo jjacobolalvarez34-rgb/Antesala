@@ -168,7 +168,7 @@ for z in lugar['zonas']:
     foto = os.path.join(SALIDA, f"{z['id']}-foto.jpg")
     for clave, archivo, tam, lente in (
         ('foto', foto, (960, 600) if PRUEBA and MUESTRAS > 8 else (640, 400) if PRUEBA else (1600, 1000), 18),
-        ('foto-v', os.path.join(SALIDA, f"{z['id']}-foto-v.jpg"), (320, 480) if PRUEBA else (1000, 1500), 20),
+        ('foto-v', os.path.join(SALIDA, f"{z['id']}-foto-v.jpg"), (600, 900) if PRUEBA and MUESTRAS > 8 else (320, 480) if PRUEBA else (1000, 1500), 20),
     ):
         if clave not in TIPOS or os.path.exists(archivo):
             continue

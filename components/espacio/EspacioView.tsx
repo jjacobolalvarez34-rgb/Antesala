@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowLeft, ArrowRight, HeartHandshake, Home, MessageCircle, MousePointerClick, Pointer } from 'lucide-react';
+import { ArrowLeft, ArrowRight, HeartHandshake, Home, MessageCircle } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -18,10 +18,12 @@ import { routes } from '@/lib/routes';
 import { Agendar, enlaceWhatsApp, mensaje } from './Agendar';
 import c from './espacio.module.css';
 import { DiaInmersivo } from './DiaInmersivo';
+import { EtapasPuerta } from './EtapasPuerta';
 import { MediosZona } from './MediosZona';
 import { nivel } from './niveles';
 import { PlanoDibujo } from './PlanoDibujo';
 import { Simbolo } from './Simbolo';
+import v from './visita.module.css';
 
 const Maqueta3D = dynamic(() => import('@/components/reforma/Maqueta3D'), {
   ssr: false,
@@ -46,9 +48,9 @@ const ir = (id: string, suave = true) => document.getElementById(id)?.scrollInto
 
 /**
  * La página de un lugar de /e (2026-12-20, docs/COLEGIO.md y docs/INVESTIGACION-COLEGIOS.md): la página
- * que el colegio le manda por WhatsApp a cada familia que pregunta. En orden: portada con la planta,
- * «Escoja la etapa», el recorrido en 3D por zonas, un día en el colegio, voces (de ejemplo), admisión en
- * tres pasos, agendar la visita y preguntas. Todo el texto sale de lugar.json (regla 1).
+ * que el colegio le manda por WhatsApp a cada familia que pregunta. Tiene dos partes (2026-12-24): de noche se
+ * recorre (la puerta que se abre, un día adentro, la maqueta y las etapas) y al final se sale a la luz (agendar
+ * con los pasos de la admisión, voces de ejemplo y preguntas). Todo el texto sale de lugar.json (regla 1).
  */
 export function EspacioView({ espacio }: { espacio: Espacio }) {
   const { plano, zonas, etapas, textos } = espacio;
@@ -68,6 +70,8 @@ export function EspacioView({ espacio }: { espacio: Espacio }) {
   const [tocado, setTocado] = useState(false);
   const [enEscena, setEnEscena] = useState(false);
   const [barra, setBarra] = useState(false);
+  // sobre la portada la barra de arriba es transparente; al bajar se vuelve sólida
+  const [solida, setSolida] = useState(false);
 
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 760px)');
@@ -117,11 +121,17 @@ export function EspacioView({ espacio }: { espacio: Espacio }) {
       enPortada = es.some((e) => e.isIntersecting);
       pintar();
     });
+    const alBajar = () => setSolida(window.scrollY > 80);
+    alBajar();
+    window.addEventListener('scroll', alBajar, { passive: true });
     cerca.observe(el);
     visible.observe(el);
     ag.observe(agendar);
     po.observe(portada);
-    return () => [cerca, visible, ag, po].forEach((o) => o.disconnect());
+    return () => {
+      window.removeEventListener('scroll', alBajar);
+      [cerca, visible, ag, po].forEach((o) => o.disconnect());
+    };
   }, []);
 
   // la zona abierta queda en el enlace, para compartirla
@@ -194,16 +204,16 @@ export function EspacioView({ espacio }: { espacio: Espacio }) {
         <LangSwitch className={c.avisoIdioma} />
       </div>
 
-      <header className={c.barra}>
+      <header className={v.barra} data-solida={solida || undefined}>
         <a href="#portada" className={c.marca}>
           <Simbolo logo={espacio.logo} />
           {espacio.nombre}
         </a>
-        <nav className={c.barraNav} aria-label={tr('Secciones')}>
-          <a href="#recorrido" className={c.barraEnlace}>
+        <nav className={v.barraNav} aria-label={tr('Secciones')}>
+          <a href="#recorrido" className={v.barraEnlace}>
             {tr('Ver el recorrido')}
           </a>
-          <a href="#agendar" className={c.barraBoton}>
+          <a href="#agendar" className={v.barraBoton}>
             {tr('Agendar visita')}
           </a>
         </nav>
@@ -224,10 +234,10 @@ export function EspacioView({ espacio }: { espacio: Espacio }) {
           data-invita={!tocado || undefined}
           aria-label={textos.recorrido}
         >
-          <header className={r.cabecera}>
-            <h2 className={c.escenaTitulo}>{textos.ubiquese}</h2>
+          <header className={`${r.cabecera} ${v.escenaCab}`}>
+            <h2 className={v.titulo}>{textos.ubiquese}</h2>
             <p>
-              <span>{etapaSel ? tr('Los espacios de {x} tienen un punto', { x: etapaSel.nombre }) : tr('Toque una zona para verla por dentro')}</span>
+              <span>{etapaSel ? tr('Los espacios de {x} tienen un punto', { x: etapaSel.nombre }) : tr(movil || tactil ? 'Toque una zona para verla por dentro' : 'Haga clic en una zona para verla por dentro')}</span>
             </p>
           </header>
 
@@ -249,15 +259,10 @@ export function EspacioView({ espacio }: { espacio: Espacio }) {
             />
           )}
           {webgl === false && (
-            <div className={r.plano2dCaja}>
+            <div className={`${r.plano2dCaja} ${v.planoCaja}`}>
               <PlanoDibujo plano={plano} zonas={zonas} titulo={textos.planta} tono="noche" activa={zonaId} onZona={(id) => abrirZona(id)} />
             </div>
           )}
-
-          <p className={r.pista} data-ver={(listo || webgl === false) && !tocado ? '' : undefined}>
-            {movil || tactil ? <Pointer className={r.pistaIcono} strokeWidth={1.6} aria-hidden /> : <MousePointerClick className={r.pistaIcono} strokeWidth={1.6} aria-hidden />}
-            {tr(movil || tactil ? 'Toque una zona para verla por dentro' : 'Haga clic en una zona para verla por dentro')}
-          </p>
 
           {/* las zonas también en fila, abajo: se alcanzan aunque un nombre quede tapado en la maqueta */}
           <div ref={fila} className={c.zonas} data-listo={listo || webgl === false || undefined}>
@@ -295,103 +300,84 @@ export function EspacioView({ espacio }: { espacio: Espacio }) {
           </PanelAmbiente>
         </section>
 
-        {/* la etapa del hijo: sus espacios y su salón */}
-        <section className={c.seccion} aria-labelledby="t-etapa">
-          <h2 id="t-etapa" className={c.titulo}>
-            {textos.etapasTitulo}
-          </h2>
-          <p className={c.entrada}>{textos.etapasEntrada}</p>
-          <div className={c.etapas} role="group" aria-label={textos.etapas}>
-            {etapas.map((e) => (
-              <button key={e.id} type="button" className={c.etapa} aria-pressed={etapa === e.id} onClick={() => setEtapa(e.id)}>
-                <span className={c.etapaNombre}>{e.nombre}</span>
-                <span className={c.etapaLema}>{e.lema}</span>
-              </button>
-            ))}
-          </div>
-          {etapaSel ? <FichaEtapa etapa={etapaSel} zonas={zonas} boton={textos.etapaEspacio} onZona={(id) => abrirZona(id, true)} /> : <p className={c.etapaVacia}>{textos.etapasVacia}</p>}
-        </section>
+        <EtapasPuerta espacio={espacio} etapa={etapa} onEtapa={setEtapa} onZona={(id) => abrirZona(id, true)} />
 
-        {espacio.voces.length > 0 && (
-          <section className={c.seccion} aria-labelledby="t-voces">
-            <h2 id="t-voces" className={c.titulo}>
-              {textos.vocesTitulo}
-            </h2>
-            <p className={c.entrada}>{textos.vocesEntrada}</p>
-            <div className={c.voces}>
-              {espacio.voces.map((v) => (
-                <figure key={v.quien} className={c.voz}>
-                  <blockquote>{v.texto}</blockquote>
-                  <figcaption>
-                    {v.quien} <span>({tr('ejemplo')})</span>
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
-          </section>
-        )}
-
-        <section className={c.seccion} aria-labelledby="t-admision">
-          <h2 id="t-admision" className={c.titulo}>
-            {textos.admisionTitulo}
-          </h2>
-          <ol className={c.pasos}>
-            {espacio.admision.map((p) => (
-              <li key={p.titulo}>
-                <h3>{p.titulo}</h3>
-                <p>{p.texto}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <section id="agendar" className={c.agendarSeccion} aria-labelledby="t-agendar">
-          <div className={c.agendarCaja}>
+        {/* la salida a la luz: desde aquí la página es clara */}
+        <div className={v.luz}>
+          <section id="agendar" className={v.agendar} aria-labelledby="t-agendar">
             <div>
-              <h2 id="t-agendar" className={c.titulo}>
+              <h2 id="t-agendar" className={v.titulo}>
                 {tr('Agende su visita')}
               </h2>
-              <p className={c.entrada}>{textos.agendarEntrada}</p>
+              <p className={v.entrada}>{textos.agendarEntrada}</p>
+              <ol className={v.pasos} aria-label={textos.admisionTitulo}>
+                {espacio.admision.map((p) => (
+                  <li key={p.titulo}>
+                    <h3>{p.titulo}</h3>
+                    <p>{p.texto}</p>
+                  </li>
+                ))}
+              </ol>
             </div>
             <Agendar espacio={espacio} etapa={etapa} onEtapa={setEtapa} />
-          </div>
-        </section>
-
-        {espacio.preguntas.length > 0 && (
-          <section className={c.seccion} aria-labelledby="t-preguntas">
-            <h2 id="t-preguntas" className={c.titulo}>
-              {textos.preguntasTitulo}
-            </h2>
-            <div className={c.preguntas}>
-              {espacio.preguntas.map((q) => (
-                <details key={q.p}>
-                  <summary>{q.p}</summary>
-                  <p>{q.r}</p>
-                </details>
-              ))}
-            </div>
           </section>
-        )}
+
+          {espacio.voces.length > 0 && (
+            <section className={v.bloque} aria-labelledby="t-voces">
+              <header>
+                <h2 id="t-voces" className={v.tituloChico}>
+                  {textos.vocesTitulo}
+                </h2>
+                <p className={v.entrada}>{textos.vocesEntrada}</p>
+              </header>
+              <div className={v.voces}>
+                {espacio.voces.map((x) => (
+                  <figure key={x.quien}>
+                    <blockquote>{x.texto}</blockquote>
+                    <figcaption>
+                      {x.quien} ({tr('ejemplo')})
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {espacio.preguntas.length > 0 && (
+            <section className={v.bloque} aria-labelledby="t-preguntas">
+              <h2 id="t-preguntas" className={v.tituloChico}>
+                {textos.preguntasTitulo}
+              </h2>
+              <div className={v.preguntas}>
+                {espacio.preguntas.map((q) => (
+                  <details key={q.p}>
+                    <summary>{q.p}</summary>
+                    <p>{q.r}</p>
+                  </details>
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
       </main>
 
-      <footer className={c.pie}>
-        <p className={c.marca}>
-          <Simbolo logo={espacio.logo} />
-          {espacio.nombre}
-        </p>
-        <p>{espacio.ciudad}</p>
-        <p className={c.pieAviso}>
-          {espacio.aviso}. {tr('Los espacios, textos y voces son ilustrativos.')}
-        </p>
-        {espacio.panelEjemplo && (
-          <Link href={routes.panelLugar(espacio.slug)} className={c.pieAntesala}>
-            {textos.panel}
+      <footer className={v.pie}>
+        <div>
+          <p className={c.marca}>
+            <Simbolo logo={espacio.logo} />
+            {espacio.nombre}
+          </p>
+          <p>
+            {espacio.ciudad}. {espacio.aviso}. {tr('Los espacios, textos y voces son ilustrativos.')}
+          </p>
+        </div>
+        <div className={v.pieEnlaces}>
+          {espacio.panelEjemplo && <Link href={routes.panelLugar(espacio.slug)}>{textos.panel}</Link>}
+          <Link href="/">
+            <AntesalaSymbol tone="tinta" className="size-5" />
+            {tr('Página hecha con Antesala')}
           </Link>
-        )}
-        <Link href="/" className={c.pieAntesala}>
-          <AntesalaSymbol tone="tinta" className="size-5" />
-          {tr('Página hecha con Antesala')}
-        </Link>
+        </div>
       </footer>
 
       {/* celular: agendar siempre a mano (fuera de la portada, del recorrido y de agendar) */}
@@ -403,31 +389,6 @@ export function EspacioView({ espacio }: { espacio: Espacio }) {
           <MessageCircle className="size-5" strokeWidth={1.6} aria-hidden />
         </a>
       </div>
-    </div>
-  );
-}
-
-/** Lo de una etapa: su lema, qué tiene y sus espacios (cada uno lleva a la maqueta). */
-function FichaEtapa({ etapa, zonas, boton, onZona }: { etapa: EtapaEspacio; zonas: ZonaEspacio[]; boton: string; onZona: (id: string) => void }) {
-  const tr = useT();
-  const suyas = etapa.zonas.flatMap((id) => zonas.filter((z) => z.id === id));
-  return (
-    <div className={c.ficha} key={etapa.id}>
-      <p className={c.fichaTexto}>{etapa.texto}</p>
-      <p className={c.fichaSub}>{tr('Sus espacios')}</p>
-      <ul className={c.fichaZonas}>
-        {suyas.map((z) => (
-          <li key={z.id}>
-            <button type="button" onClick={() => onZona(z.id)}>
-              <span>{z.nombre}</span>
-              <small>{z.resumen}</small>
-            </button>
-          </li>
-        ))}
-      </ul>
-      <button type="button" className={c.botonOscuro} onClick={() => onZona(etapa.zona ?? etapa.id)}>
-        {boton}
-      </button>
     </div>
   );
 }

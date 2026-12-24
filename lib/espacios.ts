@@ -73,7 +73,6 @@ const lugarSchema = z.object({
     etapas: texto,
     etapasTitulo: texto,
     etapasEntrada: texto,
-    etapasVacia: texto,
     etapaEspacio: texto,
     /** con {x}: el nombre de la etapa */
     etapaHaceParte: texto,

@@ -124,8 +124,7 @@
   align-items: center;
   gap: 6px;
 }
-.barraEnlace,
-.barraBoton {
+.barraEnlace {
   display: inline-flex;
   align-items: center;
   min-height: 40px;
@@ -140,12 +139,6 @@
   color: var(--azul);
   box-shadow: inset 0 0 0 1px var(--raya);
 }
-.barraBoton {
-  display: none;
-  background: var(--azul);
-  color: var(--marfil);
-}
-
 /* ---------- botones ---------- */
 
 .botonOscuro,
@@ -202,52 +195,6 @@
 }
 .enlaceClaro:hover {
   box-shadow: inset 0 0 0 1px var(--champan);
-}
-
-/* ---------- portada ---------- */
-
-.portada {
-  display: grid;
-  gap: 28px;
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 34px 20px 48px;
-}
-.portadaLugar {
-  margin: 0 0 14px;
-  color: var(--bronce);
-  font-size: 14px;
-  letter-spacing: 0.02em;
-}
-.portadaTitulo {
-  margin: 0;
-  font:
-    500 clamp(37px, 5.6vw, 74px) / 1.06 var(--font-literata),
-    Georgia,
-    serif;
-  letter-spacing: -0.015em;
-  text-wrap: balance;
-}
-.portadaSub {
-  max-width: 30ch;
-  margin: 18px 0 0;
-  color: var(--suave);
-  font-size: 18px;
-  line-height: 1.5;
-}
-.portadaAcciones {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 26px;
-}
-.portadaPlano {
-  margin: 0;
-}
-.portadaPlano figcaption {
-  margin-top: 10px;
-  color: var(--suave);
-  font-size: 13px;
 }
 
 /* la planta dibujada (PlanoDibujo) */
@@ -398,123 +345,14 @@
   font-size: 17px;
 }
 
-/* las etapas */
-.etapas {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 28px;
-}
-.etapa {
-  display: grid;
-  gap: 4px;
-  align-content: start;
-  min-height: 84px;
-  padding: 14px 12px;
-  border: 0;
-  border-radius: 14px;
-  background: #ebe5d9;
-  color: var(--azul);
-  text-align: left;
-  cursor: pointer;
-  transition:
-    background 0.2s,
-    color 0.2s;
-}
-.etapa:hover {
-  background: #e3dccd;
-}
-.etapa[aria-pressed='true'] {
-  background: var(--azul);
-  color: var(--marfil);
-}
-.etapaNombre {
-  font:
-    500 clamp(18px, 2vw, 24px) / 1.18 var(--font-literata),
-    Georgia,
-    serif;
-}
-.etapaLema {
-  font-size: 12.5px;
-  line-height: 1.35;
-  opacity: 0.75;
-}
-.etapaVacia {
-  margin: 18px 0 0;
-  color: var(--suave);
-  font-size: 14px;
-}
-.ficha {
-  display: grid;
-  gap: 16px;
-  justify-items: start;
-  margin-top: 26px;
-  animation: aparecer 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-}
-@keyframes aparecer {
-  from {
-    opacity: 0;
-    translate: 0 8px;
-  }
-}
-.fichaTexto {
-  max-width: 58ch;
-  margin: 0;
-  font:
-    400 19px/1.62 var(--font-literata),
-    Georgia,
-    serif;
-}
-.fichaSub {
-  margin: 4px 0 -6px;
-  color: var(--bronce);
-  font-size: 14px;
-  font-weight: 500;
-}
-.fichaZonas {
-  display: grid;
-  gap: 0;
-  width: 100%;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.fichaZonas li + li {
-  border-top: 1px solid var(--raya);
-}
-.fichaZonas button {
-  display: grid;
-  gap: 2px;
-  width: 100%;
-  padding: 13px 0;
-  border: 0;
-  background: none;
-  color: var(--azul);
-  text-align: left;
-  cursor: pointer;
-}
-.fichaZonas button span {
-  font-size: 17px;
-  font-weight: 500;
-}
-.fichaZonas button small {
-  color: var(--suave);
-  font-size: 14px;
-}
-.fichaZonas button:hover span {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
 /* ---------- el recorrido (la escena viene de reforma.module.css) ---------- */
 
-.escenaTitulo {
-  margin: 0;
-  font:
-    500 clamp(27px, 3.9vw, 45px) / 1.1 var(--font-literata),
-    Georgia,
-    serif;
+/* de noche y sin cuadrícula: la maqueta es lo único que se mira */
+.root .escena {
+  height: 100svh;
+  background: radial-gradient(ellipse 62% 56% at 50% 54%, rgb(46 66 118 / 0.6), transparent 72%), var(--noche);
 }
+
 .zonas {
   position: absolute;
   left: 0;
@@ -695,392 +533,7 @@
   color: var(--champan);
 }
 
-/* ---------- un día en el colegio ---------- */
-
-.diaSeccion {
-  background: #ebe5d9;
-}
-.diaCaja {
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 56px 20px;
-}
-.diaLinea {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  margin: 30px 0 0;
-  padding: 0;
-  list-style: none;
-}
-/* la línea del día, detrás de los puntos */
-.diaLinea::before {
-  content: '';
-  position: absolute;
-  top: 7px;
-  left: 10%;
-  right: 10%;
-  height: 1px;
-  background: rgb(17 27 51 / 0.25);
-}
-.diaLinea button {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-  width: 100%;
-  padding: 0 2px 6px;
-  border: 0;
-  background: none;
-  color: var(--suave);
-  cursor: pointer;
-}
-.diaPunto {
-  width: 15px;
-  height: 15px;
-  border-radius: 999px;
-  border: 1px solid rgb(17 27 51 / 0.45);
-  background: #ebe5d9;
-  transition: background 0.25s;
-}
-.diaLinea button[data-hecho] .diaPunto {
-  background: rgb(17 27 51 / 0.45);
-}
-.diaLinea button[aria-current] .diaPunto {
-  background: var(--azul);
-  border-color: var(--azul);
-  box-shadow: 0 0 0 4px rgb(17 27 51 / 0.12);
-}
-.diaLinea button[aria-current] {
-  color: var(--azul);
-}
-.diaMomento {
-  font-size: 12px;
-  line-height: 1.25;
-  text-align: center;
-}
-.diaPaso {
-  margin-top: 26px;
-  padding: 24px 22px;
-  border-radius: 18px;
-  background: var(--papel);
-  animation: aparecer 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.diaContador {
-  margin: 0;
-  color: var(--bronce);
-  font-size: 13.5px;
-}
-.diaPaso h3 {
-  margin: 6px 0 0;
-  font:
-    500 clamp(26px, 3vw, 36px) / 1.14 var(--font-literata),
-    Georgia,
-    serif;
-}
-.diaTexto > p:not(.diaContador) {
-  max-width: 54ch;
-  margin: 12px 0 0;
-  font-size: 17px;
-}
-/* con la foto de su zona: arriba en el celular, al lado en el computador */
-.diaPaso[data-foto] {
-  display: grid;
-  gap: 20px;
-  padding: 12px 12px 22px;
-}
-.diaPaso[data-foto] .diaTexto {
-  padding: 0 10px;
-}
-.diaFoto {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  object-fit: cover;
-  border-radius: 12px;
-  background: #e4ddd0;
-}
-@media (min-width: 761px) {
-  .diaPaso[data-foto] {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    align-items: center;
-    gap: 30px;
-    padding: 14px 30px 14px 14px;
-  }
-  .diaPaso[data-foto] .diaTexto {
-    padding: 0;
-  }
-}
-.diaVer {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 40px;
-  margin-top: 14px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--bronce);
-  font:
-    500 15px/1 var(--font-jost),
-    sans-serif;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  cursor: pointer;
-}
-.diaBotones {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  margin-top: 18px;
-}
-
-/* ---------- voces y admisión ---------- */
-
-.voces {
-  display: grid;
-  gap: 28px;
-  margin-top: 30px;
-}
-.voz {
-  margin: 0;
-  padding-left: 18px;
-  border-left: 2px solid var(--verde);
-}
-.voz blockquote {
-  margin: 0;
-  font:
-    400 19px/1.62 var(--font-literata),
-    Georgia,
-    serif;
-}
-.voz figcaption {
-  margin-top: 10px;
-  color: var(--suave);
-  font-size: 14px;
-}
-.voz figcaption span {
-  color: var(--bronce);
-}
-
-.pasos {
-  position: relative;
-  display: grid;
-  gap: 26px;
-  margin: 30px 0 0;
-  padding: 0;
-  list-style: none;
-  counter-reset: paso;
-}
-.pasos li {
-  position: relative;
-  padding-left: 54px;
-  counter-increment: paso;
-}
-.pasos li::before {
-  content: counter(paso);
-  position: absolute;
-  left: 0;
-  top: 0;
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 999px;
-  background: var(--azul);
-  color: var(--marfil);
-  font:
-    500 17px/1 var(--font-literata),
-    Georgia,
-    serif;
-}
-/* la línea que une los pasos */
-.pasos li:not(:last-child)::after {
-  content: '';
-  position: absolute;
-  left: 19px;
-  top: 44px;
-  bottom: -22px;
-  width: 1px;
-  background: rgb(17 27 51 / 0.25);
-}
-.pasos h3 {
-  margin: 4px 0 0;
-  font:
-    500 22px/1.2 var(--font-literata),
-    Georgia,
-    serif;
-}
-.pasos p {
-  max-width: 40ch;
-  margin: 6px 0 0;
-  color: var(--suave);
-}
-
-/* ---------- agendar ---------- */
-
-.agendarSeccion {
-  background: var(--azul);
-  color: var(--marfil);
-}
-.agendarSeccion .entrada {
-  color: rgb(241 238 231 / 0.75);
-}
-.agendarCaja {
-  display: grid;
-  gap: 28px;
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 56px 20px 64px;
-}
-.agendar {
-  display: grid;
-  gap: 22px;
-}
-.campo {
-  display: grid;
-  gap: 10px;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-.campo legend,
-.campoNombre {
-  margin-bottom: 10px;
-  padding: 0;
-  color: var(--champan);
-  font-size: 14.5px;
-  font-weight: 500;
-}
-.campoNombre {
-  margin-bottom: 0;
-}
-.opciones {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.opciones button {
-  min-height: 44px;
-  padding: 0 16px;
-  border: 1px solid rgb(241 238 231 / 0.25);
-  border-radius: 999px;
-  background: none;
-  color: var(--marfil);
-  font:
-    400 15px/1 var(--font-jost),
-    sans-serif;
-  cursor: pointer;
-  transition:
-    background 0.2s,
-    border-color 0.2s;
-}
-.opciones button:hover {
-  border-color: var(--champan);
-}
-.opciones button[aria-pressed='true'] {
-  background: var(--champan);
-  border-color: var(--champan);
-  color: var(--azul);
-}
-/* los días: el nombre corto arriba y el número grande */
-.opciones[data-dias] {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  min-height: 64px;
-}
-.opciones[data-dias] button {
-  display: grid;
-  place-content: center;
-  gap: 4px;
-  min-height: 64px;
-  padding: 0;
-  border-radius: 14px;
-}
-.opciones[data-dias] span {
-  font-size: 12px;
-  text-transform: capitalize;
-  opacity: 0.8;
-}
-.opciones[data-dias] strong {
-  font:
-    500 19px/1 var(--font-literata),
-    Georgia,
-    serif;
-}
-.campo input {
-  min-height: 48px;
-  padding: 0 16px;
-  border: 1px solid rgb(241 238 231 / 0.25);
-  border-radius: 12px;
-  background: rgb(241 238 231 / 0.06);
-  color: var(--marfil);
-  font:
-    400 16px/1 var(--font-jost),
-    sans-serif;
-}
-.campo input::placeholder {
-  color: rgb(241 238 231 / 0.45);
-}
-.campo input:focus-visible {
-  outline: 2px solid var(--champan);
-  outline-offset: 1px;
-}
-.agendarAcciones {
-  display: grid;
-  gap: 10px;
-}
-.agendarNota {
-  margin: -6px 0 0;
-  color: rgb(241 238 231 / 0.6);
-  font-size: 13.5px;
-}
-.agendarSeccion :focus-visible {
-  outline-color: var(--champan);
-}
-
-/* ---------- preguntas y pie ---------- */
-
-.preguntas {
-  margin-top: 26px;
-  border-top: 1px solid var(--raya);
-}
-.preguntas details {
-  border-bottom: 1px solid var(--raya);
-}
-.preguntas summary {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  min-height: 60px;
-  padding: 14px 0;
-  font-size: 17px;
-  font-weight: 500;
-  list-style: none;
-  cursor: pointer;
-}
-.preguntas summary::-webkit-details-marker {
-  display: none;
-}
-.preguntas summary::after {
-  content: '+';
-  flex: none;
-  color: var(--bronce);
-  font:
-    300 24px/1 var(--font-jost),
-    sans-serif;
-  transition: rotate 0.25s;
-}
-.preguntas details[open] summary::after {
-  rotate: 45deg;
-}
-.preguntas details p {
-  max-width: 60ch;
-  margin: -4px 0 18px;
-  color: var(--suave);
-}
+/* ---------- pie (el del panel) ---------- */
 
 .pie {
   display: grid;
@@ -1100,19 +553,6 @@
   margin-top: 10px !important;
   font-size: 13px;
 }
-.pieAntesala {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 18px;
-  color: var(--azul);
-  font-size: 13.5px;
-  text-decoration: none;
-}
-.pieAntesala:hover {
-  text-decoration: underline;
-}
-
 /* celular: agendar siempre a mano */
 .fija {
   position: fixed;
@@ -1158,48 +598,11 @@
   .marca {
     font-size: 15px;
   }
-  .barraBoton {
-    display: inline-flex;
-  }
   :global(html):has(.root) {
     scroll-padding-top: 64px;
   }
-  .portada {
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-    align-items: center;
-    gap: 56px;
-    min-height: calc(100svh - 64px - 32px);
-    padding: 40px 40px 56px;
-  }
-  .seccion,
-  .diaCaja,
-  .agendarCaja {
+  .seccion {
     padding: 88px 40px;
-  }
-  .etapa {
-    min-height: 112px;
-    padding: 22px 22px;
-  }
-  .etapaLema {
-    font-size: 14px;
-  }
-  .ficha {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    column-gap: 56px;
-    align-items: start;
-  }
-  .fichaTexto {
-    grid-row: span 3;
-    font-size: 24px;
-  }
-  .fichaSub {
-    margin: 0;
-  }
-  .fichaZonas {
-    grid-column: 2;
-  }
-  .ficha > .botonOscuro {
-    grid-column: 2;
   }
   .escena[data-panel] .zonas {
     right: calc(min(420px, 38vw) + 32px);
@@ -1207,42 +610,6 @@
   .zonas {
     justify-content: safe center;
     bottom: 22px;
-  }
-  .diaMomento {
-    font-size: 14px;
-  }
-  .diaPaso {
-    padding: 34px 38px;
-  }
-  .voces {
-    grid-template-columns: 1fr 1fr;
-    gap: 48px;
-  }
-  .voz blockquote {
-    font-size: 26px;
-  }
-  .pasos {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 40px;
-  }
-  .pasos li {
-    padding: 56px 0 0;
-  }
-  .pasos li:not(:last-child)::after {
-    left: 48px;
-    right: -32px;
-    top: 19px;
-    bottom: auto;
-    width: auto;
-    height: 1px;
-  }
-  .agendarCaja {
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-    gap: 64px;
-  }
-  .agendarAcciones {
-    grid-auto-flow: column;
-    justify-content: start;
   }
   .fija {
     display: none;
@@ -1262,10 +629,9 @@
 .inm {
   position: relative;
   isolation: isolate;
-  /* debajo del aviso y la barra: los botones de pasar quedan a la vista sin bajar */
-  height: calc(100svh - 96px);
-  min-height: 560px;
-  max-height: 1000px;
+  /* todo lo que queda bajo el aviso; la barra va encima, transparente */
+  height: calc(100svh - 40px);
+  min-height: 580px;
   overflow: hidden;
   background: var(--noche);
   color: var(--marfil);
@@ -1306,7 +672,7 @@
 .inmVelo {
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: 21;
   pointer-events: none;
   background:
     linear-gradient(to bottom, rgb(9 14 30 / 0.55) 0, rgb(9 14 30 / 0) 20%),
@@ -1314,7 +680,7 @@
 }
 .inmLado {
   position: absolute;
-  z-index: 2;
+  z-index: 22;
   top: 56px;
   bottom: 45%;
   padding: 0;
@@ -1332,70 +698,6 @@
   right: 0;
   width: 68%;
   cursor: e-resize;
-}
-.inmArriba {
-  position: absolute;
-  z-index: 3;
-  top: 10px;
-  left: 16px;
-  right: 16px;
-}
-.inmBarras {
-  display: flex;
-  gap: 5px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.inmBarras li {
-  flex: 1;
-}
-.inmBarras button {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 24px;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-}
-.inmBarras button::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 10px;
-  height: 3px;
-  border-radius: 3px;
-  background: rgb(241 238 231 / 0.32);
-  transition: background 0.3s;
-}
-.inmBarras button[data-hecho]::before {
-  background: rgb(241 238 231 / 0.85);
-}
-.inmBarras button[aria-current]::before {
-  background: var(--champan);
-}
-.inmIlustrativa {
-  margin: 2px 0 0;
-  color: rgb(241 238 231 / 0.72);
-  font-size: 11.5px;
-  text-align: right;
-}
-.inmTexto {
-  position: absolute;
-  z-index: 3;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 0 20px 20px;
-}
-.inmKicker {
-  margin: 0 0 10px;
-  color: var(--champan);
-  font-size: 14px;
-  letter-spacing: 0.02em;
 }
 .inmTitulo {
   max-width: 16ch;
@@ -1470,14 +772,6 @@
   background: var(--marfil);
   color: var(--azul);
 }
-.inmPasar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 20px;
-  padding-top: 16px;
-  border-top: 1px solid rgb(241 238 231 / 0.18);
-}
 .inmFlecha {
   display: grid;
   place-items: center;
@@ -1550,14 +844,8 @@
       linear-gradient(to bottom, rgb(14 23 48 / 0.55) 0, rgb(14 23 48 / 0) 16%),
       linear-gradient(to top, var(--noche) 0, var(--noche) 35%, rgb(14 23 48 / 0.82) 46%, rgb(14 23 48 / 0) 68%);
   }
-  .inmPasar {
-    margin-top: 14px;
-  }
 }
 @media (min-width: 761px) {
-  .inm {
-    height: calc(100svh - 96px);
-  }
   .inmFondo img {
     animation: inmAcerca 16s ease-out both;
   }
@@ -1566,18 +854,6 @@
       linear-gradient(to bottom, rgb(9 14 30 / 0.5) 0, rgb(9 14 30 / 0) 16%),
       linear-gradient(to right, rgb(9 14 30 / 0.88) 0, rgb(9 14 30 / 0.55) 34%, rgb(9 14 30 / 0) 62%),
       linear-gradient(to top, rgb(9 14 30 / 0.6) 0, rgb(9 14 30 / 0) 40%);
-  }
-  .inmArriba {
-    top: 18px;
-    left: 56px;
-    right: 56px;
-  }
-  .inmTexto {
-    right: auto;
-    left: 56px;
-    bottom: 48px;
-    width: min(600px, 48vw);
-    padding: 0;
   }
   .inmLado {
     top: 64px;

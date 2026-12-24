@@ -10,15 +10,25 @@ import { primeraVez, track } from '@/lib/analytics';
 import type { Espacio } from '@/lib/espacios';
 
 import c from './espacio.module.css';
+import { ABIERTA, ABRIR, CERRADA } from './puerta';
 import { Simbolo } from './Simbolo';
+import v from './visita.module.css';
 
 const Visor360 = dynamic(() => import('@/components/salon/MontajeViewer').then((m) => m.MontajeViewer), { ssr: false });
 
 const suave = [0.22, 1, 0.36, 1] as const;
 
+// hacia adelante, el espacio que sigue se abre en medio del actual, que se acerca; hacia atrás, la puerta se cierra
+const cuarto = {
+  entra: (d: number) => (d > 0 ? { clipPath: CERRADA, scale: 1 } : { clipPath: ABIERTA, scale: 1.3 }),
+  esta: { clipPath: ABIERTA, scale: 1 },
+  sale: (d: number) => (d > 0 ? { clipPath: ABIERTA, scale: 1.3 } : { clipPath: CERRADA, scale: 1 }),
+};
+
 /**
  * La página empieza adentro (Jacobo, 2026-12-21: «presentamos el colegio, mas no lo siento como experiencia»;
- * regla 10). A pantalla completa: la portada sobre una foto del colegio, el día del hijo paso a paso (cada
+ * regla 10). Dos hojas con el símbolo del lugar se abren y dejan ver la portada; de ahí en adelante cada espacio
+ * se abre como una puerta en medio del anterior (2026-12-24). A pantalla completa: la portada sobre una foto del colegio, el día del hijo paso a paso (cada
  * paso es la foto de su zona, y «Mirar alrededor» abre su 360°) y al final, agendar. Se pasa con los botones,
  * tocando a los lados de la foto, deslizando o con las flechas del teclado. La maqueta queda abajo, para ubicarse.
  */
@@ -41,6 +51,7 @@ export function DiaInmersivo({
   const n = pasos.length;
   // -1 es la portada; n es el cierre
   const [i, setI] = useState(-1);
+  const [sentido, setSentido] = useState(1);
   const [pano, setPano] = useState<{ url: string; nombre: string } | null>(null);
   const inicioToque = useRef<{ x: number; y: number } | null>(null);
   // un deslizamiento que termina sobre un lado de la foto no cuenta también como toque
@@ -55,12 +66,17 @@ export function DiaInmersivo({
   };
   const portadaId = espacio.portada ?? zonaDe(0)?.id;
   const zona = i >= 0 && i < n ? zonaDe(i) : undefined;
-  const fondoId = zona?.id ?? (i === n ? (zonaDe(n - 1)?.id ?? portadaId) : portadaId);
+  const fondoId = zona?.id ?? portadaId;
   const fondo = fondoId ? espacio.medios[fondoId] : undefined;
   const medios = zona ? espacio.medios[zona.id] : undefined;
   const paso = i >= 0 ? pasos[i] : undefined;
 
-  const ir = (k: number) => setI(Math.max(-1, Math.min(n, k)));
+  const ir = (k: number) => {
+    const a = Math.max(-1, Math.min(n, k));
+    if (a === i) return;
+    setSentido(a > i ? 1 : -1);
+    setI(a);
+  };
   const lado = (d: number) => {
     if (deslizo.current) deslizo.current = false;
     else ir(i + d);
@@ -122,16 +138,19 @@ export function DiaInmersivo({
         ir(i + (dx < 0 ? 1 : -1));
       }}
     >
-      {/* la foto: se cruza con la siguiente; en el celular se pasea despacio de lado a lado */}
-      <AnimatePresence initial={false}>
+      {/* la foto de cada espacio; más adelante en el recorrido, más arriba en la pila */}
+      <AnimatePresence initial={false} custom={sentido}>
         <motion.div
-          key={`${fondoId ?? 'nada'}-${i === n ? 'fin' : ''}`}
+          key={`${i}-${fondoId ?? 'nada'}`}
           className={c.inmFondo}
+          style={{ zIndex: i + 1 }}
           data-vertical={fondo?.vertical ? '' : undefined}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.7, ease: 'easeOut' }}
+          custom={sentido}
+          variants={cuarto}
+          initial="entra"
+          animate="esta"
+          exit="sale"
+          transition={{ duration: 0.95, ease: ABRIR }}
         >
           {fondo?.foto ? (
             <picture>
@@ -151,6 +170,17 @@ export function DiaInmersivo({
           )}
         </motion.div>
       </AnimatePresence>
+      {/* el marco de la puerta que se abre */}
+      {i >= 0 && sentido > 0 && (
+        <motion.div
+          key={`marco-${i}`}
+          className={v.marco}
+          initial={{ top: '30%', left: '46%', right: '46%', bottom: '12%', opacity: 1 }}
+          animate={{ top: '0%', left: '0%', right: '0%', bottom: '0%', opacity: 0 }}
+          transition={{ duration: 0.95, ease: ABRIR, opacity: { duration: 0.3, delay: 0.65 } }}
+          aria-hidden
+        />
+      )}
       <div className={c.inmVelo} aria-hidden />
 
       {/* tocar a la izquierda o a la derecha de la foto pasa de paso, como en las historias */}
@@ -161,22 +191,25 @@ export function DiaInmersivo({
         </>
       )}
 
+      {/* los momentos en orden: rayas arriba en el celular; en el computador, una línea abajo con sus nombres */}
       {i >= 0 && (
-        <div className={c.inmArriba}>
-          <ol className={c.inmBarras}>
-            {pasos.map((p, k) => (
-              <li key={p.titulo}>
-                <button type="button" aria-label={etiqueta(k)} aria-current={k === i ? 'step' : undefined} data-hecho={k < i || i === n || undefined} onClick={() => ir(k)} />
-              </li>
-            ))}
-          </ol>
-          <p className={c.inmIlustrativa}>{tr('Imágenes ilustrativas')}</p>
-        </div>
+        <ol className={v.linea}>
+          {pasos.map((p, k) => (
+            <li key={p.titulo}>
+              <button type="button" aria-label={etiqueta(k)} aria-current={k === i ? 'step' : undefined} data-hecho={k < i || i === n || undefined} onClick={() => ir(k)}>
+                <span>{p.momento}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
       )}
+      <p className={v.ilustrativa}>{tr('Imágenes ilustrativas')}</p>
 
-      <div className={c.inmTexto}>
+      <div className={v.texto}>
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
+            // en la hoja misma y no en su caja: la que sale conserva su lugar mientras se va
+            data-portada={i === -1 || undefined}
             key={i === -1 ? 'portada' : i === n ? 'fin' : `${i}-${zona?.id ?? ''}`}
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
@@ -186,36 +219,32 @@ export function DiaInmersivo({
           >
             {i === -1 && (
               <>
-                <Simbolo logo={espacio.logo} grande />
-                <p className={c.inmKicker}>
-                  {espacio.nombre}, {espacio.ciudad}
-                </p>
-                <h1 className={c.inmTitulo}>{espacio.titulo}</h1>
-                <p className={c.inmLead}>{textos.lema}</p>
-                <div className={c.inmAcciones}>
-                  <button
-                    type="button"
-                    className={c.botonClaro}
-                    onClick={() => {
-                      if (primeraVez(espacio.slug, 'recorrido')) track('recorrido');
-                      ir(0);
-                    }}
-                  >
-                    {textos.empezar}
-                    <ArrowRight className="size-4" strokeWidth={1.6} aria-hidden />
-                  </button>
-                  <a href="#agendar" className={c.enlaceClaro}>
-                    {tr('Agendar visita')}
-                  </a>
+                <h1 className={v.tituloGrande}>{espacio.titulo}</h1>
+                <div className={v.portadaLado}>
+                  <p className={c.inmLead}>{textos.lema}</p>
+                  <div className={c.inmAcciones}>
+                    <button
+                      type="button"
+                      className={c.botonClaro}
+                      onClick={() => {
+                        if (primeraVez(espacio.slug, 'recorrido')) track('recorrido');
+                        ir(0);
+                      }}
+                    >
+                      {textos.empezar}
+                      <ArrowRight className="size-4" strokeWidth={1.6} aria-hidden />
+                    </button>
+                    <a href="#agendar" className={c.enlaceClaro}>
+                      {tr('Agendar visita')}
+                    </a>
+                  </div>
                 </div>
               </>
             )}
 
             {paso && (
               <>
-                <p className={c.inmKicker}>
-                  {tr('{i} de {n}', { i: i + 1, n })} · {paso.momento}
-                </p>
+                <p className={v.momento}>{paso.momento}</p>
                 <h2 className={c.inmTitulo}>{paso.titulo}</h2>
                 <p className={c.inmLead}>{paso.texto}</p>
                 {paso.zona === 'etapa' && espacio.etapas.length > 1 && (
@@ -228,9 +257,16 @@ export function DiaInmersivo({
                     ))}
                   </div>
                 )}
-                <div className={c.inmAcciones}>
+                <div className={v.acciones}>
+                  <button type="button" className={c.inmFlecha} onClick={() => ir(i - 1)} aria-label={tr('Anterior')}>
+                    <ArrowLeft className="size-5" strokeWidth={1.5} aria-hidden />
+                  </button>
+                  <button type="button" className={c.botonClaro} onClick={() => ir(i + 1)}>
+                    {i === n - 1 ? textos.terminar : tr('Siguiente')}
+                    <ArrowRight className="size-4" strokeWidth={1.6} aria-hidden />
+                  </button>
                   {medios?.pano && webgl && zona && (
-                    <button type="button" className={c.enlaceClaro} onClick={() => setPano({ url: medios.pano!, nombre: zona.nombre })}>
+                    <button type="button" className={c.inmUbicar} onClick={() => setPano({ url: medios.pano!, nombre: zona.nombre })}>
                       <Rotate3d className="size-4" strokeWidth={1.6} aria-hidden />
                       {tr('Mirar alrededor')}
                     </button>
@@ -247,7 +283,6 @@ export function DiaInmersivo({
 
             {i === n && (
               <>
-                <p className={c.inmKicker}>{espacio.nombre}</p>
                 <h2 className={c.inmTitulo}>{tr('Ahora, véalo en persona.')}</h2>
                 <p className={c.inmLead}>{textos.cierre}</p>
                 <div className={c.inmAcciones}>
@@ -266,18 +301,17 @@ export function DiaInmersivo({
             )}
           </motion.div>
         </AnimatePresence>
+      </div>
 
-        {i >= 0 && i < n && (
-          <div className={c.inmPasar}>
-            <button type="button" className={c.inmFlecha} onClick={() => ir(i - 1)} aria-label={tr('Anterior')}>
-              <ArrowLeft className="size-5" strokeWidth={1.5} aria-hidden />
-            </button>
-            <button type="button" className={c.botonClaro} onClick={() => ir(i + 1)}>
-              {i === n - 1 ? textos.terminar : tr('Siguiente')}
-              <ArrowRight className="size-4" strokeWidth={1.6} aria-hidden />
-            </button>
-          </div>
-        )}
+      {/* la entrada: dos hojas con el símbolo del lugar, que se abren solas una vez al cargar */}
+      <div className={v.entradaPuerta} aria-hidden>
+        <div className={v.hoja} data-lado="izq">
+          <Simbolo logo={espacio.logo} />
+        </div>
+        <div className={v.hoja} data-lado="der">
+          <Simbolo logo={espacio.logo} />
+        </div>
+        <span className={v.rendija} />
       </div>
 
       {/* el 360° a pantalla completa */}

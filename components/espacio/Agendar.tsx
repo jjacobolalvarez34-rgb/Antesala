@@ -10,6 +10,7 @@ import type { Lang } from '@/lib/i18n';
 import { FIESTAS } from '@/lib/panel-espacio';
 
 import c from './espacio.module.css';
+import v from './visita.module.css';
 
 /**
  * Arma el mensaje de WhatsApp con la plantilla del contenido: {colegio}, {etapa}, {dia}, {franja}, {nombre}.
@@ -86,10 +87,10 @@ export function Agendar({ espacio, etapa, onEtapa }: { espacio: Espacio; etapa: 
   const pedida = () => track('whatsapp', { unidad: etapa ?? undefined, espacio: dia && franja ? `${dia}|${franja}` : undefined });
 
   return (
-    <form className={c.agendar} onSubmit={(ev) => ev.preventDefault()}>
-      <fieldset className={c.campo}>
+    <form className={v.forma} onSubmit={(ev) => ev.preventDefault()}>
+      <fieldset className={v.campo}>
         <legend>{espacio.textos.agendarEtapa}</legend>
-        <div className={c.opciones}>
+        <div className={v.opciones}>
           {espacio.etapas.map((e) => (
             <button key={e.id} type="button" aria-pressed={etapa === e.id} onClick={() => onEtapa(e.id)}>
               {e.nombre}
@@ -98,9 +99,9 @@ export function Agendar({ espacio, etapa, onEtapa }: { espacio: Espacio; etapa: 
         </div>
       </fieldset>
 
-      <fieldset className={c.campo}>
+      <fieldset className={v.campo}>
         <legend>{tr('¿Qué día le queda bien?')}</legend>
-        <div className={c.opciones} data-dias>
+        <div className={v.opciones} data-dias>
           {dias.map((d) => (
             <button key={d.id} type="button" aria-pressed={dia === d.id} aria-label={d.largo} onClick={() => setDia(d.id)}>
               <span>{d.corto}</span>
@@ -110,9 +111,9 @@ export function Agendar({ espacio, etapa, onEtapa }: { espacio: Espacio; etapa: 
         </div>
       </fieldset>
 
-      <fieldset className={c.campo}>
+      <fieldset className={v.campo}>
         <legend>{tr('¿En qué franja?')}</legend>
-        <div className={c.opciones}>
+        <div className={v.opciones}>
           {FRANJAS.map((f) => (
             <button key={f.id} type="button" aria-pressed={franja === f.id} onClick={() => setFranja(f.id)}>
               {tr(f.nombre)}
@@ -121,21 +122,21 @@ export function Agendar({ espacio, etapa, onEtapa }: { espacio: Espacio; etapa: 
         </div>
       </fieldset>
 
-      <label className={c.campo}>
-        <span className={c.campoNombre}>{tr('Su nombre')}</span>
+      <label className={v.campo}>
+        <span className={v.campoNombre}>{tr('Su nombre')}</span>
         <input type="text" name="nombre" autoComplete="name" value={nombre} onChange={(ev) => setNombre(ev.target.value)} placeholder={tr('Opcional')} />
       </label>
 
-      <div className={c.agendarAcciones}>
-        <a className={c.botonClaro} href={visita} target="_blank" rel="noopener noreferrer" onClick={pedida}>
+      <div className={v.agendarAcciones}>
+        <a className={c.botonOscuro} href={visita} target="_blank" rel="noopener noreferrer" onClick={pedida}>
           <MessageCircle className="size-[18px]" strokeWidth={1.6} aria-hidden />
           {tr('Agendar visita por WhatsApp')}
         </a>
-        <a className={c.enlaceClaro} href={admision} target="_blank" rel="noopener noreferrer" onClick={() => track('whatsapp')}>
+        <a className={c.enlaceOscuro} href={admision} target="_blank" rel="noopener noreferrer" onClick={() => track('whatsapp')}>
           {espacio.textos.agendarAdmision}
         </a>
       </div>
-      <p className={c.agendarNota}>{tr('El mensaje sale escrito con lo que escogió. Usted lo revisa y lo envía desde su WhatsApp.')}</p>
+      <p className={v.agendarNota}>{tr('El mensaje sale escrito con lo que escogió. Usted lo revisa y lo envía desde su WhatsApp.')}</p>
     </form>
   );
 }

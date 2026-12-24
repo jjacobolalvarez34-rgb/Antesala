@@ -148,9 +148,9 @@
   "dia": [
     {
       "momento": "El primer día",
-      "titulo": "Llegar al campus",
-      "texto": "Se entra por el prado, bajo los alisos. La facultad queda al frente y la biblioteca central, detrás.",
-      "zona": "prado"
+      "titulo": "Cruzar la puerta",
+      "texto": "La facultad da al prado. En la recepción le explican los horarios, las materias y dónde queda cada salón.",
+      "zona": "entrada"
     },
     {
       "momento": "Primeros semestres",
@@ -183,16 +183,7 @@
       "zona": "consultorios"
     }
   ],
-  "voces": [
-    {
-      "texto": "Yo no sabía qué era una cámara de Gesell. La vi en el recorrido, me dio curiosidad y por eso pregunté por la carrera.",
-      "quien": "Estudiante de primer semestre"
-    },
-    {
-      "texto": "Vivo lejos y no podía ir a conocer. Llegué el primer día sabiendo por dónde entrar y dónde quedaba mi salón.",
-      "quien": "Estudiante de otra ciudad"
-    }
-  ],
+  "voces": [],
   "admision": [
     { "titulo": "Pregunte", "texto": "Escríbanos por WhatsApp y un asesor le cuenta del plan de estudios, los costos y las fechas." },
     { "titulo": "Visite", "texto": "Venga a conocer la facultad. Ya sabrá qué quiere ver y a quién preguntarle." },
@@ -220,7 +211,6 @@
     "etapas": "Momentos de la carrera",
     "etapasTitulo": "Escoja un momento de la carrera",
     "etapasEntrada": "Le mostramos los espacios donde pasará más tiempo.",
-    "etapasVacia": "Toque un momento para ver sus espacios.",
     "etapaEspacio": "Ver el espacio en 3D",
     "etapaHaceParte": "Se usa sobre todo en: {x}.",
     "vocesTitulo": "Lo que cuentan los estudiantes",
