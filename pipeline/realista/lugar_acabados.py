@@ -663,7 +663,7 @@ def aplicar(plano, lugar, P, caja, alto, abiertos):
             if not a or mn.z > 0.02 or not 0.35 < d.z < 0.78 or min(d.x, d.y) > 0.75:
                 continue
             t, lx = a.get('tipo'), d.x > d.y
-            if t in ('neuro', 'entrevista', 'observacion', 'espera', 'consultorio', 'grupo') and not (0.3 < d.x < 0.38 and 0.3 < d.y < 0.38 and d.z < 0.5):
+            if t in ('recepcion', 'neuro', 'entrevista', 'observacion', 'espera', 'consultorio', 'grupo') and not (0.3 < d.x < 0.38 and 0.3 < d.y < 0.38 and d.z < 0.5):
                 continue  # ahí las mesas ya traen patas: solo las sillas son bloques
             if nom == 'nogal' and t != 'biblioteca':
                 continue  # el escritorio del profesor sí es un mueble cerrado
@@ -702,7 +702,10 @@ def aplicar(plano, lugar, P, caja, alto, abiertos):
                         patas.caja(x - 0.014, y - 0.014, 0, x + 0.014, y + 0.014, mn.z)
     # las sillas de las mesas de lectura (las mismas de acabados.ts, función biblioteca)
     asientos = Cajas()
+    azules = [(mn + mx) / 2 for ob in muebles if ob.data.materials[0].name == 'plastico-azul' for mn, mx, _ in islas(ob)]
     for a in [x for x in cerrados if x.get('tipo') == 'biblioteca']:
+        if sum(dentro(a, q, -0.9) for q in azules) > 8:
+            continue  # la maqueta ya las trae: dos sillas en el mismo sitio salían negras
         x0, y0, x1, y1 = caja(a)
         for dx in (-1, 1):
             for y in ((y0 + y1) / 2 + 80, (y0 + y1) / 2 + 300):
@@ -992,7 +995,7 @@ def aplicar(plano, lugar, P, caja, alto, abiertos):
             pintados.caja(p.x, p.y, 0.02, q.x, q.y, 0.025, '#33466a')
         # la banca, contra el muro libre más largo que no sea el del mostrador
         ops = sorted(((u1 - u0, l, u0, u1) for l in ('so' if a.get('frente') == 'e' else 'soe') for u0, u1 in tramos(a, l)), reverse=True)
-        if ops and ops[0][0] > 150:
+        if ops and ops[0][0] > 150 and a.get('frente') != 'e':  # con frente, la maqueta ya trae su sala de espera
             _, l, u0, u1 = ops[0]
             c, w = (u0 + u1) / 2, min(ops[0][0] - 40, 200) / 2
             en_muro(maderas, a, l, c - w, c + w, 0.42, 0.47, 8, 48, '#ffffff')
@@ -1105,6 +1108,40 @@ def aplicar(plano, lugar, P, caja, alto, abiertos):
             bpy.ops.mesh.primitive_cone_add(vertices=8, radius1=0.05 * r + 0.06, radius2=0.03 * r + 0.03, depth=zc, location=(p[0], p[1], zc / 2))
             bpy.context.object.data.materials.append(corteza)
 
+    # los troncos de la maqueta son postes: en un campus se ven de cerca, así que llevan ramas hasta la copa
+    if uni:
+        for ob in [o for o in muebles if o.data.materials[0].name == 'nogal']:
+            quitar(ob, [v for mn, mx, g in islas(ob) if mn.z < 0.05 and mx.z > 1.0 and max(mx.x - mn.x, mx.y - mn.y) < 0.7
+                        and not any(dentro(x, (mn + mx) / 2) for x in cerrados) for v in g])
+    ramas = []
+    for s in range(3 if uni else 0):
+        r, v, f = random.Random(s + 40), [], []
+
+        def vara(p, q, r0, r1, n=7):
+            d = (q - p).normalized()
+            a = d.cross(Vector((0.3, 1, 0.1))).normalized()
+            b, k = d.cross(a), len(v)
+            for c, g in ((p, r0), (q, r1)):
+                v.extend(c + (a * math.cos(6.2832 * j / n) + b * math.sin(6.2832 * j / n)) * g for j in range(n))
+            f.extend((k + j, k + (j + 1) % n, k + n + (j + 1) % n, k + n + j) for j in range(n))
+
+        # de alto 1: el centro de la copa
+        a, b = Vector((0, 0, 0)), Vector((r.uniform(-0.02, 0.02), r.uniform(-0.02, 0.02), 0.34))
+        c = Vector((r.uniform(-0.05, 0.05), r.uniform(-0.05, 0.05), 0.62))
+        vara(a, b, 0.05, 0.036)
+        vara(b, c, 0.036, 0.027)
+        vara(c, Vector((c.x * 1.5, c.y * 1.5, 1.1)), 0.027, 0.01)
+        for j in range(5):
+            g, z = j * 1.257 + r.uniform(-0.4, 0.4), r.uniform(0.5, 0.66)
+            p = b.lerp(c, min(1, (z - 0.34) / 0.28))
+            q = Vector((math.cos(g) * r.uniform(0.2, 0.34), math.sin(g) * r.uniform(0.2, 0.34), z + r.uniform(0.2, 0.4)))
+            vara(p, q, 0.017, 0.006, 5)
+        me = bpy.data.meshes.new('ramas')
+        me.from_pydata(v, [], f)
+        me.polygons.foreach_set('use_smooth', [True] * len(f))
+        me.materials.append(corteza)
+        ramas.append(me)
+
     i = 0
     for ob in copas:
         todas = islas(ob)
@@ -1122,6 +1159,10 @@ def aplicar(plano, lugar, P, caja, alto, abiertos):
                     o.scale, o.rotation_euler = (r, r, r * 0.8), (0, 0, k * 2.1 + i)
                     sc.collection.objects.link(o)
                 continue
+            if ramas:
+                o = bpy.data.objects.new('ramas', ramas[i % 3])
+                o.location, o.scale, o.rotation_euler = (c.x, c.y, 0), (c.z, c.z, c.z), (0, 0, i * 2.1)
+                sc.collection.objects.link(o)
             arbol((c.x, c.y), (mx.x - mn.x) / 2 * 1.12, c.z, i, False)
         quitar(ob, [v for _, _, g in todas for v in g])
     xs = [q[0] for a in amb for q in a['puntos']]

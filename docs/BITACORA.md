@@ -25,6 +25,27 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 
 ---
 
+## 2026-12-24 · Demo de universidad: campus, Psicología por dentro y cuaderno de Colab
+
+**Hecho**
+- **Universidad Los Alisos (`/e/universidad-demo`, sin enlazar todavía):** campus de cinco edificios en la maqueta. La facultad de Psicología se abre por dentro; los otros cuatro se tocan y cuentan qué hay. En español y en inglés. Detalle en `docs/UNIVERSIDAD.md`.
+- **Fotos:** `lugar_fotos.py` y `lugar_acabados.py` ya hacen ladrillo, caminos, agua, pasto en hojas, árboles con ramas y el espejo de la cámara de Gesell. El cuaderno queda en `.tmp/trabajo/colab/universidad-demo_fotos.ipynb`.
+- **Los textos del tipo de lugar** salieron de los componentes y viven en `textos` de `lugar.json`.
+- **Maqueta:** en un equipo lento la cámara podía quedarse sin llegar a la zona; ahora siempre llega. Una zona de varios ambientes se ve sola, sin salones vecinos (colegio: Entrada y Coliseo).
+- **Sin 3D, en computador:** el plano cabe entero (antes se cortaba por abajo).
+- **Supabase:** se corrió el SQL pendiente (inventario y panel por horas).
+
+**Decisiones**
+- D-134: en una universidad, el campus va en la maqueta y se fotografía un programa a la vez.
+
+**Problemas / bloqueos**
+- `next dev` no sirve en este computador (tarda minutos o se cae). La maqueta se prueba con un banco propio (`cap-banco-tmp.mjs`) y la página, en producción.
+
+**Siguiente sesión**
+- Empezar por: las fotos del colegio (`colegio-demo-fotos-v2.zip`) y las de la universidad, a webp; luego enlazar la universidad en «Demos».
+
+---
+
 ## 2026-12-23 · Casa Almendro, Cénit y La Pradera: lo que se ve primero
 
 **Hecho**

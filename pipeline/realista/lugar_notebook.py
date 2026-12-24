@@ -18,7 +18,10 @@ ANCHO = 4096
 if not (RAIZ / f'pipeline/realista/modelos/{LUGAR}.glb').exists():
     sys.exit(f'Falta pipeline/realista/modelos/{LUGAR}.glb (cópiela de .tmp/realista y súbala a main)')
 lugar = (RAIZ / f'content/espacios/{LUGAR}/lugar.json').read_text(encoding='utf-8')
-zonas = [z['nombre'] for z in json.loads(lugar)['zonas']]
+# los edificios cerrados de un campus no llevan foto (lugar_fotos.py)
+plano = json.loads((RAIZ / f'content/espacios/{LUGAR}/plano.json').read_text(encoding='utf-8'))
+cerrados = {a['id'] for a in plano['ambientes'] if a.get('tipo') == 'edificio'}
+zonas = [z['nombre'] for z in json.loads(lugar)['zonas'] if z['ambientes'][0] not in cerrados]
 RAW = 'https://raw.githubusercontent.com/jjacobolalvarez34-rgb/Antesala/main'
 
 
@@ -31,7 +34,8 @@ def code(t):
 
 
 # v2 (2026-12-22): acabados nuevos; en otra carpeta, porque lo que ya está hecho se salta
-DRIVE = f'/content/drive/MyDrive/antesala-render/{LUGAR}-v2'
+V = '-v2' if LUGAR == 'colegio-demo' else ''
+DRIVE = f'/content/drive/MyDrive/antesala-render/{LUGAR}{V}'
 celdas = [
     md(
         f'# Antesala · fotos y 360° de {LUGAR}\n\n'
@@ -39,7 +43,7 @@ celdas = [
         'Antes de correr:\n'
         '1. **Entorno de ejecución → Cambiar tipo de entorno de ejecución → GPU T4.**\n'
         '2. **Entorno de ejecución → Ejecutar todas.** Acepte el permiso de Google Drive.\n\n'
-        f'Todo queda en **Mi unidad / antesala-render / {LUGAR}-v2** y al final en un `.zip` en la misma carpeta.\n'
+        f'Todo queda en **Mi unidad / antesala-render / {LUGAR}{V}** y al final en un `.zip` en la misma carpeta.\n'
         'Si Colab se corta, vuelva a **Ejecutar todas**: sigue donde quedó. No necesita ninguna clave.'
     ),
     code(
@@ -78,7 +82,7 @@ celdas = [
         'import glob\n'
         f"for f in sorted(glob.glob('{DRIVE}/*-foto.jpg'))[:8]:\n"
         '    print(f); display(Image(f, width=640))\n'
-        f'!cd {DRIVE} && zip -q -r ../{LUGAR}-fotos-v2.zip . && ls -la ../{LUGAR}-fotos-v2.zip'
+        f'!cd {DRIVE} && zip -q -r ../{LUGAR}-fotos{V}.zip . && ls -la ../{LUGAR}-fotos{V}.zip'
     ),
 ]
 
@@ -88,7 +92,7 @@ nb = {
     'nbformat': 4,
     'nbformat_minor': 0,
 }
-out = RAIZ / f'.tmp/trabajo/colab/{LUGAR}_fotos_v2.ipynb'
+out = RAIZ / f".tmp/trabajo/colab/{LUGAR}_fotos{V.replace('-', '_')}.ipynb"
 out.parent.mkdir(parents=True, exist_ok=True)
 out.write_text(json.dumps(nb, ensure_ascii=False), encoding='utf-8')
 print(out, out.stat().st_size // 1024, 'KB')

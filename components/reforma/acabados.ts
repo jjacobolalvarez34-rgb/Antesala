@@ -260,6 +260,14 @@ function recepcion(o: Caja[], a: AmbienteReforma) {
   const m = marco(a);
   m.pon(o, { u: m.U / 2 + 80, v: 90, w: 260, d: 60, z0: 0, z1: 1.05, c: 'madera' });
   m.pon(o, { u: m.U / 2 + 80, v: 90, w: 270, d: 70, z0: 1.05, z1: 1.1, c: 'champan' });
+  if (!a.frente) return;
+  // una entrada grande, con el mostrador contra un muro: al frente, una salita para esperar
+  m.pon(o, { u: m.U / 2, v: m.V - 210, w: 380, d: 270, z0: 0, z1: TAPETE, c: 'alfombra' });
+  sillon(o, m, m.U / 2, m.V - 90, 1, 'salvia', 'v', 230);
+  sillon(o, m, m.U / 2 - 175, m.V - 240, -1, 'mostaza', 'u');
+  sillon(o, m, m.U / 2 + 175, m.V - 240, 1, 'mostaza', 'u');
+  mesa(o, m, m.U / 2, m.V - 215, 120, 60, 0.4, 'madera');
+  m.pon(o, { u: m.U / 2 - 25, v: m.V - 215, w: 30, d: 22, z0: 0.4, z1: 0.43, c: 'terracota' });
 }
 
 function lockers(o: Caja[], a: AmbienteReforma) {

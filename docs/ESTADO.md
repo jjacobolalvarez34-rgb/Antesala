@@ -2,7 +2,7 @@
 
 Resumen para tomar decisiones: qué está hecho, cómo funciona cada página, qué se decidió en lo comercial y qué falta decidir. Es un documento vivo: se actualiza al final de cada sesión de trabajo. El detalle técnico vive en los demás documentos de `docs/`.
 
-**Actualizado:** 2026-12-20 (noche)
+**Actualizado:** 2026-12-24
 **Sitio publicado:** https://antesala-mauve.vercel.app (cada cambio que se sube a `main` se publica solo)
 
 ---
@@ -158,6 +158,10 @@ Se cobra por tipo de habitación, no por habitación. La página tiene una calcu
 - **2026-12-23:** **Casa Almendro, Cénit y La Pradera muestran primero lo que vende.** Afuera de Casa Almendro ya se ve con fotos y 360°, la Superior de Cénit se presenta con su cama, y La Pradera empieza por los lotes en venta (los vendidos quedan detrás de un botón).
   - **Inglés revisado en todas las demos.** Lo más visible: Niebla Alta en inglés había perdido su diseño de noche y ya lo recuperó.
   - **Comparador de habitaciones:** ya no promete un dormitorio aparte donde no lo hay (Estudio y domos).
+- **2026-12-24:** **Demo de universidad** (`/e/universidad-demo`, sin enlazar hasta que tenga fotos).
+  - Universidad ficticia Los Alisos: cinco edificios en la maqueta y Psicología por dentro, contada por momentos de la carrera.
+  - **Cómo se vende (D-134):** la maqueta del campus más un programa por dentro; cada facultad se suma después con su propio precio. **Falta definir ese precio.**
+  - **Pendiente de Jacobo:** correr el cuaderno de Colab de la universidad y decidir si el repositorio pasa a privado.
 - **2026-12-22:** **El colegio entra al pasillo de la portada y se revisaron todas las demos.**
   - **Colegio:** sexta puerta del pasillo, logo propio y página que empieza adentro, con el día del hijo a pantalla completa.
   - **Fotos nuevas listas para sacar:** biblioteca con libros, recepción con el nombre del colegio, salones con carteleras, árboles y sol. **Falta que Jacobo corra el cuaderno v2 en Colab**; mientras tanto se ven las fotos anteriores.

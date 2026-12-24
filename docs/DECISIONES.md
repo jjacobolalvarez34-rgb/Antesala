@@ -860,3 +860,10 @@ Un salón de eventos no se vende por habitaciones sino montado para cada evento.
 - La página del colegio mide con la misma tabla `eventos` de los hoteles: visita, empezar el día, zona abierta y mensaje por WhatsApp con etapa, día y franja. El nombre de la familia no se guarda.
 
 **Por qué.** Lo que se muestra en la demo es lo que se entrega (regla 7), y la planta es algo que el rector reconoce de una.
+
+## D-134 · Universidades: el campus en la maqueta, un programa por dentro (2026-12-24)
+
+- **Decisión:** el campus completo se muestra solo en la maqueta del navegador. Las fotos y los 360° se hacen de un programa a la vez (en la demo, Psicología), y se cobra por programa, no por edificio.
+- **Por qué:** el aspirante escoge una carrera, no un campus. Además, así un campus de siete edificios cuesta casi lo mismo de producir que uno de dos, y se puede empezar con una sola facultad.
+- **Descartado:** renderizar todos los edificios (no cabe en Colab gratis ni en este computador, y nadie los recorrería completos).
+- **También:** lo que la página dice según el tipo de lugar vive en `textos` de `lugar.json`, no en los componentes (regla 1).
