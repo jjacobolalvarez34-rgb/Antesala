@@ -368,7 +368,7 @@ export function EspacioView({ espacio }: { espacio: Espacio }) {
             {espacio.nombre}
           </p>
           <p>
-            {espacio.ciudad}. {espacio.aviso}. {tr('Los espacios, textos y voces son ilustrativos.')}
+            {espacio.ciudad}. {espacio.aviso}. {espacio.voces.length > 0 ? tr('Los espacios, textos y voces son ilustrativos.') : tr('Los espacios y los textos son ilustrativos.')}
           </p>
         </div>
         <div className={v.pieEnlaces}>

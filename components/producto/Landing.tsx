@@ -367,7 +367,7 @@ export async function Landing({ pasillo }: { pasillo?: ReactNode } = {}) {
           art: null,
           badge: `Universidad · ${universidad.ciudad}`,
           name: universidad.nombre,
-          text: `La página de un programa para el aspirante que está decidiendo: recorre el campus y la facultad de Psicología en ${universidad.zonas.length} espacios, ve qué vive en cada etapa de la carrera y agenda la visita.`,
+          text: `La página de un programa para el aspirante que está decidiendo: ve el campus entero, entra a ${Object.keys(universidad.medios).length} espacios en 360°, mira qué vive en cada etapa de la carrera y agenda la visita.`,
           href: routes.lugar(universidad.slug),
         }
       : null,

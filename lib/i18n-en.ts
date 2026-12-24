@@ -768,6 +768,7 @@ export const EN: Record<string, string> = {
   'Escoja la etapa, el día y la franja. Le confirmamos por WhatsApp.': 'Choose the level, the day and the time of day. We will confirm on WhatsApp.',
   'Preguntas de las familias': 'Questions from families',
   'Los espacios, textos y voces son ilustrativos.': 'Spaces, texts and quotes are illustrative.',
+  'Los espacios y los textos son ilustrativos.': 'Spaces and texts are illustrative.',
   'Página hecha con Antesala': 'Page made with Antesala',
   'Sus espacios': 'Their spaces',
   'Ver su salón en 3D': 'See their classroom in 3D',
