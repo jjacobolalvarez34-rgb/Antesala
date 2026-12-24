@@ -330,7 +330,22 @@
   padding: 84px var(--margen) 40px;
   background: none;
 }
+/* con una zona abierta manda ella: su nombre ya está en el panel */
+.escenaCab {
+  transition: opacity 0.35s;
+}
+.escenaCab[data-oculta] {
+  opacity: 0;
+}
+/* las secciones traen su propio aire arriba: un enlace llega al borde y la barra queda sobre él */
+:global(html):has(.barra.barra) {
+  scroll-padding-top: 0;
+}
+.escenaCab.escenaCab span {
+  white-space: normal;
+}
 .escenaCab.escenaCab p {
+  max-width: 24ch;
   margin-top: 12px;
   color: rgb(241 238 231 / 0.76);
   font:

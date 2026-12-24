@@ -234,7 +234,7 @@ export function EspacioView({ espacio }: { espacio: Espacio }) {
           data-invita={!tocado || undefined}
           aria-label={textos.recorrido}
         >
-          <header className={`${r.cabecera} ${v.escenaCab}`}>
+          <header className={`${r.cabecera} ${v.escenaCab}`} data-oculta={Boolean(zona) || undefined}>
             <h2 className={v.titulo}>{textos.ubiquese}</h2>
             <p>
               <span>{etapaSel ? tr('Los espacios de {x} tienen un punto', { x: etapaSel.nombre }) : tr(movil || tactil ? 'Toque una zona para verla por dentro' : 'Haga clic en una zona para verla por dentro')}</span>

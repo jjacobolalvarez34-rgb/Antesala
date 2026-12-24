@@ -84,6 +84,11 @@ export function PlanoDibujo({
         {plano.ambientes.map((a) =>
           !calor && a.tipo && RELLENO[a.tipo] ? <polygon key={a.id} points={a.puntos.map((q) => q.join(',')).join(' ')} fill={RELLENO[a.tipo]} /> : null,
         )}
+        {/* la zona abierta, pintada: dice dónde queda aunque su nombre no quepa */}
+        {!calor &&
+          plano.ambientes.map((a) =>
+            zonas.find((z) => z.id === activa)?.ambientes.includes(a.id) ? <polygon key={`on-${a.id}`} points={a.puntos.map((q) => q.join(',')).join(' ')} className={c.dibujoActiva} /> : null,
+          )}
         {calor &&
           zonas.flatMap((z) =>
             z.ambientes.map((id) => {

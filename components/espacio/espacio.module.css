@@ -316,6 +316,11 @@
 .dibujo[data-tono='noche'] .dibujoAgua {
   opacity: 0.35;
 }
+.dibujo .dibujoActiva,
+.dibujo[data-tono='noche'] .dibujoActiva {
+  fill: var(--champan);
+  opacity: 0.6;
+}
 /* dentro de un edificio se ve solo él: lo de alrededor queda por fuera del dibujo */
 .dibujo[data-dentro] {
   overflow: hidden;
@@ -604,6 +609,10 @@
   .seccion {
     padding: 88px 40px;
   }
+  /* el panel y el escenario empiezan debajo de la barra */
+  .root .escena aside {
+    top: 92px;
+  }
   .escena[data-panel] .zonas {
     right: calc(min(420px, 38vw) + 32px);
   }
@@ -874,7 +883,7 @@
 .escenario {
   position: absolute;
   z-index: 7;
-  top: 104px;
+  top: 92px;
   left: 16px;
   right: calc(min(420px, 38vw) + 32px);
   bottom: 78px;
@@ -903,7 +912,7 @@
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
 }
-/* la planta chica: solo el nombre de la zona abierta, para saber dónde queda */
+/* la planta chica: la zona abierta pintada, para saber dónde queda (el nombre ya está en el panel) */
 .ubicacion {
   position: absolute;
   right: 14px;
@@ -918,10 +927,4 @@
 }
 .ubicacion .dibujoZona text {
   display: none;
-}
-.ubicacion .dibujoZona[data-on] text {
-  display: inline;
-  font-size: calc(460px * var(--letra, 1));
-  stroke-width: calc(120px * var(--letra, 1));
-  text-decoration: none;
 }
