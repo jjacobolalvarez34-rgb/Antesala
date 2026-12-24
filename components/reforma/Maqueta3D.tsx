@@ -236,6 +236,46 @@ function piePared(plano: PlanoReforma, L: ReturnType<typeof limites>, X: (x: num
   return t;
 }
 
+/** Los rectángulos (x0, z0, x1, z1 en metros) de los ambientes de la zona escogida, y el aire que se deja alrededor. */
+const MAX_ISLA = 8;
+const AIRE_ISLA = 0.2;
+type Isla = { uIslaN: { value: number }; uIslaAire: { value: number }; uIsla: { value: THREE.Vector4[] } };
+const crearIsla = (): Isla => ({
+  uIslaN: { value: 0 },
+  uIslaAire: { value: 80 },
+  uIsla: { value: Array.from({ length: MAX_ISLA }, () => new THREE.Vector4()) },
+});
+
+/**
+ * Una zona puede tener varios ambientes en L o separados: la caja de corte que los encierra a todos
+ * también dejaba a la vista los vecinos. Aquí se descarta lo que no cae en ninguno de los suyos.
+ */
+function conIsla<M extends THREE.Material>(m: M, isla: Isla | null): M {
+  if (!isla) return m;
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, isla);
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec2 vIsla;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvIsla = (modelMatrix * vec4(transformed, 1.0)).xz;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', `#include <common>\nvarying vec2 vIsla;\nuniform int uIslaN;\nuniform float uIslaAire;\nuniform vec4 uIsla[${MAX_ISLA}];`)
+      .replace(
+        '#include <clipping_planes_fragment>',
+        `#include <clipping_planes_fragment>
+        if (uIslaN > 0) {
+          bool dentro = false;
+          for (int i = 0; i < ${MAX_ISLA}; i++) {
+            if (i >= uIslaN) break;
+            vec4 q = uIsla[i];
+            if (vIsla.x > q.x - uIslaAire && vIsla.x < q.z + uIslaAire && vIsla.y > q.y - uIslaAire && vIsla.y < q.w + uIslaAire) dentro = true;
+          }
+          if (!dentro) discard;
+        }`,
+      );
+  };
+  return m;
+}
+
 /** Una caja a lo largo de un segmento (cm), de `s0` a `s1` m desde `a`, de `y0` a `y1` m de alto. */
 function pieza(seg: Segmento, s0: number, s1: number, y0: number, y1: number, t: number, X: (x: number) => number, Z: (y: number) => number) {
   const [ax, ay] = seg.a;
@@ -366,29 +406,31 @@ function Escena({ plano, zonas, conFotos, activo, enfocado, modo, vista, movil, 
     [],
   );
   const caja = useRef({ x0: -1e3, x1: 1e3, z0: -1e3, z1: 1e3 });
+  // solo donde hay zonas de varios ambientes (en Zavalía cada ambiente va solo y basta la caja)
+  const isla = useMemo(() => (grupos.some((g) => g.amb.length > 1) ? crearIsla() : null), [grupos]);
   const mat = useMemo(
     () => ({
-      muro: new THREE.MeshStandardMaterial({
+      muro: conIsla(new THREE.MeshStandardMaterial({
         clippingPlanes: cortes,
         color: MARFIL,
         roughness: 0.92,
         metalness: 0,
-      }),
-      vidrio: new THREE.MeshStandardMaterial({
+      }), isla),
+      vidrio: conIsla(new THREE.MeshStandardMaterial({
         clippingPlanes: cortes,
         color: '#a9c1d2',
         roughness: 0.15,
         transparent: true,
         opacity: 0.32,
         depthWrite: false,
-      }),
-      marco: new THREE.MeshStandardMaterial({
+      }), isla),
+      marco: conIsla(new THREE.MeshStandardMaterial({
         clippingPlanes: cortes,
         color: '#141414',
         roughness: 0.5,
         metalness: 0.2,
-      }),
-      esmerilado: new THREE.MeshStandardMaterial({
+      }), isla),
+      esmerilado: conIsla(new THREE.MeshStandardMaterial({
         clippingPlanes: cortes,
         color: '#e4ebee',
         emissive: '#aeb9c0',
@@ -397,22 +439,22 @@ function Escena({ plano, zonas, conFotos, activo, enfocado, modo, vista, movil, 
         transparent: true,
         opacity: 0.55,
         depthWrite: false,
-      }),
-      sombra: new THREE.MeshBasicMaterial({
+      }), isla),
+      sombra: conIsla(new THREE.MeshBasicMaterial({
         clippingPlanes: cortes,
         color: '#0a1124',
         transparent: true,
         opacity: 0.9,
-      }),
-      pie: new THREE.MeshBasicMaterial({
+      }), isla),
+      pie: conIsla(new THREE.MeshBasicMaterial({
         clippingPlanes: cortes,
         map: piePared(plano, L, X, Z),
         transparent: true,
         opacity: 0,
         depthWrite: false,
-      }),
+      }), isla),
     }),
-    [plano, L, X, Z, cortes],
+    [plano, L, X, Z, cortes, isla],
   );
   const pisoMat = useMemo(
     () =>
@@ -429,24 +471,27 @@ function Escena({ plano, zonas, conFotos, activo, enfocado, modo, vista, movil, 
             map.anisotropy = 4;
           }
           const color = map ? '#ffffff' : (tonoPiso(a.tipo) ?? PISO);
-          const m = new THREE.MeshStandardMaterial({
-            clippingPlanes: cortes,
-            color,
-            map,
-            roughness: 0.85,
-            transparent: true,
-            opacity: 0,
-          });
+          const m = conIsla(
+            new THREE.MeshStandardMaterial({
+              clippingPlanes: cortes,
+              color,
+              map,
+              roughness: 0.85,
+              transparent: true,
+              opacity: 0,
+            }),
+            isla,
+          );
           return [a.id, { m, base: new THREE.Color(color), textura: Boolean(map) }] as const;
         }),
       ),
-    [plano, cortes],
+    [plano, cortes, isla],
   );
   // muebles, canchas, árboles y cubiertas: solo en lugares con uso por ambiente (no en Zavalía)
   const acab = useMemo(() => (plano.ambientes.some((a) => a.tipo) ? construirAcabados(plano, X, Z, alto) : null), [plano, X, Z, alto]);
   const acabMat = useMemo(() => {
     if (!acab) return null;
-    const std = (o: THREE.MeshStandardMaterialParameters) => new THREE.MeshStandardMaterial({ clippingPlanes: cortes, roughness: 0.8, metalness: 0, ...o });
+    const std = (o: THREE.MeshStandardMaterialParameters) => conIsla(new THREE.MeshStandardMaterial({ clippingPlanes: cortes, roughness: 0.8, metalness: 0, ...o }), isla);
     return {
       muebles: new Map([...acab.muebles.keys()].map((c) => [c, std({ color: COLORES[c], metalness: c === 'metal' ? 0.3 : 0, roughness: c === 'pantalla' ? 0.4 : 0.8 })])),
       red: std({ color: '#1d2430', transparent: true, opacity: 0.45, depthWrite: false }),
@@ -456,7 +501,7 @@ function Escena({ plano, zonas, conFotos, activo, enfocado, modo, vista, movil, 
       cubierta: std({ color: '#EEF0EE', transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide, roughness: 0.3 }),
       viga: std({ color: '#E9E6DF' }),
     };
-  }, [acab, cortes]);
+  }, [acab, cortes, isla]);
   useEffect(
     () => () => {
       mat.pie.map?.dispose();
@@ -540,6 +585,31 @@ function Escena({ plano, zonas, conFotos, activo, enfocado, modo, vista, movil, 
       tw.kill();
     };
   }, [enfocado, puntosDe, geo, X, Z]);
+
+  // dentro de esa caja, solo los ambientes de la zona: el aire alrededor se cierra al escogerla y se abre al soltarla
+  useEffect(() => {
+    if (!isla) return;
+    const suyos = enfocado ? (grupos.find((g) => g.id === enfocado)?.amb ?? []) : [];
+    if (suyos.length) {
+      // viene de la maqueta entera: arranca abierto; viene de otra zona: ya está cerca
+      fijar(isla.uIslaAire, { value: isla.uIslaN.value ? 12 : 80 });
+      suyos.slice(0, MAX_ISLA).forEach((a, i) => {
+        const xs = a.puntos.map((q) => X(q[0]));
+        const zs = a.puntos.map((q) => Z(q[1]));
+        isla.uIsla.value[i]!.set(Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs));
+      });
+      fijar(isla.uIslaN, { value: Math.min(MAX_ISLA, suyos.length) });
+      const tw = gsap.to(isla.uIslaAire, { value: AIRE_ISLA, duration: 0.9, ease: 'power3.out' });
+      return () => {
+        tw.kill();
+      };
+    }
+    if (!isla.uIslaN.value) return;
+    const tw = gsap.to(isla.uIslaAire, { value: 80, duration: 0.8, ease: 'power3.in', onComplete: () => fijar(isla.uIslaN, { value: 0 }) });
+    return () => {
+      tw.kill();
+    };
+  }, [enfocado, grupos, isla, X, Z]);
 
   useFrame((_, dt) => {
     cuadro.current++;
