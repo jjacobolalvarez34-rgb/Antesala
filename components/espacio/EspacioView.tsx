@@ -149,10 +149,16 @@ export function EspacioView({ espacio }: { espacio: Espacio }) {
   const fila = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = fila.current;
-    const b = el?.querySelector<HTMLElement>(zonaId ? '[aria-pressed="true"]' : '[data-todo]');
-    if (!el || !b) return;
-    const [ce, cb] = [el.getBoundingClientRect(), b.getBoundingClientRect()];
-    el.scrollBy({ left: cb.left + cb.width / 2 - ce.left - ce.width / 2, behavior: 'smooth' });
+    if (!el) return;
+    // el observador avisa al empezar y cada vez que la fila cambia de ancho (el panel que se abre)
+    const ro = new ResizeObserver(() => {
+      const b = el.querySelector<HTMLElement>(zonaId ? '[aria-pressed="true"]' : '[data-todo]');
+      if (!b) return;
+      const [ce, cb] = [el.getBoundingClientRect(), b.getBoundingClientRect()];
+      el.scrollBy({ left: cb.left + cb.width / 2 - ce.left - ce.width / 2, behavior: 'smooth' });
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
   }, [zonaId]);
 
   const abrirZona = useCallback((id: string, bajar = false) => {
