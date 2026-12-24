@@ -38,7 +38,7 @@ Los espacios de Psicología: entrada, salones (y sala de cómputo), neurociencia
 
 Los edificios cerrados no llevan foto: ahí la página muestra la maqueta.
 
-Al volver de Colab, `python pipeline/realista/importar_lugar.py universidad-demo <zip>` convierte las fotos a webp en `public/universidad-demo/` (`<zona>-foto.webp`, `-foto-800.webp`, `-foto-v.webp` y `-360.webp`), y solo entonces la página se enlaza en «Demos».
+Mientras tanto hay fotos provisionales, sacadas en este computador con pocas muestras. Al volver de Colab, `python pipeline/realista/importar_lugar.py universidad-demo <zip>` convierte las fotos a webp en `public/universidad-demo/` (`<zona>-foto.webp`, `-foto-800.webp`, `-foto-v.webp` y `-360.webp`), y solo entonces la página se enlaza en «Demos».
 
 ## Reglas del contenido
 

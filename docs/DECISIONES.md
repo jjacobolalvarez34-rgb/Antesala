@@ -867,3 +867,15 @@ Un salón de eventos no se vende por habitaciones sino montado para cada evento.
 - **Por qué:** el aspirante escoge una carrera, no un campus. Además, así un campus de siete edificios cuesta casi lo mismo de producir que uno de dos, y se puede empezar con una sola facultad.
 - **Descartado:** renderizar todos los edificios (no cabe en Colab gratis ni en este computador, y nadie los recorrería completos).
 - **También:** lo que la página dice según el tipo de lugar vive en `textos` de `lugar.json`, no en los componentes (regla 1).
+
+## D-135 · Las páginas de un lugar se abren como una puerta (2026-12-24)
+
+**Contexto.** Jacobo vio la demo de la universidad «sencilla, desordenada, genérica y sin el efecto de Antesala». Tenía márgenes distintos en cada bloque, franjas crema y azul alternadas, tarjetas, citas de ejemplo y ninguna puerta.
+
+**Decisión.** Un solo gesto en toda la página: la puerta.
+- **Al cargar:** dos hojas con el símbolo del lugar se abren y dejan ver la portada.
+- **En el recorrido:** el espacio que sigue se abre en medio del anterior; al devolverse, la puerta se cierra.
+- **En las etapas:** cada espacio se ve por un vano. Siempre hay uno abierto.
+- **Dos partes:** de noche se recorre y al final se sale a la luz (agendar y preguntas). Todo sobre un mismo margen.
+
+**Consecuencias.** Vale para todos los lugares de `/e` (universidad y colegio): está en el visor, no en el contenido. La universidad ya no lleva voces de ejemplo. El primer paso del día no debe usar la misma zona que la portada, o la puerta no se nota.
