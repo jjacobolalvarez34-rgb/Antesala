@@ -88,7 +88,7 @@ export function Agendar({ espacio, etapa, onEtapa }: { espacio: Espacio; etapa: 
   return (
     <form className={c.agendar} onSubmit={(ev) => ev.preventDefault()}>
       <fieldset className={c.campo}>
-        <legend>{tr('¿Para qué etapa?')}</legend>
+        <legend>{espacio.textos.agendarEtapa}</legend>
         <div className={c.opciones}>
           {espacio.etapas.map((e) => (
             <button key={e.id} type="button" aria-pressed={etapa === e.id} onClick={() => onEtapa(e.id)}>
@@ -132,7 +132,7 @@ export function Agendar({ espacio, etapa, onEtapa }: { espacio: Espacio; etapa: 
           {tr('Agendar visita por WhatsApp')}
         </a>
         <a className={c.enlaceClaro} href={admision} target="_blank" rel="noopener noreferrer" onClick={() => track('whatsapp')}>
-          {tr('Prefiero iniciar la admisión')}
+          {espacio.textos.agendarAdmision}
         </a>
       </div>
       <p className={c.agendarNota}>{tr('El mensaje sale escrito con lo que escogió. Usted lo revisa y lo envía desde su WhatsApp.')}</p>

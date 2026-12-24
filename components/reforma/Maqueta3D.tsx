@@ -11,6 +11,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import type { AmbienteReforma, PlanoReforma, Segmento } from '@/lib/reforma-types';
 
 import { COLORES, construirAcabados, texturaPiso, tonoPiso, uvCaja } from './acabados';
+import { altoAmbiente, PISO_M } from './campus';
 import { areaM2, centro, limites } from './geo';
 import { ExportarMaqueta } from './ExportarMaqueta';
 import s from './reforma.module.css';
@@ -48,13 +49,19 @@ export interface ZonaMaqueta {
   id: string;
   nombre: string;
   ambientes: string[];
+  /** está dentro de otra zona (los espacios de una facultad): su nombre aparece al entrar a ella */
+  padre?: string;
 }
 
 interface Grupo {
   id: string;
   nombre: string;
   medidas?: string;
+  padre?: string;
+  /** los que se ven al escogerlo: los suyos y los de las zonas que tiene adentro */
   amb: AmbienteReforma[];
+  /** solo los suyos: los que se tocan y se encienden */
+  propios: AmbienteReforma[];
 }
 
 export interface MaquetaProps {
@@ -86,13 +93,14 @@ export default function Maqueta3D(props: MaquetaProps) {
   // la sombra cubre el lugar entero: para una casa como Zavalía queda igual que antes; un colegio la agranda
   const L = useMemo(() => limites(props.plano), [props.plano]);
   const k = Math.max(1, (L.w * S) / 2 / 15, (L.h * S) / 2 / 11);
+  const campus = props.plano.ambientes.some((a) => a.tipo === 'campus');
   return (
     <Canvas
       className={s.lienzo}
       dpr={[1, dprMax]}
       shadows
       gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
-      camera={{ fov: 35, near: 0.5, far: 400, position: [0, 60, 0.01] }}
+      camera={{ fov: 35, near: campus ? 2 : 0.5, far: Math.max(400, 5 * Math.hypot(L.w, L.h) * S), position: [0, 60, 0.01] }}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.NoToneMapping;
         // el plano se dibuja de izquierda a derecha con un plano de corte (la entrada)
@@ -112,7 +120,7 @@ export default function Maqueta3D(props: MaquetaProps) {
         shadow-mapSize={[props.movil ? 1024 : 2048, props.movil ? 1024 : 2048]}
         shadow-bias={-0.0004}
         shadow-radius={3}
-        shadow-normalBias={0.03}
+        shadow-normalBias={campus ? 0.03 * k * (props.movil ? 2 : 1) : 0.03}
         shadow-camera-left={-17 * k}
         shadow-camera-right={17 * k}
         shadow-camera-top={13 * k}
@@ -163,7 +171,9 @@ function encuadre(
   const izq = -1 + (2 * lado) / ancho;
   const der = 1 - (2 * (lado + reservaDerecha)) / ancho;
   const v = new THREE.Vector3();
-  const objetivo = new THREE.Vector3();
+  // se empieza mirando el centro de la caja: en un campus un salón queda lejos del origen, y de cerca
+  // sus esquinas quedaban detrás de la cámara
+  const objetivo = caja.getCenter(new THREE.Vector3()).setY(0);
   const medir = (r: number) => {
     v.setFromSphericalCoords(r, polar, az).add(objetivo);
     c.position.copy(v);
@@ -183,10 +193,10 @@ function encuadre(
     return { x0, x1, y0, y1 };
   };
   let r = 40;
-  // dos vueltas: el tamaño que cabe en la franja libre, y luego se corre el objetivo para centrarla
-  for (let vuelta = 0; vuelta < 3; vuelta++) {
+  // varias vueltas: el tamaño que cabe en la franja libre, y luego se corre el objetivo para centrarla
+  for (let vuelta = 0; vuelta < 5; vuelta++) {
     let lo = 2;
-    let hi = 400;
+    let hi = 1200;
     for (let i = 0; i < 26; i++) {
       const m = (lo + hi) / 2;
       const b = medir(m);
@@ -237,7 +247,7 @@ function piePared(plano: PlanoReforma, L: ReturnType<typeof limites>, X: (x: num
 }
 
 /** Los rectángulos (x0, z0, x1, z1 en metros) de los ambientes de la zona escogida, y el aire que se deja alrededor. */
-const MAX_ISLA = 8;
+const MAX_ISLA = 24;
 const AIRE_ISLA = 0.2;
 type Isla = { uIslaN: { value: number }; uIslaAire: { value: number }; uIsla: { value: THREE.Vector4[] } };
 const crearIsla = (): Isla => ({
@@ -295,11 +305,18 @@ function Escena({ plano, zonas, conFotos, activo, enfocado, modo, vista, movil, 
   const L = useMemo(() => limites(plano), [plano]);
   const alto = (plano.alto ?? ALTO * 100) / 100;
   const grupos = useMemo<Grupo[]>(() => {
-    if (!zonas) return plano.ambientes.filter((a) => a.nombre).map((a) => ({ id: a.id, nombre: a.nombre!, medidas: a.medidas, amb: [a] }));
+    if (!zonas) return plano.ambientes.filter((a) => a.nombre).map((a) => ({ id: a.id, nombre: a.nombre!, medidas: a.medidas, amb: [a], propios: [a] }));
     const porId = new Map(plano.ambientes.map((a) => [a.id, a]));
-    return zonas.map((z) => ({ id: z.id, nombre: z.nombre, amb: z.ambientes.map((id) => porId.get(id)).filter((a): a is AmbienteReforma => Boolean(a)) }));
+    const de = (z: ZonaMaqueta) => z.ambientes.map((id) => porId.get(id)).filter((a): a is AmbienteReforma => Boolean(a));
+    return zonas.map((z) => ({ id: z.id, nombre: z.nombre, padre: z.padre, propios: de(z), amb: [...de(z), ...zonas.filter((h) => h.padre === z.id).flatMap(de)] }));
   }, [plano, zonas]);
-  const grupoDe = useMemo(() => new Map(grupos.flatMap((g) => g.amb.map((a) => [a.id, g.id] as const))), [grupos]);
+  const grupoDe = useMemo(() => new Map(grupos.flatMap((g) => g.propios.map((a) => [a.id, g.id] as const))), [grupos]);
+  const padreDe = useMemo(() => new Map(grupos.map((g) => [g.id, g.padre])), [grupos]);
+  const conHijos = useMemo(() => new Set(grupos.flatMap((g) => (g.padre ? [g.padre] : []))), [grupos]);
+  // con la maqueta entera, tocar un salón lleva a su edificio; ya adentro, lleva al salón
+  const destino = (id: string) => (enfocado ? id : (padreDe.get(id) ?? id));
+  const altoDe = useMemo(() => new Map(grupos.map((g) => [g.id, Math.max(...g.amb.map((a) => altoAmbiente(a, alto)))])), [grupos, alto]);
+  const conCampus = plano.ambientes.some((a) => a.tipo === 'campus');
   const puntosDe = useMemo(() => {
     const m = new Map(grupos.map((g) => [g.id, g.amb.flatMap((a) => a.puntos)]));
     return (id: string) => m.get(id) ?? null;
@@ -312,19 +329,21 @@ function Escena({ plano, zonas, conFotos, activo, enfocado, modo, vista, movil, 
 
   const geo = useMemo(() => {
     const muros: THREE.BufferGeometry[] = [];
+    const ladrillos: THREE.BufferGeometry[] = [];
     for (const w of plano.paredes) {
       const h = (w.alto ?? alto * 100) * S;
       const g = new THREE.BoxGeometry(w.w * S, h, w.h * S);
       g.translate(X(w.x + w.w / 2), h / 2, Z(w.y + w.h / 2));
-      muros.push(g);
+      (w.ladrillo ? ladrillos : muros).push(g);
     }
     // ventanas: antepecho, vidrio y dintel (la puerta ventana del balcón, vidrio de piso a techo)
     const vidrios: THREE.BufferGeometry[] = [];
     for (const v of plano.ventanas) {
       const len = Math.hypot(v.b[0] - v.a[0], v.b[1] - v.a[1]) * S;
       const base = v.piso ? 0 : 0.9;
-      if (!v.piso) muros.push(pieza(v, 0, len, 0, base, 0.12, X, Z));
-      muros.push(pieza(v, 0, len, 2.25, alto, 0.12, X, Z));
+      const suyo = v.ladrillo ? ladrillos : muros;
+      if (!v.piso) suyo.push(pieza(v, 0, len, 0, base, 0.12, X, Z));
+      suyo.push(pieza(v, 0, len, 2.25, alto, 0.12, X, Z));
       vidrios.push(pieza(v, 0, len, base, 2.25, 0.025, X, Z));
     }
     // mamparas: paneles de vidrio esmerilado con marco negro en cuadrícula (como en las fotos)
@@ -363,7 +382,9 @@ function Escena({ plano, zonas, conFotos, activo, enfocado, modo, vista, movil, 
       g.rotateX(-Math.PI / 2);
       if (a.tipo) uvCaja(g);
       // la cancha de voleibol está dentro del patio: va un poco más arriba para que no se peleen
-      return { id: a.id, g, y: a.tipo === 'voleibol' ? 0.009 : 0.005 };
+      if (a.tipo === 'voleibol') return { id: a.id, g, y: 0.009 };
+      // en un campus todo va sobre el pasto, y se mira desde lejos: escalones de un par de centímetros
+      return { id: a.id, g, y: a.tipo === 'campus' ? 0.002 : a.tipo === 'prado' ? 0.025 : conCampus ? 0.05 : 0.005 };
     });
     // la sombra de la casa sobre el azul
     const sombra = new THREE.PlaneGeometry(L.w * S + 3, L.h * S + 3);
@@ -372,6 +393,7 @@ function Escena({ plano, zonas, conFotos, activo, enfocado, modo, vista, movil, 
     pie.rotateX(-Math.PI / 2);
     return {
       muros: merge(muros),
+      ladrillos: merge(ladrillos),
       vidrios: merge(vidrios),
       marcos: merge(marcos),
       esmerilado: merge(esmerilado),
@@ -379,11 +401,12 @@ function Escena({ plano, zonas, conFotos, activo, enfocado, modo, vista, movil, 
       sombra,
       pie,
     };
-  }, [plano, X, Z, L, alto]);
+  }, [plano, X, Z, L, alto, conCampus]);
 
   useEffect(
     () => () => {
       geo.muros?.dispose();
+      geo.ladrillos?.dispose();
       geo.vidrios?.dispose();
       geo.marcos?.dispose();
       geo.esmerilado?.dispose();
@@ -460,7 +483,7 @@ function Escena({ plano, zonas, conFotos, activo, enfocado, modo, vista, movil, 
     () =>
       new Map(
         plano.ambientes.map((a) => {
-          const t = a.tipo ? texturaPiso(a) : null;
+          const t = a.tipo ? texturaPiso(a, plano, movil) : null;
           let map: THREE.CanvasTexture | null = null;
           if (t) {
             map = new THREE.CanvasTexture(t.lienzo);
@@ -485,6 +508,8 @@ function Escena({ plano, zonas, conFotos, activo, enfocado, modo, vista, movil, 
           return [a.id, { m, base: new THREE.Color(color), textura: Boolean(map) }] as const;
         }),
       ),
+    // movil solo decide el tamaño de la textura del suelo: no se repinta al girar el celular
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [plano, cortes, isla],
   );
   // muebles, canchas, árboles y cubiertas: solo en lugares con uso por ambiente (no en Zavalía)
@@ -500,6 +525,7 @@ function Escena({ plano, zonas, conFotos, activo, enfocado, modo, vista, movil, 
       tronco: std({ color: '#6B4F36', roughness: 0.95 }),
       cubierta: std({ color: '#EEF0EE', transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide, roughness: 0.3 }),
       viga: std({ color: '#E9E6DF' }),
+      ladrillo: std({ color: COLORES.ladrillo, roughness: 0.95 }),
     };
   }, [acab, cortes, isla]);
   useEffect(
@@ -525,7 +551,7 @@ function Escena({ plano, zonas, conFotos, activo, enfocado, modo, vista, movil, 
     () => () => {
       if (!acabMat) return;
       for (const m of acabMat.muebles.values()) m.dispose();
-      for (const m of [acabMat.red, acabMat.copa, acabMat.copaClara, acabMat.tronco, acabMat.cubierta, acabMat.viga]) m.dispose();
+      for (const m of [acabMat.red, acabMat.copa, acabMat.copaClara, acabMat.tronco, acabMat.cubierta, acabMat.viga, acabMat.ladrillo]) m.dispose();
     },
     [acabMat],
   );
@@ -619,6 +645,12 @@ function Escena({ plano, zonas, conFotos, activo, enfocado, modo, vista, movil, 
       onPreparada?.();
     }
     if (cuadro.current % 6 === 0) {
+      // con la maqueta entera, los edificios; dentro de uno, sus espacios; en un espacio, solo el suyo
+      const escondida = (id: string) => {
+        const p = padreDe.get(id);
+        if (enfocado === null) return p !== undefined;
+        return conHijos.has(enfocado) ? p !== enfocado : id !== enfocado;
+      };
       const lista = [...dom.current.entries()].map(([id, el]) => {
         const on = id === hover || id === activo || id === enfocado;
         return {
@@ -633,7 +665,7 @@ function Escena({ plano, zonas, conFotos, activo, enfocado, modo, vista, movil, 
       lista.sort((a, b) => b.prio - a.prio);
       const puestos: DOMRect[] = [];
       for (const x of lista) {
-        const choca = x.chica || estado.current.trazo < 0.98 || (enfocado !== null && x.id !== enfocado) || puestos.some((q) => x.r.left < q.right + 4 && x.r.right > q.left - 4 && x.r.top < q.bottom + 2 && x.r.bottom > q.top - 2);
+        const choca = x.chica || estado.current.trazo < 0.98 || escondida(x.id) || puestos.some((q) => x.r.left < q.right + 4 && x.r.right > q.left - 4 && x.r.top < q.bottom + 2 && x.r.bottom > q.top - 2);
         // oculto también para el teclado: el foco no cae en un nombre invisible
         x.el.tabIndex = choca ? -1 : 0;
         if (choca) x.el.dataset.oculta = '';
@@ -682,8 +714,8 @@ function Escena({ plano, zonas, conFotos, activo, enfocado, modo, vista, movil, 
 
   return (
     <>
-      <mesh geometry={geo.sombra} material={mat.sombra} position={[0, -0.02, 0]} />
-      <mesh geometry={geo.pie} material={mat.pie} position={[0, 0.012, 0]} renderOrder={1} />
+      <mesh geometry={geo.sombra} material={mat.sombra} position={[0, conCampus ? -0.3 : -0.02, 0]} />
+      <mesh geometry={geo.pie} material={mat.pie} position={[0, conCampus ? 0.075 : 0.012, 0]} renderOrder={1} />
       {geo.pisos.map(({ id, g, y }) => {
         // se toca si es parte de una zona (sin zonas: si tiene nombre); el toque es de la zona entera
         const zona = grupoDe.get(id);
@@ -699,7 +731,7 @@ function Escena({ plano, zonas, conFotos, activo, enfocado, modo, vista, movil, 
               nombrado
                 ? (ev) => {
                     ev.stopPropagation();
-                    setHover(zona!);
+                    setHover(destino(zona!));
                     document.body.style.cursor = 'pointer';
                   }
                 : undefined
@@ -707,17 +739,44 @@ function Escena({ plano, zonas, conFotos, activo, enfocado, modo, vista, movil, 
             onPointerOut={
               nombrado
                 ? () => {
-                    setHover((h) => (h === zona ? null : h));
+                    setHover((h) => (h === destino(zona!) ? null : h));
                     document.body.style.cursor = '';
                   }
                 : undefined
             }
-            onClick={nombrado ? toque(zona!) : undefined}
+            onClick={nombrado ? toque(destino(zona!)) : undefined}
           />
         );
       })}
+      {/* un edificio cerrado también se toca en su volumen: cajas que no se dibujan */}
+      {plano.ambientes.flatMap((a) =>
+        (a.bloques ?? []).map((b, i) => {
+          const zona = grupoDe.get(a.id);
+          const h = b.pisos * PISO_M;
+          return zona === undefined ? null : (
+            <mesh
+              key={`${a.id}-${i}`}
+              visible={false}
+              position={[X(b.x + b.w / 2), h / 2, Z(b.y + b.h / 2)]}
+              onPointerOver={(ev) => {
+                ev.stopPropagation();
+                setHover(zona);
+                document.body.style.cursor = 'pointer';
+              }}
+              onPointerOut={() => {
+                setHover((q) => (q === zona ? null : q));
+                document.body.style.cursor = '';
+              }}
+              onClick={toque(zona)}
+            >
+              <boxGeometry args={[b.w * S, h, b.h * S]} />
+            </mesh>
+          );
+        }),
+      )}
       <group ref={muros} scale={[1, 0.001, 1]}>
         {geo.muros && <mesh geometry={geo.muros} material={mat.muro} castShadow receiveShadow />}
+        {geo.ladrillos && acabMat && <mesh geometry={geo.ladrillos} material={acabMat.ladrillo} castShadow receiveShadow />}
         {geo.marcos && <mesh geometry={geo.marcos} material={mat.marco} castShadow />}
         {geo.esmerilado && <mesh geometry={geo.esmerilado} material={mat.esmerilado} renderOrder={2} />}
         {geo.vidrios && <mesh geometry={geo.vidrios} material={mat.vidrio} renderOrder={3} />}
@@ -737,11 +796,11 @@ function Escena({ plano, zonas, conFotos, activo, enfocado, modo, vista, movil, 
       </group>
       <group ref={etiquetas}>
         {grupos.map((a) => {
-          if (!a.amb[0]) return null;
+          if (!a.propios[0]) return null;
           const on = a.id === hover || a.id === activo || a.id === enfocado;
-          const [x, y] = centro(a.amb[0]);
+          const [x, y] = centro(a.propios[0]);
           return (
-            <Html key={a.id} portal={capa} position={[X(x), 0, Z(y)]} center zIndexRange={[20, 0]}>
+            <Html key={a.id} portal={capa} position={[X(x), (altoDe.get(a.id) ?? alto) - alto, Z(y)]} center zIndexRange={[20, 0]}>
               <button
                 ref={(el) => {
                   if (el) dom.current.set(a.id, el);
@@ -768,7 +827,7 @@ function Escena({ plano, zonas, conFotos, activo, enfocado, modo, vista, movil, 
           );
         })}
       </group>
-      <Camara L={L} alto={alto} puntosDe={puntosDe} X={X} Z={Z} estado={estado} modo={modo} enfocado={enfocado} vista={vista} movil={movil} onListo={onListo} arrancar={arrancar} />
+      <Camara L={L} alto={alto} altoDe={altoDe} puntosDe={puntosDe} X={X} Z={Z} estado={estado} modo={modo} enfocado={enfocado} vista={vista} movil={movil} onListo={onListo} arrancar={arrancar} />
     </>
   );
 }
@@ -776,6 +835,7 @@ function Escena({ plano, zonas, conFotos, activo, enfocado, modo, vista, movil, 
 function Camara({
   L,
   alto,
+  altoDe,
   puntosDe,
   X,
   Z,
@@ -789,6 +849,8 @@ function Camara({
 }: {
   L: ReturnType<typeof limites>;
   alto: number;
+  /** hasta dónde sube cada zona (los edificios cerrados pasan de los muros) */
+  altoDe: Map<string, number>;
   puntosDe: (id: string) => [number, number][] | null;
   X: (x: number) => number;
   Z: (y: number) => number;
@@ -814,7 +876,9 @@ function Camara({
   // en vertical, la casa (larga) se gira para quedar a lo alto de la pantalla
   const vertical = size.width < size.height;
   const az0 = vertical ? -Math.PI / 2 : 0;
-  const caja = new THREE.Box3(new THREE.Vector3((-L.w * S) / 2, 0, (-L.h * S) / 2), new THREE.Vector3((L.w * S) / 2, alto, (L.h * S) / 2));
+  const techo = Math.max(alto, ...altoDe.values());
+  // un campus: los edificios altos no llegan a los bordes, así que basta con parte de su alto
+  const caja = new THREE.Box3(new THREE.Vector3((-L.w * S) / 2, 0, (-L.h * S) / 2), new THREE.Vector3((L.w * S) / 2, techo > alto ? techo * (vertical ? 0.6 : 0.4) : alto, (L.h * S) / 2));
   // debajo del título y de la pastilla de ayuda
   // en pantallas bajas (celular acostado) la ayuda no se muestra y el título es lo único arriba
   const arriba = size.height < 500 ? 88 : movil ? 140 : 148;
@@ -844,6 +908,13 @@ function Camara({
       tz: t.z,
     };
   };
+  const poner = () => {
+    const q = p.current;
+    const sp = new THREE.Vector3().setFromSphericalCoords(q.r, q.polar, q.az);
+    cam.position.set(q.tx + sp.x, q.ty + sp.y, q.tz + sp.z);
+    cam.lookAt(q.tx, q.ty, q.tz);
+    if (ctl) ctl.target.set(q.tx, q.ty, q.tz);
+  };
   const ir = (dest: (typeof p)['current'], dur: number, extra?: (tl: gsap.core.Timeline) => void, alFinal?: () => void) => {
     leer();
     // el giro más corto
@@ -858,8 +929,9 @@ function Camara({
       onComplete: () => {
         if (id !== movimiento.current) return;
         animando.current = false;
+        // en un equipo lento el movimiento puede terminar entre dos cuadros: se pone siempre donde llega
+        poner();
         if (ctl) {
-          ctl.target.set(p.current.tx, p.current.ty, p.current.tz);
           fijar(ctl, { enabled: true });
           ctl.update();
         }
@@ -891,8 +963,8 @@ function Camara({
       onComplete: () => {
         animando.current = false;
         listo.current = true;
+        poner();
         if (ctl) {
-          ctl.target.set(p.current.tx, p.current.ty, p.current.tz);
           fijar(ctl, { enabled: true });
           ctl.update();
         }
@@ -945,7 +1017,7 @@ function Camara({
       // la caja del ambiente con un poco de aire alrededor
       const cajaAmb = new THREE.Box3(
         new THREE.Vector3(Math.min(...xs) - 0.6, 0, Math.min(...zs) - 0.6),
-        new THREE.Vector3(Math.max(...xs) + 0.6, modo === 'plano' ? 0.01 : alto, Math.max(...zs) + 0.6),
+        new THREE.Vector3(Math.max(...xs) + 0.6, modo === 'plano' ? 0.01 : (altoDe.get(enfocado!) ?? alto), Math.max(...zs) + 0.6),
       );
       leer();
       const polar = modo === 'plano' ? 0.001 : 0.72;
@@ -979,11 +1051,7 @@ function Camara({
 
   useFrame(() => {
     if (animando.current) {
-      const q = p.current;
-      const sp = new THREE.Vector3().setFromSphericalCoords(q.r, q.polar, q.az);
-      cam.position.set(q.tx + sp.x, q.ty + sp.y, q.tz + sp.z);
-      cam.lookAt(q.tx, q.ty, q.tz);
-      if (ctl) ctl.target.set(q.tx, q.ty, q.tz);
+      poner();
       return;
     }
     // sin nadie tocando: un vaivén lento alrededor de la vista (una vuelta entera saca la casa del encuadre)

@@ -16,6 +16,7 @@
   --verde-claro: #cbd8c2;
   --arena: #e7d6ae;
   --cancha: #e6dfcf;
+  --ladrillo: #c08a70;
   --linea: rgb(241 238 231 / 0.16);
   --raya: rgb(17 27 51 / 0.14);
   --suave: rgb(17 27 51 / 0.72);
@@ -278,6 +279,17 @@
   stroke: var(--bronce);
   stroke-width: 9;
 }
+.dibujoSendero {
+  fill: none;
+  stroke: var(--arena);
+  stroke-linejoin: round;
+}
+.dibujoPlaza {
+  fill: var(--arena);
+}
+.dibujoAgua {
+  fill: #a9c4cc;
+}
 .dibujoArbol {
   fill: rgb(92 119 89 / 0.34);
   stroke: var(--verde);
@@ -290,12 +302,12 @@
 .dibujoZona text {
   fill: var(--azul);
   font:
-    500 168px/1 var(--font-literata),
+    500 calc(168px * var(--letra, 1)) / 1 var(--font-literata),
     Georgia,
     serif;
   paint-order: stroke;
   stroke: var(--papel);
-  stroke-width: 52px;
+  stroke-width: calc(52px * var(--letra, 1));
   stroke-linejoin: round;
   transition: fill 0.2s;
 }
@@ -345,8 +357,15 @@
 .dibujo[data-tono='noche'] .dibujoZona[data-on] text {
   fill: var(--champan);
 }
-.dibujo[data-tono='noche'] polygon {
+.dibujo[data-tono='noche'] polygon,
+.dibujo[data-tono='noche'] .dibujoSendero,
+.dibujo[data-tono='noche'] .dibujoPlaza,
+.dibujo[data-tono='noche'] .dibujoAgua {
   opacity: 0.35;
+}
+/* dentro de un edificio se ve solo él: lo de alrededor queda por fuera del dibujo */
+.dibujo[data-dentro] {
+  overflow: hidden;
 }
 
 /* ---------- secciones ---------- */
@@ -1620,7 +1639,7 @@
 }
 .ubicacion .dibujoZona[data-on] text {
   display: inline;
-  font-size: 460px;
-  stroke-width: 120px;
+  font-size: calc(460px * var(--letra, 1));
+  stroke-width: calc(120px * var(--letra, 1));
   text-decoration: none;
 }

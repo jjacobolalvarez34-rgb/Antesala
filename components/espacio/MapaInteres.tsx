@@ -12,7 +12,7 @@ import p from './panel.module.css';
  * La planta del lugar pintada con lo que más miran las familias: más oscuro, más vista. El número de cada
  * zona es su puesto en la lista de al lado; tocar una zona la señala en los dos lados.
  */
-export function MapaInteres({ plano, zonas, vistas }: { plano: PlanoReforma; zonas: ZonaEspacio[]; vistas: { id: string; vistas: number }[] }) {
+export function MapaInteres({ plano, titulo, zonas, vistas }: { plano: PlanoReforma; titulo: string; zonas: ZonaEspacio[]; vistas: { id: string; vistas: number }[] }) {
   const [activa, setActiva] = useState<string | null>(null);
   const max = Math.max(1, ...vistas.map((v) => v.vistas));
   // los cinco tonos van de la menos vista a la más vista: así se distinguen aunque todas se miren parecido
@@ -26,7 +26,7 @@ export function MapaInteres({ plano, zonas, vistas }: { plano: PlanoReforma; zon
   return (
     <div className={p.mapa}>
       <figure className={p.mapaPlano}>
-        <PlanoDibujo plano={plano} zonas={zonas} calor={calor} activa={activa} onZona={tocar} />
+        <PlanoDibujo plano={plano} titulo={titulo} zonas={zonas} calor={calor} activa={activa} onZona={tocar} />
         <figcaption>
           Menos vista
           {[0, 1, 2, 3, 4].map((t) => (

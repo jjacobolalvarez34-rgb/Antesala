@@ -160,6 +160,33 @@
       "r": "El almuerzo se sirve en el comedor del colegio. Las rutas de transporte se consultan en admisiones, según su barrio."
     }
   ],
+  "textos": {
+    "recorrido": "Recorrido por el colegio",
+    "cargando": "Levantando el colegio…",
+    "ubiquese": "Ubíquese en el colegio",
+    "verTodo": "Ver todo el colegio",
+    "planta": "Planta del colegio",
+    "dia": "Un día en el colegio",
+    "lema": "Acompañe a su hijo en un día de colegio, de la llegada a la salida.",
+    "empezar": "Empezar el día",
+    "terminar": "Terminar el día",
+    "cierre": "Agende la visita y le mostramos estos mismos espacios.",
+    "etapaPregunta": "Su hijo está en",
+    "etapas": "Etapas",
+    "etapasTitulo": "Escoja la etapa de su hijo",
+    "etapasEntrada": "Le mostramos los espacios donde pasará el día.",
+    "etapasVacia": "Toque una etapa para ver sus espacios.",
+    "etapaEspacio": "Ver su salón en 3D",
+    "etapaHaceParte": "Hace parte del día en {x}.",
+    "vocesTitulo": "Lo que cuentan las familias",
+    "vocesEntrada": "Voces de ejemplo: en la página de cada colegio van las de sus propias familias.",
+    "admisionTitulo": "La admisión, en tres pasos",
+    "agendarEntrada": "Escoja la etapa, el día y la franja. Le confirmamos por WhatsApp.",
+    "agendarEtapa": "¿Para qué etapa?",
+    "agendarAdmision": "Prefiero iniciar la admisión",
+    "preguntasTitulo": "Preguntas de las familias",
+    "panel": "Vea el panel que recibe el colegio"
+  },
   "mensajes": {
     "visita": "Hola, quiero agendar una visita al {colegio}. Es para {etapa}. Me queda bien el {dia}, en la {franja}. Mi nombre es {nombre}.",
     "admision": "Hola, quiero iniciar la admisión en el {colegio}. Es para {etapa}."

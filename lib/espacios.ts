@@ -31,19 +31,23 @@ const lugarSchema = z.object({
   /** solo en las demos: /e/<slug>/panel abre un panel con datos de ejemplo, enlazado desde el pie */
   panelEjemplo: z.boolean().optional(),
   /** las etapas que escoge la familia (Preescolar, Primaria…): cada una resalta sus zonas */
-  etapas: z.array(z.object({ id, nombre: texto, lema: texto, texto, zonas: z.array(id).min(1) })).min(1),
+  etapas: z
+    .array(z.object({ id, nombre: texto, lema: texto, texto, zonas: z.array(id).min(1), /** su zona propia, si no se llama igual que la etapa */ zona: id.optional() }))
+    .min(1),
   zonas: z
     .array(
       z.object({
         id,
         nombre: texto,
         ambientes: z.array(id).min(1),
+        /** está dentro de otra zona (un salón dentro de su edificio): en la maqueta aparece al entrar a ella */
+        padre: id.optional(),
         /** una línea bajo el nombre */
         resumen: texto,
         /** qué se hace ahí, en palabras de familia */
         texto,
-        /** cómo cuidan a los niños ahí */
-        cuidado: texto,
+        /** cómo cuidan a los niños ahí (o qué acompañamiento hay) */
+        cuidado: texto.optional(),
       }),
     )
     .min(1),
@@ -53,6 +57,35 @@ const lugarSchema = z.object({
   voces: z.array(z.object({ texto, quien: texto })),
   admision: z.array(z.object({ titulo: texto, texto })).min(1),
   preguntas: z.array(z.object({ p: texto, r: texto })),
+  /** lo que la página dice de este tipo de lugar (colegio, universidad…): nada de esto va en los componentes (regla 1) */
+  textos: z.object({
+    recorrido: texto,
+    cargando: texto,
+    ubiquese: texto,
+    verTodo: texto,
+    planta: texto,
+    dia: texto,
+    lema: texto,
+    empezar: texto,
+    terminar: texto,
+    cierre: texto,
+    etapaPregunta: texto,
+    etapas: texto,
+    etapasTitulo: texto,
+    etapasEntrada: texto,
+    etapasVacia: texto,
+    etapaEspacio: texto,
+    /** con {x}: el nombre de la etapa */
+    etapaHaceParte: texto,
+    vocesTitulo: texto,
+    vocesEntrada: texto,
+    admisionTitulo: texto,
+    agendarEntrada: texto,
+    agendarEtapa: texto,
+    agendarAdmision: texto,
+    preguntasTitulo: texto,
+    panel: texto,
+  }),
   /** mensajes de WhatsApp con {colegio}, {etapa}, {dia}, {franja}, {nombre}: la frase con un dato vacío se quita */
   mensajes: z.object({ visita: texto, admision: texto }),
 });
@@ -100,7 +133,11 @@ async function leer(slug: string): Promise<Espacio> {
   for (const e of l.etapas) for (const z of e.zonas) if (!zonas.has(z)) throw new Error(`${slug}: la etapa ${e.id} apunta a una zona que no existe (${z})`);
   for (const d of l.dia) if (d.zona !== 'etapa' && !zonas.has(d.zona)) throw new Error(`${slug}: el paso «${d.titulo}» apunta a una zona que no existe (${d.zona})`);
   if (l.portada && !zonas.has(l.portada)) throw new Error(`${slug}: la portada apunta a una zona que no existe (${l.portada})`);
-  for (const e of l.etapas) if (!zonas.has(e.id)) throw new Error(`${slug}: la etapa ${e.id} no tiene una zona con su mismo id (su salón)`);
+  for (const e of l.etapas) if (!zonas.has(e.zona ?? e.id)) throw new Error(`${slug}: la etapa ${e.id} no tiene su zona (con su mismo id o en «zona»)`);
+  for (const z of l.zonas) {
+    const p = z.padre ? l.zonas.find((x) => x.id === z.padre) : undefined;
+    if (z.padre && (!p || p.padre)) throw new Error(`${slug}: la zona ${z.id} está dentro de una que no existe o que también está dentro de otra (${z.padre})`);
+  }
   const pub = path.join(process.cwd(), 'public', slug);
   const medios: Record<string, MediosZona> = {};
   for (const z of l.zonas) {
@@ -140,8 +177,8 @@ export async function espacioPorSlug(slug: string, lang: Lang = 'es'): Promise<E
     plano,
     medios: e.medios,
     logo: e.logo,
-    etapas: t.etapas.map((x, i) => ({ ...x, id: e.etapas[i]!.id, zonas: e.etapas[i]!.zonas })),
-    zonas: t.zonas.map((x, i) => ({ ...x, id: e.zonas[i]!.id, ambientes: e.zonas[i]!.ambientes })),
+    etapas: t.etapas.map((x, i) => ({ ...x, id: e.etapas[i]!.id, zonas: e.etapas[i]!.zonas, zona: e.etapas[i]!.zona })),
+    zonas: t.zonas.map((x, i) => ({ ...x, id: e.zonas[i]!.id, ambientes: e.zonas[i]!.ambientes, padre: e.zonas[i]!.padre })),
     dia: t.dia.map((x, i) => ({ ...x, zona: e.dia[i]!.zona })),
   };
 }

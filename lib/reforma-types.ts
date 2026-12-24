@@ -10,6 +10,8 @@ export interface ParedReforma {
   h: number;
   /** alto en cm si no es una pared entera (la baranda del balcón) */
   alto?: number;
+  /** ladrillo a la vista (los muros de afuera de la facultad) */
+  ladrillo?: boolean;
 }
 
 export interface Segmento {
@@ -20,6 +22,17 @@ export interface Segmento {
 export interface VentanaReforma extends Segmento {
   /** puerta ventana: vidrio de piso a techo */
   piso?: boolean;
+  /** el antepecho y el dintel van de ladrillo, como el muro */
+  ladrillo?: boolean;
+}
+
+/** Un volumen de un edificio cerrado, en cm. */
+export interface BloqueReforma {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  pisos: number;
 }
 
 export interface MamparaReforma extends Segmento {
@@ -41,7 +54,17 @@ export type TipoAmbiente =
   | 'microfutbol'
   | 'voleibol'
   | 'patio'
-  | 'huerta';
+  | 'huerta'
+  // la universidad (docs/UNIVERSIDAD.md)
+  | 'campus'
+  | 'prado'
+  | 'edificio'
+  | 'neuro'
+  | 'entrevista'
+  | 'observacion'
+  | 'espera'
+  | 'consultorio'
+  | 'grupo';
 
 export interface AmbienteReforma {
   id: string;
@@ -50,6 +73,9 @@ export interface AmbienteReforma {
   cubierta?: boolean;
   /** muro del tablero (norte, sur, este, oeste): hacia allá miran los pupitres */
   frente?: 'n' | 's' | 'e' | 'o';
+  /** un edificio cerrado (tipo «edificio»): sus volúmenes y de qué es la fachada */
+  bloques?: BloqueReforma[];
+  estilo?: 'ladrillo' | 'concreto';
   /** sin nombre: solo piso (el plano no lo nombra) */
   nombre?: string;
   /** tal como están en el plano, p. ej. "9,10 x 4,10" */
@@ -60,8 +86,13 @@ export interface AmbienteReforma {
 export interface PlanoReforma {
   /** alto de los muros en cm (sin él, 260 como Zavalía) */
   alto?: number;
-  /** árboles (centro en cm), para lugares con exteriores */
-  arboles?: [number, number][];
+  /** árboles (centro en cm y, si se quiere, su tamaño: 1 es un arrayán), para lugares con exteriores */
+  arboles?: ([number, number] | [number, number, number])[];
+  /** un campus: caminos (línea quebrada), plazas (rectángulo o círculo), espejos de agua y bancas */
+  senderos?: { ancho: number; puntos: [number, number][] }[];
+  plazas?: ({ x: number; y: number; w: number; h: number } | { x: number; y: number; r: number })[];
+  agua?: { x: number; y: number; w: number; h: number }[];
+  bancas?: { x: number; y: number; horizontal?: boolean }[];
   imagen: {
     src: string;
     ancho: number;

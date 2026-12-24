@@ -121,7 +121,7 @@ export function PanelLugar({ espacio, datos, dias, k }: { espacio: Espacio; dato
           </h2>
           <p className={c.entrada}>Cuántas veces abrieron cada espacio. Sirve para saber por dónde empezar la visita y qué foto poner de primera.</p>
           {datos.zonas.length > 0 ? (
-            <MapaInteres plano={espacio.plano} zonas={espacio.zonas} vistas={datos.zonas} />
+            <MapaInteres titulo={espacio.textos.planta} plano={espacio.plano} zonas={espacio.zonas} vistas={datos.zonas} />
           ) : (
             <p className={p.vacio}>Todavía nadie ha abierto un espacio en estos días.</p>
           )}

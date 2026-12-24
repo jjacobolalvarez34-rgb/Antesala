@@ -19,6 +19,7 @@ import { Agendar, enlaceWhatsApp, mensaje } from './Agendar';
 import c from './espacio.module.css';
 import { DiaInmersivo } from './DiaInmersivo';
 import { MediosZona } from './MediosZona';
+import { nivel } from './niveles';
 import { PlanoDibujo } from './PlanoDibujo';
 import { Simbolo } from './Simbolo';
 
@@ -29,7 +30,7 @@ const Maqueta3D = dynamic(() => import('@/components/reforma/Maqueta3D'), {
 
 function Cargando() {
   const tr = useT();
-  return <div className={r.cargando}>{tr('Levantando el colegio…')}</div>;
+  return <div className={r.cargando}>{tr('Cargando la maqueta…')}</div>;
 }
 
 const hayWebGL = () => {
@@ -50,7 +51,7 @@ const ir = (id: string, suave = true) => document.getElementById(id)?.scrollInto
  * tres pasos, agendar la visita y preguntas. Todo el texto sale de lugar.json (regla 1).
  */
 export function EspacioView({ espacio }: { espacio: Espacio }) {
-  const { plano, zonas, etapas } = espacio;
+  const { plano, zonas, etapas, textos } = espacio;
   const tr = useT();
   const tocables = useMemo(() => new Set(zonas.map((z) => z.id)), [zonas]);
   const escena = useRef<HTMLElement>(null);
@@ -155,14 +156,16 @@ export function EspacioView({ espacio }: { espacio: Espacio }) {
 
   const zona = zonaId ? (zonas.find((z) => z.id === zonaId) ?? null) : null;
   const etapaSel = etapas.find((e) => e.id === etapa) ?? null;
-  const deEtapa = useMemo(() => new Set(etapaSel?.zonas ?? []), [etapaSel]);
+  // las de la etapa y, si están dentro de un edificio, también el edificio
+  const deEtapa = useMemo(() => new Set(zonas.flatMap((z) => (etapaSel?.zonas.includes(z.id) ? [z.id, z.padre ?? z.id] : []))), [etapaSel, zonas]);
+  const { visibles } = nivel(zonas, zonaId);
   // la cámara solo puede acercarse cuando la maqueta ya se levantó
   const enfocado = listo ? zonaId : null;
   const whatsappDirecto = enlaceWhatsApp(espacio.whatsapp, mensaje(espacio.mensajes.visita, { colegio: espacio.nombre, etapa: etapaSel?.nombre }));
 
   const pasar = (d: number) => {
-    const i = zonas.findIndex((z) => z.id === zonaId);
-    const z = zonas[(i + d + zonas.length) % zonas.length];
+    const i = visibles.findIndex((z) => z.id === zonaId);
+    const z = visibles[(i + d + visibles.length) % visibles.length];
     if (z) abrirZona(z.id);
   };
 
@@ -203,16 +206,16 @@ export function EspacioView({ espacio }: { espacio: Espacio }) {
           data-escenario={zona && !movil && espacio.medios[zona.id] ? '' : undefined}
           data-hoja={(zona && movil) || undefined}
           data-invita={!tocado || undefined}
-          aria-label={tr('Recorrido por el colegio')}
+          aria-label={textos.recorrido}
         >
           <header className={r.cabecera}>
-            <h2 className={c.escenaTitulo}>{tr('Ubíquese en el colegio')}</h2>
+            <h2 className={c.escenaTitulo}>{textos.ubiquese}</h2>
             <p>
               <span>{etapaSel ? tr('Los espacios de {x} tienen un punto', { x: etapaSel.nombre }) : tr('Toque una zona para verla por dentro')}</span>
             </p>
           </header>
 
-          {webgl === null && <div className={r.cargando}>{tr('Levantando el colegio…')}</div>}
+          {webgl === null && <div className={r.cargando}>{textos.cargando}</div>}
           {webgl === true && montar && (
             <Maqueta3D
               plano={plano}
@@ -231,7 +234,7 @@ export function EspacioView({ espacio }: { espacio: Espacio }) {
           )}
           {webgl === false && (
             <div className={r.plano2dCaja}>
-              <PlanoDibujo plano={plano} zonas={zonas} tono="noche" activa={zonaId} onZona={(id) => abrirZona(id)} />
+              <PlanoDibujo plano={plano} zonas={zonas} titulo={textos.planta} tono="noche" activa={zonaId} onZona={(id) => abrirZona(id)} />
             </div>
           )}
 
@@ -254,7 +257,7 @@ export function EspacioView({ espacio }: { espacio: Espacio }) {
               <Home className="size-4" strokeWidth={1.5} aria-hidden />
               {tr('Todo')}
             </button>
-            {zonas.map((z) => (
+            {visibles.map((z) => (
               <button key={z.id} type="button" className={c.zona} aria-pressed={zonaId === z.id} data-etapa={deEtapa.has(z.id) || undefined} onClick={() => abrirZona(z.id)}>
                 {z.nombre}
               </button>
@@ -266,23 +269,23 @@ export function EspacioView({ espacio }: { espacio: Espacio }) {
             <div className={c.escenario} key={zona.id}>
               <MediosZona medios={espacio.medios[zona.id]} nombre={zona.nombre} grande />
               <div className={c.ubicacion}>
-                <PlanoDibujo plano={plano} zonas={zonas} tono="noche" activa={zona.id} onZona={(id) => abrirZona(id)} />
+                <PlanoDibujo plano={plano} zonas={zonas} titulo={textos.planta} tono="noche" activa={zona.id} onZona={(id) => abrirZona(id)} />
               </div>
             </div>
           )}
 
           <PanelAmbiente ambiente={zona ? { id: zona.id, nombre: zona.nombre, puntos: [] } : null} fotos={[]} pares={[]} onCerrar={cerrar} movil={movil}>
-            {zona && <FichaZona key={zona.id} zona={zona} medios={movil ? espacio.medios[zona.id] : undefined} etapa={etapaSel} onPasar={pasar} />}
+            {zona && <FichaZona key={zona.id} zona={zona} medios={movil ? espacio.medios[zona.id] : undefined} etapa={etapaSel} haceParte={textos.etapaHaceParte} onPasar={pasar} />}
           </PanelAmbiente>
         </section>
 
         {/* la etapa del hijo: sus espacios y su salón */}
         <section className={c.seccion} aria-labelledby="t-etapa">
           <h2 id="t-etapa" className={c.titulo}>
-            {tr('Escoja la etapa de su hijo')}
+            {textos.etapasTitulo}
           </h2>
-          <p className={c.entrada}>{tr('Le mostramos los espacios donde pasará el día.')}</p>
-          <div className={c.etapas} role="group" aria-label={tr('Etapas')}>
+          <p className={c.entrada}>{textos.etapasEntrada}</p>
+          <div className={c.etapas} role="group" aria-label={textos.etapas}>
             {etapas.map((e) => (
               <button key={e.id} type="button" className={c.etapa} aria-pressed={etapa === e.id} onClick={() => setEtapa(e.id)}>
                 <span className={c.etapaNombre}>{e.nombre}</span>
@@ -290,15 +293,15 @@ export function EspacioView({ espacio }: { espacio: Espacio }) {
               </button>
             ))}
           </div>
-          {etapaSel ? <FichaEtapa etapa={etapaSel} zonas={zonas} onZona={(id) => abrirZona(id, true)} /> : <p className={c.etapaVacia}>{tr('Toque una etapa para ver sus espacios.')}</p>}
+          {etapaSel ? <FichaEtapa etapa={etapaSel} zonas={zonas} boton={textos.etapaEspacio} onZona={(id) => abrirZona(id, true)} /> : <p className={c.etapaVacia}>{textos.etapasVacia}</p>}
         </section>
 
         {espacio.voces.length > 0 && (
           <section className={c.seccion} aria-labelledby="t-voces">
             <h2 id="t-voces" className={c.titulo}>
-              {tr('Lo que cuentan las familias')}
+              {textos.vocesTitulo}
             </h2>
-            <p className={c.entrada}>{tr('Voces de ejemplo: en la página de cada colegio van las de sus propias familias.')}</p>
+            <p className={c.entrada}>{textos.vocesEntrada}</p>
             <div className={c.voces}>
               {espacio.voces.map((v) => (
                 <figure key={v.quien} className={c.voz}>
@@ -314,7 +317,7 @@ export function EspacioView({ espacio }: { espacio: Espacio }) {
 
         <section className={c.seccion} aria-labelledby="t-admision">
           <h2 id="t-admision" className={c.titulo}>
-            {tr('La admisión, en tres pasos')}
+            {textos.admisionTitulo}
           </h2>
           <ol className={c.pasos}>
             {espacio.admision.map((p) => (
@@ -332,7 +335,7 @@ export function EspacioView({ espacio }: { espacio: Espacio }) {
               <h2 id="t-agendar" className={c.titulo}>
                 {tr('Agende su visita')}
               </h2>
-              <p className={c.entrada}>{tr('Escoja la etapa, el día y la franja. Le confirmamos por WhatsApp.')}</p>
+              <p className={c.entrada}>{textos.agendarEntrada}</p>
             </div>
             <Agendar espacio={espacio} etapa={etapa} onEtapa={setEtapa} />
           </div>
@@ -341,7 +344,7 @@ export function EspacioView({ espacio }: { espacio: Espacio }) {
         {espacio.preguntas.length > 0 && (
           <section className={c.seccion} aria-labelledby="t-preguntas">
             <h2 id="t-preguntas" className={c.titulo}>
-              {tr('Preguntas de las familias')}
+              {textos.preguntasTitulo}
             </h2>
             <div className={c.preguntas}>
               {espacio.preguntas.map((q) => (
@@ -366,7 +369,7 @@ export function EspacioView({ espacio }: { espacio: Espacio }) {
         </p>
         {espacio.panelEjemplo && (
           <Link href={routes.panelLugar(espacio.slug)} className={c.pieAntesala}>
-            {tr('Vea el panel que recibe el colegio')}
+            {textos.panel}
           </Link>
         )}
         <Link href="/" className={c.pieAntesala}>
@@ -389,7 +392,7 @@ export function EspacioView({ espacio }: { espacio: Espacio }) {
 }
 
 /** Lo de una etapa: su lema, qué tiene y sus espacios (cada uno lleva a la maqueta). */
-function FichaEtapa({ etapa, zonas, onZona }: { etapa: EtapaEspacio; zonas: ZonaEspacio[]; onZona: (id: string) => void }) {
+function FichaEtapa({ etapa, zonas, boton, onZona }: { etapa: EtapaEspacio; zonas: ZonaEspacio[]; boton: string; onZona: (id: string) => void }) {
   const tr = useT();
   const suyas = etapa.zonas.flatMap((id) => zonas.filter((z) => z.id === id));
   return (
@@ -406,8 +409,8 @@ function FichaEtapa({ etapa, zonas, onZona }: { etapa: EtapaEspacio; zonas: Zona
           </li>
         ))}
       </ul>
-      <button type="button" className={c.botonOscuro} onClick={() => onZona(etapa.id)}>
-        {tr('Ver su salón en 3D')}
+      <button type="button" className={c.botonOscuro} onClick={() => onZona(etapa.zona ?? etapa.id)}>
+        {boton}
       </button>
     </div>
   );
@@ -418,11 +421,14 @@ function FichaZona({
   zona,
   medios,
   etapa,
+  haceParte,
   onPasar,
 }: {
   zona: ZonaEspacio;
   medios: MediosZonaTipo | undefined;
   etapa: EtapaEspacio | null;
+  /** con {x}: el nombre de la etapa */
+  haceParte: string;
   onPasar: (d: number) => void;
 }) {
   const tr = useT();
@@ -431,11 +437,13 @@ function FichaZona({
       <p className={c.zonaResumen}>{zona.resumen}</p>
       <MediosZona medios={medios} nombre={zona.nombre} />
       <p>{zona.texto}</p>
-      <div className={c.cuidado}>
-        <HeartHandshake className="size-5 flex-none" strokeWidth={1.4} aria-hidden />
-        <p>{zona.cuidado}</p>
-      </div>
-      {etapa?.zonas.includes(zona.id) && <p className={c.zonaEtapa}>{tr('Hace parte del día en {x}.', { x: etapa.nombre })}</p>}
+      {zona.cuidado && (
+        <div className={c.cuidado}>
+          <HeartHandshake className="size-5 flex-none" strokeWidth={1.4} aria-hidden />
+          <p>{zona.cuidado}</p>
+        </div>
+      )}
+      {etapa?.zonas.includes(zona.id) && <p className={c.zonaEtapa}>{haceParte.replace('{x}', etapa.nombre)}</p>}
       <a href="#agendar" className={c.botonClaro}>
         {tr('Agendar visita')}
       </a>

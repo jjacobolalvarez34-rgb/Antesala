@@ -37,7 +37,7 @@ export function DiaInmersivo({
 }) {
   const tr = useT();
   const lang = useLang();
-  const pasos = espacio.dia;
+  const { textos, dia: pasos } = espacio;
   const n = pasos.length;
   // -1 es la portada; n es el cierre
   const [i, setI] = useState(-1);
@@ -50,7 +50,7 @@ export function DiaInmersivo({
   const zonaDe = (k: number) => {
     const p = pasos[k];
     if (!p) return undefined;
-    const id = p.zona === 'etapa' ? etapaId : p.zona;
+    const id = p.zona === 'etapa' ? (espacio.etapas.find((e) => e.id === etapaId)?.zona ?? etapaId) : p.zona;
     return espacio.zonas.find((z) => z.id === id);
   };
   const portadaId = espacio.portada ?? zonaDe(0)?.id;
@@ -101,7 +101,7 @@ export function DiaInmersivo({
       id="portada"
       className={c.inm}
       aria-roledescription={tr('recorrido')}
-      aria-label={tr('Un día en el colegio')}
+      aria-label={textos.dia}
       data-portada={i === -1 || undefined}
       onKeyDown={(e) => {
         if (pano) return;
@@ -191,7 +191,7 @@ export function DiaInmersivo({
                   {espacio.nombre}, {espacio.ciudad}
                 </p>
                 <h1 className={c.inmTitulo}>{espacio.titulo}</h1>
-                <p className={c.inmLead}>{tr('Acompañe a su hijo en un día de colegio, de la llegada a la salida.')}</p>
+                <p className={c.inmLead}>{textos.lema}</p>
                 <div className={c.inmAcciones}>
                   <button
                     type="button"
@@ -201,7 +201,7 @@ export function DiaInmersivo({
                       ir(0);
                     }}
                   >
-                    {tr('Empezar el día')}
+                    {textos.empezar}
                     <ArrowRight className="size-4" strokeWidth={1.6} aria-hidden />
                   </button>
                   <a href="#agendar" className={c.enlaceClaro}>
@@ -219,8 +219,8 @@ export function DiaInmersivo({
                 <h2 className={c.inmTitulo}>{paso.titulo}</h2>
                 <p className={c.inmLead}>{paso.texto}</p>
                 {paso.zona === 'etapa' && espacio.etapas.length > 1 && (
-                  <div className={c.inmEtapas} role="group" aria-label={tr('Su hijo está en')}>
-                    <span>{tr('Su hijo está en')}</span>
+                  <div className={c.inmEtapas} role="group" aria-label={textos.etapaPregunta}>
+                    <span>{textos.etapaPregunta}</span>
                     {espacio.etapas.map((e) => (
                       <button key={e.id} type="button" aria-pressed={etapaId === e.id} onClick={() => onEtapa(e.id)}>
                         {e.nombre}
@@ -249,13 +249,13 @@ export function DiaInmersivo({
               <>
                 <p className={c.inmKicker}>{espacio.nombre}</p>
                 <h2 className={c.inmTitulo}>{tr('Ahora, véalo en persona.')}</h2>
-                <p className={c.inmLead}>{tr('Agende la visita y le mostramos estos mismos espacios.')}</p>
+                <p className={c.inmLead}>{textos.cierre}</p>
                 <div className={c.inmAcciones}>
                   <a href="#agendar" className={c.botonClaro}>
                     {tr('Agendar visita')}
                   </a>
                   <a href="#recorrido" className={c.enlaceClaro}>
-                    {tr('Ver todo el colegio')}
+                    {textos.verTodo}
                   </a>
                   <button type="button" className={c.inmUbicar} onClick={() => ir(0)}>
                     <RotateCcw className="size-4" strokeWidth={1.5} aria-hidden />
@@ -273,7 +273,7 @@ export function DiaInmersivo({
               <ArrowLeft className="size-5" strokeWidth={1.5} aria-hidden />
             </button>
             <button type="button" className={c.botonClaro} onClick={() => ir(i + 1)}>
-              {i === n - 1 ? tr('Terminar el día') : tr('Siguiente')}
+              {i === n - 1 ? textos.terminar : tr('Siguiente')}
               <ArrowRight className="size-4" strokeWidth={1.6} aria-hidden />
             </button>
           </div>

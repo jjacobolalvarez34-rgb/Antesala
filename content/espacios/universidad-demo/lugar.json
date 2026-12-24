@@ -1,0 +1,239 @@
+{
+  "nota": "Universidad ficticia para la demo de Antesala (docs/UNIVERSIDAD.md, docs/INVESTIGACION-COLEGIOS.md). Se recorre un programa por dentro y el campus se ve entero. Nada de cifras que parezcan reales: ni matrículas, ni número de estudiantes, ni acreditaciones, ni convenios.",
+  "nombre": "Universidad Los Alisos",
+  "ciudad": "Bogotá",
+  "aviso": "Demo de Antesala · universidad de ejemplo",
+  "titulo": "Así es estudiar Psicología aquí.",
+  "subtitulo": "Recorra el campus y la facultad desde su celular, y agende su visita.",
+  "portada": "prado",
+  "whatsapp": "573222736749",
+  "etapas": [
+    {
+      "id": "inicio",
+      "nombre": "Primeros semestres",
+      "lema": "Entender cómo pensamos",
+      "texto": "Clases en el salón, las primeras prácticas en el laboratorio de neurociencias y muchas tardes de lectura. Todo queda alrededor del mismo patio, a pocos pasos.",
+      "zonas": ["salon", "neurociencias", "biblioteca", "cafeteria"],
+      "zona": "salon"
+    },
+    {
+      "id": "mitad",
+      "nombre": "Mitad de la carrera",
+      "lema": "Aprender a escuchar",
+      "texto": "Empieza el trabajo en la cámara de Gesell: entrevistar, observar y recibir comentarios del docente. En el laboratorio se diseñan los primeros estudios propios.",
+      "zonas": ["gesell", "neurociencias", "salon", "biblioteca"],
+      "zona": "gesell"
+    },
+    {
+      "id": "practica",
+      "nombre": "Práctica",
+      "lema": "Atender, con apoyo",
+      "texto": "Los consultorios de la facultad funcionan como un centro de atención. Cada caso se prepara antes y se conversa después con el docente que lo supervisa.",
+      "zonas": ["consultorios", "gesell", "biblioteca", "prado"],
+      "zona": "consultorios"
+    }
+  ],
+  "zonas": [
+    {
+      "id": "psicologia",
+      "nombre": "Facultad de Psicología",
+      "ambientes": ["patio", "claustro-n", "claustro-s", "claustro-o", "claustro-e"],
+      "resumen": "Un claustro de ladrillo alrededor de un patio",
+      "texto": "Los salones, el laboratorio y los consultorios dan al mismo patio, así que en un día se pasa por ahí muchas veces. Toque un espacio para entrar.",
+      "cuidado": "Consejería estudiantil atiende en la entrada de la facultad, sin cita previa."
+    },
+    {
+      "id": "entrada",
+      "nombre": "Entrada",
+      "padre": "psicologia",
+      "ambientes": ["hall"],
+      "resumen": "Donde resuelven las dudas del primer día",
+      "texto": "La puerta da al prado. En la recepción explican horarios, inscripción de materias y dónde queda cada salón.",
+      "cuidado": "En la primera semana, estudiantes de semestres avanzados acompañan a los nuevos."
+    },
+    {
+      "id": "salon",
+      "nombre": "Salones",
+      "padre": "psicologia",
+      "ambientes": ["salon", "computo"],
+      "resumen": "Clases, seminarios y análisis de datos",
+      "texto": "Un salón con luz del prado para las clases y los debates, y al otro lado la sala de cómputo, donde se aprende a trabajar con los datos de un estudio.",
+      "cuidado": "Los docentes tienen horas fijas de asesoría para quien necesite repasar."
+    },
+    {
+      "id": "neurociencias",
+      "nombre": "Neurociencias",
+      "padre": "psicologia",
+      "ambientes": ["neuro"],
+      "resumen": "Ver el cerebro mientras trabaja",
+      "texto": "Dos puestos de registro con su silla, su equipo y su pantalla. Aquí se mide la atención, la memoria o el sueño, y se ve la señal en vivo.",
+      "cuidado": "Las prácticas se hacen en grupos pequeños y siempre con el docente del laboratorio."
+    },
+    {
+      "id": "gesell",
+      "nombre": "Cámara de Gesell",
+      "padre": "psicologia",
+      "ambientes": ["entrevista", "observacion"],
+      "resumen": "Dos salas unidas por un espejo",
+      "texto": "De un lado se conversa. Del otro, el grupo observa por un vidrio que desde la sala parece un espejo. Es la forma de aprender a entrevistar viendo a otros hacerlo.",
+      "cuidado": "Nadie es observado sin saberlo: siempre se explica y se pide consentimiento."
+    },
+    {
+      "id": "consultorios",
+      "nombre": "Consultorios",
+      "padre": "psicologia",
+      "ambientes": ["consultorio-2", "consultorio-1", "consultorio-3", "espera", "grupos"],
+      "resumen": "El lugar de la práctica",
+      "texto": "Tres consultorios, una sala de espera tranquila y un salón para trabajo en grupo. Aquí los estudiantes de los últimos semestres atienden sus primeros casos.",
+      "cuidado": "Cada caso tiene un docente supervisor, antes y después de la consulta."
+    },
+    {
+      "id": "biblioteca",
+      "nombre": "Sala de lectura",
+      "padre": "psicologia",
+      "ambientes": ["biblioteca"],
+      "resumen": "Los libros del programa, a la mano",
+      "texto": "Una sala pequeña con los textos de la carrera y mesas para estudiar entre clases. Para lo demás está la biblioteca central, al otro lado del prado.",
+      "cuidado": "Se puede reservar una mesa para estudiar en grupo."
+    },
+    {
+      "id": "cafeteria",
+      "nombre": "Cafetería",
+      "padre": "psicologia",
+      "ambientes": ["cafeteria"],
+      "resumen": "Donde se arman los grupos de estudio",
+      "texto": "Mesas largas junto a la ventana del prado. Se almuerza, se repasa y se conoce a la gente de otros semestres.",
+      "cuidado": "También se puede traer almuerzo de la casa: hay dónde calentarlo."
+    },
+    {
+      "id": "prado",
+      "nombre": "El prado",
+      "ambientes": ["prado"],
+      "resumen": "El centro del campus",
+      "texto": "Todos los caminos se cruzan aquí. De un lado está la biblioteca central y del otro la entrada de Psicología. Entre clases, la gente se queda bajo los alisos."
+    },
+    {
+      "id": "biblioteca-central",
+      "nombre": "Biblioteca central",
+      "ambientes": ["biblioteca-central"],
+      "resumen": "La de todos los programas",
+      "texto": "Tres pisos de salas de lectura, de cara al prado. Es el punto de encuentro de las carreras.",
+      "cuidado": "En esta demo se ve por fuera. En la página de su universidad se recorre igual que Psicología."
+    },
+    {
+      "id": "ingenieria",
+      "nombre": "Ingeniería",
+      "ambientes": ["ingenieria"],
+      "resumen": "Talleres y laboratorios",
+      "texto": "Aquí quedarían por dentro los talleres, el laboratorio de estructuras y las salas de cómputo, contados para quien quiere estudiar Ingeniería.",
+      "cuidado": "En esta demo se ve por fuera. Cada programa puede tener su propio recorrido."
+    },
+    {
+      "id": "salud",
+      "nombre": "Ciencias de la salud",
+      "ambientes": ["salud"],
+      "resumen": "Simulación y laboratorios",
+      "texto": "Aquí quedarían por dentro los laboratorios y las salas de simulación, contados para quien quiere estudiar en esta facultad.",
+      "cuidado": "En esta demo se ve por fuera. Cada programa puede tener su propio recorrido."
+    },
+    {
+      "id": "bienestar",
+      "nombre": "Bienestar",
+      "ambientes": ["bienestar", "cancha"],
+      "resumen": "Deporte, arte y salud",
+      "texto": "El edificio de bienestar y la cancha, a los dos lados del prado. Aquí se entrena, se ensaya y se piden las citas de salud.",
+      "cuidado": "En esta demo se ve por fuera. En la página de su universidad se recorre igual que Psicología."
+    }
+  ],
+  "dia": [
+    {
+      "momento": "El primer día",
+      "titulo": "Llegar al campus",
+      "texto": "Se entra por el prado, bajo los alisos. La facultad queda al frente y la biblioteca central, detrás.",
+      "zona": "prado"
+    },
+    {
+      "momento": "Primeros semestres",
+      "titulo": "Las primeras clases",
+      "texto": "Cómo pensamos, cómo aprendemos, por qué nos comportamos así. Las clases son en este salón, con luz del prado.",
+      "zona": "salon"
+    },
+    {
+      "momento": "Cuando empieza a investigar",
+      "titulo": "El laboratorio",
+      "texto": "La teoría se vuelve señal en una pantalla. Aquí hace sus primeros registros en Neurociencias.",
+      "zona": "neurociencias"
+    },
+    {
+      "momento": "Entre clases",
+      "titulo": "El patio de la facultad",
+      "texto": "Todo da al mismo patio. Aquí se espera la siguiente clase y se arma el grupo de estudio.",
+      "zona": "psicologia"
+    },
+    {
+      "momento": "Mitad de la carrera",
+      "titulo": "Aprender a escuchar",
+      "texto": "En la cámara de Gesell se entrevista de un lado del espejo y se observa del otro.",
+      "zona": "gesell"
+    },
+    {
+      "momento": "Últimos semestres",
+      "titulo": "Su primera consulta",
+      "texto": "La práctica es en los consultorios de la facultad, con un docente que acompaña cada caso.",
+      "zona": "consultorios"
+    }
+  ],
+  "voces": [
+    {
+      "texto": "Yo no sabía qué era una cámara de Gesell. La vi en el recorrido, me dio curiosidad y por eso pregunté por la carrera.",
+      "quien": "Estudiante de primer semestre"
+    },
+    {
+      "texto": "Vivo lejos y no podía ir a conocer. Llegué el primer día sabiendo por dónde entrar y dónde quedaba mi salón.",
+      "quien": "Estudiante de otra ciudad"
+    }
+  ],
+  "admision": [
+    { "titulo": "Pregunte", "texto": "Escríbanos por WhatsApp y un asesor le cuenta del plan de estudios, los costos y las fechas." },
+    { "titulo": "Visite", "texto": "Venga a conocer la facultad. Ya sabrá qué quiere ver y a quién preguntarle." },
+    { "titulo": "Inscríbase", "texto": "Le enviamos el formulario y la lista de documentos, y lo acompañamos hasta la entrevista." }
+  ],
+  "preguntas": [
+    { "p": "¿Cómo es la visita?", "r": "Dura cerca de una hora. Lo recibe alguien de admisiones, recorren la facultad y puede hablar con un estudiante del programa." },
+    { "p": "¿Puedo ir acompañado?", "r": "Sí. Puede venir con su familia o con un amigo que también esté escogiendo carrera." },
+    { "p": "¿Qué debo llevar?", "r": "Para la visita, nada. Para la inscripción le enviamos por WhatsApp la lista de documentos." },
+    { "p": "¿Cuánto cuesta?", "r": "El valor del semestre y las formas de pago se los entrega el asesor, por WhatsApp o en la visita." },
+    { "p": "¿Y si no estoy seguro de la carrera?", "r": "Cuéntele al asesor qué le interesa. Puede asistir a una clase abierta antes de decidir." }
+  ],
+  "textos": {
+    "recorrido": "Recorrido por el campus",
+    "cargando": "Levantando el campus…",
+    "ubiquese": "Ubíquese en el campus",
+    "verTodo": "Ver todo el campus",
+    "planta": "Planta del campus",
+    "dia": "La carrera, espacio por espacio",
+    "lema": "Recorra la carrera por los lugares donde pasa, del primer día a la primera consulta.",
+    "empezar": "Empezar la carrera",
+    "terminar": "Terminar",
+    "cierre": "Agende la visita y le mostramos estos mismos espacios.",
+    "etapaPregunta": "Usted está en",
+    "etapas": "Momentos de la carrera",
+    "etapasTitulo": "Escoja un momento de la carrera",
+    "etapasEntrada": "Le mostramos los espacios donde pasará más tiempo.",
+    "etapasVacia": "Toque un momento para ver sus espacios.",
+    "etapaEspacio": "Ver el espacio en 3D",
+    "etapaHaceParte": "Se usa sobre todo en: {x}.",
+    "vocesTitulo": "Lo que cuentan los estudiantes",
+    "vocesEntrada": "Voces de ejemplo: en la página de cada universidad van las de sus propios estudiantes.",
+    "admisionTitulo": "La inscripción, en tres pasos",
+    "agendarEntrada": "Escoja qué quiere ver, el día y la franja. Le confirmamos por WhatsApp.",
+    "agendarEtapa": "¿Qué momento de la carrera quiere ver?",
+    "agendarAdmision": "Prefiero inscribirme",
+    "preguntasTitulo": "Preguntas de los aspirantes",
+    "panel": "Vea el panel que recibe la universidad"
+  },
+  "mensajes": {
+    "visita": "Hola, quiero agendar una visita a Psicología en la {colegio}. Me interesa ver: {etapa}. Me queda bien el {dia}, en la {franja}. Mi nombre es {nombre}.",
+    "admision": "Hola, quiero inscribirme en Psicología en la {colegio}."
+  }
+}

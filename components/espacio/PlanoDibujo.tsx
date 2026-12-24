@@ -1,19 +1,22 @@
 'use client';
 
-import { useMemo } from 'react';
+import { type CSSProperties, useMemo } from 'react';
 
 import { useT } from '@/components/i18n/Lang';
 import type { ZonaEspacio } from '@/lib/espacios';
 import type { PlanoReforma } from '@/lib/reforma-types';
 
 import c from './espacio.module.css';
+import { nivel } from './niveles';
 
-/** Pisos que se pintan en el dibujo: lo verde (huerta, patio) y la arena del voleibol. */
+/** Pisos que se pintan en el dibujo: lo verde (huerta, patio, el campus), la arena del voleibol y los edificios cerrados. */
 const RELLENO: Record<string, string> = {
   huerta: 'var(--verde-claro)',
   patio: 'var(--verde-claro)',
   voleibol: 'var(--arena)',
   microfutbol: 'var(--cancha)',
+  campus: 'var(--verde-claro)',
+  edificio: 'var(--ladrillo)',
 };
 
 /**
@@ -23,6 +26,7 @@ const RELLENO: Record<string, string> = {
  */
 export function PlanoDibujo({
   plano,
+  titulo,
   zonas,
   tono = 'papel',
   activa,
@@ -30,6 +34,7 @@ export function PlanoDibujo({
   onZona,
 }: {
   plano: PlanoReforma;
+  titulo: string;
   zonas: ZonaEspacio[];
   tono?: 'papel' | 'noche';
   activa?: string | null;
@@ -38,15 +43,19 @@ export function PlanoDibujo({
   onZona: (id: string) => void;
 }) {
   const tr = useT();
+  // dentro de un edificio, el dibujo se acerca a él y nombra solo lo suyo
+  const { dentro, visibles } = useMemo(() => (calor ? { dentro: null, visibles: zonas } : nivel(zonas, activa)), [zonas, activa, calor]);
   const g = useMemo(() => {
     const xs: number[] = [];
     const ys: number[] = [];
-    for (const p of plano.paredes) {
-      xs.push(p.x, p.x + p.w);
-      ys.push(p.y, p.y + p.h);
-    }
+    if (!dentro)
+      for (const p of plano.paredes) {
+        xs.push(p.x, p.x + p.w);
+        ys.push(p.y, p.y + p.h);
+      }
+    const suyos = new Set(visibles.flatMap((z) => z.ambientes));
     for (const a of plano.ambientes)
-      for (const [x, y] of a.puntos) {
+      for (const [x, y] of dentro && !suyos.has(a.id) ? [] : a.puntos) {
         xs.push(x);
         ys.push(y);
       }
@@ -57,18 +66,20 @@ export function PlanoDibujo({
     const h = Math.max(...ys) + pad - y0;
     const porId = new Map(plano.ambientes.map((a) => [a.id, a]));
     // el nombre de cada zona va en el centro de su primer ambiente (como en la maqueta)
-    const nombres = zonas.flatMap((z) => {
+    const nombres = visibles.flatMap((z) => {
       const a = porId.get(z.ambientes[0] ?? '');
       if (!a) return [];
       const px = a.puntos.map((q) => q[0]);
       const py = a.puntos.map((q) => q[1]);
       return [{ id: z.id, nombre: z.nombre, x: (Math.min(...px) + Math.max(...px)) / 2, y: (Math.min(...py) + Math.max(...py)) / 2 }];
     });
-    return { vb: `${x0} ${y0} ${w} ${h}`, nombres };
-  }, [plano, zonas]);
+    // un campus mide más del doble que un colegio: los nombres crecen con él
+    const letra = !dentro && plano.ambientes.some((a) => a.tipo === 'campus') ? w / 6400 : 1;
+    return { vb: `${x0} ${y0} ${w} ${h}`, nombres, letra };
+  }, [plano, visibles, dentro]);
 
   return (
-    <svg className={c.dibujo} data-tono={tono} viewBox={g.vb} role="group" aria-label={tr('Planta del colegio')}>
+    <svg className={c.dibujo} data-tono={tono} data-dentro={dentro ? '' : undefined} viewBox={g.vb} style={{ '--letra': g.letra } as CSSProperties} role="group" aria-label={titulo}>
       <g className={c.dibujoTrazo}>
         {plano.ambientes.map((a) =>
           !calor && a.tipo && RELLENO[a.tipo] ? <polygon key={a.id} points={a.puntos.map((q) => q.join(',')).join(' ')} fill={RELLENO[a.tipo]} /> : null,
@@ -80,8 +91,17 @@ export function PlanoDibujo({
               return a ? <polygon key={id} points={a.puntos.map((q) => q.join(',')).join(' ')} fill={`var(--t${calor[z.id]?.tono ?? 0})`} /> : null;
             }),
           )}
-        {(calor ? [] : (plano.arboles ?? [])).map(([x, y], i) => (
-          <circle key={i} cx={x} cy={y} r={130} className={c.dibujoArbol} />
+        {(calor ? [] : (plano.senderos ?? [])).map((s, i) => (
+          <polyline key={i} points={s.puntos.map((q) => q.join(',')).join(' ')} strokeWidth={s.ancho} className={c.dibujoSendero} />
+        ))}
+        {(calor ? [] : (plano.plazas ?? [])).map((q, i) =>
+          'r' in q ? <circle key={i} cx={q.x} cy={q.y} r={q.r} className={c.dibujoPlaza} /> : <rect key={i} x={q.x} y={q.y} width={q.w} height={q.h} className={c.dibujoPlaza} />,
+        )}
+        {(calor ? [] : (plano.agua ?? [])).map((q, i) => (
+          <rect key={i} x={q.x} y={q.y} width={q.w} height={q.h} className={c.dibujoAgua} />
+        ))}
+        {(calor ? [] : (plano.arboles ?? [])).map(([x, y, t = 1], i) => (
+          <circle key={i} cx={x} cy={y} r={130 * t} className={c.dibujoArbol} />
         ))}
         {plano.paredes.map((p, i) => (
           <rect key={i} x={p.x} y={p.y} width={p.w} height={p.h} className={p.alto !== undefined && p.alto < 250 ? c.dibujoReja : c.dibujoMuro} />
