@@ -67,6 +67,13 @@ const PIEZAS = [
     line: 'Conozca el colegio antes de la visita',
     note: 'Demo de Antesala · colegio de ejemplo',
   },
+  {
+    slug: 'universidad-demo',
+    src: 'public/demo/universidad-prado-1600.webp',
+    name: 'Universidad Los Alisos',
+    line: 'Así es estudiar Psicología aquí',
+    note: 'Demo de Antesala · universidad de ejemplo',
+  },
 ];
 // SOLO=colegio-demo: solo esa pieza (las demás no se tocan)
 const SOLO = process.env.SOLO;

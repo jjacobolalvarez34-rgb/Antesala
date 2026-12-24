@@ -70,6 +70,14 @@ const PUERTAS = [
     href: routes.lugar('colegio-demo'),
   },
   {
+    tipo: 'Universidad',
+    frase: 'Una facultad por dentro.',
+    gana: 'El aspirante recorre su carrera y agenda la visita al campus.',
+    demo: 'Los Alisos',
+    img: '/demo/universidad-prado-960.webp',
+    href: routes.lugar('universidad-demo'),
+  },
+  {
     tipo: 'Lotes',
     frase: 'Un lote en el campo.',
     gana: 'Cada lote con su precio, su vista y si está disponible.',
@@ -94,6 +102,11 @@ const ZEND = LAST - 1100; // la pared del fondo
 const ZSTART = 120;
 const EW = 340; // puerta del fondo (doble)
 const EH = 440;
+
+// cuánto dura el recorrido: cada puerta y el final, en unidades de la línea de tiempo. De ahí salen el alto
+// de la sección y el tope de velocidad, para que agregar una puerta no acelere las demás
+const PASOS = PUERTAS.length * 47 + 31;
+const ALTO = `${Math.round(PASOS * 7.92)}svh`;
 
 /** el recuerdo en 3D: apaisado en pantallas anchas, vertical en el celular */
 const memoria = () => (window.innerWidth >= window.innerHeight ? { w: 560, h: 350 } : { w: 300, h: 430 });
@@ -361,7 +374,7 @@ export function Portada() {
     // la animación sigue al scroll con un tope de velocidad: un deslizón fuerte (dedo, touchpad) ya no cruza
     // dos o tres puertas en medio segundo; cada puerta tarda al menos ~2 s en pasar (Jacobo, 2026-12-20:
     // "pasa súper rápido el scroll en las puertas y no deja verlas")
-    const VEL = 0.085; // progreso por segundo
+    const VEL = 26.6 / PASOS; // progreso por segundo
     let antes = 0;
     // fuera del pasillo (se bajó de golpe hasta la bienvenida) no hay tope: la escena salta a la luz final
     let fuera = false;
@@ -496,7 +509,7 @@ export function Portada() {
 
   return (
     <div id="pasillo" className={s.root}>
-      <section ref={sec} className={s.escena} aria-label="El pasillo">
+      <section ref={sec} className={s.escena} style={{ height: ALTO }} aria-label="El pasillo">
         <div ref={stage} className={s.stage}>
           <div ref={lienzo} className={s.lienzo} aria-hidden="true" />
           <div ref={world} className={s.mundo}>

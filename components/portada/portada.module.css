@@ -39,8 +39,7 @@
 /* el escenario: la sección es alta y el escenario queda fijo mientras se baja */
 .escena {
   position: relative;
-  /* ~410svh por puerta (seis) y el final */
-  height: 2480svh;
+  /* el alto lo pone Portada.tsx, según cuántas puertas haya */
 }
 .stage {
   position: sticky;

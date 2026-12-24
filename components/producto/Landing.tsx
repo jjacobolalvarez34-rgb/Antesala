@@ -123,7 +123,7 @@ const FAQ = [
   },
 ];
 
-const DEMO_ORDER = ['niebla', 'cenit', 'frailejon', 'casa-almendro', 'pradera', 'colegio'];
+const DEMO_ORDER = ['niebla', 'cenit', 'frailejon', 'casa-almendro', 'pradera', 'colegio', 'universidad'];
 const SALON_HREF = routes.salon('casa-almendro');
 
 /**
@@ -138,6 +138,7 @@ export async function Landing({ pasillo }: { pasillo?: ReactNode } = {}) {
   const pradera = await getLoteo('pradera');
   // el colegio de ejemplo (2026-12-20, D-128: público en «Demos»)
   const colegio = await espacioPorSlug('colegio-demo');
+  const universidad = await espacioPorSlug('universidad-demo');
   // Cénit volvió a las demos (2026-12-09): habitaciones de hotel para invertir, con recorrido guiado
   const cenit = await getHotelBundle('cenit');
   const cenitP = await getProyecto('cenit');
@@ -355,6 +356,19 @@ export async function Landing({ pasillo }: { pasillo?: ReactNode } = {}) {
           name: colegio.nombre,
           text: `La página que el colegio le manda a cada familia que pregunta: escoge la etapa de su hijo, recorre ${colegio.zonas.length} espacios en 3D, ve cómo es un día y agenda la visita.`,
           href: routes.lugar(colegio.slug),
+        }
+      : null,
+    universidad
+      ? {
+          key: 'universidad',
+          img: photo('universidad-prado'),
+          imgHover: photo('universidad-gesell'),
+          imgAlt: `${universidad.nombre}: el campus con el espejo de agua y los edificios (imagen ilustrativa)`,
+          art: null,
+          badge: `Universidad · ${universidad.ciudad}`,
+          name: universidad.nombre,
+          text: `La página de un programa para el aspirante que está decidiendo: recorre el campus y la facultad de Psicología en ${universidad.zonas.length} espacios, ve qué vive en cada etapa de la carrera y agenda la visita.`,
+          href: routes.lugar(universidad.slug),
         }
       : null,
   ]
