@@ -34,6 +34,9 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 - **Maqueta:** en un equipo lento la cámara podía quedarse sin llegar a la zona; ahora siempre llega. Una zona de varios ambientes se ve sola, sin salones vecinos (colegio: Entrada y Coliseo).
 - **Sin 3D, en computador:** el plano cabe entero (antes se cortaba por abajo).
 - **Supabase:** se corrió el SQL pendiente (inventario y panel por horas).
+- **Fila de zonas:** el botón de la zona abierta siempre queda a la vista (antes podía quedar cortado).
+- **`importar_lugar.py`:** pasa a webp el zip de Colab de cualquier lugar y avisa si falta una foto o salió muy oscura.
+- **Revisado en producción con 3D:** universidad, colegio y Zavalía, sin errores.
 
 **Decisiones**
 - D-134: en una universidad, el campus va en la maqueta y se fotografía un programa a la vez.
