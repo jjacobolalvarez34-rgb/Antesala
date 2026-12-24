@@ -37,6 +37,7 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 - **Fila de zonas:** el botón de la zona abierta siempre queda a la vista (antes podía quedar cortado).
 - **`importar_lugar.py`:** pasa a webp el zip de Colab de cualquier lugar y avisa si falta una foto o salió muy oscura.
 - **Rediseño de la página de un lugar (D-135):** Jacobo la vio genérica. Ahora se abre como una puerta, tiene un solo margen y dos partes, noche y luz. Aplica a la universidad y al colegio. La universidad lleva fotos provisionales.
+- **Colegio con sus fotos definitivas:** ocho espacios con foto, vertical para el celular y 360°, del segundo Colab.
 - **Revisado en producción con 3D:** universidad, colegio y Zavalía, sin errores.
 
 **Decisiones**
@@ -46,7 +47,7 @@ Registro de cada sesión de trabajo, con **la más reciente arriba**. Claude Cod
 - `next dev` no sirve en este computador (tarda minutos o se cae). La maqueta se prueba con un banco propio (`cap-banco-tmp.mjs`) y la página, en producción.
 
 **Siguiente sesión**
-- Empezar por: las fotos del colegio (`colegio-demo-fotos-v2.zip`) y las de la universidad, a webp; luego enlazar la universidad en «Demos».
+- Empezar por: las fotos definitivas de la universidad (`universidad-demo-fotos.zip`), con `importar_lugar.py`; luego enlazarla en «Demos».
 
 ---
 
