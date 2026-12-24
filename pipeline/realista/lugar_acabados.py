@@ -246,6 +246,99 @@ def color_por_vertice(nombre, rug=0.7, translucido=0.0):
     return m
 
 
+def ladrillo_mat(nombre, tonos, junta='#9a8b7c'):
+    """Ladrillo a la vista de 24 × 6,5 cm, en metros del mundo: en cada cara, las hiladas van horizontales."""
+    m = liso(nombre, tonos[0], 0.85)
+    n, l = m.node_tree.nodes, m.node_tree.links
+    geo, sp, sn = n.new('ShaderNodeNewGeometry'), n.new('ShaderNodeSeparateXYZ'), n.new('ShaderNodeSeparateXYZ')
+    l.new(geo.outputs['Position'], sp.inputs['Vector'])
+    l.new(geo.outputs['True Normal'], sn.inputs['Vector'])
+    ab, mayor = n.new('ShaderNodeMath'), n.new('ShaderNodeMath')
+    ab.operation, mayor.operation = 'ABSOLUTE', 'GREATER_THAN'
+    l.new(sn.outputs['X'], ab.inputs[0])
+    l.new(ab.outputs[0], mayor.inputs[0])
+    mayor.inputs[1].default_value = 0.7
+    mx = n.new('ShaderNodeMix')
+    l.new(mayor.outputs[0], mx.inputs['Factor'])
+    l.new(sp.outputs['X'], mx.inputs['A'])
+    l.new(sp.outputs['Y'], mx.inputs['B'])
+    cb = n.new('ShaderNodeCombineXYZ')
+    l.new(mx.outputs['Result'], cb.inputs['X'])
+    l.new(sp.outputs['Z'], cb.inputs['Y'])
+    br = n.new('ShaderNodeTexBrick')
+    for k, v in (('Scale', 1), ('Brick Width', 0.25), ('Row Height', 0.075), ('Mortar Size', 0.005), ('Mortar Smooth', 0.2), ('Bias', 0.0)):
+        br.inputs[k].default_value = v
+    br.inputs['Color1'].default_value = (*srgb(tonos[1]), 1)
+    br.inputs['Color2'].default_value = (*srgb(tonos[2]), 1)
+    br.inputs['Mortar'].default_value = (*srgb(junta), 1)
+    l.new(cb.outputs['Vector'], br.inputs['Vector'])
+    # manchas grandes y suaves, para que un muro largo no se vea estampado
+    r, hs = n.new('ShaderNodeTexNoise'), n.new('ShaderNodeHueSaturation')
+    r.inputs['Scale'].default_value = 0.7
+    l.new(geo.outputs['Position'], r.inputs['Vector'])
+    rg = n.new('ShaderNodeMapRange')
+    rg.inputs['To Min'].default_value, rg.inputs['To Max'].default_value = 0.8, 1.2
+    l.new(r.outputs['Fac'], rg.inputs['Value'])
+    l.new(rg.outputs['Result'], hs.inputs['Value'])
+    l.new(br.outputs['Color'], hs.inputs['Color'])
+    l.new(hs.outputs['Color'], n['Principled BSDF'].inputs['Base Color'])
+    bp = n.new('ShaderNodeBump')
+    bp.inputs['Strength'].default_value, bp.inputs['Distance'].default_value, bp.invert = 0.5, 0.004, True
+    l.new(br.outputs['Fac'], bp.inputs['Height'])
+    l.new(bp.outputs['Normal'], n['Principled BSDF'].inputs['Normal'])
+    return m
+
+
+def ruido_mat(nombre, a, b, escala, rug=0.85, relieve=0.0, metal=0.0):
+    """Un color que varía suave entre dos tonos (concreto, tela, agua)."""
+    m = liso(nombre, a, rug, metal)
+    n, l = m.node_tree.nodes, m.node_tree.links
+    pos, r, ramp = n.new('ShaderNodeNewGeometry'), n.new('ShaderNodeTexNoise'), n.new('ShaderNodeValToRGB')
+    r.inputs['Scale'].default_value, r.inputs['Detail'].default_value = escala, 8
+    l.new(pos.outputs['Position'], r.inputs['Vector'])
+    e = ramp.color_ramp.elements
+    e[0].position, e[1].position = 0.35, 0.68
+    e[0].color, e[1].color = (*srgb(a), 1), (*srgb(b), 1)
+    l.new(r.outputs['Fac'], ramp.inputs['Fac'])
+    l.new(ramp.outputs['Color'], n['Principled BSDF'].inputs['Base Color'])
+    if relieve:
+        bp = n.new('ShaderNodeBump')
+        bp.inputs['Strength'].default_value, bp.inputs['Distance'].default_value = relieve, 0.01
+        l.new(r.outputs['Fac'], bp.inputs['Height'])
+        l.new(bp.outputs['Normal'], n['Principled BSDF'].inputs['Normal'])
+    return m
+
+
+def adoquin_mat(nombre, tonos, junta, ancho, alto):
+    """Piso de adoquín visto desde arriba."""
+    m = liso(nombre, tonos[0], 0.9)
+    n, l = m.node_tree.nodes, m.node_tree.links
+    pos, br = n.new('ShaderNodeNewGeometry'), n.new('ShaderNodeTexBrick')
+    for k, v in (('Scale', 1), ('Brick Width', ancho), ('Row Height', alto), ('Mortar Size', 0.006), ('Mortar Smooth', 0.3)):
+        br.inputs[k].default_value = v
+    br.inputs['Color1'].default_value, br.inputs['Color2'].default_value = (*srgb(tonos[0]), 1), (*srgb(tonos[1]), 1)
+    br.inputs['Mortar'].default_value = (*srgb(junta), 1)
+    l.new(pos.outputs['Position'], br.inputs['Vector'])
+    l.new(br.outputs['Color'], n['Principled BSDF'].inputs['Base Color'])
+    bp = n.new('ShaderNodeBump')
+    bp.inputs['Strength'].default_value, bp.inputs['Distance'].default_value, bp.invert = 0.4, 0.004, True
+    l.new(br.outputs['Fac'], bp.inputs['Height'])
+    l.new(bp.outputs['Normal'], n['Principled BSDF'].inputs['Normal'])
+    return m
+
+
+def espejo_mat():
+    """El vidrio de la cámara de Gesell: desde la sala con luz es un espejo; desde la sala a oscuras se ve al otro lado."""
+    m = vidrio_mat()
+    m.name = 'espejo-gesell'
+    for x in m.node_tree.nodes:
+        if x.type == 'MIX_SHADER':
+            x.inputs['Fac'].default_value = 0.62
+        if x.type == 'BSDF_TRANSPARENT':
+            x.inputs['Color'].default_value = (0.62, 0.66, 0.66, 1)
+    return m
+
+
 # ---------------------------------------------------------------- cajas (una malla por material o por color)
 class Cajas:
     """Junta muchas cajas en una sola malla, con color por vértice."""
@@ -319,6 +412,128 @@ def quitar(ob, indices):
     bm.free()
 
 
+# ---------------------------------------------------------------- lo de afuera de un campus
+def campus(plano, P, caja, alto, cerrados, concreto):
+    """Caminos y plazas como piso de verdad, el remate del edificio abierto y pasto en hojas cerca de donde va la cámara.
+    Los colores son los de components/reforma/campus.ts (SUELO)."""
+    sc = bpy.context.scene
+    camino = adoquin_mat('camino', ('#d3c6ac', '#c9bb9f'), '#a99a7e', 0.4, 0.2)
+    borde = ruido_mat('borde', '#b9ab90', '#c4b79d', 3)
+    plaza_m = adoquin_mat('plaza', ('#c08663', '#b27852'), '#94664a', 0.21, 0.105)
+
+    def malla(nombre, polis, z, mat):
+        v, f = [], []
+        for p in polis:
+            k = len(v)
+            v += [P(x, y, z) for x, y in p]
+            f.append(tuple(range(k, k + len(p))))
+        me = bpy.data.meshes.new(nombre)
+        me.from_pydata(v, [], f)
+        me.materials.append(mat)
+        sc.collection.objects.link(bpy.data.objects.new(nombre, me))
+
+    def disco(x, y, r, n=48):
+        return [(x + r * math.cos(2 * math.pi * k / n), y + r * math.sin(2 * math.pi * k / n)) for k in range(n)]
+
+    def cinta(s, ancho):
+        out = []
+        for (ax, ay), (bx, by) in zip(s['puntos'], s['puntos'][1:]):
+            d = math.hypot(bx - ax, by - ay) or 1
+            nx, ny = -(by - ay) / d * ancho / 2, (bx - ax) / d * ancho / 2
+            out.append([(ax + nx, ay + ny), (bx + nx, by + ny), (bx - nx, by - ny), (ax - nx, ay - ny)])
+        return out + [disco(x, y, ancho / 2, 24) for x, y in s['puntos']]
+
+    # cada camino un pelo más arriba que el anterior: así no se pelean donde se cruzan
+    for i, s in enumerate(plano.get('senderos', [])):
+        for k, c in enumerate(cinta(s, s['ancho'] + 40)):
+            malla('borde', [c], 0.0300 + i * 0.0001 + k * 0.00001, borde)
+        for k, c in enumerate(cinta(s, s['ancho'])):
+            malla('camino', [c], 0.0330 + i * 0.0001 + k * 0.00001, camino)
+    for i, q in enumerate(plano.get('plazas', [])):
+        if 'r' in q:
+            malla('borde', [disco(q['x'], q['y'], q['r'] + 20)], 0.0385, borde)
+            malla('plaza', [disco(q['x'], q['y'], q['r'])], 0.0395, plaza_m)
+            for j, g in enumerate((0.72, 0.38)):
+                malla('anillo', [disco(q['x'], q['y'], q['r'] * g + 11)], 0.0405 + j * 0.002, camino)
+                malla('plaza', [disco(q['x'], q['y'], q['r'] * g - 11)], 0.0415 + j * 0.002, plaza_m)
+        else:
+            x, y, w, h = q['x'], q['y'], q['w'], q['h']
+            malla('borde', [[(x - 20, y - 20), (x + w + 20, y - 20), (x + w + 20, y + h + 20), (x - 20, y + h + 20)]], 0.0382 + i * 0.0001, borde)
+            malla('plaza', [[(x, y), (x + w, y), (x + w, y + h), (x, y + h)]], 0.0392 + i * 0.0001, plaza_m)
+
+    # el remate de concreto: la placa que cubre los cuartos y el claustro, con alero (el patio queda abierto)
+    techo = Cajas()
+    for i, a in enumerate(cerrados):
+        x0, y0, x1, y1 = caja(a)
+        p, q = P(x0 - 35, y0 - 35), P(x1 + 35, y1 + 35)
+        techo.caja(p.x, p.y, alto + 0.01, q.x, q.y, alto + 0.3 + i * 0.0005)
+    techo.objeto('remate', concreto)
+
+    # el pasto: matas de hojas alrededor de las cámaras de afuera, menos en caminos, plazas, agua y edificios
+    duros = [(q['x'] - 25, q['y'] - 25, q['x'] + q['w'] + 25, q['y'] + q['h'] + 25) for q in plano.get('plazas', []) + plano.get('agua', []) if 'w' in q]
+    duros = [d if i < sum('w' in q for q in plano.get('plazas', [])) else (d[0] - 25, d[1] - 25, d[2] + 25, d[3] + 25) for i, d in enumerate(duros)]
+    duros += [caja(a) for a in plano['ambientes'] if a.get('tipo') not in ('campus', 'prado', 'patio')]
+    redondas = [(q['x'], q['y'], q['r'] + 25) for q in plano.get('plazas', []) if 'r' in q]
+    tramos = [(p, q, s['ancho'] / 2 + 24) for s in plano.get('senderos', []) for p, q in zip(s['puntos'], s['puntos'][1:])]
+
+    def libre(x, y):
+        if any(a <= x <= c and b <= y <= d for a, b, c, d in duros) or any(math.hypot(x - a, y - b) < r for a, b, r in redondas):
+            return False
+        for (ax, ay), (bx, by), r in tramos:
+            dx, dy = bx - ax, by - ay
+            t = max(0, min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy or 1)))
+            if math.hypot(x - ax - t * dx, y - ay - t * dy) < r:
+                return False
+        return True
+
+    r = random.Random(11)
+    v, f, c = [], [], []
+    for _ in range(46):
+        a, d, h = r.uniform(0, 6.283), abs(r.gauss(0, 0.055)), r.uniform(0.035, 0.085)
+        x, y, g, w = d * math.cos(a), d * math.sin(a), r.uniform(0, 6.283), r.uniform(0.0016, 0.003)
+        ix, iy = r.uniform(-0.03, 0.03), r.uniform(-0.03, 0.03)
+        k = len(v)
+        v += [(x - w * math.cos(g), y - w * math.sin(g), 0), (x + w * math.cos(g), y + w * math.sin(g), 0), (x + ix, y + iy, h)]
+        f.append((k, k + 1, k + 2))
+        col = srgb(r.choice(['#6f9448', '#7fa353', '#5c813c', '#8fae62', '#a3a863']))
+        c += [(*(q * 0.55 for q in col), 1)] * 2 + [(*col, 1)]
+    me = bpy.data.meshes.new('mata-pasto')
+    me.from_pydata(v, [], f)
+    at = me.color_attributes.new('Color', 'FLOAT_COLOR', 'POINT')
+    at.data.foreach_set('color', [x for q in c for x in q])
+    me.materials.append(color_por_vertice('hoja-pasto', 0.6, 0.3))
+    v, f = [], []
+    for a in plano['ambientes']:
+        if a.get('tipo') not in ('prado', 'patio') or not a.get('camara'):
+            continue
+        x0, y0, x1, y1 = caja(a)
+        puntos = [(a['camara'][k][0] * 100, a['camara'][k][1] * 100) for k in ('desde', 'pano')]
+        # más junto cerca de la cámara; más lejos basta la textura del piso
+        for px, py in puntos:
+            for radio, dens in ((600, 210), (1400, 70)):
+                for _ in range(int(math.pi * (radio / 100) ** 2 * dens)):
+                    ang, d = r.uniform(0, 6.283), radio * math.sqrt(r.random())
+                    x, y = px + d * math.cos(ang), py + d * math.sin(ang)
+                    # el pasto del prado sigue un poco más allá de sus caminos
+                    m = 900 if a['tipo'] == 'prado' else -16
+                    if not (x0 - m <= x <= x1 + m and y0 - m <= y <= y1 + m) or not libre(x, y):
+                        continue
+                    p, g, e = P(x, y, 0.024), r.uniform(0, 6.283), r.uniform(0.7, 1.35) * 0.5
+                    k = len(v)
+                    v += [(p.x + e * math.cos(g + t * math.pi / 2), p.y + e * math.sin(g + t * math.pi / 2), p.z) for t in range(4)]
+                    f.append((k, k + 1, k + 2, k + 3))
+    base = bpy.data.meshes.new('pasto-puntos')
+    base.from_pydata(v, [], f)
+    padre = bpy.data.objects.new('pasto-puntos', base)
+    padre.instance_type, padre.use_instance_faces_scale = 'FACES', True
+    padre.show_instancer_for_render = False
+    sc.collection.objects.link(padre)
+    hijo = bpy.data.objects.new('mata-pasto', me)
+    hijo.parent = padre
+    sc.collection.objects.link(hijo)
+    print('campus:', len(f), 'matas de pasto', flush=True)
+
+
 # ---------------------------------------------------------------- todo junto
 def aplicar(plano, lugar, P, caja, alto, abiertos):
     """Pone los acabados en la escena ya importada. P(x_cm, y_cm, z_m) y caja(ambiente) son de lugar_fotos.py."""
@@ -329,6 +544,8 @@ def aplicar(plano, lugar, P, caja, alto, abiertos):
     sc = bpy.context.scene
     amb = plano['ambientes']
     cerrados = [a for a in amb if a.get('tipo') not in abiertos and not a.get('cubierta')]
+    # un campus (docs/UNIVERSIDAD.md): ladrillo, caminos, agua y pasto de verdad; los colegios no pasan por aquí
+    uni = any(a.get('tipo') == 'campus' for a in amb)
 
     roble = pbr('roble', 'oak_veneer_01', 1.2, tinte='#e8d3b2', sat=0.8, rug=0.45, respaldo='#b48a5a')
     claro = pbr('roble-claro', 'oak_veneer_01', 1.2, tinte='#fff0d8', sat=0.55, rug=0.45, brillo=1.35, respaldo='#d8c19a')
@@ -351,6 +568,18 @@ def aplicar(plano, lugar, P, caja, alto, abiertos):
         ((0.85, 0.83, 0.78), blanco), ((0.81, 0.79, 0.74), blanco),
         ((0.11, 0.21, 0.39), plastico['azul']), ((0.48, 0.17, 0.11), plastico['terracota']), ((0.21, 0.33, 0.11), plastico['verde']),
     ]
+    TELAS = set()
+    if uni:
+        concreto = ruido_mat('concreto', '#c9c2b4', '#dcd6ca', 1.3, 0.85, 0.15)
+        tapete = ruido_mat('tapete', '#cdbfa7', '#ddd0ba', 90, 1.0, 0.5)
+        salvia, mostaza = ruido_mat('salvia', '#6d7f73', '#839488', 140, 0.95, 0.4), ruido_mat('mostaza', '#a98a50', '#bd9f66', 140, 0.95, 0.4)
+        TELAS = {'salvia', 'mostaza'}
+        TABLA += [
+            (srgb('#AD5F40'), ladrillo_mat('ladrillo', ('#9c6350', '#a26a56', '#86503f'))), (srgb('#7F432E'), ladrillo_mat('ladrillo-oscuro', ('#74473a', '#7a4c3e', '#633a2f'))),
+            (srgb('#D3CCBE'), concreto), (srgb('#2E4258'), liso('ventana-lejos', '#1c2936', 0.06)),
+            (srgb('#6FA0AE'), ruido_mat('agua', '#3d5f63', '#456a6c', 2.5, 0.03, 0.06)),
+            (srgb('#C99B45'), mostaza), (srgb('#74897A'), salvia), (srgb('#D9CBB4'), tapete),
+        ]
     HOJAS = [(0.09, 0.18, 0.07), (0.16, 0.27, 0.09)]
     MADERAS, COLORES = {'roble', 'roble-claro', 'nogal'}, {'plastico-azul', 'plastico-terracota', 'plastico-verde', 'roble-claro', 'nogal'}
 
@@ -367,7 +596,7 @@ def aplicar(plano, lugar, P, caja, alto, abiertos):
         p0, p1 = lim[a['id']]
         return p0.x - m <= p.x <= p1.x + m and p1.y - m <= p.y <= p0.y + m
 
-    muebles, copas, vidrios = [], [], []
+    muebles, copas, vidrios, espejos = [], [], [], {}
     for ob in [o for o in bpy.data.objects if o.type == 'MESH']:
         bb = [ob.matrix_world @ Vector(c) for c in ob.bound_box]
         mn = Vector([min(q[k] for q in bb) for k in range(3)])
@@ -378,11 +607,13 @@ def aplicar(plano, lugar, P, caja, alto, abiertos):
                 p0, p1 = lim[a['id']]
                 if abs(mn.x - p0.x) < 0.3 and abs(mx.x - p1.x) < 0.3 and abs(mn.y - p1.y) < 0.3 and abs(mx.y - p0.y) < 0.3:
                     t = a.get('tipo')
-                    mat = pasto if t in ('patio', 'huerta') else listones if t in ('biblioteca', 'preescolar', 'aula') else baldosa if t not in abiertos else None
+                    mat = pasto if t in ('patio', 'huerta', 'campus', 'prado') else listones if t in ('biblioteca', 'preescolar', 'aula', 'consultorio', 'entrevista', 'espera', 'grupo') else baldosa if t not in abiertos else None
                     if mat:
                         ob.data.materials.clear()
                         ob.data.materials.append(mat)
                     break
+            if uni and cerca(base(ob.data.materials[0] if ob.data.materials else None)[0] or (9, 9, 9), srgb('#D9CBB4')):
+                ob.data.materials[0] = tapete
             continue
         m = ob.data.materials[0] if ob.data.materials else None
         col, alfa = base(m)
@@ -391,6 +622,18 @@ def aplicar(plano, lugar, P, caja, alto, abiertos):
         if 0.25 < alfa < 0.4 and cerca(col, (0.40, 0.53, 0.64)):
             ob.data.materials[0] = vidrio
             vidrios.append(ob)
+            gesell = [x for x in amb if x.get('tipo') == 'observacion']
+            if gesell:
+                # el vidrio entre las dos salas (el único que no da afuera)
+                espejo = len(ob.data.materials)
+                ob.data.materials.append(espejo_mat())
+                eje = lim[gesell[0]['id']][1].x
+                espejos[ob.name] = eje
+                p0, p1 = lim[gesell[0]['id']]
+                for q in ob.data.polygons:
+                    w = ob.matrix_world @ q.center
+                    if abs(w.x - eje) < 0.1 and p1.y + 0.1 < w.y < p0.y - 0.1:
+                        q.material_index = espejo
             continue
         if any(cerca(col, h) for h in HOJAS):
             copas.append(ob)
@@ -420,6 +663,8 @@ def aplicar(plano, lugar, P, caja, alto, abiertos):
             if not a or mn.z > 0.02 or not 0.35 < d.z < 0.78 or min(d.x, d.y) > 0.75:
                 continue
             t, lx = a.get('tipo'), d.x > d.y
+            if t in ('neuro', 'entrevista', 'observacion', 'espera', 'consultorio', 'grupo') and not (0.3 < d.x < 0.38 and 0.3 < d.y < 0.38 and d.z < 0.5):
+                continue  # ahí las mesas ya traen patas: solo las sillas son bloques
             if nom == 'nogal' and t != 'biblioteca':
                 continue  # el escritorio del profesor sí es un mueble cerrado
             if t in ('computo', 'laboratorio') and max(d.x, d.y) > 0.6:
@@ -566,7 +811,7 @@ def aplicar(plano, lugar, P, caja, alto, abiertos):
                 col = rng.choice(['#b8573f', '#24364f', '#4c7a56', '#c99a3a', '#6f4a78'])
                 pintados.caja(x - 0.15, y - 0.1, 0.01, x + 0.15, y + 0.1, 0.42, col)
                 pintados.caja(x - 0.11, y - 0.14, 0.04, x + 0.11, y + 0.14, 0.24, col)
-        for tipo, opt in (('WELD', {'merge_threshold': 0.0004}), ('BEVEL', {'width': 0.006, 'segments': 2, 'limit_method': 'ANGLE'})):
+        for tipo, opt in (('WELD', {'merge_threshold': 0.0004}), ('BEVEL', {'width': 0.045 if nom in TELAS else 0.006, 'segments': 5 if nom in TELAS else 2, 'limit_method': 'ANGLE'})):
             mo = ob.modifiers.new(tipo.lower(), tipo)
             for k, v in opt.items():
                 setattr(mo, k, v)
@@ -587,6 +832,8 @@ def aplicar(plano, lugar, P, caja, alto, abiertos):
             barra(l0, l1, mn.z, mn.z + 0.05)
             barra(l0, l1, mx.z - 0.05, mx.z)
             n = max(1, round((l1 - l0) / 1.2))
+            if ob.name in espejos and abs(c - espejos[ob.name]) < 0.1 and not lx:
+                n = 1  # el espejo de Gesell es una sola pieza
             for k in range(n + 1):
                 u = l0 + (l1 - l0) * k / n
                 barra(max(l0, u - 0.022), min(l1, u + 0.022), mn.z, mx.z)
@@ -602,7 +849,7 @@ def aplicar(plano, lugar, P, caja, alto, abiertos):
         sc.collection.objects.link(ob)
         p0, p1 = lim[a['id']]
         nx, ny = max(1, round((p1.x - p0.x) / 2.7)), max(1, round((p0.y - p1.y) / 2.7))
-        for i in range(nx):
+        for i in range(0 if a.get('tipo') == 'observacion' else nx):  # la sala de observación va a oscuras
             for j in range(ny):
                 # en el módulo de las placas, para que la lámpara reemplace dos
                 x = math.floor((p0.x + (p1.x - p0.x) * (i + 0.5) / nx) / 0.6) * 0.6
@@ -610,7 +857,7 @@ def aplicar(plano, lugar, P, caja, alto, abiertos):
                 lamparas.caja(x + 0.02, y + 0.02, alto - 0.012, x + 0.58, y + 1.18, alto - 0.004)
         d = bpy.data.lights.new('luz-' + a['id'], 'AREA')
         d.shape, d.size, d.size_y = 'RECTANGLE', (p1.x - p0.x) * 0.8, (p0.y - p1.y) * 0.8
-        d.energy, d.color = 2.6 * (p1.x - p0.x) * (p0.y - p1.y), (1.0, 0.96, 0.9)
+        d.energy, d.color = (0.25 if a.get('tipo') == 'observacion' else 2.6) * (p1.x - p0.x) * (p0.y - p1.y), (1.0, 0.96, 0.9)
         lo = bpy.data.objects.new(d.name, d)
         lo.location = ((p0.x + p1.x) / 2, (p0.y + p1.y) / 2, alto - 0.05)
         lo.visible_camera = False
@@ -662,9 +909,36 @@ def aplicar(plano, lugar, P, caja, alto, abiertos):
     for a in cerrados:
         for lado in 'nsoe':
             for u0, u1 in tramos(a, lado):
-                en_muro(zocalo, a, lado, u0, u1, 0.0, 0.09, 0, 1.4, '#d8d1c4')
+                en_muro(zocalo, a, lado, u0, u1, 0.0, 0.13 if uni else 0.09, 0, 1.4, '#d8d1c4')
                 t = a.get('tipo')
-                if t not in ('aula', 'preescolar', 'recepcion', 'circulacion') or u1 - u0 < 110:
+                if uni and u1 - u0 > 110 and t in ('aula', 'computo', 'recepcion', 'circulacion', 'cafeteria') and lado != a.get('frente'):
+                    # afiches enmarcados: una franja de color, un título y unas líneas de texto
+                    n = max(1, min(3, int((u1 - u0) / 260)))
+                    for k in range(n):
+                        c = u0 + (u1 - u0) * (k + 0.5) / n
+                        fondo, tono = rng.choice(['#f6f2e8', '#e9dfca', '#dfe6e2', '#f4ede0']), rng.choice(['#b8573f', '#24364f', '#c99b45', '#74897a'])
+                        en_muro(marcos, a, lado, c - 33, c + 33, 1.12, 2.02, 0, 2.2, '#2b3038')
+                        en_muro(pintados, a, lado, c - 30.5, c + 30.5, 1.145, 1.995, 2.2, 2.4, fondo)
+                        en_muro(pintados, a, lado, c - 30.5, c + 30.5, 1.6, 1.995, 2.4, 2.5, tono)
+                        en_muro(pintados, a, lado, c - 14, c + rng.uniform(4, 20), 1.7, 1.9, 2.5, 2.6, fondo)
+                        en_muro(pintados, a, lado, c - 24, c + rng.uniform(2, 18), 1.5, 1.54, 2.4, 2.5, '#2b3038')
+                        for j in range(4):
+                            en_muro(pintados, a, lado, c - 24, c + rng.uniform(6, 24), 1.42 - j * 0.055, 1.435 - j * 0.055, 2.4, 2.5, '#8b8a84')
+                    continue
+                if uni and u1 - u0 > 140 and t in ('entrevista', 'espera', 'consultorio', 'grupo', 'biblioteca', 'comedor') and (t, lado) != ('consultorio', 'o'):  # ahí la maqueta ya trae el suyo
+                    # dos cuadros de formas simples, a la altura de los ojos
+                    n = 2 if u1 - u0 > 260 else 1
+                    for k in range(n):
+                        c = (u0 + u1) / 2 + (k - (n - 1) / 2) * 92
+                        en_muro(maderas, a, lado, c - 36, c + 36, 1.15, 2.05, 0, 3, '#ffffff')
+                        en_muro(pintados, a, lado, c - 33.5, c + 33.5, 1.175, 2.025, 3, 3.2, '#f4efe4')
+                        cs = rng.sample(['#a9614c', '#33475f', '#c2a468', '#7d8f83', '#d8c7a8'], 3)
+                        z = rng.uniform(1.5, 1.7)
+                        en_muro(pintados, a, lado, c - 24, c + 24, 1.27, z - 0.12, 3.2, 3.3, cs[0])
+                        en_muro(pintados, a, lado, c - 24, c + rng.uniform(-6, 10), z - 0.1, z + 0.1, 3.2, 3.3, cs[1])
+                        en_muro(pintados, a, lado, c + rng.uniform(-4, 8), c + 24, z + 0.02, 1.93, 3.2, 3.35, cs[2])
+                    continue
+                if uni or t not in ('aula', 'preescolar', 'recepcion', 'circulacion') or u1 - u0 < 110:
                     continue
                 frente = lado == a.get('frente')
                 # en el muro del tablero, solo a los lados: el tablero ocupa el centro
@@ -706,13 +980,18 @@ def aplicar(plano, lugar, P, caja, alto, abiertos):
         ob.data.materials.append(liso('letras', '#fbf6ea', 0.5))
         ob.location = P(cx, y0 + 121.5, 0.62)
         ob.rotation_euler = (math.pi / 2, 0, 0)  # mira al sur, a quien entra
+        if a.get('frente') == 'e':
+            # el mostrador contra el muro oriental: mira al occidente
+            ob.location, ob.rotation_euler = P(x1 - 121.5, (y0 + y1) / 2 + 80, 0.62), (math.pi / 2, 0, -math.pi / 2)
+            fuente.size = 0.17
         sc.collection.objects.link(ob)
-        p, q = P(cx - 150, y0 + 170), P(cx + 150, y0 + 330)
-        pintados.caja(p.x, p.y, 0.012, q.x, q.y, 0.022, '#2b3a55')
-        p, q = P(cx - 140, y0 + 180), P(cx + 140, y0 + 320)
-        pintados.caja(p.x, p.y, 0.02, q.x, q.y, 0.025, '#33466a')
+        if a.get('frente') != 'e':
+            p, q = P(cx - 150, y0 + 170), P(cx + 150, y0 + 330)
+            pintados.caja(p.x, p.y, 0.012, q.x, q.y, 0.022, '#2b3a55')
+            p, q = P(cx - 140, y0 + 180), P(cx + 140, y0 + 320)
+            pintados.caja(p.x, p.y, 0.02, q.x, q.y, 0.025, '#33466a')
         # la banca, contra el muro libre más largo que no sea el del mostrador
-        ops = sorted(((u1 - u0, l, u0, u1) for l in 'soe' for u0, u1 in tramos(a, l)), reverse=True)
+        ops = sorted(((u1 - u0, l, u0, u1) for l in ('so' if a.get('frente') == 'e' else 'soe') for u0, u1 in tramos(a, l)), reverse=True)
         if ops and ops[0][0] > 150:
             _, l, u0, u1 = ops[0]
             c, w = (u0 + u1) / 2, min(ops[0][0] - 40, 200) / 2
@@ -721,6 +1000,11 @@ def aplicar(plano, lugar, P, caja, alto, abiertos):
                 for f0 in (12, 40):
                     en_muro(marcos, a, l, c + s * (w - 16) - 1.5, c + s * (w - 16) + 1.5, 0, 0.42, f0, f0 + 3, '#2b3038')
         # sobre el mostrador: una pantalla y una pila de carpetas
+        if a.get('frente') == 'e':
+            p = P(x1 - 85, (y0 + y1) / 2 + 30)
+            pintados.caja(p.x - 0.02, p.y - 0.25, 1.2, p.x + 0.01, p.y + 0.25, 1.52, '#1a1d23')
+            pintados.caja(p.x - 0.03, p.y - 0.03, 1.1, p.x + 0.02, p.y + 0.03, 1.22, '#1a1d23')
+            continue
         p = P(cx + 70, y0 + 85)
         pintados.caja(p.x - 0.25, p.y - 0.02, 1.2, p.x + 0.25, p.y + 0.01, 1.52, '#1a1d23')
         pintados.caja(p.x - 0.03, p.y - 0.03, 1.1, p.x + 0.03, p.y + 0.02, 1.22, '#1a1d23')
@@ -770,7 +1054,7 @@ def aplicar(plano, lugar, P, caja, alto, abiertos):
         t = a.get('tipo')
         # lejos de la cámara (que va en una esquina del fondo) y de las puertas: junto a muro lleno
         ESQ = {'recepcion': [(x0 + 60, y0 + 60), (x1 - 60, y0 + 60), (x0 + 60, y1 - 70)], 'biblioteca': [(x0 + 90, y1 - 60), (x1 - 420, y0 + 60)],
-               'comedor': [(x0 + 60, y0 + 70), (x1 - 60, y0 + 70)], 'aula': [], 'preescolar': [(x1 - 60, y0 + 60)]}
+               'comedor': [(x0 + 60, y0 + 70), (x1 - 60, y0 + 70)], 'aula': [], 'entrevista': [(x0 + 60, y0 + 70)], 'consultorio': [(x0 + 50, y1 - 60)], 'espera': [(x0 + 60, y1 - 60)], 'grupo': [(x1 - 70, y1 - 70)], 'preescolar': [(x1 - 60, y0 + 60)]}
         for x, y in ESQ.get(t, []):
             k += 1
             mata(x, y, 1.35 if t == 'recepcion' else 1.05, k)
@@ -779,20 +1063,23 @@ def aplicar(plano, lugar, P, caja, alto, abiertos):
     # --- árboles con hojas en lugar de las copas facetadas, y una franja de árboles alrededor del lote
     VERDES = ['#4f6f35', '#5f8040', '#6d8f47', '#456230', '#7a994f']
 
+    # en un campus los árboles son más grandes: más hojas y más chicas, para que no se vean de cartón
+    hoja_k = 0.6 if uni else 1
+
     def follaje(nombre, n, semilla):
         r = random.Random(semilla)
         v, f, c = [], [], []
         racimos = []
-        for _ in range(16):
-            d = Vector((r.gauss(0, 1), r.gauss(0, 1), r.gauss(0, 0.8))).normalized() * r.uniform(0.45, 0.78)
-            racimos.append((d, r.uniform(0.26, 0.42)))
+        for _ in range(34 if uni else 16):
+            d = Vector((r.gauss(0, 1), r.gauss(0, 1), r.gauss(0, 0.8))).normalized() * (r.uniform(0.2, 0.72) if uni else r.uniform(0.45, 0.78))
+            racimos.append((d, r.uniform(0.24, 0.4)))
         for i in range(n):
             o, rad = racimos[r.randrange(len(racimos))]
             d = Vector((r.gauss(0, 1), r.gauss(0, 1), r.gauss(0, 1))).normalized()
             p = o + d * rad * r.uniform(0.75, 1.0)
             t = d.cross(Vector((r.gauss(0, 1), r.gauss(0, 1), r.gauss(0, 1)))).normalized()
             u = (d + t.cross(d) * r.uniform(-1, 1)).normalized()
-            L, W = r.uniform(0.045, 0.075), r.uniform(0.02, 0.032)
+            L, W = r.uniform(0.045, 0.075) * hoja_k, r.uniform(0.02, 0.032) * hoja_k
             k0 = len(v)
             v += [p - t * L, p + u * W, p + t * L, p - u * W]
             f.append((k0, k0 + 1, k0 + 2, k0 + 3))
@@ -808,7 +1095,7 @@ def aplicar(plano, lugar, P, caja, alto, abiertos):
 
     hoja = color_por_vertice('hoja', 0.55, 0.35)
     corteza = liso('corteza', '#5b4a3a', 0.95)
-    formas = [follaje(f'follaje-{i}', 9000, i) for i in range(3)]
+    formas = [follaje(f'follaje-{i}', 26000 if uni else 9000, i) for i in range(3)]
 
     def arbol(p, r, zc, i, tronco):
         o = bpy.data.objects.new('arbol', formas[i % 3])
@@ -846,10 +1133,12 @@ def aplicar(plano, lugar, P, caja, alto, abiertos):
             u = (j + rng.uniform(0.1, 0.9)) / n
             sep = rng.uniform(900, 2600)
             x, y = {0: (min(xs) + L * u, min(ys) - sep), 1: (min(xs) + L * u, max(ys) + sep), 2: (min(xs) - sep, min(ys) + H * u), 3: (max(xs) + sep, min(ys) + H * u)}[lado]
-            p, r = P(x, y), rng.uniform(1.7, 2.9)
+            p, r = P(x, y), rng.uniform(1.7, 2.9) * (1.5 if uni else 1)
             i += 1
             arbol((p.x, p.y), r, r * 1.25 + rng.uniform(0.6, 1.4), i, True)
 
+    if uni:
+        campus(plano, P, caja, alto, cerrados, concreto)
     paso('árboles')
     # --- el terreno y el cielo real (el sol lo pone la lámpara)
     me = bpy.data.meshes.new('terreno')

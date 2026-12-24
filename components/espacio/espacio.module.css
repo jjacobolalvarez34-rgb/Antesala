@@ -257,6 +257,12 @@
   height: auto;
   overflow: visible;
 }
+/* sin WebGL, en la escena: cabe entero a lo alto (antes se cortaba en el computador) */
+.escena > div > .dibujo {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
 .dibujoTrazo {
   animation: trazar 2.2s cubic-bezier(0.45, 0, 0.2, 1) 0.2s both;
 }

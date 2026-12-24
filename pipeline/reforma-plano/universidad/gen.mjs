@@ -225,12 +225,14 @@ const ambientes = [
 // Donde no se dice, la cámara va en la esquina del fondo mirando al frente
 const CAMARAS = {
   // con el sol a la espalda: el agua, la plaza y, al fondo, la biblioteca central
-  prado: { desde: [92.5, 47.5, 1.65], hacia: [68, 26, 4.2], pano: [60, 44.5], rumbo: 'n' },
+  prado: { desde: [92.5, 43, 1.65], hacia: [69, 26, 4], pano: [60, 44.5], rumbo: 'n' },
   // desde el claustro, bajo techo, hacia el patio
-  patio: { desde: [56.6, 80.6, 1.6], hacia: [69, 67, 1.3], pano: [65, 73.5], rumbo: 'n' },
+  patio: { desde: [59.8, 81, 1.6], hacia: [67.5, 67, 1.45], pano: [65, 73.5], rumbo: 'n' },
   hall: { desde: [55.8, 63.2, 1.6], hacia: [62.5, 56, 1.3], pano: [59, 60], rumbo: 'e' },
+  // entre los dos puestos: la silla, el equipo y, al fondo, la señal
+  neuro: { desde: [84.4, 75.4, 1.55], hacia: [81.3, 69, 1.05], pano: [83.5, 72.6], rumbo: 'n' },
   // desde la puerta, hacia los sillones y la ventana
-  'consultorio-2': { desde: [71.4, 82.7, 1.55], hacia: [68.6, 87.6, 0.9], pano: [69.5, 85.2], rumbo: 's' },
+  'consultorio-2': { desde: [70.7, 82.45, 1.55], hacia: [69, 87.6, 0.9], pano: [69.5, 85.2], rumbo: 's' },
 };
 for (const a of ambientes) if (CAMARAS[a.id]) a.camara = CAMARAS[a.id];
 

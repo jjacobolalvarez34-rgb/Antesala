@@ -37,7 +37,7 @@ os.makedirs(SALIDA, exist_ok=True)
 ALTO = plano.get('alto', 260) / 100
 
 # los espacios al aire libre (o con su propia cubierta en la maqueta) no llevan techo
-ABIERTOS = {'huerta', 'patio', 'voleibol', 'microfutbol'}
+ABIERTOS = {'huerta', 'patio', 'voleibol', 'microfutbol', 'campus', 'prado', 'edificio'}
 
 # ---------- coordenadas: las mismas del visor (Maqueta3D: x = (x_cm − cx)/100, z = (y_cm − cy)/100) ----------
 X0 = min(w['x'] for w in plano['paredes'])
@@ -131,6 +131,11 @@ def puntos(a):
     dentro = 160 if abierto else 70
     alto = 1.5
     f = a.get('frente')
+    # la cámara escrita en el plano manda (metros del plano y de alto)
+    c = a.get('camara')
+    if c:
+        d, h = c['desde'], c['hacia']
+        return P(d[0] * 100, d[1] * 100, d[2]), P(h[0] * 100, h[1] * 100, h[2]), c.get('rumbo')
     # desde la esquina del fondo, del lado contrario al tablero, mirando al centro del tablero: se ve el
     # salón con profundidad, el tablero y las ventanas de un lado
     if f == 'o':
@@ -153,6 +158,8 @@ for z in lugar['zonas']:
     if SOLO and z['id'] not in SOLO:
         continue
     a = porId[z['ambientes'][0]]
+    if a.get('tipo') == 'edificio':
+        continue  # un edificio cerrado solo se ve en la maqueta
     desde, hacia, f = puntos(a)
     x0, y0, x1, y1 = caja(a)
 
@@ -183,6 +190,8 @@ for z in lugar['zonas']:
     # en una cancha, a un lado del centro: en la mitad, una columna quedaba pegada a la cámara
     medio = (mx - (x1 - x0) * 0.17, my + (y1 - y0) * 0.12) if a.get('tipo') in ABIERTOS else (mx, my)
     centro = P(*adelante.get(f, medio), 1.5)
+    if a.get('camara'):
+        centro = P(a['camara']['pano'][0] * 100, a['camara']['pano'][1] * 100, 1.55)
     if '360' in TIPOS and not os.path.exists(pano):
         cam_d.type = 'PANO'
         cam_d.shift_y = 0
@@ -192,7 +201,8 @@ for z in lugar['zonas']:
             cam_d.cycles.panorama_type = 'EQUIRECTANGULAR'
         cam.location = centro
         # el centro del 360° mira hacia el salón (de espaldas al tablero, que queda detrás, a la vista al girar)
-        cam.rotation_euler = (math.pi / 2, 0, RUMBO[f] + (math.pi if f else 0))
+        # con la cámara escrita en el plano, el centro mira hacia su rumbo
+        cam.rotation_euler = (math.pi / 2, 0, RUMBO[f] + (math.pi if f and not a.get('camara') else 0))
         sc.render.resolution_x, sc.render.resolution_y = ANCHO, ANCHO // 2
         sc.render.filepath = pano
         bpy.ops.render.render(write_still=True)
