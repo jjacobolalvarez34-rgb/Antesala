@@ -145,6 +145,16 @@ export function EspacioView({ espacio }: { espacio: Espacio }) {
     if (zonaId) track('unidad', { unidad: zonaId });
   }, [zonaId]);
 
+  // el botón de la zona abierta queda a la vista en la fila; se mueve solo la fila, no la página
+  const fila = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = fila.current;
+    const b = el?.querySelector<HTMLElement>(zonaId ? '[aria-pressed="true"]' : '[data-todo]');
+    if (!el || !b) return;
+    const [ce, cb] = [el.getBoundingClientRect(), b.getBoundingClientRect()];
+    el.scrollBy({ left: cb.left + cb.width / 2 - ce.left - ce.width / 2, behavior: 'smooth' });
+  }, [zonaId]);
+
   const abrirZona = useCallback((id: string, bajar = false) => {
     setTocado(true);
     setZonaId(id);
@@ -244,7 +254,7 @@ export function EspacioView({ espacio }: { espacio: Espacio }) {
           </p>
 
           {/* las zonas también en fila, abajo: se alcanzan aunque un nombre quede tapado en la maqueta */}
-          <div className={c.zonas} data-listo={listo || webgl === false || undefined}>
+          <div ref={fila} className={c.zonas} data-listo={listo || webgl === false || undefined}>
             <button
               type="button"
               className={c.zona}
